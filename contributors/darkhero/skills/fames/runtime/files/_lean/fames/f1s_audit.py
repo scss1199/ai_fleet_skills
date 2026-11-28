@@ -1913,6 +1913,15 @@ ELEMENTS = [
     {"id": "EVO-prune-dead-skill-move-verified-20261128", "element": "ai_theater 5b5a93b8 proposal 4: a DEAD-skill move to _delete left an empty folder (no copy); restored from git 984bd341~1 into ai_theater/_delete/2026-11-28-skills/ai_theater-verify/", "verdict": "REFINE",
      "requires": None, "detail": "f1s_prune.py order text: after moving a DEAD skill folder the seat lists the destination and the file count must equal the source's, else the move is not done and an empty destination is restored from git (T1 刪除: copy -> verify). Why that move emptied the folder is UNKNOWN (not reproduced here). Proposal 3 (wake still top cause, 15.5M of 20.4M) carries no change: f1s_waste already reports it per cwd",
      "check_text": ("f1s_prune", "an empty destination = restore from git")},
+    {"id": "EVO-ai-photo-wait-chatgpt-quota-body-data-noise-20261129", "element": "ai_photo reverse-learn correction 7f0268b7bcfe (ledger e7beeb89286d, f1s-harvest 4.881): 先不產圖等 ChatGPT 額度恢復；先對齊人物身體資料；另開對話分析聊天內容與 MBTI", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific: one task's sequencing for one image project plus a personal chat-analysis request; no procedure, tool or runtime trap another cwd could reuse. Its 'open another conversation' part is older than and narrower than the operator's 2026-11-26/27 rule (one main chat per cwd, Agent subagents, no extra session windows), which the operator manual already carries; harvest score came from low coverage (0.166), not content; no text added",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
+    {"id": "EVO-jci-delivery-location-one-home-20261129", "element": "jci_taipei reverse-learn correction 9a8804a14095 (ledger e167b9911cf8, f1s-harvest 4.705): 元月刊 sheet 會長特助應有三人卻沒寫全；整理好的賀詞與照片傳到哪裡了，要統一資料架構還是都放 sheet，目前有點混亂", "verdict": "REFINE",
+     "requires": None, "detail": "jci-drive-line-web-transfer section 3 gains one read-back bullet: the destination folder link and file count go in the same report as the transfer, one kind of material has one home (files in the Drive folder, the sheet holds rows and links), and roster rows are counted against the number of people holding the role. Seat skill only, no fleet rule; which structure to use stays the operator's choice in that chat",
+     "check_text": ("skill_jci_transfer", "同一類素材只放一個家")},
+    {"id": "EVO-jci-rename-rule-every-copy-20261129", "element": "jci_taipei reverse-learn correction 5d1dbd1af9ad (ledger a35a3751a1b3, f1s-harvest 4.692): 依 3480_胡襗洋_形象照.jpg 的邏輯（會籍編號 姓名 檔案名稱）命名，掃完整個 drive、網頁與傳給廠商的資料夾都正確", "verdict": "REFINE",
+     "requires": None, "detail": "jci-drive-line-web-transfer section 3 gains one bullet: a naming rule applies to every copy (local folder, Drive, website references, vendor folder) through an old-name to new-name dry-run list, drive_rename_files and a read-back per place; an unknown membership number is written UNKNOWN, never invented (T1 嚴禁猜). The pattern is the operator's own example, not a fleet naming standard",
+     "check_text": ("skill_jci_transfer", "改命名規則＝每一份副本都改")},
 ]
 def sha(path: Path) -> str:
     try:

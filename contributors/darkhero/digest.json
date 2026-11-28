@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-11-28T18:06:27",
+  "generated": "2026-11-29T04:08:40",
   "required": [
     "fames",
     "independent-review",
@@ -26,6 +26,7 @@
     "deploy-nextjs-cloudflare",
     "f1s-intake",
     "f1s-reverse-learning",
+    "f1s-rlz",
     "gas-google-sso-webapp",
     "hubpulse-ops",
     "jci-drive-line-web-transfer",
