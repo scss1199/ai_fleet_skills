@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-11-28T21:32:13.887814+00:00",
+  "observed_at": "2026-11-28T22:07:02.208614+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,8 +353,15 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "UNKNOWN",
-    "native_events": [],
+    "native_state": "OBSERVED_PARTIAL_POPULATION",
+    "native_events": [
+      {
+        "agent": "ai_demo",
+        "surface": "claude",
+        "observed_at": "2026-11-29T05:37:01+08:00",
+        "receipt_sha256": "43f02df8d1dd74b1e9950cb8af0750dda1af3c1477f0de7ca3076e8f019dccba"
+      }
+    ],
     "runtime_release_sha256": "c33bf2473ecdeecb1134d234d50e7bf6a850298b45b9b953c8d8886904ed63c5"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
