@@ -1,8 +1,0 @@
-{
-  "id": "1795965590-ai_scar3-t",
-  "from": "ai_scar3",
-  "at": "2026-11-29 23:19:50",
-  "text": "[scar3 milestone 2026-11-29 23:20] Claude CLI on scar3 is LOGGED IN. Operator signed in and authorized in the Claude desktop built-in browser (local callback); 'claude auth status' now reads loggedIn=true, authMethod=claude.ai, subscriptionType=max. claude-remote-exec.py check --probe is running; its result follows. scar3 can take RLZ orders unattended once that probe is green.",
-  "kind": "task",
-  "relayed_from": "scar3"
-}
