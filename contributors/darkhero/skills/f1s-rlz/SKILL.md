@@ -29,7 +29,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 | 令的標題 | 指標（驗收時重量） | 通過條件 |
 |---|---|---|
 | `RLZ: real Rust ports (rs_lines metric)` | `python C:/ai_workspace/_skill/engines/f1s_nonrust_count.py --share C:/ai_workspace/<cwd>` 的 rs_lines | rs_lines 增加，commit 已在 remote，Lean 檔過 comparator |
-| `F1S-RLZ cleanup (residue metric)` | 殘留分數＝可安全清的 worktree＋殘留資料夾＋無人呼叫的函式＋重複函式組數＋（未追蹤檔超過 20 個時的個數） | 分數比發令時低 |
+| `F1S-RLZ cleanup (residue metric)` | 殘留分數＝可安全清的 worktree＋殘留資料夾＋無人呼叫的函式＋重複函式組數＋就地退役的資料夾與備份副本＋（未追蹤檔超過 20 個時的個數） | 分數比發令時低 |
 
 ## 每一輪的固定順序
 
@@ -49,7 +49,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 - 等價測試綠燈之後，**同一個 commit** 刪掉被取代的 Python 與只服務它的測試／輔助碼，不留兩份。
 - 移植期間凍結那段 Python 的功能變更。
 
-## 清理輪（三個單位可平行）
+## 清理輪（四個單位可平行）
 
 A. **worktree**：只動 `python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet` 列為 stale（已併入主線、沒有未提交修改、超過 7 天、
    沒有活的鎖）或 orphan 的。整個資料夾搬到 `C:/ai_workspace/_delete/<日期>-worktrees/`，再 `git worktree prune`。
@@ -59,6 +59,12 @@ B. **未追蹤檔**：`git status --porcelain -- .` 的 `??` 逐項歸類——�
 C. **死碼與重複**：`python C:/ai_workspace/_skill/engines/f1s_prune.py scan --cwd C:/ai_workspace/<cwd>` 列的每一個，先全域搜尋名稱
    （字串呼叫、getattr、CLI 入口、排程、其他 cwd 的 import），確定沒人用才刪，連同只測它的測試；重複函式留一份、其餘改 import。
    改完跑自己的測試，做完重跑一次 scan 讓數字更新。
+
+D. **就地退役**（operator 2026-11-29「為什麼有那麼多留不會再去運作的垃圾檔案習慣」）：令裡列的 `_old`／`_bak`／`_archive`／`_frames`
+   資料夾與 `.bak`／`.orig`／`.MIGRATED-bak`／`*_old.*` 副本（含 cwd 在資料夾外的資料目錄）整個搬到 `_delete/<日期>-<cwd>-residue/`，
+   再把寫出它們的分支拿掉：引擎「過期就搬 `_old`」「改之前先留 `.bak`」改成直接覆寫同名檔，中間檔（影格、裁切、試跑輸出）改寫到 `%TEMP%`。
+   只搬不修寫入端，下一輪數字會回來。成因：「session 永不自刪」被解成「留在原地最安全」；正解是 git 追蹤的檔直接改、重做的結果覆寫、
+   其餘才搬 `_delete/`（T1 `deletion`；`f1s_audit.py` 的 `residue.*` 三條在每一步提示）。
 
 紅線：一律搬到 `_delete/`，永久刪除只有 operator 做；別人的 worktree 與 `G:` 不碰；不為了讓分數下降而把該留的檔案塞進 `.gitignore`。
 

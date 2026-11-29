@@ -84,7 +84,7 @@
         },
         {
           "id": "deletion",
-          "rule": "永久刪除一律 operator 親手執行,session 永不自刪;遷移=copy→fix→verify→改名 .MIGRATED-bak→soak→operator 砍。引擎自有的鎖/心跳/暫存/輪替檔由寫它的引擎直接汰除,不留 .MIGRATED-bak 副本(.MIGRATED-bak 只限一次性遷移)。",
+          "rule": "永久刪除一律 operator 親手執行,session 永不自刪;要退場的檔只搬到 C:/ai_workspace/_delete/<日期>-<cwd>/。嚴禁就地退役:不建 _old/_bak/_backup/_archive 資料夾、不留 .bak/.orig/.MIGRATED-bak/_v2 副本(git 追蹤的檔直接改,git 就是備份);重做的結果覆寫同名檔;中間檔(影格、裁切、試跑輸出)寫 %TEMP%,不進資料夾。引擎自己寫的鎖/心跳/暫存/輪替/過期輸出由該引擎直接汰除,不得有「搬 _old」分支。",
           "source": [
             "C:/ai_workspace/CLAUDE.md",
             "_registry/room-self-heal-protocol.md §4"
