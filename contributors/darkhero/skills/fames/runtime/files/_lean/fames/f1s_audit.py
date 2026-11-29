@@ -1922,6 +1922,9 @@ ELEMENTS = [
     {"id": "EVO-jci-rename-rule-every-copy-20261129", "element": "jci_taipei reverse-learn correction 5d1dbd1af9ad (ledger a35a3751a1b3, f1s-harvest 4.692): 依 3480_胡襗洋_形象照.jpg 的邏輯（會籍編號 姓名 檔案名稱）命名，掃完整個 drive、網頁與傳給廠商的資料夾都正確", "verdict": "REFINE",
      "requires": None, "detail": "jci-drive-line-web-transfer section 3 gains one bullet: a naming rule applies to every copy (local folder, Drive, website references, vendor folder) through an old-name to new-name dry-run list, drive_rename_files and a read-back per place; an unknown membership number is written UNKNOWN, never invented (T1 嚴禁猜). The pattern is the operator's own example, not a fleet naming standard",
      "check_text": ("skill_jci_transfer", "改命名規則＝每一份副本都改")},
+    {"id": "EVO-jci-unfinished-chats-stay-open-covered-20261129", "element": "jci_taipei reverse-learn correction 240bbcb237ef (ledger 68bbd222764b, f1s-harvest 4.667): 不要隨便關閉元月刊跟明年1月見習講習會的對話，任務還沒完成", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: the same operator sentence reached F1S on 2026-11-28 as the seat's memory (ledger ddc7b966a7c4, row EVO-jci-operator-named-project-chats-stay-open-20261128). session-consolidate OPERATOR_KEEP matches both titles (元月刊, 見習講習會) and gives keep:operator-named in classify and due(); keep:unfinished, T1 close-when-done, agc-auto-goal-compact step 4 and the operator manual carry the general rule. The rest of the message (advert page size against a 心得) is that chat's task, not a rule; harvest score came from low coverage (0.202), not new content; no text added",
+     "check_text": ("session_consolidate", "OPERATOR_KEEP = re.compile(r\"元月刊|見習講習會\")")},
 ]
 def sha(path: Path) -> str:
     try:
