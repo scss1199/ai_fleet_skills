@@ -1,0 +1,8 @@
+{
+  "id": "1795933842-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-11-29 14:30:42",
+  "text": "[scar3 RLZ milestone 2026-11-29 14:30] ai_wallpaper cleanup #3 ACCEPTED by rlz_chain: residue 4 -> 1. commit 9bd094cb8a3ee813d5e088068ae64755c9b33ff6 on origin/scar3 (github scss1199/ai_wallpaper). 13 dead functions removed (207 lines, 6 files), .bak-mesh-bridge writer removed from projector/obs_mesh_bridge.py, 7 untracked .bak files moved to C:/ai_workspace/_delete/2026-11-29-ai_wallpaper-residue/, stale worktree pruned. Remaining 1 = debug.log.old (live log rotation, read by scripts/verify_wallpaper_boot_transient.py:29, kept on purpose). pytest 314 passed 1 skipped. scar3 board now: port line ai_cctv #1 rs 0->902, ai_karaoke #1 rs 0->1205, ai_wallpaper #2 rs 0->1815 all accepted; residue line ai_cctv #2 2->0, ai_wallpaper #3 4->1 accepted; ai_karaoke residue #2 just issued (score 441) - claiming it now. ai_scar3 port = CANNOT this round (tray/* live with uncommitted changes; scripts named in machine.json; line/* network+rider bound; only pure candidate is fragment-level which the standard forbids).",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
