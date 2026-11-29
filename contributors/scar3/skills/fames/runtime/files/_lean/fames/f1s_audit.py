@@ -89,6 +89,7 @@ TEXTS = {
     "git_smart": HUB / "_skill" / "engines" / "git_smart.py",
     "yinyang_engine": HUB / "_skill" / "engines" / "f1s_yinyang.py",
     "rlz_chain": HUB / "_skill" / "engines" / "rlz_chain.py",
+    "skill_rlz": HUB / "_skill" / "fleet-skills" / "f1s-rlz" / "SKILL.md",
     "verifyskill_engine": HUB / "_skill" / "engines" / "f1s_verifyskill.py",
     "process_guard": HUB / "_skill" / "engines" / "fleet-process-guard.py",
     "hubclock_singleton_test": HUB / "_skill" / "engines" / "tests" / "test_hubclock_singleton.py",
@@ -1951,6 +1952,12 @@ ELEMENTS = [
     {"id": "EVO-recipe-aliases-and-order-known-20261129", "element": "ai_trader 2026-11-29 F1S proposal: order #312 carried 9 volume-profile rows of which 8 were already measured (v57/v63/v79); the recipe lookup for 'volume profile POC' missed the closed POC rows of #271 and a station failed the order twice on 'repo search 0 hits'", "verdict": "REFINE",
      "requires": None, "detail": "f1s_apply.recipe reads a closed row's evidence path next to its note and matches an idea under any name in RECIPE_ALIASES (volume profile / 價量分佈 / 成交量分布, POC / point of control, HVN, LVN; ASCII names on word boundaries so poc is not epoch); a need naming several such ideas takes a row holding one. order_prompt adds up to 2 of the seat's own closed rows per new row (6 an order, each once) with evidence and note. Live store: 'volume profile POC' 1 -> 8 rows. A looser rare-ASCII-name tier was measured and dropped (10 of 17 lines off-topic); POC and volume profile stay separate ideas. test_recipe_finds_an_idea_under_its_other_names_and_an_order_carries_the_closed_rows",
      "check_text": ("f1s_apply", "先讀這個結論，同一件事不重查、不重量")},
+    # f1s-evolve 2026-11-29: ai_darkhero + jci_taipei reverse-learn proposals
+    {"id": "EVO-ai-darkhero-rlz-synonyms-20261129", "element": "ai_darkhero reverse-learn correction c78d418f8923 (ledger d2a73bbba256, f1s-harvest 3.992): 不要隨便關閉還沒完成的對話，確認由 F1S 套用至所有 cwd；用 F1S 看各 cwd rust-lean化 還缺多少；RLZ = rustleanize = rust-lean化", "verdict": "REFINE",
+     "requires": None, "detail": "adopted the naming part only: f1s-rlz had no rustleanize / rust-lean化 keyword, so the operator's two other names did not select the skill; both are now in its Keywords and the status section says the three names are one thing and that 'how much is missing' is answered by rlz_chain.py status. Already covered, no text added: the no-closing-unfinished-chats rule is T1 close-when-done, found in 22 cwd AGENTS.md files on 2026-11-29 (20 ai_* plus jci_taipei and sdnext_a770) and judged by session-consolidate.py; event watch is f1s_event_watch",
+     "check_text": ("skill_rlz", "「RLZ」「rustleanize」「rust-lean化」三個詞同義")},
+    {"id": "EVO-jci-ig-dm-auto-reply-seat-task-20261129", "element": "jci_taipei reverse-learn correction 6db9ddc9446e (ledger ab9f93137af8, f1s-harvest 3.935): IG 對話很多人問入會與聯繫，自動回覆導到官網／見習講習會頁；幹部 tag 與友會 IG 另行分析", "verdict": "INFO",
+     "requires": None, "detail": "rejected 2026-11-29 f1s-evolve: a jci_taipei product task (its own IG inbox, its own promo URL, its own officer and sister-chapter accounts) with no rule another cwd could reuse; it stays that seat's work and nothing is added to any skill or engine"},
 ]
 def sha(path: Path) -> str:
     try:
