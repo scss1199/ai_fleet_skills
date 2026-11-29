@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-11-29T15:37:02.484347+00:00",
+  "observed_at": "2026-11-29T16:37:00.692551+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -362,6 +362,12 @@
         "receipt_sha256": "0232096a811e665017d06b80ddb643a34a28e6c89afa87424482b3bf44952bc7"
       },
       {
+        "agent": "ai_search",
+        "surface": "claude",
+        "observed_at": "2026-11-30T00:11:42+08:00",
+        "receipt_sha256": "bbea2753d24993cfca4abdca126150b2bb57262b82329232ff6faf982c803048"
+      },
+      {
         "agent": "jci_taipei",
         "surface": "claude",
         "observed_at": "2026-11-29T22:35:40+08:00",
@@ -376,8 +382,8 @@
       {
         "agent": "jci_taipei",
         "surface": "claude",
-        "observed_at": "2026-11-29T22:35:39+08:00",
-        "receipt_sha256": "a1c682ae0a19dfb656e0b49fb02ec944d386ba4bf64a4556feba239a8a4bd000"
+        "observed_at": "2026-11-29T23:58:15+08:00",
+        "receipt_sha256": "55e770b9bc65540b9332d45823c25254de2b00dd1973e9166805755d2dcfb237"
       },
       {
         "agent": "ai_photo",
@@ -386,10 +392,16 @@
         "receipt_sha256": "9d9f39b2b478a5ab699181931b45af6be007ef99bbfaa7774d71beb66d6dea9d"
       },
       {
+        "agent": "jci_taipei",
+        "surface": "claude",
+        "observed_at": "2026-11-30T00:25:47+08:00",
+        "receipt_sha256": "debeb0153247a101fe972006c5ca1d4091c3648c3bf31bfa3effca42307f27d0"
+      },
+      {
         "agent": "ai_photo",
         "surface": "claude",
-        "observed_at": "2026-11-29T23:14:59+08:00",
-        "receipt_sha256": "78fdee183c06ad45d14f3dda39fa34c6bb91afd640202670d4b7e1b27d3586ef"
+        "observed_at": "2026-11-30T00:31:14+08:00",
+        "receipt_sha256": "481bc0053ddc2adc1f5b978d0ab8e7491145ad8b1ae21efb0e0c0780b8f20d8b"
       },
       {
         "agent": "ai_eatery",
