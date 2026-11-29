@@ -197,10 +197,17 @@ def _human_text(row: dict) -> str:
     return "" if text.lstrip().startswith("<") or MACHINE_PROMPT.match(text.lstrip()) else text.strip()
 
 
+BATCH_STEP_FAILED = re.compile(r"\(\w+:\w+\) failed: ")
+
+
 def error_sig(text: str) -> str:
     """A tool error's signature: first meaningful line, numbers / paths / quoted values folded."""
     # A shell error starts with "Exit code 1": the line after it says what failed (first tick: 702 "Exit code N").
-    line = next((ln.strip() for ln in str(text).splitlines() if ln.strip() and not re.fullmatch(r"Exit code \d+", ln.strip())), "")
+    lines = [ln.strip() for ln in str(text).splitlines() if ln.strip()]
+    # A failed browser_batch opens with the steps that worked; its cause is the "(tool:action) failed:" line
+    # (2026-11-30: jci_taipei "[computer:left_click] left_click at (N, N)" x3 was three different failing steps).
+    line = next((ln for ln in reversed(lines) if BATCH_STEP_FAILED.search(ln)), "") or \
+        next((ln for ln in lines if not re.fullmatch(r"Exit code \d+", ln)), "")
     line = re.sub(r"<[^>]{0,40}>", "", line)
     line = re.sub(r"[A-Za-z]:[\\/][^\s'\"]+|/[\w.\-/]+", "<path>", line)
     line = re.sub(r"'[^']*'|\"[^\"]*\"", "<v>", line)

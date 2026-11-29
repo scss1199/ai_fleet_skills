@@ -1984,6 +1984,12 @@ ELEMENTS = [
     {"id": "EVO-self-login-password-rejected-20261130", "element": "ai_darkhero reverse-learn correction 562591300fe8 (ledger 0f785b1e813a, f1s-harvest 3.218; chat c8d8681f 2026-11-28T05:23Z, FB alt account asked for its password when marking a listing sold): 你是不會自己登入喔 又不是沒有技能 浪費我時間", "verdict": "INFO",
      "requires": None, "detail": "rejected, no text added: the part an agent may do itself is already the skill (browser-login-handoff steps 1-2 reuse a session or adapter and probe before any handoff, 4b does OAuth consent in the built-in browser); the chat then ran site-login-inventory.py check facebook.com and found only browser-saved passwords, so the remaining step was typing a password, which ztm-web-auth-ops and T1 金鑰 keep with the operator. A rule telling agents to enter passwords or lift cookies would weaken that line. The real fault was order (the chat asked before running step 1), which the skill text already forbids; the FB specifics are in the seat skill ptt-sale-post",
      "check_text": ("skill_login", "要輸入密碼／MFA 才交給使用者，且只交一次")},
+    {"id": "EVO-batch-fail-cause-jci-20261130", "element": "jci_taipei 2026-11-30 F1S proposal (ledger 8feb86fec58f, tool-error f5d2be3cc011): repeated tool error x3 '[computer:left_click] left_click at (N, N) [ref_N]'", "verdict": "REFINE",
+     "requires": None, "detail": "adopted, rewritten: the clicks did not fail; chat 8df63f38 2026-11-28T05:34-05:39Z re-sent a 14-step browser_batch 5x and each stopped at a later step (its own JS guard 'unexpected dialog', or a coordinate click without a screenshot); the triaged rule (stop retrying clicks, re-locate) is step 4 already; web-page-atlas step 5: read the last failed line, end the batch at the first unseen click, look, then batch the rest",
+     "check_text": ("skill_atlas", "end the batch at the first click whose result you have not seen")},
+    {"id": "EVO-daily-batch-error-sig-20261130", "element": "_skill/engines/f1s_daily.py error_sig took the first line of a failed browser_batch, which is a step that succeeded, so ledger 8feb86fec58f named a click as the error and merged different failures", "verdict": "REFINE",
+     "requires": None, "detail": "error_sig prefers the last '(tool:action) failed:' line (BATCH_STEP_FAILED) over the first line; other errors unchanged; tests/test_f1s_daily.py test_error_sig_names_the_failed_batch_step",
+     "check_text": ("daily_engine", "BATCH_STEP_FAILED.search(ln)")},
 ]
 def sha(path: Path) -> str:
     try:
