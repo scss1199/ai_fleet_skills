@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-11-29T11:37:01.131496+00:00",
+  "observed_at": "2026-11-29T12:37:00.515239+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,10 +356,22 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-11-29T20:33:40+08:00",
+        "receipt_sha256": "3b3e5a71e322a22643b3e84a63f6699c7e022da7129ea952bc728823022e434b"
+      },
+      {
         "agent": "ai_heartlink",
         "surface": "claude",
         "observed_at": "2026-11-29T19:05:54+08:00",
         "receipt_sha256": "8888a767e889dbb2d7f350e895bbd1adcb07cf422c279dca3e8aa858e0f0891a"
+      },
+      {
+        "agent": "ai_theater",
+        "surface": "claude",
+        "observed_at": "2026-11-29T20:03:39+08:00",
+        "receipt_sha256": "0627a1ff1f852f56d5340d73ac40a1c2592e070f6260e37cedabc581bfa99617"
       },
       {
         "agent": "ai_hgame",
