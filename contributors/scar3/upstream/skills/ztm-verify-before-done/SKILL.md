@@ -54,7 +54,7 @@ parent_skill: aex-agent-evolution
   把它們改名成 `.MIGRATED-bak`、uuid 備份目錄、`.<stamp>.bak` 走號、`.previous.json` 疊存，都不是守紅線，是製造垃圾
   （2026-10-31 量到：ship-queue 27k 個 MIGRATED-bak、fleet-learning 290 份 repo 複本 4 GB、aex-loop 57k 個 job 檔、
   fames-phase 3,103 個 session 目錄、_bus/inbox/ai_workspace 11k 封沒人收的警報、_logs 4.7k 個 goal .bak）。
-  `.MIGRATED-bak` 只用在一次性遷移使用者資料；備份整棵樹只在那棵樹不在 git 時。測試只寫 tmp_path，禁止寫進 repo 的
+  一次性遷移使用者資料也不留 `.MIGRATED-bak`／`.bak` 副本：git 追蹤的檔直接改，其餘舊檔搬到 `_delete/<日期>-<cwd>/`（T1 刪除）；備份整棵樹只在那棵樹不在 git 時。測試只寫 tmp_path，禁止寫進 repo 的
   evidence/（「Deliberately retained」fixture 一天 28k 檔）。警報只送有 charter 的 seat，同一 pid 只送一次。
 - ⑥-搬到 `_delete` 不算修好（operator 2026-11-13「盡可能連搬到_delete的這個過程都變少」）：10-31 那條規則留了「登記 TTL」
   這個出口，結果寫入端照寫、掃帚照搬，11-12 一天進 `_delete` 5,685 個檔（hygiene 3,749、inbox 1,837），仍要使用者手動清。

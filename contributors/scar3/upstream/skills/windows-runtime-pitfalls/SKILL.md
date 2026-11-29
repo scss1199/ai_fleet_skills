@@ -103,6 +103,14 @@ parent_skill: ztm-verify-before-done
   參考實作 ai_photo `src/ai_photo/drive_sync.py` `kick()`／`prune_empty()`，測試 `tests/test_drive_sync.py::
   test_uploaded_outbox_ends_empty_with_no_folders`、`::test_kick_starts_nothing_for_an_empty_outbox`、
   `::test_until_empty_repeats_until_the_outbox_is_empty`（ai_photo 6d28ac9，95 passed）。
+- **使用者手動增刪來源後，衍生成品（合成頁、索引、縮圖表）靠 stat 比對自動重建，零模型、不存狀態、不新增 rider**：
+  operator 2026-11-28（ai_photo）「我刪掉不要的了 系統是否會自動重新生成…不能吃 token…靠系統自然條件觸發或時間觸發」。
+  做法：①判斷只用 mtime——來源資料夾自己的 mtime（刪檔、新增、改名都會動它）與其中檔案的最新 mtime，比成品中**最舊**
+  那一頁還新就重建，否則回 `current`；不寫指紋檔，就沒有會過期的狀態；②最新變更未滿靜置時間（120 秒）回 `settling`
+  等下一次，使用者還在刪就不重建；③觸發搭既有的自然事件（已在跑的同步每輪結束時以 CREATE_NO_WINDOW 起一次
+  `auto`），不為它另開 HubClock rider（新 rider 才需要授權）；④從沒手動建過成品的來源不碰，被取代的舊成品搬
+  `_delete/<日期>-…`。參考實作 ai_photo `src/ai_photo/face_combo.py` `auto()`、`drive_sync.py` `combo_auto()`，測試
+  `tests/test_face_combo.py::test_auto_rebuilds_only_what_changed`、`::test_sync_run_starts_auto_without_a_window`。
 - **後端所有資料庫存取共用一把鎖時，先把「等鎖」和「用鎖」分開計時，再把持鎖期間的遠端寫入改成寫後（write-behind）**：
   ai_ziyaoastro 2026-10-29 正式站 12 個同時請求，有的自己只用 DB 1 ms 卻排了 4–5.6 s，因為 `/fate` 持鎖 2.7 s、
   每日第一次 `/daily` 持鎖寫遠端 Turso 2.6 s。做法：`_shared_get_conn` 量 `db_wait` 與 `db_use` 各自放進
@@ -110,7 +118,7 @@ parent_skill: ztm-verify-before-done
   （有上限）立即回傳、背景執行緒落庫、讀取先查鏡像；寫完要立刻讀回的寫入（profile refresh）保持同步，本機 sqlite
   路徑不變。修後 12 個並發 `db_wait` 全 0 ms；剩下的慢是 CPU 計算（流年 8–16 s）而不是鎖，要分開報。
   （ai_ziyaoastro 95a6f4f，`backend/app/storage/db.py`，`tests/db_cache_write_test.py`，全套 352 passed）
-- **git 128 先查殘留 `.git/index.lock`**：確認沒有長命 git 行程後改名成 `index.lock.stale-<時間>.MIGRATED-bak`（不刪）。
+- **git 128 先查殘留 `.git/index.lock`**：確認沒有長命 git 行程後把它搬到 `_delete/<日期>-<cwd>/`（不刪，也不就地改名成 `.MIGRATED-bak` 留在 `.git/` 裡，T1 刪除）。
   殘鎖會讓排程備份「靜默不 commit」好幾天。（ai_trader git-index-lock-stale）
 - **把 runtime 資料移出 git 追蹤後，checkout／reset 到舊 commit 會用舊版覆寫正在用的檔案**（資料庫、kill flag）；
   移出時列出所有還追蹤它的分支並警告。（ai_trader runtime-untracked-checkout-hazard）
