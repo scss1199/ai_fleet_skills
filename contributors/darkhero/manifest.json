@@ -6,7 +6,7 @@
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
   "generated_at": "2026-11-29T20:21:31Z",
-  "manifest_sha": "e4c25684bbc44672",
+  "manifest_sha": "24bc4d901ad95f75",
   "required": [
     "fames",
     "independent-review",
@@ -810,13 +810,12 @@
     "state": "MEASURED",
     "providers_ok": [
       "deepgram",
-      "gemini",
       "nvidia-nim"
     ],
-    "ok": 3,
+    "ok": 2,
     "total": 18,
     "omniroute": "up",
     "package_sha": "5987cc723e9227478ca90f4658fd2dc4fa2c8fd9de8c0cf47b89258e86d17a3a",
-    "observed_at": "2026-11-29T20:21:32Z"
+    "observed_at": "2026-11-29T20:34:08Z"
   }
 }
