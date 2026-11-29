@@ -88,6 +88,7 @@ TEXTS = {
     "transcript_audit": HUB / "_skill" / "engines" / "f1s-transcript-audit.py",
     "git_smart": HUB / "_skill" / "engines" / "git_smart.py",
     "yinyang_engine": HUB / "_skill" / "engines" / "f1s_yinyang.py",
+    "rlz_chain": HUB / "_skill" / "engines" / "rlz_chain.py",
     "verifyskill_engine": HUB / "_skill" / "engines" / "f1s_verifyskill.py",
     "process_guard": HUB / "_skill" / "engines" / "fleet-process-guard.py",
     "hubclock_singleton_test": HUB / "_skill" / "engines" / "tests" / "test_hubclock_singleton.py",
@@ -1931,6 +1932,13 @@ ELEMENTS = [
     {"id": "EVO-jci-ad-spend-held-site-page-seat-task-20261129", "element": "jci_taipei reverse-learn correction d39d6696f309 (ledger 3bb264f66123, f1s-harvest 4.649): 2000 元廣告先壓著，確定能在 IG/FB 排程發文；官網哪一頁放對外活動動態、建非新聞稿的宣傳頁；到下週三見習講習的廣告與限動時間點", "verdict": "INFO",
      "requires": None, "detail": "rejected as seat-specific plus already covered: the message is one campaign's task list (which site page, a promo page, ad and story timing) with no procedure another cwd could reuse. Its one rule-shaped part, hold the paid advert until the free scheduled-post path is confirmed, is the operator's own spending decision, and f1s-intake section 6 already keeps spending and outward sending out of any expansion as a 需要你決定 line; harvest score came from low coverage (0.205), not new content; no text added",
      "check_text": ("skill_intake", "會造成永久刪除、花錢、對外發送或不可回復的那一部分不算在展開內")},
+    # f1s-evolve 2026-11-29 (second tick): ai_darkhero + ai_photo reverse-learn corrections
+    {"id": "EVO-ai-darkhero-rlz-supervise-main-chats-covered-20261129", "element": "ai_darkhero reverse-learn correction c7469021598e (ledger 1b23c502b5ee, f1s-harvest 4.539): RLZ 使整台電腦嚴重卡頓；前景與 claude 對話不准回應慢；RLZ 應由你監督各 cwd 的主對話去執行而不是都在你這邊執行；合理安排哪個 CWD 先", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: the operator typed this on 2026-11-27 and rlz_chain.py was built from it; its order text quotes the same sentences, issues each round to the cwd's own main chat (curator_orders claim/answer back to ai_darkhero), orders the seats by measured rs_lines with the baton, admits pool lanes only under POOL_ADMIT_W and while the seat is quiet, and wraps every heavy job in load_grant (cargo -j 4, one at a time, no A770 load, foreground smooth); skill f1s-rlz opens with the same quote. Harvest score came from low coverage (0.224) because the harvest compares skill text, not engine text; no text added",
+     "check_text": ("rlz_chain", "RLZ的過程應當你監督各cwd的主對話去執行而不是都在你這邊執行")},
+    {"id": "EVO-ai-photo-sheet-panel-layout-seat-task-20261129", "element": "ai_photo reverse-learn correction 2ccd3aa2b775 (ledger 0727307a204a, f1s-harvest 4.512): 伴娘那張表情錯位直接細改；troubled 改成裝生氣；整體格局要像我給的截圖，不要用右下左下取代 face angle；legs 與 Feet & shoes 合併成 feet，不要赤腳", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific plus already covered: every item is one character sheet's panel, expression and label choice, with no procedure, tool or runtime trap another cwd could reuse (same call as row EVO-ai-photo-inventory-all-references-20261129, which left that sheet's layout and panel swaps in the seat's memory). Its one rule-shaped part, the layout must match the screenshot the user gave, is the ztm-verify-before-done reference-sample section (a named reference binds every later change; measure it, 版面尺寸 included) and f1s-intake's no-substitution rule; harvest score came from low coverage (0.229), not new content; no text added",
+     "check_text": ("skill_verify", "參考樣本是量測目標，不是素材")},
 ]
 def sha(path: Path) -> str:
     try:
