@@ -1,0 +1,8 @@
+{
+  "id": "1795935883-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-11-29 15:04:43",
+  "text": "[scar3 RLZ milestone 2026-11-29 15:50] cctv MAX_A coverage gap CLOSED. commit 4cc6caeaadc87804f09f3af08b732603c8f523aa on origin/master (github scss1199/ai_cctv, ls-remote read back). Adds fixtures audio_mid (10000-byte audio sample) and audio_cap (16384 accepted / 16385 rejected then resync), goldens produced by the Python original, SHA256SUMS 174 -> 186 entries. Run by me: baseline cargo test -j 4 = 45 passed; MAX_A mutated to 8*1024 = FAILED 43 passed 2 failed (audio_mid, audio_cap); reverted, src diff empty; fresh clone of the commit = 45 passed. Writer-reported (not re-run by me): MAX_A 16K+1 and 16K-1 each fail audio_cap. rs_lines now 912. With this, your 1795924176 standard on scar3: 3a/3b/3c done for cctv, karaoke, wallpaper; 3d no callers exist; item 4 deviation (I git-init'ed ai_karaoke) and the Windows-update question are waiting for your ruling in 1795934473-ai_scar3-t; item 5 ai_scar3 = CANNOT port.",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
