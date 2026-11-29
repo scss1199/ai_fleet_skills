@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-11-28T17:34:43",
+  "at": "2026-11-29T13:46:45",
   "hub": "C:\\ai_workspace",
-  "seconds": 113.4,
+  "seconds": 168.1,
   "check": {
     "seats": [
       {
@@ -27,12 +27,12 @@
         "repo": "own",
         "dirty": 4,
         "unpushed": 0,
-        "last_commit": "2026-11-10",
+        "last_commit": "2026-11-29",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-28",
+        "newest_file": "2026-11-29",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,16 +47,24 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-11-28",
+        "newest_file": "2026-11-29",
         "activity": "ACTIVE"
       },
       {
         "seat": "ai_karaoke",
         "missing": [],
         "findings": [],
-        "repo": "hub",
-        "newest_file": "2026-11-28",
-        "activity": "ACTIVE"
+        "repo": "own",
+        "dirty": 0,
+        "unpushed": 0,
+        "last_commit": "2026-11-29",
+        "worktrees": 0,
+        "worktrees_prunable": 0,
+        "worktrees_orphan": 0,
+        "tracked_junction_files": 0,
+        "newest_file": "2026-11-29",
+        "activity": "ACTIVE",
+        "stale_agent_worktrees": []
       },
       {
         "seat": "ai_scar3",
@@ -70,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-28",
+        "newest_file": "2026-11-29",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,17 +86,18 @@
         "seat": "ai_wallpaper",
         "missing": [],
         "findings": [
+          "dirty_files:274",
           "prunable_worktrees:1"
         ],
         "repo": "own",
-        "dirty": 4,
+        "dirty": 274,
         "unpushed": 0,
         "last_commit": "2026-11-10",
         "worktrees": 1,
         "worktrees_prunable": 1,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-28",
+        "newest_file": "2026-11-29",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -114,7 +123,7 @@
       "IDLE": 0,
       "DORMANT": 2
     },
-    "violations": 5,
+    "violations": 6,
     "claude_cli_drift": [
       {
         "cli": "2.1.248",
@@ -128,8 +137,8 @@
     "producers": [
       {
         "dir": "_registry",
-        "entries": 421,
-        "retention_named": 250,
+        "entries": 424,
+        "retention_named": 251,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
       {
@@ -177,6 +186,12 @@
         "text": "keep = Path(HUB) / \"_registry/fleet-skill-export-backups\" / uuid.uuid4().hex / \"skills\""
       },
       {
+        "file": "_skill/engines/rlz_chain.py",
+        "line": 445,
+        "kind": "migrated_bak_loop",
+        "text": "多出來的 worktree {n('worktrees')} 個（其中 {n('worktrees_safe')} 個已併入主線、沒有未提交修改、超過 7 天；另有 {n('worktrees_orphan')} 個 git 已不認的殘留資料夾）；未追蹤檔案 {n('untrac"
+      },
+      {
         "file": "_skill/fleet-skills/fames/scripts/fames_fleet.py",
         "line": 5476,
         "kind": "uuid_named_copy",
@@ -189,7 +204,6 @@
         "memory": "C:\\Users\\scss1\\.claude\\projects\\C--ai-workspace-ai-scar3\\memory\\scar3-fames-sync-state.md",
         "stale": [
           "evidence/reboot-login-20260929/diagnosis.md",
-          "f1s_prune.py",
           "tray/reboot_restore.py"
         ]
       },
@@ -756,23 +770,19 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 4,
-    "planned_bytes": 1821285,
+    "planned": 1,
+    "planned_bytes": 607026,
     "by_class": {
       "cache_dir": {
-        "count": 3,
-        "bytes": 1821078
-      },
-      "orphan_inbox": {
         "count": 1,
-        "bytes": 207
+        "bytes": 607026
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 4,
+    "moved": 1,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -783,10 +793,10 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 9895816709,
+  "delete_bytes": 9896671743,
   "summary": {
     "seats": 7,
-    "violations": 5,
+    "violations": 6,
     "activity": {
       "ACTIVE": 5,
       "IDLE": 0,
@@ -794,7 +804,7 @@
     },
     "scheduled_task_findings": 0,
     "producer_leaks": 2,
-    "retention_antipatterns": 7,
+    "retention_antipatterns": 8,
     "stale_memories": 2,
     "memory_index_oversize": 0,
     "runtime_cves": 1,
@@ -802,8 +812,8 @@
       "2.1.248 behind 84: claude update"
     ],
     "seat_budget": "applied seats=2 deny+0 pins->sonnet 0",
-    "moved": 4,
-    "planned_bytes": 1821285,
+    "moved": 1,
+    "planned_bytes": 607026,
     "applied": true
   }
 }
