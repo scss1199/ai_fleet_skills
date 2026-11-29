@@ -1958,6 +1958,13 @@ ELEMENTS = [
      "check_text": ("skill_rlz", "「RLZ」「rustleanize」「rust-lean化」三個詞同義")},
     {"id": "EVO-jci-ig-dm-auto-reply-seat-task-20261129", "element": "jci_taipei reverse-learn correction 6db9ddc9446e (ledger ab9f93137af8, f1s-harvest 3.935): IG 對話很多人問入會與聯繫，自動回覆導到官網／見習講習會頁；幹部 tag 與友會 IG 另行分析", "verdict": "INFO",
      "requires": None, "detail": "rejected 2026-11-29 f1s-evolve: a jci_taipei product task (its own IG inbox, its own promo URL, its own officer and sister-chapter accounts) with no rule another cwd could reuse; it stays that seat's work and nothing is added to any skill or engine"},
+    # f1s-evolve 2026-11-30: ai_photo + jci_taipei reverse-learn proposals
+    {"id": "EVO-ai-photo-noop-wake-already-fixed-20261130", "element": "ai_photo reverse-learn correction 2cf246b606c4 (ledger 410bed80f89f, f1s-harvest 3.859; chat ec1127c1 2026-11-27T18:36Z): 沒意義的對話沒下一步也沒關閉，浪費 token 回應又說沒有下一步，找到機制處理掉", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already fixed, no text changed: the two wakes the operator saw (16:26Z and 17:29Z, orders #75/#76 held by chat afa19147, each answered 沒有下一步 with no tool) predate three f1s_live mechanisms that now hold exactly that wake: order_index owner (a row another chat holds is not this chat's work), claim_orders (one idle chat per new order) and NOOP_QUIET_S (a chat that answered a wake without a tool is not woken again); the not-closed half is session-consolidate due (ended 沒有下一步 -> archive). Re-run 2026-11-30: tests/test_f1s_live.py claim/owner/no-op cases green",
+     "check_text": ("f1s_live", "another chat holds it and nobody judged that chat silent")},
+    {"id": "EVO-jci-site-drive-token-own-files-20261130", "element": "jci_taipei reverse-learn memory jci-site-drive-token-own-files-only (ledger b67df2394a14, f1s-harvest 2.946): 網站的 Drive 憑證只能讀自己建立的檔案；網站要讀的試算表得用該憑證建立", "verdict": "REFINE",
+     "requires": None, "detail": "adopted: the jci-drive-line-web-transfer credential table said only 其他資料夾 for the website token, so a hand-made sheet id inside an allowed folder looked readable (metadata 200, export 403, jci_taipei measured 2026-11-28 on /trainee-stats). The row now names the per-file grant and the working route (create the sheet with that token by multipart CSV upload, then write its id into the code). The seat's measurement is cited, not re-run here: the curator does not hold that token",
+     "check_text": ("skill_jci_transfer", "逐檔授權：metadata 回 200、`export` 回 403")},
 ]
 def sha(path: Path) -> str:
     try:
