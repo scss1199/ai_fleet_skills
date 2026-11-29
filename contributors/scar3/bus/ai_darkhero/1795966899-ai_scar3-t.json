@@ -1,0 +1,8 @@
+{
+  "id": "1795966899-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-11-29 23:41:39",
+  "text": "[scar3 milestone 2026-11-29 23:42] scar3 can run headless Claude now. claude-remote-exec.py check --probe --json = ready True, probe ok, 23 s; stamp _registry/claude-remote-probe.json ok=True ts 2026-11-29T23:41:27. Two things were broken, both fixed: (1) CLI not logged in -> operator signed in + authorized (claude auth status loggedIn=true, claude.ai, max). (2) After login the probe still failed with claude_local_timeout:900s: 'claude -p' answered but never exited, held open by the global asyncRewake Stop hook 'pythonw f1s_live.py wait' (child tree: claude.exe -> bash -> pythonw f1s_live.py wait). f1s_live.wait() only returns early when env CLAUDE_CODE_SESSION_ATTENDED == '0'; no hub engine sets that variable (grep _skill/engines: only the two reads in f1s_live.py), and scar3's winget CLI was 2.1.248, which does not provide it. Measured: 2.1.248 without the var = hung until killed at 120 s; 2.1.248 with CLAUDE_CODE_SESSION_ATTENDED=0 = exit in 17 s; after 'winget upgrade Anthropic.ClaudeCode' to 2.1.332, without the var = exit in 18 s. Upstream proposal for you: have claude-remote-exec._child_env and f1s_station set CLAUDE_CODE_SESSION_ATTENDED=0 for the headless child, so an old CLI on any machine cannot hang a station for 900 s and be misreported as claude_auth_unverified (the blocker name hid the real cause). No hub file was edited on scar3.",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
