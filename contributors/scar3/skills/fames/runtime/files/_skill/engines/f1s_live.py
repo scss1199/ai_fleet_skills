@@ -54,6 +54,15 @@ SETTLE_S = 15.0        # a release rewrites several watched files; wake once, af
 SETTLE_MAX_S = 180.0
 LIFETIME_S = 70 * 3600  # wired with timeout 259200 s (72 h); exit cleanly before the host kills the hook
 MAX_WAKES_PER_DAY = 24
+# A chat that answered a wake without one tool call is not the chat that does that work. Measured 2026-11-28 over 2
+# days: 48 of 497 live wakes ran no tool and ended 「沒有下一步」 (1.9M Opus-relative, 81% of all no-op turns); 40 of
+# them carried an open order into a chat that never takes orders (ai_metadata's monitor chat c2980808 six times, and
+# it held the order claim, so the working chat was not woken). After one such wake the chat is not woken for orders,
+# reviews or upgrades, and claims no order, until a later turn of its own runs a tool (at most NOOP_QUIET_S); after two
+# inside a day, for the whole NOOP_QUIET_S. It holds only while another chat of the seat is idle and not quiet
+# (other_waiter): a seat's only waiting chat is woken as before. Rollover, capture, hardware and thrash alerts
+# still wake it.
+NOOP_QUIET_S = 24 * 3600.0
 # The prompt cache of an idle conversation lasts one hour. Measured 2026-11-13 over 7 days (446 live wakes, 81.4M
 # Opus-relative): of 298 wakes that landed inside the hour 5 rewrote the cache, of 121 that landed later all 121 did,
 # 180K each (the whole context at 1.25x), 21.8M in all. A self-review or prune order is not worth that: it reaches the
@@ -71,6 +80,7 @@ THRASH_STATE = HUB / "_registry" / "fames-hot" / "thrash-watch.json"
 THRASH_TAIL_BYTES = 65536
 THRASH_WINDOW_S = 24 * 3600
 THRASH_ALERT_EVERY_S = 6 * 3600
+APP_SESSIONS = Path(os.environ.get("APPDATA") or Path.home()) / "Claude" / "claude-code-sessions"
 ARTICLE_LOOP = HUB / "_registry" / "article-loop.json"
 ARTICLE_STORE = HUB / "_registry" / "f1s-apply.json"
 ARTICLE_LOOP_PIN_S = 24 * 3600     # the named conversation has this long; then any idle curator chat takes the batch
@@ -121,6 +131,57 @@ def upgrade_wake() -> bool:
         return cfg.get("upgrade_wake", False) is True
     except (OSError, ValueError, AttributeError):
         return False
+
+
+def noop_quiet() -> bool:
+    """`live_wake.noop_quiet: false` turns the no-op quiet rule off (see NOOP_QUIET_S)."""
+    try:
+        cfg = json.loads(CONFIG.read_text(encoding="utf-8-sig")).get("live_wake") or {}
+        return cfg.get("noop_quiet", True) is not False
+    except (OSError, ValueError, AttributeError):
+        return True
+
+
+def ran_tool(transcript: Path, offset: int) -> bool | None:
+    """True when an assistant row after `offset` called a tool, False when it replied without one; None when there is
+    no reply after `offset` or the transcript cannot be read."""
+    try:
+        with transcript.open("rb") as fh:
+            fh.seek(max(0, int(offset)))
+            data = fh.read()
+    except (OSError, ValueError, TypeError):
+        return None
+    spoke = False
+    for raw in data.split(b"\n"):
+        if b'"assistant"' not in raw:
+            continue
+        try:
+            row = json.loads(raw.decode("utf-8-sig"))
+            blocks = row["message"]["content"] if row.get("type") == "assistant" else ()
+        except (ValueError, UnicodeDecodeError, KeyError, TypeError, AttributeError):
+            continue
+        for block in blocks if isinstance(blocks, list) else ():
+            kind = block.get("type") if isinstance(block, dict) else ""
+            if kind == "tool_use":
+                return True
+            spoke = spoke or kind == "text"
+    return False if spoke else None                        # no reply written since: nothing to judge
+
+
+def other_waiter(seat: str, session_id: str, now: float | None = None) -> bool:
+    """True when another conversation of `seat` is idle with a live waiter that is not itself quiet: someone else can
+    take what this one is not woken for. A seat's only waiting chat is woken as before, so no order stalls."""
+    now = now if now is not None else _now()
+    try:
+        paths = list((HUB / "_registry" / "fames-hot").glob("wait-*.json"))
+    except OSError:
+        return False
+    for path in paths:
+        w = _read(path)
+        if (w.get("seat") == seat and w.get("session_id") not in (None, "", session_id) and w.get("state") == "waiting"
+                and float(w.get("quiet_until") or 0) <= now and _alive(w.get("pid"))):
+            return True
+    return False
 
 
 def enabled() -> bool:
@@ -583,7 +644,11 @@ def order_index(hook, seat: str) -> dict | None:
                         "routine": own and o.get("routine") is True and not (o.get("owner") or {}).get("session")
                         and not o.get("reopened_at") and isinstance(o.get("n"), int),
                         "ledger": bool(o.get("ledger")),
-                        "not_sessions": list(o.get("not_sessions") or []) if own else []}
+                        "not_sessions": list(o.get("not_sessions") or []) if own else [],
+                        # another chat holds it and nobody judged that chat silent (no wake_at): its row is not this
+                        # chat's work. Measured 2026-11-29 over 3 days: 93 of 318 live wakes ended "#n is owned by
+                        # another conversation, read only" (7.7M Opus-relative tokens, mostly the yin chats).
+                        "owner": str((o.get("owner") or {}).get("session") or "") if own and not o.get("wake_at") else ""}
     return out
 
 
@@ -659,6 +724,24 @@ def thrash_stuck(now: float | None = None) -> list[str]:
     return sorted(found)
 
 
+def handed_over(stems: list[str]) -> set[str]:
+    """The stuck transcripts whose desktop conversation is already archived: the hand-over is done, nobody has to act.
+    2026-11-28: sdnext_a770 61d746cd and ai_theater 599be194 were archived with successors running and still woke the
+    curator. Read only when something is stuck; an unreadable app directory hands over nothing."""
+    want, done = set(stems), set()
+    try:
+        for path in APP_SESSIONS.glob("*/*/local_*.json"):
+            try:
+                row = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(row, dict) and row.get("isArchived") and row.get("cliSessionId") in want:
+                done.add(row["cliSessionId"])
+    except OSError:
+        pass
+    return done
+
+
 def thrash_due(seat: str, curator: str, now: float | None = None) -> str:
     """For the curator seat: the reopen instruction for a stopped session, per session at most once per THRASH_ALERT_EVERY_S."""
     if not seat or seat != curator:
@@ -666,6 +749,9 @@ def thrash_due(seat: str, curator: str, now: float | None = None) -> str:
     now = now if now is not None else _now()
     state = _read(THRASH_STATE)
     due = [s for s in thrash_stuck(now) if now - float(state.get(s) or 0) >= THRASH_ALERT_EVERY_S]
+    if due:
+        gone = handed_over(due)
+        due = [s for s in due if s not in gone]
     if not due:
         return ""
     _write(THRASH_STATE, {**{k: v for k, v in state.items() if now - float(v or 0) < THRASH_WINDOW_S}, **{s: now for s in due}})
@@ -1046,7 +1132,15 @@ def wait(doc: dict, *, hook=None, poll_s: float = POLL_S, grace_s: float = GRACE
              "orders": (prior.get("orders") or None) if pending else orders_sig(hook, sig_seat),
              # None = not known: the first change wakes as before
              "order_rows": prior.get("order_rows") if pending else order_rows(hook, sig_seat),
-             "idle_rollover": prior.get("idle_rollover")}
+             "idle_rollover": prior.get("idle_rollover"),
+             "noops": [float(w) for w in prior.get("noops") or [] if start - float(w) < NOOP_QUIET_S],
+             "quiet_until": float(prior.get("quiet_until") or 0), "seen_offset": _size(transcript)}
+    worked = ran_tool(transcript, prior["seen_offset"]) if "seen_offset" in prior else None
+    if prior.get("state") == "woke" and worked is False:
+        state["noops"].append(start)                       # the wake bought nothing
+        state["quiet_until"] = start + NOOP_QUIET_S
+    elif worked and len(state["noops"]) < 2:
+        state["quiet_until"] = 0.0                         # it worked on its own turn: one more wake is worth trying
     _write(path, state)
     _drop_bytes()                                          # the order files are not held between polls
 
@@ -1056,6 +1150,7 @@ def wait(doc: dict, *, hook=None, poll_s: float = POLL_S, grace_s: float = GRACE
             state.update({"state": why, "ended": _iso()})
             if code == 2:
                 state["wakes"] = state["wakes"] + [_now()]
+                state["seen_offset"] = _size(transcript)   # the next waiter judges the woken turn from here
             _write(path, state)
         return code, text
 
@@ -1124,10 +1219,15 @@ def wait(doc: dict, *, hook=None, poll_s: float = POLL_S, grace_s: float = GRACE
                 fresh = [] if index is None or known is None else [index[k] for k in set(index) - set(known)
                                                                   if index[k].get("title")]
                 barred = [] if index is None or known is None else [k for k in set(index) - set(known)
-                                                                   if session_id in index[k].get("not_sessions", [])]
+                                                                   if session_id in index[k].get("not_sessions", [])
+                                                                   or index[k].get("owner") not in (None, "", session_id)]
                 if contract == state["contract"]:
                     text = ""
+                elif _now() < state["quiet_until"] and noop_quiet() and other_waiter(sig_seat, session_id):
+                    text = ""                              # its last wake ran no tool: another chat, or its next prompt
+                    state["noop_held"] = int(state.get("noop_held") or 0) + 1
                 elif barred and len(barred) == len(set(index) - set(known)) and base == state["base"]:
+                    state["owned_held"] = int(state.get("owned_held") or 0) + 1
                     text = ""                              # only orders this chat refused for its role (rlz_chain
                                                            # not_sessions, ai_theater#79 2026-11-27): another chat takes them
                 elif not grew and not review_only and not (directive_only and upgrade_wake()):
