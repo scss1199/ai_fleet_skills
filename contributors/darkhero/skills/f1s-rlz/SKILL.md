@@ -7,7 +7,7 @@ description: >-
   files, dead and duplicate functions. Parallel inside the cwd (Agent subagents) and across cwds (rlz_chain lanes
   sized by power headroom, issued only while the cwd is quiet). Use when an RLZ or F1S-RLZ cleanup order arrives,
   when asked to clean worktrees / junk files / dead code, or before answering such an order.
-  Keywords: RLZ, Rust 移植, worktree 清理, 廢檔案, 無用程式碼, 死碼, 殘留分數, residue.
+  Keywords: RLZ, rustleanize, rust-lean化, Rust 移植, worktree 清理, 廢檔案, 無用程式碼, 死碼, 殘留分數, residue.
 metadata:
   fleet:
     lane: zero-token-mechanism
@@ -69,6 +69,8 @@ D. **就地退役**（operator 2026-11-29「為什麼有那麼多留不會再去
 紅線：一律搬到 `_delete/`，永久刪除只有 operator 做；別人的 worktree 與 `G:` 不碰；不為了讓分數下降而把該留的檔案塞進 `.gitignore`。
 
 ## 看現況（任何 cwd 都能跑，零模型呼叫）
+
+operator 2026-11-29：「RLZ」「rustleanize」「rust-lean化」三個詞同義。問「各 cwd 的 rust-lean化 還缺多少」＝跑下面第一行，照它的輸出回答，不另外估。
 
 ```bash
 python C:/ai_workspace/_skill/engines/rlz_chain.py status     # 移植接力：每個 cwd 的輪次與 rs_lines
