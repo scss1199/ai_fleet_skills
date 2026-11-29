@@ -118,7 +118,7 @@ parent_skill: ztm-verify-before-done
   （有上限）立即回傳、背景執行緒落庫、讀取先查鏡像；寫完要立刻讀回的寫入（profile refresh）保持同步，本機 sqlite
   路徑不變。修後 12 個並發 `db_wait` 全 0 ms；剩下的慢是 CPU 計算（流年 8–16 s）而不是鎖，要分開報。
   （ai_ziyaoastro 95a6f4f，`backend/app/storage/db.py`，`tests/db_cache_write_test.py`，全套 352 passed）
-- **git 128 先查殘留 `.git/index.lock`**：確認沒有長命 git 行程後改名成 `index.lock.stale-<時間>.MIGRATED-bak`（不刪）。
+- **git 128 先查殘留 `.git/index.lock`**：確認沒有長命 git 行程後把它搬到 `_delete/<日期>-<cwd>/`（不刪，也不就地改名成 `.MIGRATED-bak` 留在 `.git/` 裡，T1 刪除）。
   殘鎖會讓排程備份「靜默不 commit」好幾天。（ai_trader git-index-lock-stale）
 - **把 runtime 資料移出 git 追蹤後，checkout／reset 到舊 commit 會用舊版覆寫正在用的檔案**（資料庫、kill flag）；
   移出時列出所有還追蹤它的分支並警告。（ai_trader runtime-untracked-checkout-hazard）
