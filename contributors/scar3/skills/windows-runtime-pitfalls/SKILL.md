@@ -103,6 +103,14 @@ parent_skill: ztm-verify-before-done
   參考實作 ai_photo `src/ai_photo/drive_sync.py` `kick()`／`prune_empty()`，測試 `tests/test_drive_sync.py::
   test_uploaded_outbox_ends_empty_with_no_folders`、`::test_kick_starts_nothing_for_an_empty_outbox`、
   `::test_until_empty_repeats_until_the_outbox_is_empty`（ai_photo 6d28ac9，95 passed）。
+- **使用者手動增刪來源後，衍生成品（合成頁、索引、縮圖表）靠 stat 比對自動重建，零模型、不存狀態、不新增 rider**：
+  operator 2026-11-28（ai_photo）「我刪掉不要的了 系統是否會自動重新生成…不能吃 token…靠系統自然條件觸發或時間觸發」。
+  做法：①判斷只用 mtime——來源資料夾自己的 mtime（刪檔、新增、改名都會動它）與其中檔案的最新 mtime，比成品中**最舊**
+  那一頁還新就重建，否則回 `current`；不寫指紋檔，就沒有會過期的狀態；②最新變更未滿靜置時間（120 秒）回 `settling`
+  等下一次，使用者還在刪就不重建；③觸發搭既有的自然事件（已在跑的同步每輪結束時以 CREATE_NO_WINDOW 起一次
+  `auto`），不為它另開 HubClock rider（新 rider 才需要授權）；④從沒手動建過成品的來源不碰，被取代的舊成品搬
+  `_delete/<日期>-…`。參考實作 ai_photo `src/ai_photo/face_combo.py` `auto()`、`drive_sync.py` `combo_auto()`，測試
+  `tests/test_face_combo.py::test_auto_rebuilds_only_what_changed`、`::test_sync_run_starts_auto_without_a_window`。
 - **後端所有資料庫存取共用一把鎖時，先把「等鎖」和「用鎖」分開計時，再把持鎖期間的遠端寫入改成寫後（write-behind）**：
   ai_ziyaoastro 2026-10-29 正式站 12 個同時請求，有的自己只用 DB 1 ms 卻排了 4–5.6 s，因為 `/fate` 持鎖 2.7 s、
   每日第一次 `/daily` 持鎖寫遠端 Turso 2.6 s。做法：`_shared_get_conn` 量 `db_wait` 與 `db_use` 各自放進
