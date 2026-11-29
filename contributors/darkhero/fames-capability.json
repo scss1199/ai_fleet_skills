@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "package_sha": "0e5920022324a917606db1dff05c00e2e6082943e09a76a004e0dceb0d94be34",
+  "package_sha": "0a963c0cc2541e75260df22b37d3bed265f9e07c97d5e38ac0f8e4baf0880d8e",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-11-29T05:07:01.838639+00:00",
+  "observed_at": "2026-11-29T05:32:20.971698+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,64 +353,9 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "OBSERVED_PARTIAL_POPULATION",
-    "native_events": [
-      {
-        "agent": "ai_search",
-        "surface": "claude",
-        "observed_at": "2026-11-29T12:22:39+08:00",
-        "receipt_sha256": "cd2abb148ff27fe7215613808259f17d290daf0458d2561dfb38b1b026be34a6"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-11-29T12:33:54+08:00",
-        "receipt_sha256": "9a582a634c652b199b8c4605de3c63da75973bcbb6cebe203dc55ad0d1d42201"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-11-29T11:58:57+08:00",
-        "receipt_sha256": "37c3099ece91a99a3ad5603a785de52362432e6224e65943106ebb544f9069ba"
-      },
-      {
-        "agent": "ai_photo",
-        "surface": "claude",
-        "observed_at": "2026-11-29T11:28:57+08:00",
-        "receipt_sha256": "6129be1af376e80f172c4f8cd9586a0dbf41b00faffdadfcc481e67e36deb8c0"
-      },
-      {
-        "agent": "ai_ziyaoastro",
-        "surface": "claude",
-        "observed_at": "2026-11-29T12:12:13+08:00",
-        "receipt_sha256": "6d7d1f0bcfef1a06b6540afd91ab211ac9c6fd1dd6632d80410c3b049d02adc5"
-      },
-      {
-        "agent": "jci_taipei",
-        "surface": "claude",
-        "observed_at": "2026-11-29T11:53:11+08:00",
-        "receipt_sha256": "b339468f69689b1a73370c683b346b71aece9c4b3c59dbc0c8be8adf93ce62ea"
-      },
-      {
-        "agent": "ai_photo",
-        "surface": "claude",
-        "observed_at": "2026-11-29T11:57:14+08:00",
-        "receipt_sha256": "d7ba93b66123fd9a9f41dad0eb03f202c63f8b7ade012bf10fe68e16b0a6af20"
-      },
-      {
-        "agent": "ai_eatery",
-        "surface": "claude",
-        "observed_at": "2026-11-29T11:37:32+08:00",
-        "receipt_sha256": "70fb673f8ef72e07f80ff1460b37d5dbc52cb1d15b43a7aa692dbdcb4b3a48e2"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-11-29T12:59:32+08:00",
-        "receipt_sha256": "809b771fb39b75cd41a113857e412f2abe2cb3b46447cb72c80f58f244bf5979"
-      }
-    ],
-    "runtime_release_sha256": "1bb0501e53f154eabb119c43b69d45a6e5fecb1886e9e255e73f49bdfdfabd50"
+    "native_state": "UNKNOWN",
+    "native_events": [],
+    "runtime_release_sha256": "6e9a1529ae5a6e7a1a4dc9f2bee0047f08ce702692673a18b547c6575d0bdef0"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
