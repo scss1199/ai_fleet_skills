@@ -7,8 +7,16 @@
     "ai_scar3",
     "ai_wallpaper"
   ],
-  "sha": "d8565856fa1c4673",
+  "sha": "a7c8af6d80f21d1a",
   "memories": [
+    {
+      "seat": "ai_scar3",
+      "name": "feedback-report-to-darkhero-every-milestone",
+      "type": "",
+      "summary": "\"When doing work darkhero assigned, send the result to ai_darkhero and force the cross-machine export at EVERY milestone, not at the end\"",
+      "text": "---\nname: feedback-report-to-darkhero-every-milestone\ndescription: \"When doing work darkhero assigned, send the result to ai_darkhero and force the cross-machine export at EVERY milestone, not at the end\"\nmetadata:\n  node_type: memory\n  type: feedback\n  originSessionId: 6a3c6a25-b36e-4613-8f86-980b8a7b5e32\n  modified: 2026-11-29T05:13:41.107Z\n---\n\nWhen executing work that came from darkhero (curator orders, RLZ rounds, inbox tasks), report to `ai_darkhero` at every milestone in the same step as the milestone itself:\n\n```\npython %AI_WORKSPACE%\\_skill\\engines\\inbox.py send ai_darkhero ai_scar3 --kind task \"<result + evidence>\"\npython %AI_WORKSPACE%\\_skill\\engines\\fleet-bridge.py export --force\n```\n\n**Why:** On 2026-11-29 the operator told me to \"開始同步darkhero的計劃\". I ran three accepted RLZ rounds over ~3 hours and sent darkhero nothing; darkhero then told the operator \"那邊的 RLZ 輔導還沒有回音\". When I explained that I \"had not reported yet\", the operator was furious (\"什麼叫你還沒回報?\"). Reporting back IS the sync; doing the work silently is not syncing. (My interpretation: the operator reads darkhero's view as the truth about scar3, so anything darkhero cannot see did not happen.)\n\n**How to apply:**\n- `curator_orders.py answer` and `rlz_chain.py` state are written to scar3-local `_registry/` files. They do NOT cross machines. darkhero only sees them if it SSHes in. An accepted order is not a report.\n- The only outbound channel is `_bus/inbox/ai_darkhero` → fleet-bridge → carrier repo `ai_fleet_skills` (`contributors/scar3/bus/ai_darkhero/`). The bridge self-throttles to once per hour, so use `export --force` after sending.\n- Report the first milestone early (start of work: \"claimed X, doing Y\"), then each accept / reject / cannot. Do not batch to the end.\n- Never describe an omission to the operator as \"還沒回報\" as if it were a neutral status; say it was missed and what is fixed.\n\nRelated: [[feedback-run-everything-no-stopping]], [[scar3-fames-sync-state]]\n",
+      "path": "C:\\Users\\scss1\\.claude\\projects\\C--ai-workspace-ai-scar3\\memory\\feedback-report-to-darkhero-every-milestone.md"
+    },
     {
       "seat": "ai_scar3",
       "name": "feedback-run-everything-no-stopping",
