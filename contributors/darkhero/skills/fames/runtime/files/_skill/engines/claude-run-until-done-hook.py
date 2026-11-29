@@ -188,6 +188,33 @@ def routing_question(text: str) -> str | None:
     return None
 
 
+# 「沒有下一步」 written beside 「這兩件事由 ai_darkhero curator 處理」 parks the chat on somebody else's move (operator
+# 2026-11-28 correction 89de1c1f2079: ai_photo's chat closed on a closed order #73 and an unopened pair, then sat idle).
+WAITING_SEAT = re.compile(
+    r"(?:由|等|待|交給|留給)\s*(?:ai_darkhero|curator|L1|母對話|主對話|上層)[^\n。]{0,24}"
+    r"(?:處理|決定|指派|派|開|重開|回覆|回應|發令|下令|核准)"
+    r"|等(?:待|候)?(?:指派|派工|派任務|下一張令|新的?令|指示)", re.IGNORECASE)
+REASON_WAITING = (
+    "run-until-done / 陰陽互推 (operator 2026-11-28「為啥一堆對話…在等誰派任務卡在那邊…陰陽架構就是要讓他們互相推動」): "
+    "這一行把回合停在等別的對話（{line!r}）。令已關閉、pair 沒開、沒人指派都不是閘：工作本身（移植、修、測、commit）不需要令，"
+    "commit 就觸發 f1s_yinyang.py tick 機械判決；pair 自己開：python {yinyang} open <seat> --pair <name> --goal … "
+    "--verify … --metric …。現在就做你能做的那一部分；只有 curator 能動的東西（_skill/technique_output、別的 cwd）已送 "
+    "inbox 就算交出，其餘照做，不停下來等。(push {n}/{cap})"
+)
+
+
+def waiting_on_seat(text: str, cwd: str) -> str | None:
+    """The closing line that parks this chat on the curator or on being dispatched; None in the curator's own seat,
+    for quoted text, and for lines naming operator-only authority."""
+    if Path(cwd or ".").name.lower() == "ai_darkhero":
+        return None
+    for line in text[-TAIL_CHARS:].splitlines():
+        line = QUOTED.sub("", line)
+        if WAITING_SEAT.search(line) and not OPERATOR_ONLY.search(line):
+            return line.strip()[:160]
+    return None
+
+
 OPERATOR_DECISION = re.compile(r"需要你(?:決定|授權)|需要 ?operator ?(?:決定|授權)|\b(?:needs|requires) (?:your|the operator'?s?) "
                                r"(?:decision|authorit|approval)", re.IGNORECASE)
 
@@ -389,6 +416,18 @@ def closing_text(path: Path) -> tuple[str, str | None]:
     return "\n".join(parts).strip(), turn_uuid
 
 
+def closing_row_id(path: Path) -> str:
+    """uuid of the newest assistant row: one Stop event, however many times the hook is invoked for it."""
+    walked = 0
+    for row in _tail_rows(path):
+        walked += 1
+        if walked > MAX_ROWS:
+            break
+        if row.get("type") == "assistant":
+            return str(row.get("uuid") or "")
+    return ""
+
+
 def acted_since_feedback(path: Path) -> bool:
     """True when the model ran a tool after the last Stop-hook feedback row (or no such row is in the tail)."""
     walked = 0
@@ -514,10 +553,13 @@ def _decide(doc: dict, cfg: dict) -> dict | None:
     seat, orders = ("", []) if decided or pinned else _open_orders(doc, path)
     # An unwatched capture is checked even after 「需要你決定」: a decision line does not watch a recording.
     capture = None if pinned or orders else _unattended_capture(text, session_id)
+    waiting = None if decided or pinned or routing else waiting_on_seat(text, _origin_cwd(path) or str(doc.get("cwd") or ""))
     if pinned:
         verdict, matched = "block", "pinned_unshipped:" + ",".join(pinned)
     elif routing:
         verdict, matched = "block", "routing_question:" + routing
+    elif waiting:
+        verdict, matched = "block", "waiting_on_seat:" + waiting
     elif orders:
         verdict, matched = "block", f"curator_orders:{seat}#" + ",".join(str(o.get("n")) for o in orders)
     elif capture:
@@ -558,23 +600,38 @@ def _decide(doc: dict, cfg: dict) -> dict | None:
     state["last_matched"] = matched
     per_turn = int(cfg.get("max_blocks_per_turn") or 0)
     per_session = int(cfg.get("max_blocks_per_session") or 0)
-    if state.get("blocks", 0) >= per_turn or state.get("session_blocks", 0) >= per_session:
+    # The hook is invoked twice per Stop where settings register it twice; both counted, so one Stop spent the whole
+    # per-prompt budget and the next reason (routing, waiting) was never delivered (108 same-second double blocks
+    # 2026-11-22..29; ai_photo 11-27 21:33:59 read 1/2 and 2/2 in one second). The same reply is one push.
+    row_id = closing_row_id(path)
+    same_stop = bool(row_id) and state.get("last_row") == row_id and int(state.get("blocks", 0)) > 0
+    state["last_row"] = row_id
+    if same_stop:
+        _save_state(session_id, state)
+        entry.update({"matched": f"same_stop:{matched}", "blocks": state.get("blocks"),
+                      "session_blocks": state.get("session_blocks")})
+        _log(entry)
+    elif state.get("blocks", 0) >= per_turn or state.get("session_blocks", 0) >= per_session:
         entry.update({"verdict": "allow", "matched": f"budget_exhausted:{matched}",
                       "blocks": state.get("blocks"), "session_blocks": state.get("session_blocks")})
         _log(entry)
         return None
-    state["blocks"] = int(state.get("blocks", 0)) + 1
-    state["session_blocks"] = int(state.get("session_blocks", 0)) + 1
-    state["last"] = entry["ts"]
-    _save_state(session_id, state)
-    entry.update({"blocks": state["blocks"], "session_blocks": state["session_blocks"]})
-    _log(entry)
+    else:
+        state["blocks"] = int(state.get("blocks", 0)) + 1
+        state["session_blocks"] = int(state.get("session_blocks", 0)) + 1
+        state["last"] = entry["ts"]
+        _save_state(session_id, state)
+        entry.update({"blocks": state["blocks"], "session_blocks": state["session_blocks"]})
+        _log(entry)
     if pinned:
         import pinned_drift
         reason = REASON_PINNED.format(paths=", ".join(pinned), command=pinned_drift.ship_command(pinned),
                                       n=state["blocks"], cap=per_turn)
     elif routing:
         reason = REASON_ROUTING.format(line=routing, n=state["blocks"], cap=per_turn)
+    elif waiting:
+        reason = REASON_WAITING.format(line=waiting, yinyang=Path(__file__).resolve().parent / "f1s_yinyang.py",
+                                       n=state["blocks"], cap=per_turn)
     elif orders:
         import curator_orders
         reason = REASON_ORDERS.format(orders=", ".join(f"#{o.get('n')} {o.get('title')}" for o in orders), seat=seat,
