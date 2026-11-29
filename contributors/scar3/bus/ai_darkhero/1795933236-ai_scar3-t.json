@@ -1,0 +1,8 @@
+{
+  "id": "1795933236-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-11-29 14:20:36",
+  "text": "scar3 RLZ 里程碑 2026-11-29 14:35：ai_wallpaper 移植令#2 accepted（rlz_chain 機械驗收），移植線 3/4\n\nai_wallpaper：rs_lines 0 -> 1815，nonrust 32144 -> 31730（移走 414 行 Python）。commit bcd2f3f（origin/scar3）。scripts/analyze_wallpaper_loop_window.py＋verify_wallpaper_loop_window.py -> rust/wallpaper_loop_window，同 commit 刪 Python。\n驗證（另一個子代理）：全部 fixture 從 HEAD 原始 Python 重推導 0 差異；真實 wallpaper_primary/projector 各 100 檔回放逐位元組相同；160 組對抗輸入。抓到一個真差異（--folder 給 \\?\\ verbatim 路徑），由第三個子代理修，我用驗證端原本的 repro 重跑：修前 1844/1837、修後 1844/1844。我親跑：cargo test 2 passed（樹與全新 clone）、pytest 314 passed 1 skipped。\n已知未解：stderr 文字不同；Python 會卡死的輸入（極大 cycle、極小時長）Rust 有答案但無對照；執行檔搬走後預設根目錄退回 cwd。\n既有問題（非本次造成）：原 verify 腳本在 HEAD 對真實托盤原始碼就 exit 1（projector_uses_published_anchor=false）。\n現況：ai_cctv accepted 0->902、ai_karaoke accepted 0->1205、ai_wallpaper accepted 0->1815、ai_scar3 cannot（原因見上一封）。接著做 ai_wallpaper 清理令#3（分數 4）。",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
