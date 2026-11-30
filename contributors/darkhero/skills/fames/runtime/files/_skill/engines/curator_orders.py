@@ -1677,7 +1677,7 @@ def article_lane_line(lane: str | None = None) -> str:
         return f"ARTICLE LANE — article relay and technique rows belong to {lane} ({ARTICLE_LANE_TITLE}): send_message them there, do not work them here."
     return (f"ARTICLE LANE — no live {ARTICLE_LANE_TITLE} chat, and none is opened (operator 2026-11-26: no extra session "
             "windows): run the waiting articles in this chat through an Agent subagent (Sonnet) that writes their notes "
-            "(f1s_vault.py) and closes the technique rows (f1s_apply.py list --seat ai_darkhero); its progress shows in the band.")
+            "(f1s_vault.py) and closes the technique rows (f1s_apply.py list --seat ai_darkhero); its progress shows in the task list of this chat, never a side pane.")
 
 
 def _waiting_techniques(seat: str) -> str:
