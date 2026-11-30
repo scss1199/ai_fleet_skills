@@ -492,7 +492,7 @@ def try_grant(owner: str, step_w: float, since: float | None = None) -> dict:
         try:
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
-            return {"ok": False, "reason": "another grant is being decided"}
+            return {"ok": False, "owner": owner, "step_w": step_w, "reason": "another grant is being decided"}
         try:
             now = time.time()
             last = _last_grant()

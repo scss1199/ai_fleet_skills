@@ -429,8 +429,21 @@ def _load() -> dict:
 
 def _save(doc: dict) -> None:
     tmp = STATE.with_name(f"{STATE.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, STATE)
+    try:
+        tmp.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        for attempt in range(5):  # Windows: a reader holding STATE makes os.replace raise PermissionError
+            try:
+                os.replace(tmp, STATE)
+                return
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+    finally:
+        try:
+            tmp.unlink()  # still there only when the write or replace failed
+        except OSError:
+            pass
 
 
 def _prune(entry: dict) -> None:
