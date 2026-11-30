@@ -54,7 +54,7 @@ HUB = Path(os.environ.get("AI_WORKSPACE") or Path(__file__).resolve().parents[2]
 ENG = HUB / "_skill" / "engines"
 STATE = HUB / "_registry" / "rlz-chain.json"
 LOCK = STATE.with_suffix(".lock")
-CURATOR_CWD = str(HUB / "ai_darkhero")
+CURATOR_CWD = str(HUB / "ai_darkhero") if (HUB / "ai_darkhero").is_dir() else str(HUB)   # a follower: the hub root resolves to its own curator
 CHAIN = ["ai_trader", "ai_metadata", "ai_ziyaoastro", "ai_nuwa", "ai_theater", "sdnext_a770", "ai_photo",
          "ai_career", "jci_taipei", "ai_network"]
 TITLE = "RLZ: real Rust ports (rs_lines metric)"
@@ -93,14 +93,57 @@ def _orders():
     return curator_orders
 
 
+def _machine() -> dict:
+    """_registry/machine.json when it names THIS host (it is a tracked file: every checkout carries scar3's copy)."""
+    try:
+        import socket  # noqa: PLC0415
+        doc = json.loads((HUB / "_registry" / "machine.json").read_text(encoding="utf-8-sig"))
+        host = str(doc.get("hostname") or "").strip().lower()
+        return doc if isinstance(doc, dict) and (not host or host == socket.gethostname().strip().lower()) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _curator_seat() -> str:
+    """This machine's curator seat: curator_orders' answer, else machine.json, else the first curator folder that exists."""
+    try:
+        return str(_orders().curator())
+    except Exception:  # noqa: BLE001 - a stand-in or a broken import falls back to the folders
+        pass
+    name = str(_machine().get("local_curator") or "").strip()
+    return name or next((s for s in ("ai_darkhero", "ai_scar3") if (HUB / s).is_dir()), "")
+
+
+def default_chain() -> list[str]:
+    """Seat list when no chain is configured: this machine's own seats, never another machine's. darkhero (the fleet
+    curator, has ai_darkhero) keeps the hardcoded list; any other host takes machine.json's maintain_seats, else the
+    hardcoded list cut to folders that exist plus every ai_* git repo; its own curator seat is always in (self-run)."""
+    own = [s for s in _machine().get("maintain_seats") or [] if isinstance(s, str)]
+    base = own or list(CHAIN)
+    out = [s for s in dict.fromkeys(base) if (HUB / s).is_dir()]
+    if not (HUB / "ai_darkhero").is_dir():
+        try:
+            out += sorted(e.name for e in os.scandir(HUB) if e.name.startswith("ai_") and e.name not in out
+                          and e.is_dir() and os.path.exists(os.path.join(e.path, ".git")))
+        except OSError:
+            pass
+        cur = _curator_seat()
+        if cur and cur not in out and (HUB / cur).is_dir():
+            out.append(cur)
+    return out
+
+
 def load() -> dict:
     try:
         d = json.loads(STATE.read_text(encoding="utf-8"))
         if isinstance(d, dict) and isinstance(d.get("steps"), dict):
+            d.setdefault("chain", default_chain())
             return d
     except (OSError, ValueError):
         pass
-    return {"schema": "rlz-chain/1", "enabled": True, "chain": list(CHAIN), "steps": {}, "pool": list(POOL)}
+    chain = default_chain()
+    return {"schema": "rlz-chain/1", "enabled": True, "chain": chain, "steps": {},
+            "pool": [s for s in POOL if s in chain or (HUB / s).is_dir()]}
 
 
 def admit() -> tuple[bool, str]:
@@ -397,13 +440,34 @@ def retire_roots(seat: str) -> list[str]:
     return [str(HUB / seat)] + [x for x in dict.fromkeys(extra) if os.path.isdir(x)]
 
 
+REUSE_LEDGER = HUB / "_registry" / "f1s-reuse.json"
+BORN_TOP = 8
+_born_cache: dict = {}
+
+
+def born_families(seat: str) -> tuple[int | None, list[dict], float]:
+    """(count, top rows by file count, ledger time) of the per-run file families f1s_reuse last found under `seat`. Reads
+    the ledger f1s_reuse.py tick already wrote (its `born` list): an order issue never walks the disk for it. None = no ledger."""
+    try:
+        mt = REUSE_LEDGER.stat().st_mtime
+        if _born_cache.get("key") != (str(REUSE_LEDGER), mt):
+            doc = json.loads(REUSE_LEDGER.read_text(encoding="utf-8"))
+            _born_cache.update(key=(str(REUSE_LEDGER), mt), rows=[r for r in doc.get("born") or [] if isinstance(r, dict)])
+    except (OSError, ValueError, AttributeError):
+        return None, [], 0.0
+    rows = sorted((r for r in _born_cache["rows"] if r.get("cwd") == seat), key=lambda r: -int(r.get("n") or 0))
+    return len(rows), rows[:BORN_TOP], mt
+
+
 def residue(seat: str) -> dict:
     """What RLZ sweeps on the way (operator 2026-11-29 「如何處理無用worktree 廢檔案 無用程式碼的問題 嚴格講RLZ的過程
     就可以順便處理掉」): extra git worktrees (and how many hold nothing unique), untracked files, and the dead /
     duplicate functions f1s_prune last counted. Detection is reused (fleet-hygiene.py, f1s_prune.py's ledger); a
     number that cannot be read is None and prints UNKNOWN."""
     out = {"worktrees": None, "worktrees_safe": None, "worktrees_orphan": None, "untracked": None, "dead": None,
-           "duplicates": None, "retired": None, "retired_paths": None}
+           "duplicates": None, "retired": None, "retired_paths": None, "born": None, "born_rows": None}
+    out["born"], rows, _ = born_families(seat)
+    out["born_rows"] = rows or None
     root = HUB / seat
     if root.is_dir():
         out["retired"], out["retired_paths"] = retired(retire_roots(seat))
@@ -439,11 +503,23 @@ def residue(seat: str) -> dict:
     return out
 
 
+def _born_text(seat: str, r: dict) -> str:
+    rows = r.get("born_rows") or []
+    if not rows:
+        return ""
+    lines = chr(10).join(f"    -{x.get('family')}：{x.get('n')} 個檔、{int(x.get('bytes') or 0) // 1000} KB、最後一個 {x.get('last_h', '?')} h 前、寫入端 "
+                      f"{x.get('writer') or '無程式（對話手動產生）'}（{x.get('verdict')}）" for x in rows)
+    return f"""
+  產生廢檔的寫入端（f1s_reuse.py 帳本，{seat} 共 {r.get('born')} 個每次執行都生新檔、沒人讀的檔案家族，列前 {len(rows)}；完整：`python C:/ai_workspace/_skill/engines/f1s_reuse.py born --cwd C:/ai_workspace/{seat}`）：
+{lines}
+  規則⑤：先修寫入端，再清舊檔。寫入端改成三選一：覆寫同一個固定檔名（資料附加在檔內）、改寫到 %TEMP%、或由寫入端自己給過期時間並汰除自己的檔；修完才把既有的檔搬到 `C:/ai_workspace/_delete/<日期>-{seat}/`（只搬不修，下一輪數字會回來）。真的是資料的家族（例如腳本會讀的研究原始資料快取）不搬，在 --note 寫出讀它的程式（檔案:函式）。"""
+
+
 def _residue_block(seat: str, r: dict) -> str:
     n = lambda k: "UNKNOWN" if r.get(k) is None else r[k]   # noqa: E731
     return f"""順便清理（operator 2026-11-29「RLZ的過程就可以順便處理掉」）——發令時量到的 {seat}：
   多出來的 worktree {n('worktrees')} 個（其中 {n('worktrees_safe')} 個已併入主線、沒有未提交修改、超過 7 天；另有 {n('worktrees_orphan')} 個 git 已不認的殘留資料夾）；未追蹤檔案 {n('untracked')} 個；無人呼叫的函式 {n('dead')} 個、重複函式 {n('duplicates')} 組（f1s_prune.py 上次掃描）；就地退役的資料夾與備份副本 {n('retired')} 個（_old／_bak／_archive／_frames 資料夾、.bak／.orig／.MIGRATED-bak／*_old.* 檔，含 {seat} 在資料夾外的資料目錄）{"：" + "、".join(r.get("retired_paths") or []) + (" …" if (r.get("retired") or 0) > len(r.get("retired_paths") or []) else "") if r.get("retired") else ""}。
-  規則：①每移植完一條路徑、等價測試綠燈之後，同一個 commit 就刪掉被取代的那段 Python 和只服務它的測試／輔助碼，不留兩份；②已併入主線又沒有未提交修改的 worktree：整個資料夾搬到 `C:/ai_workspace/_delete/<日期>-worktrees/`，再 `git worktree prune`；有未提交修改或未併入的 commit 的 worktree 不動，把路徑列在 --note；③這一輪自己產生的中間檔（log、暫存輸出、build 產物）同一步搬到 `_delete/`，該忽略的寫進 .gitignore，不 commit；④一律搬到 `_delete/`，不永久刪除。清單：`python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet`（worktree）、`python C:/ai_workspace/_skill/engines/f1s_prune.py scan --cwd C:/ai_workspace/{seat}`（死碼）。驗收時 rlz_chain 會再量一次這幾個數字，記在這一棒的紀錄裡。
+  規則：①每移植完一條路徑、等價測試綠燈之後，同一個 commit 就刪掉被取代的那段 Python 和只服務它的測試／輔助碼，不留兩份；②已併入主線又沒有未提交修改的 worktree：整個資料夾搬到 `C:/ai_workspace/_delete/<日期>-worktrees/`，再 `git worktree prune`；有未提交修改或未併入的 commit 的 worktree 不動，把路徑列在 --note；③這一輪自己產生的中間檔（log、暫存輸出、build 產物）同一步搬到 `_delete/`，該忽略的寫進 .gitignore，不 commit；④一律搬到 `_delete/`，不永久刪除。清單：`python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet`（worktree）、`python C:/ai_workspace/_skill/engines/f1s_prune.py scan --cwd C:/ai_workspace/{seat}`（死碼）。驗收時 rlz_chain 會再量一次這幾個數字，記在這一棒的紀錄裡。{_born_text(seat, r)}
 """
 
 
@@ -470,6 +546,7 @@ Lean 驗收（2026-11-28 起，影片 4rdbey8wSGk）：這一輪改到的每個 
 3. 每一輪：測試綠燈 → 用 git_smart 提交並推送 → 記下 rs_lines 前後數字。
 4. 做完或卡住時回覆：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> --evidence commit:<sha> [commit:<sha> ...] --note "rs_lines <前> -> <後>; tests <n> passed; 剩下什麼與原因"`。不能做就用 `--cannot "<原因>"`，這一棒會跳過，不會卡住整條接力。
    2 小時內 rs_lines 沒有增加也沒有回覆，會收到催促；催 {MAX_NUDGES} 次後這一棒會被跳過。
+5. 移植算數的條件：二進位檔要用 `python C:/ai_workspace/_skill/engines/rlz_bin.py build {seat} <crate>` 建出並追蹤在 rust/bin（含 SHA256SUMS），正式路徑要有呼叫者經 `rlz_bin.py shim` 印出的驗證 shim 執行它、失敗時退回 Python；answer 的 --note 要寫呼叫者 file:line。新 clone 與沒有 cargo 的機器（altos）必須能直接跑。
 
 全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不 start_session、不另開陰／陽子對話視窗（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」）。
 
@@ -514,6 +591,11 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
     base = rs_lines(seat)
     if dry:
         log.append(f"would start {seat} (rs_lines {base})")
+        return
+    if seat == _curator_seat():     # an order corrects another cwd, not the curator: its round is its own, measured the same
+        d["steps"][seat] = {"status": "skipped", "reason": "curator seat: self-run, no order issued", "self": True,
+                            "baseline": base, "at": _now()}
+        log.append(f"{seat} is this machine's curator: self-run (rs_lines {base}), no order")
         return
     co = _orders()
     banned = list((d["steps"].get(seat) or {}).get("not_sessions") or [])
@@ -720,7 +802,7 @@ def residue_score(r: dict | None, floor: int = UNTRACKED_MIN) -> int | None:
     """One number a round must lower. None = nothing could be measured."""
     if not r:
         return None
-    vals = [r.get(k) for k in ("worktrees_safe", "worktrees_orphan", "dead", "duplicates", "retired")]
+    vals = [r.get(k) for k in ("worktrees_safe", "worktrees_orphan", "dead", "duplicates", "retired", "born")]
     un = r.get("untracked")
     if un is None and all(v is None for v in vals):
         return None
@@ -778,7 +860,7 @@ def residue_prompt(seat: str, r: dict, score: int, forced: bool = False) -> str:
 Operator 2026-11-29 原話：「如何處理無用worktree 廢檔案 無用程式碼的問題 嚴格講RLZ的過程就可以順便處理掉」、「將以上流程技能化且可平行 再依照算力讓各cwd開始照做」。
 {FORCED_BLOCK.format(seat=seat) if forced else f"這張令由 rlz_chain.py 在 {seat} 沒有對話在動、電腦有餘裕的時候自動發出；同時間別的 cwd 也在跑自己的清理輪。" + chr(10)}
 {_residue_block(seat, r)}
-指標：殘留分數＝可安全清的 worktree＋殘留資料夾＋無人呼叫的函式＋重複函式組數＋就地退役的資料夾與備份副本＋{"未追蹤檔案個數" if forced else f"（未追蹤檔案超過 {UNTRACKED_MIN} 個時的個數）"}，發令時 {score}。驗收＝你 answer 之後 rlz_chain 重量一次，分數必須比 {score} 低；有 commit:<sha> 的話必須已在 remote。
+指標：殘留分數＝可安全清的 worktree＋殘留資料夾＋無人呼叫的函式＋重複函式組數＋就地退役的資料夾與備份副本＋每次執行都生新檔、沒人讀的檔案家族數（寫入端沒修，數字不會降）＋{"未追蹤檔案個數" if forced else f"（未追蹤檔案超過 {UNTRACKED_MIN} 個時的個數）"}，發令時 {score}。驗收＝你 answer 之後 rlz_chain 重量一次，分數必須比 {score} 低；有 commit:<sha> 的話必須已在 remote。
 
 做法（四件事互不相干，各開一個本對話的 Agent 子代理同一波平行做，主對話只整合與驗收；不 start_session、不開子對話視窗）：
 A. worktree：`python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet` 列出的 stale（已併入、乾淨、超過 7 天、沒有活的鎖）與 orphan 才動，整個資料夾搬到 `C:/ai_workspace/_delete/<日期>-worktrees/` 後 `git worktree prune`。有未提交修改、未併入 commit 或還有對話在用的，一個都不動，路徑寫進 --note。
@@ -788,9 +870,37 @@ D. 就地退役（operator 2026-11-29「為什麼有那麼多留不會再去運�
 規則：一律搬到 `_delete/`，不永久刪除；重工作（大型 pytest、build）包 `{gate}`，同時間只跑一個；不准有 A770 負載；前景必須順暢。用 git_smart 提交並推送。
 
 開始前 `python C:/ai_workspace/_skill/engines/curator_orders.py claim {seat} <n>`。
-做完：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> [--evidence commit:<sha> ...] --note "worktree <前>-><後>; untracked <前>-><後>; dead <前>-><後>; duplicates <前>-><後>; retired <前>-><後>（拿掉的寫入分支：檔案:函式）; 沒動的 worktree 與原因"`。
+做完：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> [--evidence commit:<sha> ...] --note "worktree <前>-><後>; untracked <前>-><後>; dead <前>-><後>; duplicates <前>-><後>; retired <前>-><後>（拿掉的寫入分支：檔案:函式）; born <前>-><後>（修掉的寫入端：檔案:函式，或讀它的程式）; 沒動的 worktree 與原因"`。
 真的沒有可清的（列出的每一項都有人在用）就 `--cannot "<逐項原因>"`，一週後才會再問。
 """
+
+
+LEDGER_WAIT = "waiting for f1s_reuse ledger refresh"
+LEDGER_FALLBACK_S = 26 * 3600     # a ledger still stale this long after the answer: judge on the other terms
+
+
+def _ledger_mtime() -> float:
+    try:
+        return REUSE_LEDGER.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _ledger_gate(st: dict, since: float, now: float, log: list, seat: str, dry: bool) -> str:
+    """A full f1s_reuse tick walks the disk (155 s wall on darkhero, 2026-11-30), so the judge never runs one: it defers until
+    f1s_reuse's own tick rewrites the ledger. 'ok' = judge on the ledger as it is; 'wait' = it predates the answer (round deferred, no reject); 'fallback' = it is
+    still stale LEDGER_FALLBACK_S after the answer, judge on the other terms. Only matters when the round started with
+    born families to fix."""
+    if not ((st.get("at_issue") or {}).get("born") or 0) or _ledger_mtime() >= since:
+        st.pop("waiting", None)
+        return "ok"
+    if now - since > LEDGER_FALLBACK_S:
+        st["waiting"] = "f1s_reuse ledger still stale 26 h after the answer: judged on the other terms (born term from issue)"
+        return "fallback"
+    if not dry:
+        st["waiting"] = LEDGER_WAIT
+    log.append(f"residue {seat}#{st.get('n', 'self')} {LEDGER_WAIT}")
+    return "wait"
 
 
 def _lane_judge(seat: str, st: dict, log: list, dry: bool, now: float) -> None:
@@ -806,18 +916,27 @@ def _lane_judge(seat: str, st: dict, log: list, dry: bool, now: float) -> None:
             st.update(status="cannot", reason=str(ans.get("reason") or "")[:300], at=_now())
         log.append(f"residue {seat}#{st['n']} cannot")
     elif o.get("status") == "done":
+        gate = _ledger_gate(st, _epoch(ans.get("at")), now, log, seat, dry)
+        if gate == "wait":
+            return
         r = residue(seat)
+        if gate == "fallback":
+            r["born"] = (st.get("at_issue") or {}).get("born")
         after = residue_score(r, st.get("floor", UNTRACKED_MIN))
         shas = [e.split(":", 1)[1] for e in ans.get("evidence") or [] if str(e).startswith("commit:")]
         missing = [x for x in shas if not on_remote(seat, x)]
         why = []
         if after is None or after >= st["score"]:
             why.append(f"殘留分數 {st['score']} -> {after}，沒有下降")
+            b0, b1 = (st.get("at_issue") or {}).get("born"), r.get("born")
+            if b0 and b1 is not None and b1 >= b0:
+                why.append(f"產生廢檔的寫入端家族 {b0} -> {b1}，沒有下降（寫入端要修；f1s_reuse.py 帳本更新後才會量到）")
         if missing:
             why.append(f"not on a remote branch: {', '.join(missing)}")
         if not why:
             if not dry:
-                co.close(seat, st["n"], cwd=CURATOR_CWD, note=f"rlz_chain residue accepted: {st['score']} -> {after}")
+                co.close(seat, st["n"], cwd=CURATOR_CWD, note=f"rlz_chain residue accepted: {st['score']} -> {after}"
+                         + (f" ({st['waiting']})" if gate == "fallback" else ""))
                 st.update(status="accepted", after=after, at_accept=r, at=_now())
             log.append(f"residue {seat}#{st['n']} accepted {st['score']} -> {after}")
         elif st.get("rejects", 0) + 1 >= MAX_NUDGES:
@@ -839,6 +958,25 @@ def _lane_judge(seat: str, st: dict, log: list, dry: bool, now: float) -> None:
         log.append(f"residue {seat}#{st['n']} unclaimed -> lane freed")
 
 
+def _lane_self_judge(seat: str, st: dict, log: list, dry: bool, now: float) -> None:
+    """The curator seat's own cleanup round (no order exists for it): accepted the same way, when the re-measured score drops."""
+    if now - float(st.get("checked") or 0) < RESIDUE_TTL_S:
+        return
+    gate = _ledger_gate(st, _epoch(st.get("issued_at")), now, log, seat, dry)
+    if gate == "wait":
+        return
+    r = residue(seat)
+    if gate == "fallback":
+        r["born"] = (st.get("at_issue") or {}).get("born")
+    after = residue_score(r, st.get("floor", UNTRACKED_MIN))
+    if not dry:
+        st["checked"] = now
+    if after is not None and after < st["score"]:
+        if not dry:
+            st.update(status="accepted", after=after, at_accept=r, at=_now())
+        log.append(f"residue {seat} (self-run) accepted {st['score']} -> {after}")
+
+
 def _lane_seen(d: dict, seat: str, now: float) -> dict:
     seen = d.setdefault("residue_seen", {}).get(seat)
     if not seen or now - float(seen.get("at") or 0) > RESIDUE_TTL_S:
@@ -856,6 +994,8 @@ def _lane_due(d: dict, seat: str, now: float) -> str:
     st = d.get("residue", {}).get(seat) or {}
     if st.get("status") == "open":
         return f"cleanup #{st.get('n')} open"
+    if st.get("status") == "self":
+        return "curator self-run open"
     if st:
         gap = RESIDUE_COOLDOWN_S if st.get("status") == "accepted" else RESIDUE_BACKOFF_S
         left = gap - (now - _epoch(st.get("at")))
@@ -882,6 +1022,8 @@ def _residue_tick(d: dict, log: list, dry: bool, now: float) -> None:
     for seat in seats:
         if (lane.get(seat) or {}).get("status") == "open":
             _lane_judge(seat, lane[seat], log, dry, now)
+        elif (lane.get(seat) or {}).get("status") == "self":
+            _lane_self_judge(seat, lane[seat], log, dry, now)
     running = sum(1 for s in seats if (lane.get(s) or {}).get("status") == "open")
     if now - float(d.get("last_issue_at") or 0) < REPEL_S:
         return
@@ -921,6 +1063,14 @@ def _residue_tick(d: dict, log: list, dry: bool, now: float) -> None:
     if dry:
         log.append(f"would start residue {seat} (score {score}, lane {running + 1}/{room})")
         return
+    if seat == _curator_seat():                        # no order for the curator: record the round, it runs it itself
+        lane[seat] = {"status": "self", "score": score, "at_issue": r, "issued_at": _now(), "checked": now,
+                      "round": int((lane.get(seat) or {}).get("round") or 0) + 1, "floor": floor}
+        if is_forced:
+            d["residue_forced"] = [s for s in forced if s != seat]
+        d["residue_seen"].pop(seat, None)
+        log.append(f"residue {seat} (curator) self-run recorded, score {score}")
+        return
     co = _orders()
     for o in co.open_orders(seat):
         if str(o.get("title", "")) == RESIDUE_TITLE:
@@ -953,7 +1103,8 @@ def residue_status(now: float | None = None) -> list[str]:
         seen = d.get("residue_seen", {}).get(seat) or {}
         idle = seat_idle_s(seat, now)
         out.append(f"{seat:14s} {st.get('status', '-'):9s} #{st.get('n', '-')!s:4s} score {st.get('score')} -> {st.get('after')} "
-                   f"seen {seen.get('score')} idle {'-' if idle == float('inf') else f'{idle / 60:.0f}m'} | {_lane_due(d, seat, now) or 'due'}")
+                   f"seen {seen.get('score')} idle {'-' if idle == float('inf') else f'{idle / 60:.0f}m'} | {_lane_due(d, seat, now) or 'due'}"
+                   + (f" | {st['waiting']}" if st.get("waiting") else ""))
     return out
 
 

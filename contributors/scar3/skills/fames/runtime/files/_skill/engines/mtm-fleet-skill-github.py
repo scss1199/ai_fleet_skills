@@ -582,9 +582,13 @@ def _retire_previous_skills(export: str, skills_dir: str) -> Path | None:
     """
     if _clean_export_skills(export):
         return None
-    keep = Path(HUB) / "_registry/fleet-skill-export-backups" / uuid.uuid4().hex / "skills"
+    root = Path(HUB) / "_registry/fleet-skill-export-backups"
+    keep = root / uuid.uuid4().hex / "skills"
     keep.parent.mkdir(parents=True, exist_ok=True)
     Path(skills_dir).rename(keep)
+    for old in root.iterdir():  # only the newest backup is useful; the writer expires the earlier ones itself
+        if old != keep.parent and old.is_dir():
+            shutil.rmtree(old, ignore_errors=True)
     return keep
 
 
