@@ -1990,6 +1990,10 @@ ELEMENTS = [
     {"id": "EVO-daily-batch-error-sig-20261130", "element": "_skill/engines/f1s_daily.py error_sig took the first line of a failed browser_batch, which is a step that succeeded, so ledger 8feb86fec58f named a click as the error and merged different failures", "verdict": "REFINE",
      "requires": None, "detail": "error_sig prefers the last '(tool:action) failed:' line (BATCH_STEP_FAILED) over the first line; other errors unchanged; tests/test_f1s_daily.py test_error_sig_names_the_failed_batch_step",
      "check_text": ("daily_engine", "BATCH_STEP_FAILED.search(ln)")},
+    # f1s-evolve 2026-11-30 (tick): ai_trader proposal 'forward shadow instead of v+1 on the same data'
+    {"id": "EVO-forward-shadow-not-vplus1-20261130", "element": "ai_trader proposal 2026-11-30: a SIGNIFICANT_NOT_ROBUST study whose data cannot carry another registered variant goes to a pre-registered forward shadow, not v+1 on the same data (sinopac-trading-system/scripts/shadow_c4_v83.py @ adf02f249)", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as step (6) of the ztm-verify-before-done 要先登記再算 section (extends EVO-preregistered-claim, no new section or gate): rule frozen at one commit and the shadow sets no parameter (refuses to score when a rule file differs), fixed checkpoint N, PASS/FAIL/INCONCLUSIVE written beforehand and decided once, append-only rows, stale recorded not filled, zero order path, PASS is only a proposal to the owner; verified in the script header at adf02f249 (FROZEN_COMMIT 21c5a7d79, 250th scored day, >10% stale = INCONCLUSIVE) with tests/test_shadow_c4_v83.py in the same commit; the trading thresholds (Sharpe 0.80, C4 votes) stay in the seat",
+     "check_text": ("skill_verify", "同一份資料用盡就改前測影子")},
 ]
 def sha(path: Path) -> str:
     try:
