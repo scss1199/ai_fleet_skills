@@ -1,0 +1,12 @@
+{
+  "schema": "fleet-job-result/1",
+  "job": "20261130T143300Z-7f9d3ee5",
+  "host": "altos",
+  "started_at": "2026-11-30T14:37:01+00:00",
+  "kind": "prompt",
+  "ok": true,
+  "exit": 0,
+  "stdout": "[runtime=claude_local lane=anthropic seat=ai_altos cwd=ai_altos auth=cli_credentials_file 32.6s]\n更正第一行：\n\n- **已搬移：** 剛重新檢查過，三個來源都已不在 seat 內，目的地都在（`src=False dst=True`）。目的地路徑：\n  - `C:\\ai_workspace\\_delete\\2026-11-30-ai_altos\\tray\\logon_autostart.py.MIGRATED-bak`\n  - `C:\\ai_workspace\\_delete\\2026-11-30-ai_altos\\evidence\\tray\\ai_altos_hubclock.lnk.MIGRATED-bak`\n  - `C:\\ai_workspace\\_delete\\2026-11-30-ai_altos\\evidence\\preconverge-backup-20261013T001625\\`\n- **沒有刪除、沒用 git：** 這是依我執行過的指令說的。指令只有 `Test-Path`、`New-Item -Directory`、`Move-Item`、`Get-ChildItem`，沒有任何刪除或 git 指令。\n- **沒有開出視窗：** 未驗證。我只用了內建的 PowerShell 工具執行，沒有另外啟動任何程序，但畫面上有沒有出現視窗我無法確認。\n\n沒有下一步。\n",
+  "stderr": "",
+  "finished_at": "2026-11-30T14:37:36+00:00"
+}
