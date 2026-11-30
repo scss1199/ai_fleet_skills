@@ -251,6 +251,44 @@ def _commits_touching(seat: str, rng: str, path: str) -> list[str]:
     return [x.strip() for x in out.splitlines() if x.strip()]
 
 
+def _gitb(seat: str, *args: str) -> bytes:
+    p = subprocess.run(["git", "-C", str(HUB / seat), *args], capture_output=True, timeout=60,
+                       creationflags=NOWIN if os.name == "nt" else 0)
+    return p.stdout or b""
+
+
+def point5(seat: str, shas: list[str]) -> list[str]:
+    """Order point 5, read from git objects at the last claimed commit. [] = met; else reasons naming the missing part.
+    (a) a tracked rust/bin/<x>.exe whose sha256 equals its SHA256SUMS line and which a claimed commit added/changed;
+    (b) a production .py (not test_*/*_test/conftest) that carries the rlz_bin shim ("SHA256SUMS") and names that exe."""
+    if not shas:
+        return ["point5: no rust/bin exe"]
+    import hashlib
+    last = shas[-1]
+    names = [n for n in _gitb(seat, "ls-tree", "-r", "--name-only", last, "--", "rust/bin").decode("utf-8", "replace").splitlines()
+             if n.lower().endswith(".exe")]
+    sums = _gitb(seat, "show", f"{last}:rust/bin/SHA256SUMS").decode("utf-8", "replace")
+    want = {p[1]: p[0].lower() for p in (ln.split() for ln in sums.splitlines()) if len(p) >= 2}
+    touched = set()
+    for s in shas:
+        touched |= set(_gitb(seat, "diff-tree", "--no-commit-id", "--name-only", "-r", s, "--", "rust/bin")
+                       .decode("utf-8", "replace").splitlines())
+    good = [n for n in names if n in touched and want.get(n.rsplit("/", 1)[-1])
+            == hashlib.sha256(_gitb(seat, "show", f"{last}:{n}")).hexdigest()]
+    if not good:
+        return ["point5: no rust/bin exe (tracked, in SHA256SUMS with matching hash, changed by this round)"]
+    stems = [re.escape(n.rsplit("/", 1)[-1][:-4]) for n in good]
+    rx = re.compile(r"""["']?(?:%s)(?:\.exe)?["']""" % "|".join(stems))
+    for hit in _gitb(seat, "grep", "-l", "-F", "SHA256SUMS", last, "--", "*.py").decode("utf-8", "replace").splitlines():
+        path = hit.split(":", 1)[1] if ":" in hit else hit
+        base = path.rsplit("/", 1)[-1]
+        if base.startswith("test_") or base.endswith("_test.py") or base == "conftest.py" or path.startswith("rust/bin/"):
+            continue
+        if rx.search(_gitb(seat, "show", f"{last}:{path}").decode("utf-8", "replace")):
+            return []
+    return ["point5: no shim caller (no production .py carrying the rlz_bin shim and naming the exe)"]
+
+
 def _selftest_green(d: dict, now: float) -> str | None:
     """None when the grader passed its canaries within SELFTEST_TTL_S; else why not (runs it when stale)."""
     st = d.get("lean_selftest") or {}
@@ -701,6 +739,8 @@ def _judge(d: dict, seat: str, step: dict, o: dict, log: list, dry: bool, now: f
             why.append("no commit:<sha> evidence")
         if missing:
             why.append(f"not on a remote branch: {', '.join(missing)}")
+        if not why:
+            why += point5(seat, shas)
         if why:
             if not dry:
                 co.reopen(seat, step["n"], cwd=CURATOR_CWD, note="rlz_chain acceptance failed: " + "; ".join(why))
@@ -829,24 +869,40 @@ def _pool_tick(d: dict, pool: list, log: list, dry: bool, now: float) -> None:
         step = d["steps"].get(seat)
         if was_finished and step.get("status") == "finished":
             _revive(d, seat, step, log, dry, now)
+    # Every seat is judged first; the starts come after, longest wait first. With one start per REPEL_S, list order
+    # gave an early seat repeat slots while a later one starved (2026-12-01: ai_nuwa waited 58 min, 00:04:38 to
+    # 01:02:02, while ai_ut was issued twice). A seat's wait begins at the tick that first finds it without a round.
+    since = d.get("pool_wait") or {}
+    waiting = []
+    for i, seat in enumerate(pool):
+        step = d["steps"].get(seat)
         if step is None or step.get("status") in ("accepted", "retry"):
-            wait = REPEL_S - (now - float(d.get("last_issue_at") or 0))
-            if wait > 0:                                  # repel: one start per REPEL_S, the rest wait a tick
-                if not spaced:
-                    log.append(f"pool spaced: next start in {wait:.0f}s")
-                    spaced = True
-                continue
-            if room is None:
-                room = admit()
-                if not room[0]:
-                    log.append(f"pool held: {room[1]}")
-            if room[0]:
-                _start(d, seat, log, dry, pool)
-                if (d["steps"].get(seat) or {}).get("status") == "skipped":
-                    d["steps"][seat]["status"] = "finished"
-                elif not dry:
-                    d["last_issue_at"] = now
-                    d["issues"] = (d.get("issues", []) + [now])[-40:]
+            began = float(since.get(seat) or 0) or now
+            since[seat] = began
+            waiting.append((began, i, seat))
+    since = {seat: began for began, _, seat in waiting}   # a seat that left the queue any other way starts a new wait later
+    for _, _, seat in sorted(waiting):
+        wait = REPEL_S - (now - float(d.get("last_issue_at") or 0))
+        if wait > 0:                                      # repel: one start per REPEL_S, the rest wait a tick
+            if not spaced:
+                log.append(f"pool spaced: next start in {wait:.0f}s")
+                spaced = True
+            continue
+        if room is None:
+            room = admit()
+            if not room[0]:
+                log.append(f"pool held: {room[1]}")
+        if room[0]:
+            _start(d, seat, log, dry, pool)
+            if (d["steps"].get(seat) or {}).get("status") == "skipped":
+                d["steps"][seat]["status"] = "finished"
+                since.pop(seat, None)
+            elif not dry:
+                d["last_issue_at"] = now
+                d["issues"] = (d.get("issues", []) + [now])[-40:]
+                since.pop(seat, None)
+    if not dry:
+        d["pool_wait"] = since
 
 
 # ---- residue lane (operator 2026-11-29 「將以上流程技能化且可平行 再依照算力讓各cwd開始照做…依照各cwd影響最小的時候來運行」) ----
