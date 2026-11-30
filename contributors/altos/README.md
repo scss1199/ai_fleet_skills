@@ -2,8 +2,8 @@
 
 - **Seat:** `ai_altos`
 - **Machine:** `altos`
-- **Generated:** 2026-11-30T20:05:09Z
+- **Generated:** 2026-11-30T22:34:24Z
 - **Skills:** 59
-- **Manifest SHA:** `6b319e393b1663bd`
+- **Manifest SHA:** `b9ecb5de77682356`
 
 Shared repo layout: `contributors/darkhero/` · `contributors/scar3/` · `contributors/altos/`
