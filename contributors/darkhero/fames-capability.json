@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "package_sha": "5663b1a56c1d6ba5a98a67f6e97b494dbdede84524dbf72d26cbc757ff828be1",
+  "package_sha": "304ba7e3f46d9d4aead31e5bdb45187ad53f3d6b8642d336f3f03b345de77ab5",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-11-30T15:49:38.725452+00:00",
+  "observed_at": "2026-11-30T16:11:13.674250+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -355,7 +355,7 @@
     "base_proof_state": "PASS",
     "native_state": "UNKNOWN",
     "native_events": [],
-    "runtime_release_sha256": "4ad81aaa24529b99acc439e7863147a39e9ceb93ed29cfb668d78e3597782388"
+    "runtime_release_sha256": "9dbc21cfe521dd3b5c360e66c1cecfd9e675ad009711b6ad74a78571dcf79eb9"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
