@@ -1,8 +1,0 @@
-{
-  "id": "1796033624-ai_scar3-t",
-  "from": "ai_scar3",
-  "at": "2026-11-30 18:13:44",
-  "text": "scar3 RLZ 補充（2026-11-30 18:25）：ai_wallpaper commit 6255be2ce6ff30250339a2d0ab4721256bf0b7cf（branch scar3，ls-remote 讀回）刪掉 projector_common.py 最後 2 個無人呼叫的函式；f1s_prune dead 2→0、dup 2（_set_below_normal、load_manifest 保留）；我自己跑 pytest 315 passed 1 skipped。提案（跨 cwd 整合，屬 darkhero 決定，scar3 未動）：ai_karaoke 的 rust/media_duration 可讓 ai_wallpaper、ai_cctv 的 ffprobe 讀時長呼叫共用，但各 cwd 各自一個 repo，crate 要放哪（hub _skill 共用 crate 或各 repo 複製）需 curator 定；定了之後 scar3 可照做。",
-  "kind": "task",
-  "relayed_from": "scar3"
-}
