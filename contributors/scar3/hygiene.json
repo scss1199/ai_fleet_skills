@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-11-30T10:00:22",
+  "at": "2026-12-01T06:00:23",
   "hub": "C:\\ai_workspace",
-  "seconds": 120.4,
+  "seconds": 143.9,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-30",
+        "newest_file": "2026-12-01",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-11-29",
+        "newest_file": "2026-11-30",
         "activity": "ACTIVE"
       },
       {
@@ -55,14 +55,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 0,
+        "dirty": 1,
         "unpushed": 0,
-        "last_commit": "2026-11-29",
+        "last_commit": "2026-11-30",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-30",
+        "newest_file": "2026-12-01",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-30",
+        "newest_file": "2026-12-01",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -87,14 +87,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 4,
+        "dirty": 14,
         "unpushed": 0,
-        "last_commit": "2026-11-29",
+        "last_commit": "2026-11-30",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-30",
+        "newest_file": "2026-12-01",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -125,7 +125,7 @@
     "producers": [
       {
         "dir": "_registry",
-        "entries": 424,
+        "entries": 426,
         "retention_named": 251,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
@@ -168,14 +168,8 @@
         "text": "tmp = hub / \"_temp\" / \"fleet-job-dispatch\" / f\"prompt-{uuid.uuid4().hex}.txt\""
       },
       {
-        "file": "_skill/engines/mtm-fleet-skill-github.py",
-        "line": 585,
-        "kind": "uuid_named_copy",
-        "text": "keep = Path(HUB) / \"_registry/fleet-skill-export-backups\" / uuid.uuid4().hex / \"skills\""
-      },
-      {
         "file": "_skill/engines/rlz_chain.py",
-        "line": 445,
+        "line": 584,
         "kind": "migrated_bak_loop",
         "text": "多出來的 worktree {n('worktrees')} 個（其中 {n('worktrees_safe')} 個已併入主線、沒有未提交修改、超過 7 天；另有 {n('worktrees_orphan')} 個 git 已不認的殘留資料夾）；未追蹤檔案 {n('untrac"
       },
@@ -758,34 +752,30 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 8,
-    "planned_bytes": 3243852,
+    "planned": 3,
+    "planned_bytes": 1821078,
     "by_class": {
       "cache_dir": {
-        "count": 7,
-        "bytes": 3243645
-      },
-      "orphan_inbox": {
-        "count": 1,
-        "bytes": 207
+        "count": 3,
+        "bytes": 1821078
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 8,
+    "moved": 3,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
   "seat_budget": {
     "ok": true,
     "applied": true,
-    "seats": 2,
+    "seats": 3,
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 21479772684,
+  "delete_bytes": 22216936179,
   "summary": {
     "seats": 7,
     "violations": 3,
@@ -796,14 +786,14 @@
     },
     "scheduled_task_findings": 0,
     "producer_leaks": 2,
-    "retention_antipatterns": 8,
+    "retention_antipatterns": 7,
     "stale_memories": 2,
     "memory_index_oversize": 0,
     "runtime_cves": 1,
     "claude_cli_drift": [],
-    "seat_budget": "applied seats=2 deny+0 pins->sonnet 0",
-    "moved": 8,
-    "planned_bytes": 3243852,
+    "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
+    "moved": 3,
+    "planned_bytes": 1821078,
     "applied": true
   }
 }
