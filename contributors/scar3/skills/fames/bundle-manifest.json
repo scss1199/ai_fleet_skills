@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "id": "FAMES",
-  "version": "1.45.448",
-  "skill_gen": "2026-11-30.9",
+  "version": "1.45.449",
+  "skill_gen": "2026-11-30.10",
   "execution_order": [
     "FP",
     "MTM",
@@ -24,7 +24,7 @@
   "source_git_commit": null,
   "files": {
     ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-    "SKILL.md": "780a38125c3fe009ea1e137b3df82cbc66163d02fa1d0b38a7df776f3e6ad653",
+    "SKILL.md": "27e31bd966b389928b523deaf54a1e0d587a4d47fddf9a39070c028ab89c9c12",
     "examples/anthropic_async_adapter.py": "bd7f7059e2b188eeaa2437c3c8c56948e679ffe0c063f1776bd0f482e13410d0",
     "references/autonomous-knowledge.md": "be6dd17eebb8082f3796bfbdf2016dde2fdb7cb7e5380dba0da2bea2bce18b79",
     "references/cases.json": "2ebbb062b8e58241dfd2a70ec423678c4c16e40303d436ffa6de6e5560f67a40",
@@ -35,7 +35,7 @@
     "references/minimal-context.md": "f5c24bd6cc37901d7e71187ef9d273a88676be4c1393faaedf1664ff794478da",
     "references/operator-manual.md": "979e4a42a04df67d625772a51b538b0ce13d15bec3618cee289ac6aa6addcff9",
     "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
-    "references/protocols/fames-protocol.json": "63d1e16ee5413689d0c141dc9c205010c9106e5e5ee803b624a3f3a93e55d34e",
+    "references/protocols/fames-protocol.json": "aadd6ade1938145dff6ee640daac1fcd0baf0726aab1a7b692500f2ffc2d7c3c",
     "references/protocols/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -74,7 +74,7 @@
     "runtime/files/_lean/leanctl.py": "2309ca288eb731e4631bf7fe08928541aa8dc0f1148bc6d30543f9effeb1ac2a",
     "runtime/files/_registry/agent-surfaces.json": "b36cebd6b0f912587f117bc7df19c352496bbb6bcf7c9d3293b0940e951e8f60",
     "runtime/files/_registry/claude-remote-control.json": "44f271d7e0700238d5351698be0638cb1f798669d9f30c8aa3ad1c7d2fc2cfa2",
-    "runtime/files/_registry/fames-protocol.json": "63d1e16ee5413689d0c141dc9c205010c9106e5e5ee803b624a3f3a93e55d34e",
+    "runtime/files/_registry/fames-protocol.json": "aadd6ade1938145dff6ee640daac1fcd0baf0726aab1a7b692500f2ffc2d7c3c",
     "runtime/files/_registry/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "runtime/files/_registry/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "runtime/files/_registry/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -126,7 +126,7 @@
     "runtime/files/_skill/engines/f1s_station.py": "0874545b487aa65b496671b5168d12a84817f6ea4d0b29ac60e6073d760fde8b",
     "runtime/files/_skill/engines/f1s_waste.py": "061828c2e644ddf665eec149942c6c0345f9488a18d7d0aeb304239618df0c81",
     "runtime/files/_skill/engines/f1s_window.py": "e9531d2983967369cfad957f81662b749dc74a5120560be80558ae4a17d99ef9",
-    "runtime/files/_skill/engines/f1s_yinyang.py": "450dc0c536b7c8993522f8a999d37fa71c85a3e78bdd569015640f5017df938b",
+    "runtime/files/_skill/engines/f1s_yinyang.py": "c0787ca4bb0078454ce10b97c7b8dfd85638c5c1e522ac64ce6624ae3e2e1a68",
     "runtime/files/_skill/engines/fames-immediate-apply.py": "fc1cd8abddd858e037aa9c64ef6850600a3900ff7dab90f2fd256334d8de3908",
     "runtime/files/_skill/engines/fames_execution_evidence.py": "47f1ef6470401c155a88355816e2a13377e8d6730a440b9d7032a0a391bbacf5",
     "runtime/files/_skill/engines/fleet-bridge.py": "6cc182f84afe3b2b458706eaa57860c3791bb2b4415201dbd6ffcb56a7490dd5",
@@ -150,7 +150,7 @@
     "runtime/files/_skill/engines/pinned_drift.py": "96d4a66025ee304fb00430866a63bbd97e537f6bcb39b491946480a1a04f0094",
     "runtime/files/_skill/engines/pool_tiers.py": "d0d5db515e2f86f5686c59bbc554f58352c827aefd67fc2081072eccc7b5ac28",
     "runtime/files/_skill/engines/register-rider.py": "6094cf29b53cb9ef50666152aca08a507402c282e04d5e1346e38c88a88776fe",
-    "runtime/files/_skill/engines/rlz_bin.py": "8556c611bf78a1291e6023fade2e1596807d71c5a480668f00a547359d27d9c6",
+    "runtime/files/_skill/engines/rlz_bin.py": "712ff0fefb81a0903ab79b558aa63994c1d94638cd9c3f4b74b797b3c4fccced",
     "runtime/files/_skill/engines/rlz_chain.py": "c64d877492d2219a5b84b7a560d2a6e180b93353e3bea35e45c30e8ecfdeb501",
     "runtime/files/_skill/engines/route_candidates.py": "37044a6fb819d26459af15102fe56c2d15f0952344d23f0a8d56294dd300badb",
     "runtime/files/_skill/engines/rules_brief.py": "6d86344dae5f4260fd77675b43a1ac7c9d028571e34d667cd74e9fbae4a0434e",
@@ -166,7 +166,7 @@
     "runtime/files/ai_darkhero/tray/load_posture.py": "08035c5a49c580d0142c9eea62c61d477f3bd07e4a001187d667f0d1ed41b9a1",
     "runtime/files/ai_darkhero/tray/scripts/load_grant.py": "c063ec21fdc54edfe931b7bc1284180cea42e752b53ca88135b75bc0c9673284",
     "runtime/files/ai_darkhero/tray/shared_io.py": "63f75a6d7ebc30c7178f7709b525956833db99e6eb23500e4270b54f4e637b5d",
-    "runtime/manifest.json": "d0f80a6806b28a2d958372eb5b64ba5394b8fb57c01d1ade706a731a153a8ec2",
+    "runtime/manifest.json": "2f9c06f1952dbae740e4212203b30684d51b9f0cd49c26fc44bf07193fa3e044",
     "scripts/adaptive_response_controller.py": "07a19c6e0bda90f25800617a274d5f641709676d0d71cdfae8e17dec91e0d911",
     "scripts/claude_live_ab.py": "3aaa4276c505e1eceea33207c6c4baeb190b6319b737f081fd53fbc055834261",
     "scripts/claude_task_acceptance.py": "f467f0438b5480899d88a0e943e6a7172a717fdb47567a06df2385024c269f70",
@@ -181,5 +181,5 @@
     "scripts/test_work_efficiency.py": "e4250ba4c05f616c79cf97182507d1ff3585487c788546151a97b2dad74f0536",
     "scripts/work_efficiency.py": "42d41b64b8075280b1212625b46a25ab32bba35d27f5c019cf79dde02552022e"
   },
-  "package_sha": "0d409da04d68b60cea4f376573672f0b3134e05768e985d4af4b1271ac443318"
+  "package_sha": "afa8ecf5f8b962d41ab72bb1f1305b187317f418a729b86e40e20fc4314c29b9"
 }

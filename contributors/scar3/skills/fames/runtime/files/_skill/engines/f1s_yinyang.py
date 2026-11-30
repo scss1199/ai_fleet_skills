@@ -716,7 +716,8 @@ def _refill(seat: str, mod) -> None:
         mod = mod or _seat_of(str(HUB / seat))[1]
         # 2026-11-28 ai_metadata: an open order (RLZ #110 round 19) is work in progress the ledger does not show
         busy = [o for o in ((getattr(mod, "load", None) or (lambda s: {}))(seat).get("orders") or [])
-                if o.get("status") == "open" and (o.get("machine") or {}).get("source") != "f1s_yinyang.refill"]
+                # a stored order carries machine=True and the machine fields (source, pair) at top level
+                if o.get("status") == "open" and o.get("source") != "f1s_yinyang.refill"]
         if busy:
             return
         cur = mod.curator()
