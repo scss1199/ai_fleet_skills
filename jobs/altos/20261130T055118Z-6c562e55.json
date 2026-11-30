@@ -1,0 +1,11 @@
+{
+  "schema": "fleet-job/1",
+  "id": "20261130T055118Z-6c562e55",
+  "target_host": "altos",
+  "kind": "prompt",
+  "seat": "ai_altos",
+  "prompt": "Task from ai_darkhero (operator request 2026-11-30: push RLZ, i.e. Rust ports of whole pure-compute Python paths, in every cwd on altos). Read-only inventory; change nothing, install nothing, commit nothing. Answer in English, plain text, raw numbers.\n\nFor each of these folders under C:/ai_workspace: ai_altos, ai_roas, jci_taipei, jci_taipei_cf_stage_bead917, jci_taipei_committee_profiles, jci_taipei_plaud_flow\nA. `git -C <folder> remote get-url origin`, current branch, `git status --short | wc -l`, and ahead/behind against its upstream after `git fetch` (if it is not a git repo, say so).\nB. Tracked Python: number of .py files and total lines (`git ls-files '*.py'`), and tracked Rust lines (`git ls-files '*.rs'`).\nC. Only for ai_altos and ai_roas: list every tracked .py file with its line count and one of these labels, decided by reading its imports: PURE (only stdlib computation: no subprocess, socket, urllib, requests, http, winreg, ctypes, tkinter, pystray, playwright, no file-system walking as its main job) or IO (anything else). Then name the PURE files over 80 lines, and say for each whether another script, a rider or a hook names it (grep the hub for its filename).\nD. For the four jci_taipei* folders: is each one a clone of the same repo that darkhero works in (same origin URL), and which rider or script updates it.\n\nThen, machine-wide:\nE. `winget --version`; `winget show Rustlang.Rustup` (first 15 lines, read-only); `where cl` and `where link` (is an MSVC linker present); free disk on C:.\nF. `python C:/ai_workspace/_skill/engines/f1s_station.py --help` first 5 lines (does the station engine exist here).\n\nEnd with one line: the folders on this machine whose code is authored here (not a follow copy of another machine's repo).\n\nIMPORTANT: only your LAST message is returned to the sender. If a Stop hook makes you write another message after the report, that message must repeat the complete report (A to F and the closing line) in full, not a correction alone. Keep the whole report under 6000 characters: numbers and file names, no prose.\n",
+  "from": "ai_darkhero",
+  "created_at": "2026-11-30T05:51:18+00:00",
+  "expires_at": "2026-12-01T05:51:18+00:00"
+}
