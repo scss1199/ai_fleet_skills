@@ -57,6 +57,7 @@ from _paths import COMMON as HUB, REGISTRY  # noqa: E402
 LEDGER = os.path.join(REGISTRY, "f1s-posture.json")
 LOCK = os.path.join(REGISTRY, "f1s-posture.lock")
 JOBS_BAK = os.path.join(REGISTRY, "f1s-posture.jobs.bak.json")
+BEAT = os.path.join(REGISTRY, "f1s-posture.beat")   # empty file; its mtime is the daemon's heartbeat (metadata write only)
 CONFIG = os.path.join(REGISTRY, "run-until-done.json")
 TRAY = os.path.join(HUB, "ai_darkhero", "tray")
 POSTURE_FILE = os.path.join(TRAY, "state", "load_posture.json")
@@ -66,6 +67,7 @@ CURATOR_CWD = os.path.join(HUB, "ai_darkhero")
 STALE_S = 30.0
 TICK_S = 3.0
 SAMPLE_S = 30.0
+FLUSH_S = 60.0                 # an idle daemon saves the ledger at most this often (2026-11-30: a save per tick wrote 3.3 GB/day)
 SAMPLES_KEEP = 2880            # 24 h of 30 s samples
 TARGET_CPU = 85.0
 MAX_JOBS = 8
@@ -164,7 +166,7 @@ def load() -> dict:
 def save(doc: dict) -> None:
     tmp = LEDGER + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(doc, fh, ensure_ascii=False)
+        json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, LEDGER)
     jobs = doc.get("jobs") or {}
     try:
@@ -176,6 +178,28 @@ def save(doc: dict) -> None:
             with open(JOBS_BAK + ".tmp", "w", encoding="utf-8") as fh:
                 json.dump({"jobs": jobs, "at": time.time()}, fh, ensure_ascii=False)
             os.replace(JOBS_BAK + ".tmp", JOBS_BAK)
+
+
+def touch_beat(now: float | None = None) -> None:
+    """Heartbeat without rewriting the ledger: set the mtime of BEAT (created on first use)."""
+    now = now or _now()
+    try:
+        os.utime(BEAT, (now, now))
+    except FileNotFoundError:
+        with contextlib.suppress(OSError):
+            open(BEAT, "ab").close()
+            os.utime(BEAT, (now, now))
+    except OSError:
+        pass
+
+
+def last_beat(doc: dict | None = None) -> float:
+    """Newest sign of life: the ledger's stored beat or the BEAT file's mtime."""
+    stored = float(((doc or {}).get("daemon") or {}).get("beat") or 0)
+    try:
+        return max(stored, os.path.getmtime(BEAT))
+    except OSError:
+        return stored
 
 
 def update(fn):
@@ -607,7 +631,7 @@ def run() -> int:
 
     def claim(doc):
         d = doc["daemon"]
-        if d.get("pid") and d.get("pid") != os.getpid() and _now() - float(d.get("beat") or 0) < STALE_S and psutil.pid_exists(int(d["pid"])):
+        if d.get("pid") and d.get("pid") != os.getpid() and _now() - last_beat(doc) < STALE_S and psutil.pid_exists(int(d["pid"])):
             return False
         doc["daemon"] = {"pid": os.getpid(), "started": _now(), "beat": _now()}
         return True
@@ -622,6 +646,8 @@ def run() -> int:
     last_cur = posture()
     usage_box: dict = {}
     last_usage = 0.0
+    last_save = 0.0
+    pend: dict = {"changes": {}, "yields": [], "samples": [], "used": []}   # not yet in the ledger (flushed every FLUSH_S)
 
     def usage_loop():                                          # a walk takes seconds: it never sits inside a tick
         cache: dict = {}
@@ -716,23 +742,41 @@ def run() -> int:
                     changes.setdefault(key, {}).update(cpu_s=cpu_s, rss_peak_gb=max(rss, peak))
             last_usage = now
 
-        def write(d, changes=changes, yielded=yielded, sample=sample, now=now, used=used):
-            for key, ch in changes.items():
+        # A job state change (launch / finish / yield / suspend / resume) is saved this tick; samples, usage counts, the
+        # beat and the reason wait for FLUSH_S.  Between saves the beat is the BEAT file's mtime, so the ~230 KB ledger
+        # is not rewritten every tick.
+        for key, ch in changes.items():
+            pend["changes"].setdefault(key, {}).update(ch)
+        if yielded and yielded["seconds"] is not None:
+            pend["yields"].append(yielded)
+        if sample:
+            pend["samples"].append(sample)
+        if used:
+            pend["used"].append(used)
+        if not (any("state" in ch for ch in changes.values()) or yielded or now - last_save >= FLUSH_S):
+            touch_beat(now)
+            continue
+
+        def write(d, p=pend, now=now, why=step["why"], cur=cur):
+            for key, ch in p["changes"].items():
                 if key in d["jobs"]:
                     d["jobs"][key].update(ch)
-            if yielded and yielded["seconds"] is not None:
-                d["yields"] = (d["yields"] + [yielded])[-50:]
-            if sample:
-                d["samples"] = (d["samples"] + [sample])[-SAMPLES_KEEP:]
-            if used:
-                usage_fold(d.setdefault("usage", {}), *used)
-            d["daemon"].update(beat=now, why=step["why"], posture=cur)
+            if p["yields"]:
+                d["yields"] = (d["yields"] + p["yields"])[-50:]
+            if p["samples"]:
+                d["samples"] = (d["samples"] + p["samples"])[-SAMPLES_KEEP:]
+            for u in p["used"]:
+                usage_fold(d.setdefault("usage", {}), *u)
+            d["daemon"].update(beat=now, why=why, posture=cur)
         update(write)
+        touch_beat(now)
+        last_save = now
+        pend = {"changes": {}, "yields": [], "samples": [], "used": []}
 
 
 def daemon_alive(doc: dict | None = None, now: float | None = None) -> bool:
-    d = (doc or load())["daemon"]
-    return bool(d.get("pid")) and (now or _now()) - float(d.get("beat") or 0) < STALE_S
+    doc = doc or load()
+    return bool(doc["daemon"].get("pid")) and (now or _now()) - last_beat(doc) < STALE_S
 
 
 def ensure() -> dict:

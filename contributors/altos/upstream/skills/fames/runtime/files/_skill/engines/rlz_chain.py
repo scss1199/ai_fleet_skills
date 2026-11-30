@@ -1153,6 +1153,12 @@ def tick(dry: bool = False, now: float | None = None) -> list[str]:
             return ["busy"]
     os.close(fd)
     try:
+        if not dry:
+            try:                                  # the 15-minute resource monitor rides this tick
+                import f1s_resource
+                f1s_resource.snap()
+            except Exception as exc:  # noqa: BLE001 - the monitor must never stop the relay
+                log.append(f"resource snap error: {exc}")
         d = load()
         if not d.get("enabled", True):
             return ["disabled"]
