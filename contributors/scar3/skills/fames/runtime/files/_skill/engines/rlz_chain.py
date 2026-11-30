@@ -471,7 +471,7 @@ Lean 驗收（2026-11-28 起，影片 4rdbey8wSGk）：這一輪改到的每個 
 4. 做完或卡住時回覆：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> --evidence commit:<sha> [commit:<sha> ...] --note "rs_lines <前> -> <後>; tests <n> passed; 剩下什麼與原因"`。不能做就用 `--cannot "<原因>"`，這一棒會跳過，不會卡住整條接力。
    2 小時內 rs_lines 沒有增加也沒有回覆，會收到催促；催 {MAX_NUDGES} 次後這一棒會被跳過。
 
-全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在輸入框上方的進度條），不 start_session、不另開陰／陽子對話視窗（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」）。
+全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不 start_session、不另開陰／陽子對話視窗（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」）。
 
 {_f1s_block(seat, f1s_state(seat))}
 {_residue_block(seat, residue(seat))}
