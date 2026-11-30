@@ -385,6 +385,10 @@ def _remap_flags(seat_root: Path) -> str:
     for src, dst in ((str(seat_root), "/seat"), (cargo_home, "/cargo"), (rustup_home, "/rustup")):
         for form in {src, src.replace("\\", "/"), src.replace("/", "\\")}:
             flags.append(f"--remap-path-prefix={form}={dst}")
+    if os.name == "nt":
+        # MSVC link.exe stamps the build time into the PE header; /Brepro makes two builds of one source byte-identical
+        # (measured 2026-11-30 on ai_wallpaper/projector_math: sha256 differed without it, equal with it).
+        flags.append("-Clink-arg=/Brepro")
     return " ".join(flags)
 
 
