@@ -1,0 +1,11 @@
+{
+  "schema": "fleet-job/1",
+  "id": "20261130T053039Z-6e46d973",
+  "target_host": "altos",
+  "kind": "prompt",
+  "seat": "ai_altos",
+  "prompt": "Task from ai_darkhero (operator request 2026-11-30: push RLZ in every cwd on altos, driven by the ai_altos main chat on Fable). This headless job only reads state and prints it; it changes nothing and starts nothing.\n\nPrint, each under its own heading, the raw output of:\n1. hostname, and the FAMES package version this machine has installed.\n2. python C:/ai_workspace/_skill/engines/rlz_chain.py status   (if the file is missing, say \"rlz_chain.py missing\")\n3. python C:/ai_workspace/_skill/engines/rlz_chain.py residue\n4. cargo --version and rustc --version (or \"not installed\").\n5. The seat folders under C:/ai_workspace (names starting with ai_, jci_, sdnext) and the maintain_seats list in C:/ai_workspace/_registry/machine.json.\n6. The Claude Desktop sessions on this machine: for each %APPDATA%/Claude/claude-code-sessions/**/local_*.json that is not archived, print title, cwd, model, lastActivityAt. Do not print any token or credential field.\n7. Whether a HubClock daemon is running and which riders are enabled (names only).\n\nDo not edit files, do not commit, do not start riders, do not enable anything. Answer in plain text.\n",
+  "from": "ai_darkhero",
+  "created_at": "2026-11-30T05:30:39+00:00",
+  "expires_at": "2026-12-03T05:30:39+00:00"
+}
