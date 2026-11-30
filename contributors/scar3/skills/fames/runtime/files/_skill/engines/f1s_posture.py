@@ -180,9 +180,17 @@ def save(doc: dict) -> None:
             os.replace(JOBS_BAK + ".tmp", JOBS_BAK)
 
 
-def touch_beat(now: float | None = None) -> None:
-    """Heartbeat without rewriting the ledger: set the mtime of BEAT (created on first use)."""
+BEAT_TOUCH_S = STALE_S / 3     # 2026-11-30 SSD wear: every reader judges BEAT against STALE_S, so the idle tick (TICK_S) touches it this often
+_last_touch = [0.0]
+
+
+def touch_beat(now: float | None = None, throttle: bool = False) -> None:
+    """Heartbeat without rewriting the ledger: set the mtime of BEAT (created on first use).
+    throttle=True (the idle tick) skips the touch while the last one is under BEAT_TOUCH_S old and the file exists."""
     now = now or _now()
+    if throttle and 0 <= now - _last_touch[0] < BEAT_TOUCH_S and os.path.exists(BEAT):
+        return
+    _last_touch[0] = now
     try:
         os.utime(BEAT, (now, now))
     except FileNotFoundError:
@@ -754,7 +762,7 @@ def run() -> int:
         if used:
             pend["used"].append(used)
         if not (any("state" in ch for ch in changes.values()) or yielded or now - last_save >= FLUSH_S):
-            touch_beat(now)
+            touch_beat(now, throttle=True)
             continue
 
         def write(d, p=pend, now=now, why=step["why"], cur=cur):
