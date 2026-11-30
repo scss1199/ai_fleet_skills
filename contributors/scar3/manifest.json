@@ -5,8 +5,8 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-11-30T17:04:49Z",
-  "manifest_sha": "f3b149dc9ef1f552",
+  "generated_at": "2026-11-30T17:34:46Z",
+  "manifest_sha": "50db27ebf1e33e3e",
   "required": [
     "fames",
     "independent-review",
@@ -777,12 +777,12 @@
     },
     {
       "name": "social-read",
-      "sha": "18c81d9654118c10",
+      "sha": "1da74c2a51b2e206",
       "required": false,
       "lane": null,
-      "package_sha": "9894725954166be019d61f49a2f16a2b6b669d44cff894311f295d4e4eba6af4",
+      "package_sha": "dab8114cf71069a349e29ac4043be9d66b51ae03c2b38ca798e957abca8b48f3",
       "files": {
-        "SKILL.md": "18c81d9654118c1067c7c401be8574794d7eda6439e0bb0fc65f099222c3b5e4"
+        "SKILL.md": "1da74c2a51b2e2068beb7686f31c225e9830e0fa276aaa67e280bca4df1a0884"
       }
     },
     {
