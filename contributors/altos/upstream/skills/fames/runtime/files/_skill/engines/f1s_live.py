@@ -328,6 +328,18 @@ def wait_path(hook, surface_id: str, session_id: str) -> Path:
         hook._midturn_path(surface_id, session_id).name.replace("midturn-", "wait-", 1))
 
 
+def _apply_ledger(path: Path) -> dict:
+    """f1s-apply.json is a base file plus a journal: f1s_apply.read_ledger sees both, a bare read misses the newest rows."""
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import f1s_apply
+        return f1s_apply.read_ledger(str(path))
+    except ImportError:
+        return _read(path)
+
+
 def _read(path: Path) -> dict:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -793,7 +805,7 @@ def article_loop_due(seat: str, curator: str, session_id: str, now: float | None
     pin = str(state.get("session") or "")
     if pin and pin != session_id and now - float(due.get("at") or now) < ARTICLE_LOOP_PIN_S:
         return ""
-    rows = _read(ARTICLE_STORE).get("techniques") or {}
+    rows = _apply_ledger(ARTICLE_STORE).get("techniques") or {}
     if due.get("rows") and all(r in rows and (rows[r].get("seat") != curator or rows[r].get("status") != "new") for r in due["rows"]):
         state["due"] = None   # closed while it waited (2026-11-04: 8 rows closed four minutes before the wake): not a turn, and no verdict on its yield
         _write(ARTICLE_LOOP, state)

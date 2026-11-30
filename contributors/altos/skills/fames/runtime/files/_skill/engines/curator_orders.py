@@ -1683,9 +1683,9 @@ def article_lane_line(lane: str | None = None) -> str:
 def _waiting_techniques(seat: str) -> str:
     """f1s_apply orders every other seat; the curator's own rows have no order to arrive in, so they are named here."""
     try:
-        with open(TECHNIQUES, encoding="utf-8") as fh:
-            rows = json.load(fh).get("techniques", {}).values()
-    except (OSError, ValueError, AttributeError):
+        import f1s_apply     # the ledger is a base file plus a journal: read_ledger sees both
+        rows = f1s_apply.read_ledger(TECHNIQUES).get("techniques", {}).values()
+    except (OSError, ValueError, AttributeError, ImportError):
         return ""
     waiting = sum(1 for r in rows if r.get("seat") == seat and r.get("status") == "new" and not r.get("held"))
     if not waiting:
