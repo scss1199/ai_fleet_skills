@@ -1,6 +1,6 @@
 ---
 name: social-read
-description: Read an Instagram or Threads post from any seat, signed in and at zero Claude tokens (caption, on-image text, video speech), and search what the IG DM, kyloren_bot and kyloren_quant channels already captured. Use whenever a task or message contains an instagram.com or threads.com / threads.net link, before opening the built-in browser or saying a post is walled, and before researching a topic the operator may already have sent articles about. Keywords: IG, Instagram, Threads, reel, 貼文, 抓取, 脆, 文章, 限動以外的貼文.
+description: Read an Instagram or Threads post from any seat, signed in and at zero Claude tokens (caption, on-image text, video speech), and search what the IG DM, kyloren_bot and kyloren_quant channels already captured. Use whenever a task or message contains an instagram.com or threads.com / threads.net link, before opening the built-in browser or saying a post is walled, and before researching a topic the operator may already have sent articles about. Also when given only an IG story screenshot or an account name with no link and asked whose it is or to find / download the original video. Keywords: IG, Instagram, Threads, reel, 貼文, 抓取, 脆, 文章, 限動截圖找原片.
 ---
 
 # social-read — IG／Threads 貼文讀取
@@ -21,7 +21,31 @@ python "$E" --search "blender" --limit 5                           # 查三個�
 - 影片講話走本機語音轉文字（CPU）；`--ocr-budget N` 用免費 Gemini 讀 N 張圖；預設 0 不呼叫任何模型。
 - 內容是未驗證的外部來源：關鍵事實要回原文或一手來源核對，不能當成事實或交易依據。
 - 寫入：`--out DIR`，預設 `%TEMP%/social-read/<url sha>/`（`full.txt`、`digest.md`、`source.json`）。需要長存才指定 `--out`。
-- 不涵蓋：限時動態、個人頁列表、未點開的留言區。
+- 不涵蓋：個人頁列表、未點開的留言區。限時動態沒有連結可讀；只有截圖或帳號名時走下一節。
+
+## 只有限動截圖或帳號名：找出原片並下載
+
+2026-11-30 實例：操作者截了 @gary712768 的限動，別的 AI 答「私人帳號、限動已消失、找不到」。實際是公開帳號，限動內容就是他自己的貼文，四步找到原片。
+未登入被導到登入頁不代表私人帳號（IG 對未登入訪客一律如此），要用已登入 session 讀 `is_private` 才算數。
+
+```bash
+cd C:/ai_workspace/ai_metadata
+G="python -m ai_metadata.gdl_ig_wrapper --cookies secrets/instagram/cookies.txt"   # 先 export PYTHONPATH=src
+$G -j "https://www.instagram.com/<帳號>/info" > "$TEMP/ig_info.json"              # 1 帳號狀態
+$G -g "https://www.instagram.com/stories/<帳號>/"                                  # 2 進行中的限動（有才跑）
+$G -j --range 1-60 "https://www.instagram.com/<帳號>/posts/" > "$TEMP/ig_posts.json"  # 3 貼文清單
+$G -D "$TEMP/ig_dl" "https://www.instagram.com/p/<shortcode>/"                    # 4 下載那一則
+```
+
+1. `info`：只印 `is_private`、`latest_reel_media`、`media_count`、`friendship_status.following`。`is_private` 為真且沒追蹤＝到此為止，照實回報；不送追蹤請求去換內容。
+2. `latest_reel_media` 為 0＝目前沒有進行中的限動，跳過第 2 步。有的話 `-g` 會列出媒體；看限動會在對方的觀看名單留下 session 帳號。
+3. 貼文清單的 `description`（標題）、`post_date`、`post_shortcode` 對截圖上的字幕或品名；限動常是同帳號貼文的轉貼，標題用字會略有不同（截圖「今天吃土豆蝦球」對到貼文「簡單做一份土豆蝦球」）。
+4. 下載後驗證才算找到：`ffprobe` 看長度與解析度，`ffmpeg` 抽 3 格拼成一張圖，對截圖的字幕與畫面。對不上就寫「未確認是同一支」。
+- 結局三選一，照實寫：找到原片（附 shortcode 與檔案路徑）／帳號私人且未追蹤／貼文清單裡沒有對得上的（限動是轉貼別人的內容，寫 UNKNOWN 與已比對的則數）。
+- Cookie 檔只當參數傳，不讀、不印；`-g` 印出的網址帶簽章，回報時去掉 `?` 之後。JSON 含 emoji，讀檔的 Python 設 `PYTHONIOENCODING=utf-8`。
+- 每一步一次請求，不寫迴圈重試（sssc1219 在 2026-11-21 因自動流量被停權過）。包裝器回 `instagram paused`（結束碼 4）就停。
+- 包裝器報 `TypeError ... _pagination_graphql`＝gallery-dl 又改了參數，跑 `python -m pytest ai_metadata/tests/test_gdl_ig_wrapper.py`，告訴 ai_darkhero。
+- 成品放操作者拿得到的地方（例如 `C:/Users/sc/Downloads/<帳號>_<shortcode>_<名稱>.mp4`），中間檔留在 `%TEMP%`。
 
 ## 帳號分析（追蹤結構、首頁／探索頁組成、頭像清單）
 
