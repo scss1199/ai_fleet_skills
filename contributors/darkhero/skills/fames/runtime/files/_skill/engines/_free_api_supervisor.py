@@ -8,6 +8,7 @@ BILLING=re.compile(r"\b402\b|budget exhausted|insufficient[_ ]quota|credit balan
 # 2026-11-30: every 429 parked by failure count / a flat 900 s guess, though the server says when it clears (36 h ledger:
 # 29 of 30 consecutive gemini 429 gaps were 900-1050 s = the guess expiring). Read the hint; else a graded ladder.
 RETRY_MIN,RETRY_MAX=1.0,86400.0
+TOUCH_S=600                          # a verdict that changes nothing but last_checked is written at most this often
 LADDER=(90,120,600,3600,86400)       # cooldown by number of 429s in the rolling 24 h; a success clears it
 UNAUTH_COOLDOWN=300
 TIER_GATE=re.compile(r"\b403\b[^\n]{0,120}?(tier|billing|plan|upgrade|credit|payment|subscription)",re.I)   # billing-class like 402
@@ -68,7 +69,7 @@ class CircuitStore:
  def record(self,p,ok,detail="",now=None,retry_after=None):
   with self._lock:
    self._refresh()
-   now=time.time() if now is None else now; e=self._entry(p); e.update(last_checked=int(now),last_result="ok" if ok else "error",detail=detail[:160])
+   now=time.time() if now is None else now; e=self._entry(p); before=dict(e); e.update(last_checked=int(now),last_result="ok" if ok else "error",detail=detail[:160])
    if ok:
     e.update(failures=0,open_until=0)
     if "rl_until" in e: e.update(rl_hits=[],rl_until=0,rl_hint=0)   # a success clears the 429 ladder (optional fields: old readers ignore them)
@@ -91,6 +92,9 @@ class CircuitStore:
     # 2026-11-01: mistral answered 402 "API budget exhausted" 380 times at the 15-min cap. An account budget does not
     # clear in minutes, so billing-class refusals hold the circuit open for a day instead of re-probing ~96x/day.
     if BILLING.search(detail or "") or TIER_GATE.search(detail or ""): e["open_until"]=int(now+self.billing_cooldown)
+   # each call used to rewrite the whole file to move one timestamp (2-3 times per article-relay tick)
+   if "last_checked" in before and now-before["last_checked"]<TOUCH_S and {**before,"last_checked":0}=={**e,"last_checked":0}:
+    e["last_checked"]=before["last_checked"]; return
    self.save()
  def rate_limit_clear(self,prefix,now=None):
   """True when `prefix` (or a `prefix:model` key) has had a 429 and its own window has ended or a success cleared it:

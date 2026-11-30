@@ -71,6 +71,9 @@ BUDGETS = HUB / "_registry" / "api-budgets.json"
 # we ever ask about (a day) plus slack. Bounded file, no cron needed.
 COMPACT_BYTES = 512_000
 KEEP_SECONDS = 36 * 3600
+# Rewrite only once the oldest row is this far past the window. When 36 h of rows alone exceed COMPACT_BYTES, the size
+# test stays true after a rewrite and every append rewrote the whole 0.5 MB file (article-relay, 2026-11-30).
+COMPACT_SLACK_S = 12 * 3600
 
 # Used when a provider has no entry in api-budgets.json. Deliberately generous:
 # an unknown ceiling must not become a fake ceiling that throttles a key nobody
@@ -212,9 +215,18 @@ def _rows(since: float | None = None, s: str | None = None) -> list[dict]:
     return out
 
 
+def _oldest_ts(p: Path) -> float:
+    """ts of the first row (rows are appended in time order); 0 when it cannot be read, so a torn head gets compacted."""
+    try:
+        with p.open("r", encoding="utf-8", errors="replace") as fh:
+            return float(json.loads(fh.readline()).get("ts") or 0)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0.0
+
+
 def _append(row: dict) -> None:
     p = _ledger_path()
-    if p.exists() and p.stat().st_size > COMPACT_BYTES:
+    if p.exists() and p.stat().st_size > COMPACT_BYTES and _oldest_ts(p) < time.time() - KEEP_SECONDS - COMPACT_SLACK_S:
         keep = [r for r in _rows(since=time.time() - KEEP_SECONDS)]
         p.write_text(
             "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in keep),
