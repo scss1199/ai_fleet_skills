@@ -2269,7 +2269,40 @@ def evaluate(doc: dict, cfg: dict | None = None) -> dict | None:
     return {"decision": "block", "reason": reason}
 
 
+PROGRESS_DIR = HUB / "_registry" / "f1s-progress"
+# The band plugin (f1s-progress-band) heartbeats every <=60 s and its reader drops a row silent for 5 min;
+# 1 h of silence means the conversation is long closed. The plugin sandbox has no delete, so this Stop hook retires them.
+PROGRESS_TTL_S = 3600
+
+
+def expire_progress(now: float | None = None, directory: Path | None = None) -> int:
+    """Remove progress files nobody has heartbeat for PROGRESS_TTL_S; at most one scan per 10 min (marker mtime)."""
+    d = directory or PROGRESS_DIR
+    now = time.time() if now is None else now
+    gone = 0
+    try:
+        marker = d / ".swept"
+        if marker.exists() and now - marker.stat().st_mtime < 600:
+            return 0
+        d.mkdir(parents=True, exist_ok=True)
+        marker.write_text("", encoding="utf-8")
+        for f in d.glob("*.json"):
+            try:
+                if now - f.stat().st_mtime > PROGRESS_TTL_S:
+                    f.unlink()
+                    gone += 1
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return gone
+
+
 def main() -> int:
+    try:
+        expire_progress()
+    except Exception:  # noqa: BLE001 - housekeeping never costs a Stop
+        pass
     doc = _read_hook_input(sys.stdin)
     payload = evaluate(doc)
     if payload:
