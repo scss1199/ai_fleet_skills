@@ -121,6 +121,7 @@ PREREAD_BUSY = "tiers 1-2 are busy"     # pool_tiers' transient tier-3 hold
 PREREAD_BUSY_WAIT_S = 20
 PREREAD_RETRY_BUDGET_S = 30
 REFUSED = ("capability-parked", "budget-parked", "circuit-open", "no-route", "no-provider", "tier-hold")
+BATCH_FLUSH_S = 120    # a pool loop saves the ledger at most this often (its budgets are 30-120 s: one save per loop)
 LOCK_WAIT_S = 20
 LOCK_STALE_S = 30
 AREA_SEAT = {"agent": "ai_darkhero", "token": "ai_darkhero", "ops": "ai_darkhero", "trading": "ai_trader", "web": "jci_taipei",
@@ -229,6 +230,35 @@ def mutate(wait_s: float = LOCK_WAIT_S):
         save(doc)
     finally:
         os.remove(lock)
+
+
+class Batch:
+    """The changes of one pool loop, saved together. Every mutate() rewrites the whole ledger, so a save per pool answer
+    cost 2.5 MB of disk writes per call (article-relay, 2026-11-30: 93 calls and 456 MB in one tick). A change is a function
+    of the document: it is replayed on a fresh load under the store lock, so a row another process closed meanwhile is kept.
+    A run killed before its flush loses at most `every_s` of answers; their cards and rows stay unread and are asked again."""
+
+    def __init__(self, every_s: float = BATCH_FLUSH_S):
+        self.every_s, self.changes, self.lock, self.last = every_s, [], threading.RLock(), time.time()
+
+    def add(self, change) -> None:
+        with self.lock:
+            self.changes.append(change)
+            if time.time() - self.last >= self.every_s:
+                self.flush()
+
+    def flush(self) -> None:
+        with self.lock:
+            changes, self.changes, self.last = self.changes, [], time.time()
+            if not changes:
+                return
+            try:
+                with mutate() as doc:
+                    for change in changes:
+                        change(doc)
+            except TimeoutError:        # the store lock was never taken: nothing was applied, keep the changes
+                self.changes = changes + self.changes
+                raise
 
 
 def norm(text: str) -> str:
@@ -376,6 +406,7 @@ def harvest(limit: int = 0, workers: int = 8, sources=SOURCES, pool=None, record
     tally = {"cards": len(todo), "waiting": len(cards) - len(todo), "read": 0, "failed": 0, "refused": 0, "added": 0, "dropped": 0}
     end = time.time() + budget_s if budget_s else 0
     closed = threading.Event()
+    batch = Batch()
 
     def one(card: dict) -> None:
         if closed.is_set() or (end and time.time() > end):
@@ -402,18 +433,27 @@ def harvest(limit: int = 0, workers: int = 8, sources=SOURCES, pool=None, record
         with lock:
             if not ok:
                 tally["failed"] += 1
-                with mutate() as doc:
+
+                def fail(doc: dict, item=card["item"]) -> None:
                     fails = doc.setdefault("card_fails", {})
-                    fails[card["item"]] = fails.get(card["item"], 0) + 1
+                    fails[item] = fails.get(item, 0) + 1
+
+                batch.add(fail)
                 return      # retried next time: the card stays unread
-            with mutate() as doc:
-                doc["cards"][card["item"]] = {"sha": card["sha"], "n": len(found), "at": time.time(), "source": card.get("source")}
-                tally["added"] += merge(doc, card, found, time.time())
+
+            def keep(doc: dict, card=card, found=found, at=time.time()) -> None:
+                doc["cards"][card["item"]] = {"sha": card["sha"], "n": len(found), "at": at, "source": card.get("source")}
+                tally["added"] += merge(doc, card, found, at)
+
+            batch.add(keep)
             tally["dropped"] += dropped
             tally["read"] += 1
 
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        list(ex.map(one, todo))
+    try:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            list(ex.map(one, todo))
+    finally:
+        batch.flush()       # one save for the run, also when a worker raised
     return tally
 
 
@@ -684,39 +724,46 @@ def route(pool=None, record=None, batches: int = ROUTE_BATCHES, budget_s: float 
     tally = {"waiting": len(todo), "routed": 0, "moved": 0, "fleet": 0, "failed": 0, "refused": False}
     seats = "\n".join(f"{k}: {v}" for k, v in sorted(profiles.items()))
     end = time.time() + budget_s
-    for i in range(batches):
-        chunk = todo[i * ROUTE_BATCH:(i + 1) * ROUTE_BATCH]
-        if not chunk or time.time() > end:
-            break
-        lines = "\n".join(f"{r['id']} (area {r['area']}, owner {r['seat']}): {r['what']}" for r in chunk)
-        began = time.time()
-        raw = pool.chat_for("extract", [{"role": "user", "content": ROUTE_PROMPT % (seats, lines)}], jsonmode=True, max_tokens=1500)
-        if str(raw).startswith("__ERR__") and any(word in str(raw) for word in REFUSED):
-            tally["refused"] = True
-            break
-        routes = parse_routes(raw, chunk, profiles)
-        good = bool(routes) and len(routes) * 2 >= len(chunk)
-        record("ai_darkhero", "article-route", "transform", "free", provider=str(getattr(pool, "last_provider", None) or "unknown"),
-               params={"max_tokens": 1500, "jsonmode": True}, latency_ms=(time.time() - began) * 1000, verified=good, unit=chunk[0]["id"],
-               note=None if good else f"{len(routes or {})}/{len(chunk)} held")
-        with mutate() as fresh:
-            for r in chunk:
-                row = fresh["techniques"].get(r["id"])
-                if not row or row["status"] != "new":
-                    continue
-                hit = (routes or {}).get(r["id"])
-                if not hit:
-                    row["route_tries"] = row.get("route_tries", 0) + 1
-                    tally["failed"] += 1
-                    if row["route_tries"] >= ROUTE_TRIES:
-                        row["routed"] = "owner"     # the area's owner keeps it; the pool had two chances
-                    continue
-                fleet = hit["fleet"] and row["area"] in FLEET_AREAS
-                seat = curator if fleet else hit["seat"]
-                tally["moved"] += seat != row["seat"]
-                tally["fleet"] += fleet
-                tally["routed"] += 1
-                row.update(seat=seat, routed="model", because=hit["because"], fleet=fleet, also=[s for s in hit["also"] if s != seat])
+    batch = Batch()
+
+    def keep(fresh: dict, chunk: list[dict], routes: dict | None) -> None:
+        for r in chunk:
+            row = fresh["techniques"].get(r["id"])
+            if not row or row["status"] != "new":
+                continue
+            hit = (routes or {}).get(r["id"])
+            if not hit:
+                row["route_tries"] = row.get("route_tries", 0) + 1
+                tally["failed"] += 1
+                if row["route_tries"] >= ROUTE_TRIES:
+                    row["routed"] = "owner"     # the area's owner keeps it; the pool had two chances
+                continue
+            fleet = hit["fleet"] and row["area"] in FLEET_AREAS
+            seat = curator if fleet else hit["seat"]
+            tally["moved"] += seat != row["seat"]
+            tally["fleet"] += fleet
+            tally["routed"] += 1
+            row.update(seat=seat, routed="model", because=hit["because"], fleet=fleet, also=[s for s in hit["also"] if s != seat])
+
+    try:
+        for i in range(batches):
+            chunk = todo[i * ROUTE_BATCH:(i + 1) * ROUTE_BATCH]
+            if not chunk or time.time() > end:
+                break
+            lines = "\n".join(f"{r['id']} (area {r['area']}, owner {r['seat']}): {r['what']}" for r in chunk)
+            began = time.time()
+            raw = pool.chat_for("extract", [{"role": "user", "content": ROUTE_PROMPT % (seats, lines)}], jsonmode=True, max_tokens=1500)
+            if str(raw).startswith("__ERR__") and any(word in str(raw) for word in REFUSED):
+                tally["refused"] = True
+                break
+            routes = parse_routes(raw, chunk, profiles)
+            good = bool(routes) and len(routes) * 2 >= len(chunk)
+            record("ai_darkhero", "article-route", "transform", "free", provider=str(getattr(pool, "last_provider", None) or "unknown"),
+                   params={"max_tokens": 1500, "jsonmode": True}, latency_ms=(time.time() - began) * 1000, verified=good, unit=chunk[0]["id"],
+                   note=None if good else f"{len(routes or {})}/{len(chunk)} held")
+            batch.add(lambda fresh, chunk=chunk, routes=routes: keep(fresh, chunk, routes))
+    finally:
+        batch.flush()       # one save for every batch of the run (was one whole-ledger rewrite per batch)
     return tally
 
 
@@ -1695,6 +1742,7 @@ def preread(make_pool=None, record=None, limit: int = PREREAD_LIVE, replay: int 
     deadline, got, stop = time.time() + budget_s, collections.Counter(), threading.Event()
     missed: dict[str, str] = {}     # live rows left unread this run -> why; saved as preread_retry
     read: set[str] = set()
+    batch = Batch()
 
     def one(item: tuple[dict, bool]) -> None:
         row, explore = item
@@ -1732,23 +1780,30 @@ def preread(make_pool=None, record=None, limit: int = PREREAD_LIVE, replay: int 
         if not found:
             got["failed"] += 1
             return
-        with mutate() as fresh_doc:
-            target = fresh_doc["techniques"].get(row["id"])
+        def keep(fresh_doc: dict, rid=row["id"], seen={**found, "route": route, "at": time.time()}) -> None:
+            target = fresh_doc["techniques"].get(rid)
             if target:
-                target["preread"] = {**found, "route": route, "at": time.time()}
+                target["preread"] = seen
+
+        batch.add(keep)
         read.add(row["id"])
         got[found["verdict"]] += 1
 
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        list(ex.map(one, [(r, False) for r in fresh] + [(r, True) for r in old]))
-    if missed or retry:
-        with mutate() as fresh_doc:
-            queue = {k: v for k, v in (fresh_doc.get("preread_retry") or {}).items()
-                     if k not in read and (fresh_doc["techniques"].get(k) or {}).get("status") == "new"}
-            for rid, why in missed.items():
-                queue[rid] = {"why": why, "at": time.time(), "tries": int((queue.get(rid) or {}).get("tries") or 0) + 1}
-            fresh_doc["preread_retry"] = queue
+    def requeue(fresh_doc: dict) -> None:
+        queue = {k: v for k, v in (fresh_doc.get("preread_retry") or {}).items()
+                 if k not in read and (fresh_doc["techniques"].get(k) or {}).get("status") == "new"}
+        for rid, why in missed.items():
+            queue[rid] = {"why": why, "at": time.time(), "tries": int((queue.get(rid) or {}).get("tries") or 0) + 1}
+        fresh_doc["preread_retry"] = queue
         got["retry_queue"] = len(queue)
+
+    try:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            list(ex.map(one, [(r, False) for r in fresh] + [(r, True) for r in old]))
+        if missed or retry:
+            batch.add(requeue)
+    finally:
+        batch.flush()       # the verdicts and the retry queue in one save (was one whole-ledger rewrite per row)
     return {**got, "scores": {k: {"n": v["n"], "score": v["score"]} for k, v in route_scores(load()).items()}}
 
 
