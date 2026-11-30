@@ -84,6 +84,11 @@ REPEL_S = 300
 # accepted and the next one starts; (b) it finished as unclaimed/silent -> the round is re-issued after REVIVE_S
 # (the f1s_live fresh-order wake can now reach an idle chat). A real `cannot` with no new work stays finished.
 REVIVE_S = 6 * 3600
+# Second reader (operator 2026-12-01 「看能不能讓這種類型的建議下一步自動被陰陽架構推動而不是等我發」; on 2026-11-28 the
+# operator typed 「繼續下一輪 RLZ」 into ai_nuwa after its own scan said NO_PORTABLE, and more ports were accepted): a
+# seat's own "nothing left" does not end the loop by itself - it gets exactly one more round per rs_lines baseline,
+# read by a subagent that did not write the scan; only if that round also gains nothing is the seat terminal.
+SECOND_READER_S = 6 * 3600
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # own dir, not AI_WORKSPACE (tests point that at tmp)
 
@@ -543,7 +548,26 @@ def _residue_block(seat: str, r: dict) -> str:
 """
 
 
-def prompt(seat: str, nxt: str, base: int | None, done_note: str, rnd: int = 0, pool: list | None = None) -> str:
+def second_reader_block(base, reason) -> str:
+    return f"""
+SECOND READER ROUND (operator 2026-12-01：「看能不能讓這種類型的建議下一步自動被陰陽架構推動而不是等我發」；2026-11-28 在 ai_nuwa 親手打「繼續下一輪 RLZ」後又完成了多輪移植)。
+The previous round ended with this seat's own "nothing left" at rs_lines {base}: {reason}
+A writer's own scan does not end the loop. Do this round as follows:
+1. Start an Agent subagent that did not write that scan. It lists candidates under the wider reading: a Python path counts when its computation can be split from its I/O (Rust takes the computed part, Python keeps the thin I/O shell); output per candidate file:function, line count, and why portable or not.
+2. Port the best candidate with byte-identical parity, as in every RLZ round.
+3. If the second reader also finds none, answer --cannot and paste its per-file table. That answer ends the loop for this seat until its code changes; this round is not issued twice at the same rs_lines.
+"""
+
+
+def prompt(seat: str, nxt: str, base: int | None, done_note: str, rnd: int = 0, pool: list | None = None,
+           second: dict | None = None) -> str:
+    text = _prompt(seat, nxt, base, done_note, rnd, pool)
+    if second:
+        text += second_reader_block(second.get("base"), second.get("reason", ""))
+    return text
+
+
+def _prompt(seat: str, nxt: str, base: int | None, done_note: str, rnd: int = 0, pool: list | None = None) -> str:
     if pool:
         flow = ("Operator 2026-11-27：「ai_theater 和 ai_nuwa 和 ai_metadata 和 ai_photo 這四個看電腦的算力在不影響前景的情況下跑完」。"
                 f"{'、'.join(pool)} 平行跑，這是你的第 {rnd} 輪；電腦有餘裕才發下一輪，重工作一律經 load_grant 排隊。")
@@ -619,13 +643,16 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
         log.append(f"{seat} is this machine's curator: self-run (rs_lines {base}), no order")
         return
     co = _orders()
+    sr = (d.get("second_reader") or {}).get(seat)
+    prev = d["steps"].get(seat) or {}
+    second = sr if sr and sr.get("base") in (base, prev.get("baseline")) and prev.get("status") == "retry" else None
     banned = list((d["steps"].get(seat) or {}).get("not_sessions") or [])
     for o in co.open_orders(seat):
         if str(o.get("title", "")).startswith("RLZ"):
             co.close(seat, o["n"], cwd=CURATOR_CWD, note="superseded by rlz_chain")
             log.append(f"{seat}#{o['n']} superseded")
     try:
-        o = co.issue(seat, TITLE, prompt(seat, nxt, base, note, rnd, pool), cwd=CURATOR_CWD,
+        o = co.issue(seat, TITLE, prompt(seat, nxt, base, note, rnd, pool, second), cwd=CURATOR_CWD,
                      not_sessions=banned)
     except Exception as exc:  # noqa: BLE001 - an unknown seat must not stop the relay
         d["steps"][seat] = {"status": "skipped", "reason": f"issue failed: {exc}", "at": _now()}
@@ -659,7 +686,7 @@ def _judge(d: dict, seat: str, step: dict, o: dict, log: list, dry: bool, now: f
     if o.get("status") == "cannot":
         if not dry:
             co.close(seat, step["n"], cwd=CURATOR_CWD, note="rlz_chain: cannot -> skipped")
-            step.update(status="skipped", reason=str(ans.get("reason") or "")[:300], at=_now())
+            step.update(status="skipped", reason=str(ans.get("reason") or "")[:300], at=_now(), ended="cannot")
         log.append(f"{seat}#{step['n']} cannot -> skipped")
         return True
     if o.get("status") == "done":
@@ -744,7 +771,18 @@ def _head(seat: str) -> str:
     return _run(["git", "-C", str(HUB / seat), "rev-parse", "HEAD"], timeout=60).strip()
 
 
-def _revive(seat: str, step: dict, log: list, dry: bool, now: float) -> None:
+_MECHANICAL_END = ("nobody claimed", "silent", "order #", "issue failed", "curator seat", "role refusal", "revived")
+
+
+def _own_answer(step: dict) -> bool:
+    """True when the step finished on the seat's own `cannot` ("nothing left"), not on a mechanical end."""
+    if step.get("ended"):
+        return step["ended"] == "cannot"
+    why = str(step.get("reason") or "")
+    return bool(why.strip()) and not step.get("self") and not why.startswith(_MECHANICAL_END)
+
+
+def _revive(d: dict, seat: str, step: dict, log: list, dry: bool, now: float) -> None:
     """Bring a finished pool seat back (see REVIVE_S). Measures only when HEAD moved since the last look."""
     head = _head(seat)
     if head and head != step.get("revive_head"):
@@ -763,6 +801,15 @@ def _revive(seat: str, step: dict, log: list, dry: bool, now: float) -> None:
         if not dry:
             step["status"] = "retry"
         log.append(f"{seat}#{step.get('n')} {why.split(' (')[0]} {REVIVE_S // 3600} h ago -> re-issue")
+        return
+    base = step.get("baseline")
+    spent = (d.get("second_reader") or {}).get(seat)
+    if (_own_answer(step) and now - _epoch(step.get("at")) > SECOND_READER_S
+            and not (spent and spent.get("base") == base)):
+        if not dry:
+            d.setdefault("second_reader", {})[seat] = {"base": base, "at": _now(), "reason": why[:400]}
+            step["status"] = "retry"
+        log.append(f'{seat}#{step.get("n")} own "nothing left" -> second reader round')
 
 
 def _pool_tick(d: dict, pool: list, log: list, dry: bool, now: float) -> None:
@@ -781,7 +828,7 @@ def _pool_tick(d: dict, pool: list, log: list, dry: bool, now: float) -> None:
                 step["status"] = "finished"
         step = d["steps"].get(seat)
         if was_finished and step.get("status") == "finished":
-            _revive(seat, step, log, dry, now)
+            _revive(d, seat, step, log, dry, now)
         if step is None or step.get("status") in ("accepted", "retry"):
             wait = REPEL_S - (now - float(d.get("last_issue_at") or 0))
             if wait > 0:                                  # repel: one start per REPEL_S, the rest wait a tick
@@ -1163,6 +1210,11 @@ def tick(dry: bool = False, now: float | None = None) -> list[str]:
         if not d.get("enabled", True):
             return ["disabled"]
         pool = [s for s in d.get("pool", POOL) if s]
+        # Chain seats outside the pool that finished on their own "nothing left" (or already spent a second reader)
+        # ride the pool lane too, so the same revive / REPEL_S / admit() rules reach them.
+        pool += [s for s in d["chain"] if s not in pool and s in d["steps"]
+                 and (((d["steps"][s].get("status") == "finished") and _own_answer(d["steps"][s]))
+                      or s in (d.get("second_reader") or {}))]
         _pool_tick(d, pool, log, dry, now)
         pool_busy = any((d["steps"].get(s) or {}).get("status") != "finished" for s in pool)
         for _ in range(len(d["chain"])):          # an accepted step starts the next one in the same tick
