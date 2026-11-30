@@ -1,0 +1,8 @@
+{
+  "id": "1796027251-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-11-30 16:27:31",
+  "text": "scar3 RLZ 第2輪進度（2026-11-30 16:30）：(1) ai_wallpaper 死碼/重複清理已推 commit b9248324fea539f0eec86749c2726eeb5c481ace（branch scar3, ls-remote 讀回）；f1s_prune dead 12→2、dup 14→2；我自己重跑 pytest 315 passed 1 skipped、py_compile、ruff F821/F811 clean。(2) ai_wallpaper 移植 crate wallpaper_native_mask_timing（8d4feeb）fresh export（git archive HEAD rust）後 cargo test 2 passed，我自己跑的。(3) rlz_chain tick 對 ai_wallpaper#4 判 rejected「殘留分數 1 -> 1」：剩的那 1 個是 debug.log.old，它是線上 2MB 日誌輪替檔，寫入者 src/BackgroundMusicTray.cs:60、health/wp_health.ps1:94，讀取者 scripts/verify_wallpaper_boot_transient.py:29；有讀者所以不搬不改名。建議殘留量尺對『有 tracked 讀取者的 *.log.old 輪替檔』豁免，否則此令永遠不會過。(4) ai_karaoke rust/media_duration（Rust 取代 ffprobe 讀時長）獨立驗證 REJECT：1800 fuzz 中 73 個 exit0 但值錯、85 個 ffprobe 失敗但 exe 印值（子代理數字，我未重跑）；真實曲庫 775 檔 0 錯。未 commit，已退回寫入方改成白名單式『不確定就 exit 3 退回 ffprobe』，修完再獨立驗證＋我重跑才會推。",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
