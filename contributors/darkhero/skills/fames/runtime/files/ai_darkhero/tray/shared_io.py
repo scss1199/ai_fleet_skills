@@ -139,3 +139,31 @@ def write_json_atomic(path: str, doc, *, fsync: bool = False, indent: int | None
             os.remove(tmp)
         except OSError:
             pass
+
+
+_GATE: dict[str, tuple[object, float]] = {}   # abspath -> (signature of the last real write, monotonic time of it)
+
+
+def write_json_gated(path: str, doc, *, min_interval_s: float, sig=None, now: float | None = None,
+                     force: bool = False, **kw) -> bool:
+    """write_json_atomic that skips a write nothing could notice (opt-in, 2026-11-30 SSD wear).
+
+    Skips only when ALL hold: the last real write of this path by this process had the same `sig` (default: doc itself;
+    pass a sig that leaves out fields no reader uses, e.g. its own timestamp), that write is younger than
+    `min_interval_s` (callers pass staleness_threshold / 3, so a reader's freshness check never sees an age
+    over a third of its limit more than today), and the file still exists. The signature lives in this process's
+    memory; the file is never read back. Returns True when it wrote."""
+    key = os.path.abspath(path)
+    t = time.monotonic() if now is None else now
+    s = json.dumps(doc if sig is None else sig, sort_keys=True, default=str)
+    last = _GATE.get(key)
+    if not force and last and last[0] == s and 0 <= t - last[1] < min_interval_s and os.path.exists(path):
+        return False
+    write_json_atomic(path, doc, **kw)
+    _GATE[key] = (s, t)
+    return True
+
+
+def gate_forget(path: str) -> None:
+    """Drop the remembered signature of path: call after any other write of it, so the next gated call writes."""
+    _GATE.pop(os.path.abspath(path), None)

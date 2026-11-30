@@ -116,6 +116,16 @@ def load_doc(path: str | None = None) -> dict:
 
 def save_doc(doc: dict, path: str | None = None) -> None:
     shared_io.write_json_atomic(path or STATE_FILE, doc, indent=1)
+    shared_io.gate_forget(path or STATE_FILE)      # an ungated write (phone_back) changed the file behind the gate
+
+
+def save_doc_gated(doc: dict, path: str | None = None) -> bool:
+    """tick's publish: skip the write when only `at` / inputs.idle_s moved and the last write is under STALE_S / 3 old.
+    Readers use posture / at / since with a STALE_S freshness bound, so the file's `at` stays < STALE_S / 3 + one
+    tick old; a changed posture, since, nap_buffer or input flag is written at once."""
+    sig = {k: v for k, v in doc.items() if k != "at"}
+    sig["inputs"] = {k: v for k, v in (doc.get("inputs") or {}).items() if k != "idle_s"}
+    return shared_io.write_json_gated(path or STATE_FILE, doc, min_interval_s=STALE_S / 3, sig=sig, indent=1)
 
 
 def read(path: str | None = None, now: float | None = None) -> str:
@@ -182,7 +192,7 @@ def tick(_event: str | None = None) -> str:
     phone = phone_present(now=now)
     with _LOCK:
         doc, events = decide(load_doc(), sleep_on, nap_on, remote, now, phone=phone, idle_s=idle_s)
-        save_doc(doc)
+        save_doc_gated(doc)
     for ev in events:
         if ev == "release_nap_buffer":
             try:

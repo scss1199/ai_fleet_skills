@@ -367,6 +367,64 @@ def max_run_s(owner: str, override: float | None = None) -> float:
     return MAX_RUN_S.get(owner.rsplit("/", 1)[-1], MAX_RUN_DEFAULT_S)
 
 
+HELD_ENV = "LOAD_GRANT_HELD"   # owner|watts|pid|created of the granted `run` whose tree this process lives in
+
+
+def held_by_parent(step_w: float) -> str | None:
+    """Owner of the live granted `run` this process descends from, when that grant already covers `step_w`; else None.
+    A test suite running under a grant that itself calls `load_grant.py run` (ai_metadata 2026-11-30: each nested Lean
+    scan waited a full repel window, a 90 s suite took 750 s; awake, it waited on its own parent until the timeout) is
+    the same job: the parent waits while the child works, so the tree's draw is the step already charged."""
+    raw = os.environ.get(HELD_ENV, "")
+    if not raw:
+        return None
+    import psutil
+
+    try:
+        owner, watts, pid, created = raw.rsplit("|", 3)
+        if not owner or not float(watts) >= float(step_w):       # NaN compares false: refused
+            return None
+        return owner if psutil.Process(int(pid)).create_time() == float(created) else None
+    except (ValueError, TypeError, OSError, psutil.Error):
+        return None
+
+
+def _held_env(owner: str, charged_w: float) -> dict:
+    import psutil
+
+    return dict(os.environ, **{HELD_ENV: f"{owner}|{charged_w}|{os.getpid()}|{psutil.Process().create_time()}"})
+
+
+def _open_meter(proc):
+    """(module, job handle) counting the job's whole process tree, or None. Fail-open: no meter, job runs as before."""
+    try:
+        engines = os.path.join(os.path.dirname(os.path.dirname(TRAY)), "_skill", "engines")
+        if engines not in sys.path:
+            sys.path.insert(0, engines)
+        import hubclock_jobmeter
+
+        handle = hubclock_jobmeter.open_meter(proc)
+        return (hubclock_jobmeter, handle) if handle else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _log_ran(owner: str, rc, ran_s: float, meter) -> None:
+    """One 'ran' row per finished `run` job: what its process tree wrote. ok is None on purpose: ok True/False rows are
+    grant decisions (hubclock_board counts them), this row is not one. Never raises."""
+    try:
+        data = {}
+        if meter:
+            try:
+                data = meter[0].read_meter(meter[1]) or {}
+            finally:
+                meter[0].close_meter(meter[1])
+        _log({"ok": None, "owner": owner, "reason": "ran", "rc": rc, "ran_s": round(ran_s, 1),
+              "write_mb": data.get("io_write_mb"), "read_mb": data.get("io_read_mb")})
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def end_tree(proc) -> int:
     """Terminate a child and all its descendants (then kill what is left after 5 s); returns how many were ended."""
     import psutil
@@ -575,7 +633,12 @@ def main(argv=None) -> int:
     if a.cmd == "status":
         print(json.dumps({"power": recent_power(), "last_grant": _last_grant()}, ensure_ascii=False))
         return 0
-    g = wait_grant(a.owner, a.step, a.timeout)
+    nested = held_by_parent(a.step) if a.cmd == "run" else None
+    if nested:
+        g = {"ok": True, "owner": a.owner, "step_w": a.step, "reason": f"nested under {nested}: its grant covers this step"}
+        _log({"ok": None, "owner": a.owner, "reason": "nested", "under": nested, "step_w": a.step})
+    else:
+        g = wait_grant(a.owner, a.step, a.timeout)
     print(json.dumps({k: g[k] for k in ("ok", "owner", "step_w", "reason")}, ensure_ascii=False))
     if not g["ok"]:
         return 2
@@ -584,7 +647,8 @@ def main(argv=None) -> int:
         # Handles must be passed explicitly: with CREATE_NO_WINDOW and no redirect the child writes to its own hidden
         # console and its whole output is lost (2026-11-25: a pytest run under a grant left nothing but the grant line).
         sys.stdout.flush()
-        heavy = float(g.get("charged_w") or a.step) >= HEAVY_W
+        charged = float(g.get("charged_w") or a.step)
+        heavy = not nested and charged >= HEAVY_W       # a nested run never touches its parent's running marker
         if heavy:
             try:
                 mark_running(a.owner, float(g.get("charged_w") or a.step))
@@ -592,15 +656,21 @@ def main(argv=None) -> int:
                 heavy = False                      # no marker = old behaviour; never block the job itself
         try:
             cap = max_run_s(a.owner, a.max_s)
+            t_start = time.time()
             proc = subprocess.Popen(cmd, stdout=sys.stdout, stderr=sys.stderr,
+                                    env=None if nested else _held_env(a.owner, charged),
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            meter = None if nested else _open_meter(proc)       # the parent's meter already counts this tree
             try:
-                return proc.wait(timeout=cap)
+                rc = proc.wait(timeout=cap)
             except subprocess.TimeoutExpired:
                 n = end_tree(proc)
                 _log({"ok": False, "owner": a.owner, "killed": n, "reason": f"run cap: ended after {cap:.0f} s"})
                 print(f"load_grant: {a.owner} ended at its {cap:.0f} s cap ({n} processes)", file=sys.stderr)
-                return 124
+                rc = 124
+            if not nested:
+                _log_ran(a.owner, rc, time.time() - t_start, meter)
+            return rc
         finally:
             if heavy:
                 clear_running()
