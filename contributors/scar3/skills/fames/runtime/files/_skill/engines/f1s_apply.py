@@ -1299,15 +1299,25 @@ def recipe_hint(prompt: str, session_id: str = "", doc: dict | None = None) -> s
         return ""
 
 
-def add(url: str, seat: str, what: str, test: str, area: str = "agent", effort: str = "small") -> dict:
-    if not os.path.isfile(os.path.join(HUB, seat, "AGENTS.md")):
-        raise ValueError(f"no seat {seat}")
-    tid = hashlib.sha256(norm(what).encode("utf-8")).hexdigest()[:10]
+def add_many(entries: list[tuple]) -> list[dict]:
+    """Rows for (url, seat, what, test, area[, effort]) entries under one lock: each separate save rewrites the whole 6 MB ledger."""
+    for entry in entries:
+        if not os.path.isfile(os.path.join(HUB, entry[1], "AGENTS.md")):
+            raise ValueError(f"no seat {entry[1]}")
+    out = []
     with mutate() as doc:
-        row = doc["techniques"].setdefault(tid, {"id": tid, "what": what, "test": test, "quote": "", "area": area, "effort": effort, "seat": seat,
-                                                 "cards": [], "urls": [], "status": "new", "note": "", "evidence": "", "at": time.time(), "routed": "operator"})
-        row["urls"] = sorted(set(row["urls"]) | {url})
-    return row
+        for url, seat, what, test, area, *rest in entries:
+            tid = hashlib.sha256(norm(what).encode("utf-8")).hexdigest()[:10]
+            row = doc["techniques"].setdefault(tid, {"id": tid, "what": what, "test": test, "quote": "", "area": area,
+                                                     "effort": rest[0] if rest else "small", "seat": seat, "cards": [], "urls": [],
+                                                     "status": "new", "note": "", "evidence": "", "at": time.time(), "routed": "operator"})
+            row["urls"] = sorted(set(row["urls"]) | {url})
+            out.append(row)
+    return out
+
+
+def add(url: str, seat: str, what: str, test: str, area: str = "agent", effort: str = "small") -> dict:
+    return add_many([(url, seat, what, test, area, effort)])[0]
 
 
 def source_of(row: dict) -> str:
@@ -1516,38 +1526,43 @@ def dispatch(apply: bool = False) -> list[dict]:
     orders = _module("curator_orders_apply", "curator_orders.py")
     doc = load()
     curator, out = orders.curator(), []
+    ordered: dict[str, object] = {}       # row id -> order number, written once after the loop (one 6 MB save, not one per seat)
     now = time.time()
     seats = sorted({r["seat"] for r in doc["techniques"].values() if r["status"] == "new" and not r.get("held") and r["seat"] and r["seat"] != curator})
-    for seat in seats:
-        if any(str(o.get("title") or "").startswith(ORDER_TITLE) and o.get("status") in orders.ACTIVE for o in orders.load(seat)["orders"]):
-            out.append({"seat": seat, "held": "an order is still active"})
-            continue
-        if _module("article_relay_apply", "article_relay.py").order_held(orders, seat, now, ORDER_TITLE):
-            out.append({"seat": seat, "held": "an article order went out recently"})
-            continue
-        # A row nobody routed yet is only the area's guess at an owner: it costs no seat a turn until routing had its chance.
-        waiting = [r for r in doc["techniques"].values() if r["seat"] == seat and r["status"] == "new" and not r.get("held")
-                   and (r.get("routed") or now - r["at"] >= ORDER_MAX_WAIT_S)]
-        if not waiting:
-            out.append({"seat": seat, "held": "rows still waiting to be routed"})
-            continue
-        if len(waiting) < ORDER_MIN_ROWS and now - min(r["at"] for r in waiting) < ORDER_MAX_WAIT_S:
-            out.append({"seat": seat, "held": f"{len(waiting)} rows, too few for a turn yet"})
-            continue
-        ready = {r["id"] for r in waiting}
-        rows = [r for r in listing(seat, "new", len(doc["techniques"])) if r["id"] in ready][:ORDER_ROWS]
-        row = {"seat": seat, "rows": [r["id"] for r in rows]}
-        if apply:
-            try:
-                made = orders.issue(seat, f"{ORDER_TITLE} {len(rows)} 條：逐條套用並驗證", order_prompt(seat, rows), cwd=os.path.join(HUB, curator), routine=True)
-            except ValueError as exc:      # a seat without a charter takes no order; its rows wait where they are
-                out.append({"seat": seat, "error": str(exc)[:160]})
+    try:
+        for seat in seats:
+            if any(str(o.get("title") or "").startswith(ORDER_TITLE) and o.get("status") in orders.ACTIVE for o in orders.load(seat)["orders"]):
+                out.append({"seat": seat, "held": "an order is still active"})
                 continue
-            row["order"] = made.get("n")
+            if _module("article_relay_apply", "article_relay.py").order_held(orders, seat, now, ORDER_TITLE):
+                out.append({"seat": seat, "held": "an article order went out recently"})
+                continue
+            # A row nobody routed yet is only the area's guess at an owner: it costs no seat a turn until routing had its chance.
+            waiting = [r for r in doc["techniques"].values() if r["seat"] == seat and r["status"] == "new" and not r.get("held")
+                       and (r.get("routed") or now - r["at"] >= ORDER_MAX_WAIT_S)]
+            if not waiting:
+                out.append({"seat": seat, "held": "rows still waiting to be routed"})
+                continue
+            if len(waiting) < ORDER_MIN_ROWS and now - min(r["at"] for r in waiting) < ORDER_MAX_WAIT_S:
+                out.append({"seat": seat, "held": f"{len(waiting)} rows, too few for a turn yet"})
+                continue
+            ready = {r["id"] for r in waiting}
+            rows = [r for r in listing(seat, "new", len(doc["techniques"])) if r["id"] in ready][:ORDER_ROWS]
+            row = {"seat": seat, "rows": [r["id"] for r in rows]}
+            if apply:
+                try:
+                    made = orders.issue(seat, f"{ORDER_TITLE} {len(rows)} 條：逐條套用並驗證", order_prompt(seat, rows), cwd=os.path.join(HUB, curator), routine=True)
+                except ValueError as exc:      # a seat without a charter takes no order; its rows wait where they are
+                    out.append({"seat": seat, "error": str(exc)[:160]})
+                    continue
+                row["order"] = made.get("n")
+                ordered.update((r["id"], made.get("n")) for r in rows)
+            out.append(row)
+    finally:                              # an order that went out is recorded even when a later seat raises
+        if ordered:
             with mutate() as fresh:
-                for r in rows:
-                    fresh["techniques"][r["id"]].update(status="ordered", order=made.get("n"))
-        out.append(row)
+                for rid, number in ordered.items():
+                    fresh["techniques"][rid].update(status="ordered", order=number)
     return out
 
 

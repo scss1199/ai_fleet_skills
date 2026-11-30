@@ -83,7 +83,7 @@ RUNS_SCHEMA = 1
 LOAD_GUARD = os.path.join(HUB, "ai_darkhero", "tray", "state", "load_guard.json")  # rewritten every ~2 s
 LOAD_GUARD_STALE_S = 120            # an older sample says nothing about this run -> null, not a stale number
 CTX_KEYS = ("cpu_w", "a770_w", "combined_w", "other_cpu_pct")
-METER_KEYS = ("cpu_tree_s", "peak_mb", "io_read_mb", "io_write_mb", "procs")
+METER_KEYS = ("cpu_tree_s", "peak_mb", "io_read_mb", "io_write_mb", "procs", "top_writer")
 _CTX_CACHE = {"key": None, "value": None}
 _JOBMETER = {"tried": False, "mod": None}
 # HubClock v2 adaptive scheduling (operator 2026-10-28): the learner (hubclock_learn.py) writes a per-rider proposal
@@ -525,8 +525,21 @@ def _attach_meter(proc):
         pass
 
 
+def _sample_writers(proc):
+    """Part of the reap poll: note which process of the rider's job has written most so far (additive, fail-open)."""
+    try:
+        handle, meter = getattr(proc, "hubclock_meter", None), _jobmeter()
+        if handle and meter is not None:
+            state = getattr(proc, "hubclock_writers", None)
+            if state is None:
+                state = proc.hubclock_writers = {}
+            meter.sample_writers(handle, state)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _collect_meter(proc):
-    """Read and close the rider's job: {cpu_tree_s, peak_mb, io_read_mb, io_write_mb, procs}, or {}."""
+    """Read and close the rider's job: {cpu_tree_s, peak_mb, io_read_mb, io_write_mb, procs, top_writer}, or {}."""
     handle = getattr(proc, "hubclock_meter", None)
     if not handle:
         return {}
@@ -536,6 +549,9 @@ def _collect_meter(proc):
             return {}
         try:
             data = meter.read_meter(handle) or {}
+            state = getattr(proc, "hubclock_writers", None)
+            if state:
+                data["top_writer"] = meter.top_writer(state)
         finally:
             meter.close_meter(handle)
             proc.hubclock_meter = None
@@ -1078,6 +1094,7 @@ class HubClock:
         now = time.time()
         for jid in list(self.running):
             proc, started = self.running[jid]
+            _sample_writers(proc)      # before a timeout kill, and once more after the exit through the held handles
             rc = proc.poll()
             max_runtime = int((jobs_by_id.get(jid) or {}).get("max_runtime") or DEFAULT_MAX_RUNTIME)
             if rc is None and now - started > max_runtime:
