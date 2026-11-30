@@ -265,14 +265,23 @@
  "conversations": {
   "schema": 1,
   "host": "altos",
-  "generated": "2026-11-30T06:34:01+00:00",
+  "generated": "2026-11-30T07:04:01+00:00",
   "counts": {
-   "total": 63,
+   "total": 64,
    "desktop": 19,
-   "dispatched": 44,
-   "active_48h": 5
+   "dispatched": 45,
+   "active_48h": 6
   },
   "rows": [
+   {
+    "id": "c0daaaa6",
+    "title": "",
+    "seat": "ai_altos",
+    "kind": "dispatched",
+    "first": "2026-11-30T06:57:06.044Z",
+    "last": "2026-11-30T07:03:05+00:00",
+    "state": "running"
+   },
    {
     "id": "6e9a9eec",
     "title": "",
