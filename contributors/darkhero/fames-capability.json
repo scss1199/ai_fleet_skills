@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "package_sha": "8b4a44ed50538981eed1e53f83de07aefefb3d88b34cdc5acc2c0a1e3aa1113b",
+  "package_sha": "253da817b86559740e5cebcda937e5252f1d3852ee6d42d15cb74202def22f36",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-11-30T04:37:05.709734+00:00",
+  "observed_at": "2026-11-30T05:16:41.101977+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,46 +353,9 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "OBSERVED_PARTIAL_POPULATION",
-    "native_events": [
-      {
-        "agent": "ai_busker",
-        "surface": "claude",
-        "observed_at": "2026-11-30T11:12:29+08:00",
-        "receipt_sha256": "f51c3c202a3296fdba60aea8b3bed9be75a53dd9a462d11db541268f91bd9d78"
-      },
-      {
-        "agent": "ai_scar3",
-        "surface": "claude",
-        "observed_at": "2026-11-30T12:13:35+08:00",
-        "receipt_sha256": "74177c4206f75a237383c0406473f2f76b4e2e0fc920a9dadca2e95b2a35cef0"
-      },
-      {
-        "agent": "ai_career",
-        "surface": "claude",
-        "observed_at": "2026-11-30T12:26:39+08:00",
-        "receipt_sha256": "53b4aac96383f4acca84c097449b3e85f058ceb0f2b26b9a8d6b82dcd30662ab"
-      },
-      {
-        "agent": "jci_taipei",
-        "surface": "claude",
-        "observed_at": "2026-11-30T11:50:36+08:00",
-        "receipt_sha256": "09d57ee4e5850844903947378839c840212bb954a3b6eaf5e1db7ac26cde379a"
-      },
-      {
-        "agent": "jci_taipei",
-        "surface": "claude",
-        "observed_at": "2026-11-30T11:50:54+08:00",
-        "receipt_sha256": "3f2f7de34b75b3c618ed284f8c4b62ab27eac52a835f0fcbf7a319ef6a3b91f2"
-      },
-      {
-        "agent": "ai_demo",
-        "surface": "claude",
-        "observed_at": "2026-11-30T11:41:40+08:00",
-        "receipt_sha256": "7aa551c2befb4be21272fe3a4ff726d4337391d27cbb144abb04c60f0b400a57"
-      }
-    ],
-    "runtime_release_sha256": "1c5615ef192f6b065025fb1194218f2658107064c0d313a734d0214c92d7d540"
+    "native_state": "UNKNOWN",
+    "native_events": [],
+    "runtime_release_sha256": "27c0809058eff94add93e69ef06d56a4d1a3d7b70b85855b835068d588625064"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
