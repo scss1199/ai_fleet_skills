@@ -57,6 +57,17 @@ def _read(path: Path, default=None):
         return {} if default is None else default
 
 
+def _apply_ledger(path: Path) -> dict:
+    """f1s-apply.json is a base file plus a journal: f1s_apply.read_ledger sees both, a bare read misses the newest rows."""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    try:
+        import f1s_apply
+        return f1s_apply.read_ledger(str(path))
+    except ImportError:
+        return _read(path)
+
+
 def load() -> dict:
     doc = _read(STATE)
     doc.setdefault("schema", "f1s-reason/1")
@@ -90,7 +101,7 @@ def numbers(reg: Path | None = None) -> dict:
         states = [str(o.get("state")) for v in recent for o in (v.get("orders") or {}).values() if o.get("n")]
         out["adapt"]["fanout_open"] = states.count("open")
         out["adapt"]["fanout_cannot"] = states.count("cannot")
-    techs = _read(reg / "f1s-apply.json").get("techniques") or {}
+    techs = _apply_ledger(reg / "f1s-apply.json").get("techniques") or {}
     if techs:
         out["adapt"]["techniques_new"] = sum(1 for t in techs.values() if t.get("seat") == CURATOR and t.get("status") == "new")
     seats = _read(reg / "f1s-waste.json").get("seats") or {}
@@ -252,7 +263,7 @@ def feedback(since: float, reg: Path | None = None) -> list[dict]:
                 continue                       # ran the verifier, nothing to change: not material for a decision
             items.append({"kind": "cannot" if row.get("state") == "cannot" else "executed", "seat": seat, "ref": f"{version}#{row['n']}",
                           "at": float(at), "text": (str(row.get("reason") or "") or json.dumps(changed))[:240]})
-    for tid, t in (_read(reg / "f1s-apply.json").get("techniques") or {}).items():
+    for tid, t in (_apply_ledger(reg / "f1s-apply.json").get("techniques") or {}).items():
         if t.get("seat") == CURATOR and t.get("status") == "new" and float(t.get("at") or 0) > since:
             pre = t.get("preread") or {}
             items.append({"kind": "read", "seat": CURATOR, "ref": tid, "at": float(t.get("at") or 0),

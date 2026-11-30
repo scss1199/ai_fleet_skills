@@ -173,14 +173,164 @@ def _module(name: str, file: str):
     return mod
 
 
-def load() -> dict:
+# --- ledger = base file + append-only journal (operator 2026-11-30: rewriting 6 MB per change wore the SSD) -------------------
+# save() appends one line holding only the rows that changed; load() replays base + journal. Replay is idempotent (a record
+# is "set this key" / "delete this key"), so a crash between a new base and the emptied journal replays cleanly, and a torn
+# last line (power loss mid-append) is skipped. Readers that bypass load() call read_ledger(path).
+JOURNAL_MAX_BYTES = 1 << 20     # the journal is folded into the base file once it is this big
+JOURNAL_MAX_AGE_S = 6 * 3600    # ... or once its first record is this old
+_MISSING = object()
+
+
+class _Doc(dict):
+    """What load() returns: the ledger plus the bytes it was parsed from, so save() can tell which rows changed."""
+    _src = None     # (base bytes, journal lines) as read; None once the disk moved on (after a compaction)
+    _snap = None    # the ledger as it is on disk, built the first time save() needs it
+
+
+def journal_path(store: str | None = None) -> str:
+    store = store or STORE
+    return (store[:-5] if store.endswith(".json") else store) + ".journal.jsonl"
+
+
+def _read_bytes(path: str) -> bytes | None:
     try:
-        with open(STORE, encoding="utf-8") as fh:
-            doc = json.load(fh)
-    except (OSError, ValueError):
-        doc = {}
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def _journal_lines(path: str) -> list[bytes]:
+    data = _read_bytes(path)
+    return [ln for ln in data.split(b"\n") if ln.strip()] if data else []
+
+
+def _apply_record(doc: dict, line: bytes) -> None:
+    try:
+        ops = json.loads(line)["o"]
+    except (ValueError, KeyError, TypeError):       # a torn line: skip it, every other line still applies
+        return
+    for op in ops:
+        try:
+            kind = op[0]
+            if kind == "s":
+                table = doc.get(op[1])
+                if not isinstance(table, dict):
+                    table = doc[op[1]] = {}
+                table[op[2]] = op[3]
+            elif kind == "d":
+                table = doc.get(op[1])
+                if isinstance(table, dict):
+                    table.pop(op[2], None)
+            elif kind == "t":
+                doc[op[1]] = op[2]
+            elif kind == "x":
+                doc.pop(op[1], None)
+        except (IndexError, TypeError):
+            continue
+
+
+def _replay(base: bytes | None, lines: list[bytes]) -> dict | None:
+    """The ledger a base plus its journal describe; None when there is no usable base (a journal never stands without one)."""
+    if base is None:
+        return None
+    try:
+        doc = json.loads(base)
+    except ValueError:
+        return None
+    if not isinstance(doc, dict):
+        return None
+    for ln in lines:
+        _apply_record(doc, ln)
     doc.setdefault("cards", {})
     doc.setdefault("techniques", {})
+    return doc
+
+
+def read_ledger(path: str | None = None) -> dict:
+    """For code that read the JSON file directly: base + journal as load() sees them; {} when unreadable."""
+    path = str(path or STORE)
+    return _replay(_read_bytes(path), _journal_lines(journal_path(path))) or {}
+
+
+def _diff(old: dict, new: dict) -> list:
+    """Records that turn `old` into `new`: ["s", table, key, row] / ["d", table, key] / ["t", name, value] / ["x", name]."""
+    ops: list = []
+    for name, val in new.items():
+        was = old.get(name, _MISSING)
+        if isinstance(val, dict) and isinstance(was, dict):
+            ops += [["s", name, str(k), v] for k, v in val.items() if was.get(k, _MISSING) != v]
+            ops += [["d", name, k] for k in was if k not in val]
+        elif was is _MISSING or was != val:
+            ops.append(["t", name, val])
+    ops += [["x", name] for name in old if name not in new]
+    return ops
+
+
+def _write_base(doc: dict) -> None:
+    data = json.dumps(doc, ensure_ascii=False, indent=0).encode("utf-8")
+    tmp = STORE + ".tmp"
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.replace(tmp, STORE)
+
+
+def _journal_append(path: str, line: bytes) -> None:
+    torn = False
+    try:
+        with open(path, "rb") as fh:
+            if fh.seek(0, os.SEEK_END):
+                fh.seek(-1, os.SEEK_END)
+                torn = fh.read(1) != b"\n"      # a torn tail: start on a fresh line so only that record is lost
+    except OSError:
+        pass
+    with open(path, "ab") as fh:
+        fh.write((b"\n" if torn else b"") + line + b"\n")
+
+
+def _journal_due(path: str) -> bool:
+    try:
+        if os.path.getsize(path) > JOURNAL_MAX_BYTES:
+            return True
+        with open(path, "rb") as fh:
+            try:
+                started = float(json.loads(fh.readline())["t"])
+            except (ValueError, KeyError, TypeError):
+                started = os.path.getmtime(path)
+    except OSError:
+        return False
+    return time.time() - started > JOURNAL_MAX_AGE_S
+
+
+def _compact() -> None:
+    """Fold the journal into the base: new base first (tmp + replace), journal emptied after."""
+    path = journal_path()
+    state = _replay(_read_bytes(STORE), _journal_lines(path))
+    if state is not None:
+        _write_base(state)
+    with open(path, "wb"):
+        pass
+
+
+def _snapshot(doc: dict) -> dict | None:
+    if isinstance(doc, _Doc) and doc._snap is not None:
+        return doc._snap
+    if isinstance(doc, _Doc) and doc._src is not None:
+        return _replay(*doc._src)
+    return _replay(_read_bytes(STORE), _journal_lines(journal_path()))
+
+
+def _forget(doc: dict) -> None:
+    if isinstance(doc, _Doc):
+        doc._snap = doc._src = None
+
+
+def load() -> dict:
+    base, lines = _read_bytes(STORE), _journal_lines(journal_path())
+    state = _replay(base, lines)
+    doc = _Doc(state if state is not None else {"cards": {}, "techniques": {}})
+    doc._src = (base, lines)
     return doc
 
 
@@ -193,17 +343,24 @@ def _json(path: str, default):
 
 
 def save(doc: dict) -> None:
-    data = json.dumps(doc, ensure_ascii=False, indent=0).encode("utf-8")
-    try:
-        with open(STORE, "rb") as fh:
-            if fh.read() == data:       # unchanged document: skip the 6 MB rewrite (and the .tmp)
-                return
-    except OSError:
-        pass
-    tmp = STORE + ".tmp"
-    with open(tmp, "wb") as fh:
-        fh.write(data)
-    os.replace(tmp, STORE)
+    snap = _snapshot(doc)
+    if snap is None:                    # no usable base file: write it whole (a journal never stands without one)
+        _write_base(doc)
+        with open(journal_path(), "wb"):
+            pass
+        _forget(doc)
+        return
+    ops = _diff(snap, doc)
+    if not ops:                         # unchanged document: nothing written
+        return
+    line = json.dumps({"t": time.time(), "o": ops}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    _journal_append(journal_path(), line)
+    if isinstance(doc, _Doc):
+        doc._snap = snap
+        _apply_record(snap, line)
+    if _journal_due(journal_path()):
+        _compact()
+        _forget(doc)
 
 
 @contextlib.contextmanager
