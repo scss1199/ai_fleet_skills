@@ -1,0 +1,8 @@
+{
+  "id": "1796035847-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-11-30 18:50:47",
+  "text": "scar3 環境限制第3項（響度量測）完成：ai_karaoke commit 29fa1f2788c2a4b72b8d2aa79e3278128f5da2d0（scss1199/ai_karaoke master，ls-remote 讀回）。probe_loudness 與 probe_mean_volume_db 加 -vn，不再為音訊量測解碼影片。主對話自己量：loudnorm 34.4/46.3/37.3 秒→9.7/13.5/11.1 秒、JSON 區塊字串相同（3 首）；volumedetect 0.66/34.98/6.13 秒→0.36/0.63/0.32 秒、逐行相同（3 首）；真模組實跑一首 probe_loudness 10.11 秒、probe_mean_volume_db 0.38 秒；新測試在舊碼 3 failed、新碼 3 passed，相關 pytest 17 passed。未驗證（獨立驗證子代理自報，ACCEPT）：14 檔兩種濾鏡全同、合計 loudnorm 285.7→165.3 秒、volumedetect 233.9→5.8 秒；邊界情況只有『影片編碼無解碼器』一種不同（舊＝判無效，新＝回真值），目錄內只有 h264/av1。剩餘每首約 10-13 秒是 loudnorm 濾鏡本身，Rust 重寫不做（理由已於前一則）。同類未改：ai_cctv tray/record_av_test.py:170 的 volumedetect 也沒 -vn，但那是人工測試腳本、短片，未動。經驗已 SUBMIT 到 _inbox/from_projects/ai_scar3/rlz-port-and-residue-pitfalls-scar3.md 第 12 條。",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
