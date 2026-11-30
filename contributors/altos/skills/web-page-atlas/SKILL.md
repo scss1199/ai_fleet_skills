@@ -100,6 +100,12 @@ block holds durable account facts (account ids, what's missing) that explain qui
    for a fresh ref after opening its parent (hover the row, open the menu), or act by
    screenshot coordinates. Second miss on one control → record it as a `!!` quirk.
    (jci_taipei 2026-11: the same ref retried 12x across GAS, Drive, WordPress, Meet.)
+5. A `browser_batch` fails → its cause is the last `(tool:action) failed:` line, not the
+   clicks listed above it (those ran). Never re-send the whole batch with other
+   coordinates: end the batch at the first click whose result you have not seen, look
+   (screenshot / `read_page`), then batch the rest from the state that is really there.
+   (jci_taipei 2026-11-28: a 14-step Meta planner batch re-sent 5x in 5 min, each stopped
+   at a later step, mostly on a dialog the first click was not expected to open.)
 
 ## Honest boundary
 

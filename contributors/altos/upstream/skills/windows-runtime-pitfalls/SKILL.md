@@ -27,6 +27,7 @@ parent_skill: ztm-verify-before-done
   呼叫端拿到 10053/10054 而不是 403，看起來像「偶發環境問題」。（ai_trader http-refusal-before-body-read-rst）
 - **判斷行程死活時，AccessDenied ≠ 已死。** 權限不足（例：S4U／session 0 起的行程）要當 UNKNOWN，不能據此再起一份，
   否則兩個 daemon 搶同一個 pid 檔一起跑。（ai_trader hubclock-duplicate-daemons）
+- **看守重啟前先試單例鎖，收據過期不等於行程死了。** 多實例共用同一個 `.tmp` 會互相寫壞收據→收據過期→看守再起一份→更多寫入失敗，雪崩到 64 個 daemon；daemon 用 msvcrt 鎖＋每 pid 自己的 tmp，看守在 spawn 前呼叫 `daemon_lock_held()`，鎖被持有就不起。（ai_janeliao desktop-liveness-probe-storm，tray/desktop_liveness.py）
 - **靜默安裝程式會提權後無聲跑好幾分鐘，一般權限看不到也殺不掉；看守要盯安裝目錄或它的 log，不是視窗。** 這台機器
   UAC `ConsentPromptBehaviorAdmin=0`，安裝程式的 `/auto`／`/S` 直接提權不彈窗（零彈窗紅線下這是預期），於是「沒視窗」不等於
   沒在裝、「殺不掉」不等於當機：完成判定用目標目錄出現主程式＋版本檔、或 `%APPDATA%` 下的 profile 資料夾，逾時再回報
@@ -102,6 +103,14 @@ parent_skill: ztm-verify-before-done
   參考實作 ai_photo `src/ai_photo/drive_sync.py` `kick()`／`prune_empty()`，測試 `tests/test_drive_sync.py::
   test_uploaded_outbox_ends_empty_with_no_folders`、`::test_kick_starts_nothing_for_an_empty_outbox`、
   `::test_until_empty_repeats_until_the_outbox_is_empty`（ai_photo 6d28ac9，95 passed）。
+- **使用者手動增刪來源後，衍生成品（合成頁、索引、縮圖表）靠 stat 比對自動重建，零模型、不存狀態、不新增 rider**：
+  operator 2026-11-28（ai_photo）「我刪掉不要的了 系統是否會自動重新生成…不能吃 token…靠系統自然條件觸發或時間觸發」。
+  做法：①判斷只用 mtime——來源資料夾自己的 mtime（刪檔、新增、改名都會動它）與其中檔案的最新 mtime，比成品中**最舊**
+  那一頁還新就重建，否則回 `current`；不寫指紋檔，就沒有會過期的狀態；②最新變更未滿靜置時間（120 秒）回 `settling`
+  等下一次，使用者還在刪就不重建；③觸發搭既有的自然事件（已在跑的同步每輪結束時以 CREATE_NO_WINDOW 起一次
+  `auto`），不為它另開 HubClock rider（新 rider 才需要授權）；④從沒手動建過成品的來源不碰，被取代的舊成品搬
+  `_delete/<日期>-…`。參考實作 ai_photo `src/ai_photo/face_combo.py` `auto()`、`drive_sync.py` `combo_auto()`，測試
+  `tests/test_face_combo.py::test_auto_rebuilds_only_what_changed`、`::test_sync_run_starts_auto_without_a_window`。
 - **後端所有資料庫存取共用一把鎖時，先把「等鎖」和「用鎖」分開計時，再把持鎖期間的遠端寫入改成寫後（write-behind）**：
   ai_ziyaoastro 2026-10-29 正式站 12 個同時請求，有的自己只用 DB 1 ms 卻排了 4–5.6 s，因為 `/fate` 持鎖 2.7 s、
   每日第一次 `/daily` 持鎖寫遠端 Turso 2.6 s。做法：`_shared_get_conn` 量 `db_wait` 與 `db_use` 各自放進
@@ -109,7 +118,7 @@ parent_skill: ztm-verify-before-done
   （有上限）立即回傳、背景執行緒落庫、讀取先查鏡像；寫完要立刻讀回的寫入（profile refresh）保持同步，本機 sqlite
   路徑不變。修後 12 個並發 `db_wait` 全 0 ms；剩下的慢是 CPU 計算（流年 8–16 s）而不是鎖，要分開報。
   （ai_ziyaoastro 95a6f4f，`backend/app/storage/db.py`，`tests/db_cache_write_test.py`，全套 352 passed）
-- **git 128 先查殘留 `.git/index.lock`**：確認沒有長命 git 行程後改名成 `index.lock.stale-<時間>.MIGRATED-bak`（不刪）。
+- **git 128 先查殘留 `.git/index.lock`**：確認沒有長命 git 行程後把它搬到 `_delete/<日期>-<cwd>/`（不刪，也不就地改名成 `.MIGRATED-bak` 留在 `.git/` 裡，T1 刪除）。
   殘鎖會讓排程備份「靜默不 commit」好幾天。（ai_trader git-index-lock-stale）
 - **把 runtime 資料移出 git 追蹤後，checkout／reset 到舊 commit 會用舊版覆寫正在用的檔案**（資料庫、kill flag）；
   移出時列出所有還追蹤它的分支並警告。（ai_trader runtime-untracked-checkout-hazard）
@@ -122,6 +131,11 @@ parent_skill: ztm-verify-before-done
   做法：持久化上次推送的集合＋每項窗口截止；每輪算 retracted＝上次集合 − 本次集合 且 now＜窗口截止，retracted 非空就推，
   測試要同時覆蓋「撤回有推」與「到期沒推」。適用每個 seat 的 LINE／通知閘。（ai_trader 3a6ab78cd：東森 2614 截止日早上
   spread +10.9%→+9.0% 掉出申購名單卻無訊息；subscription_apply_list.py run() retracted／was，tests/test_subscription_apply_list.py）
+- **回饋處理狀態寫回來源列，不動 updated_at**：入口網站的回饋（便利貼、留言）由本地鏡像以 `updated_at > since` 增量拉取並轉成工作
+  prompt 時，處理完要把 status／reply／ref／resolved_at 寫回來源那一列，且這次寫入**不得**更新 updated_at——狀態寫入不是編輯，
+  否則拉取器下一輪又把已處理項排進佇列。作者再編輯＝更新 updated_at 並把 status 設回 open（重新開啟）；UI 徽章只數 open。
+  寫回端點只收 bearer（非公開）。測試要覆蓋「resolve 後增量拉取不再回傳」與「編輯後重新開啟」。（ai_trader e50e5593c：
+  web/src/worker.js POST /api/notes/:id/resolve、portal_sync.py resolve，test_portal_sync_notes.py）
 - **時間窗口／黑名單時段要管「已持有的狀態」，不只擋新動作**：閘放在「有沒有持倉」判斷之後，只會擋進場，
   窗口前最後一刻進的單會被抱著跨過窗口（ai_trader fx_scalp_runner 排除 21、0 UTC 的 rollover，20:30 UTC 進場抱到 21:00 後：
   付了 swap、連吃 3 次 60 s 報價停滯，excluded_hour 計數仍是 0）。規則：設定了任何時間窗口（排除時段、休市、維護、黑名單）
@@ -243,6 +257,10 @@ parent_skill: ztm-verify-before-done
   或 `load_grant.py run --owner … --step … -- <cmd>`）。放行條件：近 60 s CPU+A770 功率 p90−p10 ≤ 30 W、這一步 ≤ 40 W、
   加上去 ≤ 250 W、距上一次放行 ≥ 20 s、感測紀錄是新的。超過 40 W 的工作要自己分段加，每段再申請；被拒就等，不要硬跑。
   托盤狀態列顯示目前功率與最新一次放行。
+  等待是內建的：`wait`／`run` 每 2 s 重問一次直到 `--timeout`（預設 900 s），不要自己寫重試迴圈或手動重跑；只有
+  `step …`、`held` 開頭的拒絕等也沒用（改小 `--step` 或分段）。`run` 有執行上限：owner 尾段 rlz／tests／ship 3600 s、
+  其他 7200 s，到點結束整棵行程樹回 124。自己的測試套件用 `--max-s` 設成上次全綠耗時的約 3 倍（ai_theater 2026-11-28：
+  全套 214 s 的 pytest 因單一測試一次送約 100 萬筆卡到 3600 s 上限；pytest-timeout 對卡在子行程的測試不會觸發）。
   全機控制權歸 ai_darkhero（operator 2026-11-11）：電源姿態 sleep/nap/awake、夜間佇列、tray、load grant 的設定只由
   ai_darkhero 改；其他 seat 只用 `load_grant.py wait/run` 與 `f1s_posture.py` 排隊申請，要改設定就向 ai_darkhero 提案，不自己動。
 - **「A770 現在有沒有負載／兩個模型一起跑會不會不穩」先讀紀錄，不做同時加壓測試**（sdnext_a770 2026-11-21）：
@@ -265,6 +283,13 @@ parent_skill: ztm-verify-before-done
   逐段定位故障：原始封包 → reader 單獨 → mixer 單獨 → 加併行麥克風 → 分開行程。
 - **合成端到端（ffmpeg／PowerShell 佔住麥克風）證明的是機制不是整合**：真實通話觀察到之前，回報要寫清楚驗證的是哪一個。
   （hub memory linecall-asr-findings-20261019；ai_darkhero 7a07eca3、7d5f3f2e、f1d4e1b5、0948c6e8、082c860d）
+- **錄音／擷取停止後、回報完成前，驗整台電腦還能出聲**：對預設喇叭開一次 render stream，`0x88890010`
+  （AUDCLNT_E_SERVICE_NOT_RUNNING）＝audiodg.exe 已掛，即使 Audiosrv 還顯示 Running；再查 Application log 的
+  Application Error 1000 `AUDIODG.EXE`（本機兇手是第三方 APO `BongioviAPO.dll`，與錄音碼無關，但串流關閉時最常觸發）。
+  會中為防回音靜音過的 App session（claude.exe 等）要還原並讀回 mute 0。引擎掛了要管理員：在 cmd 跑自我提權的
+  `powershell -NoProfile -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -Command Restart-Service Audiosrv -Force'"`，
+  operator 按 UAC 一次；修好以測試音量喇叭峰值 >0 為準。現成實作：`jci_taipei/_line/meeting_capture_bridge.py audio_health`
+  （jci_taipei 2026-11-23「錄音完畢後不要發聲一樣的問題」：沒查就回報完成，operator 先發現沒聲音）。
 
 ## 程式可達性
 

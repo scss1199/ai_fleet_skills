@@ -83,7 +83,9 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | Perplexity、TypeSafe Jev、Claude／ChatGPT 方案 API 額度 | 多篇 | 付費或沒有免費層 | 永不路由 |
 | Tavily | IG／Threads 多篇 | 無 key 打 `api.tavily.com/search` 回 401（2026-11-20）；金鑰表與 token-onboard 都沒有它；免費層 1000 次/月要 operator 開帳號 | 不路由（搜尋已有 jina-DDG／Bing 免 key，0.6 秒 20/20 相關，見上表） |
 | AssemblyAI | IG／Threads 多篇 | 無 key 打 `api.assemblyai.com/v2/transcript` 回 401（2026-11-20）；金鑰表沒有；音檔會外送 | 不路由（本機 faster-whisper 不外送，Deepgram 已 ok:4 為雲端備援） |
+| OpenVINO（本機 ASR／OCR 加速） | 卡片 kyloren-knowledge-social cards/bc6c9753b20673d7（Apache-2.0） | 2026-11-24 未安裝（`import openvino` ModuleNotFoundError），未量測 | 不路由，ASR 照舊 faster-whisper；要試只准 `device="CPU"`（`AUTO`／`GPU` 會挑到 A770＝紅線），先 `load_grant` 再量，同逐字稿且 CPU 秒數較低才接 |
 | Codex | 多篇 | 本機 2026-08-13 起隔離（_delete/2026-08-13-codex-purge），不可呼叫 | 拒絕（隔離，永不路由） |
+| Qwen DashScope（阿里百煉） | 2026 文章（free-pool 候選） | 無 key：key-health 與 api-matrix 都沒有 dashscope；2026-11-23 未註冊、未呼叫 | 不路由（no key, needs operator onboarding；有 key 後再用 _llm.py openai 端點探測） |
 | Gemini 新模型（AI Studio 免費層） | 2026-11-14 Hydrogen 文章（「free tier in AI Studio」）、Gemini Decision 1 文章 | 同 3 把 gemini key，4 任務：gemini-3.5-flash-lite 4/4 0.9–1.5 秒、gemini-3.8-flash 3/4 4.5–6.0 秒（1 次 503）、gemini-4-hydrogen 3/4 19–63 秒（1 次 503）、gemini-decision-1 免費層 404 | 已接：`Pool.GEMINI_FREE`，金鑰表模型 429/503/404 時同 key 換下一個模型（強制 404 實測 0.9 秒回答）；hydrogen 太慢不列 |
 | OpenRouter `openrouter/free` 路由器 | 2026-10-18 OpenRouter 免費模型文章 | 清單有列（共 15 個 free id）；4 任務全 429「free-models-per-day」 | 不另接：與 `:free` 名單共用同一個每日額度，不增加容量 |
 | DeepSeek API | 多篇（V4 免費開源） | `/user/balance`：granted 0.00、topped_up −0.22 USD、is_available=False；開源權重免費但 API 是儲值計費 | 不路由（付費） |
@@ -153,6 +155,8 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 ## 規則
 
 - 結果是草稿：數字、日期、費率、法規這類會被拿來做決定的事實，要回到抓下來的原文或官方網址核對，並在回覆附來源網址；核對不了就寫 UNKNOWN。
+- 缺資料不是終點（operator 2026-11-10，ai_trader：「缺資料自己組織免費池的模型去找 沒有資料不是藉口」）：還有沒試過的免費來源或讀法時，
+  不准以「無資料／讀不到」收尾；先用本池搜尋免費、免金鑰的替代來源（付費資料集或 403 就換站），全試過才寫 UNKNOWN 並列出試過哪些。
 - 交叉審問法（2026-10-29，kyloren-knowledge 664f9c3d…：前 Google 高管訪談的做法）：研究類提示不問「你覺得怎麼樣」——那只會得到
   順著你的答案；要「把支持與反對的理由全部列出，寫成報告」。第一家模型答完，把答案原樣丟給第二家問「少了什麼、哪裡偏了」，
   再回第一家或第三家潤飾，來回至少兩輪、至少兩家 provider（`fan_out` 的輪流派發天生就跨家；單題用 `chat_for` 連叫兩家）。

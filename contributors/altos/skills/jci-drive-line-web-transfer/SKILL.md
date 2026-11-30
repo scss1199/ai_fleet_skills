@@ -51,7 +51,7 @@ parent_skill: browser-login-handoff
 | GAS 寫入 secret | vault `_secrets/jci_taipei/gas.env` 的 `HELPER_APPEND_SECRET`（`gas_client.vault_secret()` 讀，不印） | 呼叫端放進 body 的 `secret` | 輪替看 `_line/RUNBOOK-gas-secret-rotation.md` |
 | LINE channel token | `line/.env`（只看 key 名） | Messaging API 取檔、推播 | 列歷史訊息；群組成員 ID（403，只拿得到人數與發過言的人） |
 | 會員名冊 sheet（GAS，2026-10-22 實測） | `_line/sync_members_to_sheet.py` 的 `push_via_gas(rows)`：op `merge_member_roster` + `overwrite_roles: True`；讀回 op `read_roster_tab` | 非空值覆寫 姓名／綽號／LINE／IG／Google SSO／職務（`RosterSheetMerge.gs` 的 `ROSTER_OVERWRITE_COLS`）；結束職務＝寫一段已結束的生效時段（例 `20260101-20260722`） | 空值不會清欄（只有 備註 可清）；Sheets API 不可用（Drive OAuth client 在 scss1199 看不到的專案），不要去開，也不准用瀏覽器直接改正式 sheet |
-| 網站的 Drive OAuth refresh token | `jci_taipei_website/.env.local` 的 `GOOGLE_DRIVE_*`（只看 key 名） | Drive API PATCH registry 夾（`access_bindings.json`、`sso_allowlist.json`）並讀回 | 其他資料夾 |
+| 網站的 Drive OAuth refresh token | `jci_taipei_website/.env.local` 的 `GOOGLE_DRIVE_*`（只看 key 名） | Drive API PATCH registry 夾（`access_bindings.json`、`sso_allowlist.json`）並讀回；讀寫這個憑證自己建立的檔 | 其他資料夾；別人建立的檔（逐檔授權：metadata 回 200、`export` 回 403，2026-11-28 `/trainee-stats` 實測）。網站要讀新的試算表：用這個憑證 multipart upload 把 CSV 轉成 Google Sheet 建在目標資料夾，再把新 id 寫進程式，不要只換成人工建立的表的 id |
 
 clasp 權杖做不到的寫入 → 改走 GAS `drive_*`；兩者都不行才是登入問題（第 4 步）。
 宣稱某條寫入路徑「做不到」之前，先 grep 那個 handler 有沒有這個欄位／op（2026-10-22 沒讀
@@ -63,6 +63,12 @@ clasp 權杖做不到的寫入 → 改走 GAS `drive_*`；兩者都不行才是�
 - 會議夾：`manifest.json` 與會議 JSON 的 `agenda_url` 已更新。
 - 網站：GET 正式頁（`https://jci-taipei-website.vercel.app/...`）看到新內容；沒讀回就寫 UNKNOWN。
 - 收稿／名冊類 sheet：只寫內容欄，公式欄（ARRAYFORMULA 的狀態、字數、進度）不蓋；operator 給了本機檔就上傳 Drive、開知道連結者可檢視、把連結填進去，不回報「缺連結」；稿件掛哪一列由 operator 確認，不自行認定（2026-11-09 元月刊收稿表）；寫完用 gviz 讀回。
+- 交付位置當回合說清楚（operator 2026-11「檔案你傳到哪裡了? 我要給廠商看…目前已經有點混亂」）：傳完就在同一則回報寫目的夾連結與檔數；
+  同一類素材只放一個家（檔案放 Drive 夾，sheet 只放列與連結），不要一部分在 sheet、一部分在別的夾；名冊類的列寫完對人數
+  （同職務有幾人就要有幾列，例：會長特助三人），少一列就不算寫完。
+- 改命名規則＝每一份副本都改（operator 2026-11，範例 `3480_胡襗洋_形象照.jpg`＝`<JCI#>_<姓名>_<內容>`）：先列出本機資料夾、Drive、
+  網站引用、交給廠商的資料夾裡所有符合的檔，做舊名→新名對照（dry-run），再用 `drive_rename_files` 改並逐處讀回；
+  會籍編號查不到的人寫 UNKNOWN，不自己編號；只掃一處就回報完成不算。
 - 外人看得到嗎（網站後台交給外部廠商、搬到別的網域前，operator 2026-11 問「Nita 公司的人可以翻到我在 drive 上的名冊?」）：
   對含個資的檔（會員名冊 sheet、簽到表）用 clasp 權杖讀 Drive API `files/<id>/permissions?fields=permissions(type,role,emailAddress,domain)`，
   列出 `anyone`／外部網域／個人帳號各有誰，再加上檔案所在共用雲端硬碟的成員，回報實測名單；改分享權限是 operator 的決定，只列不改。

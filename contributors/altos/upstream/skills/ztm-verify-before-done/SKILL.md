@@ -26,6 +26,9 @@ parent_skill: aex-agent-evolution
 - ④ 每個主張要有本回合跑過的驗證或能開的檔案，否則寫 UNKNOWN；寧可說不知道也不准自信亂答再翻供。（Lean `FamesKernel.lean` unsupported_claim_blocks；PROOF Stop hook）
   改碼後說「修好」必須在最後一次改碼之後跑過綠的測試（tdd，避免改 A 壞 B；
   Lean `ClaimContract.fix_claim_needs_test_after_write`）。
+  修 bug 的「修好／fixed」還要同一條測試指令在本回合跑兩次：改碼前紅（失敗）、改碼後綠（通過）；
+  沒有這一對，PROOF 會要你補（reproduce-first，Lauren Tan 採用 #4；`claude-proof-hook.py` fix_claim）。
+  同一個目標連兩次修不好就停：寫出自己假設的前提，先測那個前提，再做第三次（採用 #5）。
   測試與 commit 分兩步：先讀測試結果，再寫宣稱；不得把 pytest 與 git commit 串在同一指令
   （ai_nuwa f8fbd78/283559b：1 個失敗卻寫 N passed）。commit 訊息或 `--verified-by` 寫「N passed」時，
   `git_smart.py commit ... --test-cmd "<seat 測試指令>"` 會當場重跑，失敗或數量不符即拒絕 commit（exit 3）。
@@ -42,6 +45,8 @@ parent_skill: aex-agent-evolution
   被 PROOF write gate 擋下時先判斷是不是誤判（引號內的 `>`、工具必備的 manifest、harness 指定的
   side-session-notes 資料夾），誤判就改 `claude-proof-hook.py` 加測試；不是誤判就把內容寫進回覆。
   同一個檔換副檔名（.txt）或換檔名再寫＝繞過 gate，禁止（ai_theater 2026-10-26／27 x3）。
+  同一寫入被擋一次就不准原樣重試：第二次被擋＝誤判證據，交 ai_darkhero 修 hook（jci_taipei 2026-11-17 同一份
+  side-session-notes 交接檔重試 x5；根因是 `_registry/proof.json` 的舊清單蓋掉預設豁免，2026-11-25 改為只能加不能蓋）。
 - ⑥-引擎輸出紀律（operator 2026-10-31「根本就不會再被使用的中間檔…製造他們的機制是什麼該如何修正」）：
   引擎、rider、hook、測試寫出的每個檔案都要有讀回者或是使用者點名的收據，否則不准寫。每跑一次／每個 session 一個檔
   （uuid、時間戳命名）＝沒有生命週期的中間檔：改成固定檔名覆寫（staged write＋os.replace）、append-only 的 .jsonl 帳本，
@@ -49,7 +54,7 @@ parent_skill: aex-agent-evolution
   把它們改名成 `.MIGRATED-bak`、uuid 備份目錄、`.<stamp>.bak` 走號、`.previous.json` 疊存，都不是守紅線，是製造垃圾
   （2026-10-31 量到：ship-queue 27k 個 MIGRATED-bak、fleet-learning 290 份 repo 複本 4 GB、aex-loop 57k 個 job 檔、
   fames-phase 3,103 個 session 目錄、_bus/inbox/ai_workspace 11k 封沒人收的警報、_logs 4.7k 個 goal .bak）。
-  `.MIGRATED-bak` 只用在一次性遷移使用者資料；備份整棵樹只在那棵樹不在 git 時。測試只寫 tmp_path，禁止寫進 repo 的
+  一次性遷移使用者資料也不留 `.MIGRATED-bak`／`.bak` 副本：git 追蹤的檔直接改，其餘舊檔搬到 `_delete/<日期>-<cwd>/`（T1 刪除）；備份整棵樹只在那棵樹不在 git 時。測試只寫 tmp_path，禁止寫進 repo 的
   evidence/（「Deliberately retained」fixture 一天 28k 檔）。警報只送有 charter 的 seat，同一 pid 只送一次。
 - ⑥-搬到 `_delete` 不算修好（operator 2026-11-13「盡可能連搬到_delete的這個過程都變少」）：10-31 那條規則留了「登記 TTL」
   這個出口，結果寫入端照寫、掃帚照搬，11-12 一天進 `_delete` 5,685 個檔（hygiene 3,749、inbox 1,837），仍要使用者手動清。
@@ -147,6 +152,12 @@ python %AI_WORKSPACE%\_skill\engines\accountability_enforce.py query --agent <se
   畫面類同理：判定看產品最終輸出的截圖，不看頁面狀態或視窗標題——擷取／投影串流用產品自己的截圖 API 對來源與輸出
   各取兩張、相隔約 0.7 s，量亮度與變化（有畫面且在動），視窗只用 PID 對，關閉後輪詢輸出恢復（ai_wallpaper scar3
   8fc35b0：頁面與標題檢查誤判 FAIL，OBS GetSourceScreenshot 5 種播放路徑 32/32 PASS）。
+  證據要綁同一個候選：截圖、量測、測試都記下它驗的是哪個產物（hash／版本／build id），換過候選的舊證據不算數；
+  只有離線／靜態證據（建置成功、無頭渲染、單元測試）沒有消費端執行證據時，回報寫 `STATIC_PASS_RUNTIME_UNKNOWN`，
+  不寫 PASS（建置成功不是畫面證據，畫面證據不是執行證據）（ai_nuwa skill nuwa-hs2-asset-workflow，F1S 2026-11-25 吸收）。
+- 把獎勵駭客反過來用來抓漏洞：新建或改動的閘／驗證器／rider 檢查，先寫出「不做事也能過關」的最便宜路徑
+  （空輸出、改測試、寫死預期值、只碰檔案時間戳）當負對照跑一次，閘必須判 FAIL；過了＝閘本身是洞，先補閘再宣稱
+  （operator 2026-11-22 ai_darkhero c9aed4645593，youtu.be/VDoQ6KWK2qs：強化學習會找獎勵漏洞，就讓它去找）。
 - 生成者不得是自己產出的唯一裁判（程式審查段已成規則）：同一個 agent 既做事又替自己打分，分數會向可規避處漂移。
 - 「進度」只算使用者看得到的真實成果，不是通過了多少自家檢查；report／alert／驗證腳本的數量不是進度（本段已有）。
 - 未經外部查核的基準分數是指標不是事實（F1S ④）：自評「金牌／全綠」在外部裁判看過前只是待證，寫法對照
@@ -168,6 +179,7 @@ version 端點回 `built_at`（ai_ziyaoastro 51ed1a1，/api/version built_at 202
 首頁 HTML 的 BUILD_ID（deploy-nextjs-cloudflare）；(2) 多輪重複，看 ok-rate 再看中位數，一次冷啟動不能定案，
 不穩或慢的目標加輪；遇 429/503 降並發；模型要用正式環境實際用的那把 key 和實際大小的 prompt（暗號藏在長 system prompt 裡），
 api-matrix／key 健康狀態或一字 ping 都不算；(3) 每次存一份 run 檔，與上一份比，超過門檻才標 regressed。
+共用資源上的速度（網路線路／CPE、CPU、GPU）旁邊有人在用就不是乾淨量測：數字旁寫同時間還有誰在用（別台主機、背景下載、rider），寧可用 operator 指定的測法，也不從忙碌時段的吞吐量推結論（ai_network 2026-08-22：darkhero 和 scar3 共吃 CPE 流量）。
 重用範本：`ai_ziyaoastro/scripts/llm_provider_probe.py`（模型）、`jci_taipei/jci_taipei_website/scripts/page_latency_probe.py`（頁面）。
 
 ## 「X 有效／X 預測 Y」要先登記再算（ai_trader c874f3bc7，F1S 2026-10-24 吸收）
@@ -236,9 +248,13 @@ VIX 資訊（VVIX→TWII −0.396 但增量 R² 0.009）；加三道閘後碰巧
 **把參考的像素／段落貼到主體上不算達到參考**，光線與陰影對不上就會不自然、不對稱；(3) 做完再量一次主體，
 結案要附「參考值／改前／改後」三欄與並排對照（左原圖、中舊版、右新版），舊版留 `_prev` 不覆寫；
 給 operator 看的對照圖寫成 PNG 放 `C:\Users\sc\Downloads\_quick_output`（檔名含日期）並 SendUserFile，不埋在 runtime 裡
-（operator 2026-10-31，ai_nuwa）；(4) 沒量到參考值的部位要寫明沒動；
+（operator 2026-10-31，ai_nuwa）；使用者點名的輸出位置對整個任務的結果與測試都有效，不只對照圖：每個任務一個 `yyyymmdd-<任務代號>` 資料夾
+（例 `_quick_output\20261123-q09`），結果、測試圖、量測檔全進去，回報附該資料夾路徑；被問「為什麼沒出到那裡」＝這條漏了（ai_nuwa 2026-11-23）；(4) 沒量到參考值的部位要寫明沒動；
 (5) 逐部位回饋（「男生可以、女生眼睛回到上一版」「眉毛維持 d5、眼睛降到 d4~d5」「其他不要亂動」）＝每個部位各自記住核可的版本與等級，
-已核可部位從核可版原樣帶入，只重做被點名的部位，不整張重跑；結案逐部位列「來源版／等級」（ai_photo、ai_nuwa 2026-11-07）。
+已核可部位從核可版原樣帶入，只重做被點名的部位，不整張重跑；結案逐部位列「來源版／等級」（ai_photo、ai_nuwa 2026-11-07）；
+(6) 參考不只一份時先盤點使用者全部的參考再動手，不拿最先找到的兩三張代表全部：不同角度、不同表情各取樣，回報寫「用了幾份／共幾份」；
+寫進成品的每個數字（尺寸、高度、比例）要回到參考裡量得到，量不到就不寫或標 UNKNOWN，不憑印象畫；使用者沒要的推導值與標籤不放進成品
+（ai_photo 2026-11-29：臉部只參考少數幾張、鞋跟畫超過照片裡約 5 cm、多寫了沒人要的推導數字）。
 量測數值與口味（哪種臉要多亮）留在座位自己的 memory，這裡只留程序。
 （ai_photo IMG_0054 大小眼＝整雙眼從 20261010 貼過來；IMG_0063 沒精神＝只銳化沒量眼下 −15～−29 vs 參考 −10～−13；
 重做：兩眼開眼比例同到 0.365，commit 990d901，58 測試）
