@@ -196,6 +196,11 @@ matrix engine 333 個假設 2026-10-23 全數 SCREEN_FAIL——樣本內通過�
 前測只讀之後，晉級對所有前測中假設做 Bonferroni，登記過的永不編輯；(5) 累計揭露試了幾個（v29：登記 287／總 1,103）。
 重用範本（ai_trader/sinopac-trading-system/scripts）：`pull_twse_intraday5s.py`（寫一次＋日誌）、
 `research_cash_intraday_leadlag.py` 的 `registration()`/`run()`（登記守門）、`matrix_engine.py` 的 `register()`/`screen()`/`forward()`/`decide()`（帳本＋前測 Bonferroni）。
+(6) 同一份資料用盡就改前測影子，不出 v+1（ai_trader adf02f249，F1S 2026-11-30 吸收）：結論是「顯著但不穩健」（SIGNIFICANT_NOT_ROBUST 一類）
+且現有資料撐不起再登記一個變體（族校正後的檢定力用完）時，下一步不是在同一份資料上再試一版，而是預先登記的前測影子：
+規則凍結在一個 commit（影子腳本不設任何參數，規則檔與該 commit 不同就拒算）、固定檢查點 N、事先寫死 PASS／FAIL／INCONCLUSIVE 門檻且只判一次、
+逐日 append-only 列、輸入缺或過期就記 stale 不補值（事後補抓的列標 backfilled）、零下單路徑；檢查點前的數字只是資訊、不改規則，
+PASS 也只是給 owner 的提案。範本 `shadow_c4_v83.py`（凍結 21c5a7d79、第 250 個計分日、stale 超過 10% 判 INCONCLUSIVE）＋ `tests/test_shadow_c4_v83.py`。
 這是證據規則不是新 gate：PROOF 不加片語比對，照 ④ 由寫的人引用登記 commit 與收據。
 
 ## 勝率先拆出場機制再歸因（ai_trader v37 2f2140f3d，F1S 2026-10-31 吸收）
