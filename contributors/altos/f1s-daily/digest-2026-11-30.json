@@ -265,14 +265,50 @@
  "conversations": {
   "schema": 1,
   "host": "altos",
-  "generated": "2026-11-30T05:37:01+00:00",
+  "generated": "2026-11-30T06:04:01+00:00",
   "counts": {
-   "total": 73,
+   "total": 62,
    "desktop": 19,
-   "dispatched": 54,
-   "active_48h": 0
+   "dispatched": 43,
+   "active_48h": 4
   },
   "rows": [
+   {
+    "id": "914d5346",
+    "title": "",
+    "seat": "ai_altos",
+    "kind": "dispatched",
+    "first": "2026-11-30T05:52:05.957Z",
+    "last": "2026-11-30T05:54:30+00:00",
+    "state": "running"
+   },
+   {
+    "id": "bf247b25",
+    "title": "",
+    "seat": "ai_altos",
+    "kind": "dispatched",
+    "first": "2026-11-30T05:47:05.808Z",
+    "last": "2026-11-30T05:50:21+00:00",
+    "state": "running"
+   },
+   {
+    "id": "a7c42ff8",
+    "title": "",
+    "seat": "ai_altos",
+    "kind": "dispatched",
+    "first": "2026-11-30T05:37:56.936Z",
+    "last": "2026-11-30T05:41:26+00:00",
+    "state": "running"
+   },
+   {
+    "id": "19a36069",
+    "title": "",
+    "seat": "ai_darkhero",
+    "kind": "dispatched",
+    "first": "2026-11-30T05:37:44.307Z",
+    "last": "2026-11-30T05:37:53+00:00",
+    "state": "running"
+   },
    {
     "id": "b6ecaaff",
     "title": "",
