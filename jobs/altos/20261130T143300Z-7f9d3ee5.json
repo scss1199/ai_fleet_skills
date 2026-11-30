@@ -1,0 +1,11 @@
+{
+  "schema": "fleet-job/1",
+  "id": "20261130T143300Z-7f9d3ee5",
+  "target_host": "altos",
+  "kind": "prompt",
+  "seat": "ai_altos",
+  "prompt": "Curator order ai_darkhero#55 (red-line residue on this machine). Move, never delete, these three leftovers out of the ai_altos seat into the hub quarantine:\n1. tray/logon_autostart.py.MIGRATED-bak\n2. evidence/tray/ai_altos_hubclock.lnk.MIGRATED-bak\n3. evidence/preconverge-backup-20261013T001625/  (a folder)\nPaths are relative to the ai_altos seat folder (C:\\ai_workspace\\ai_altos). Destination: C:\\ai_workspace\\_delete\\2026-11-30-ai_altos\\ keeping the same relative path. Create the destination folders as needed. Do not touch anything else, do not use git, no permanent deletion, no visible windows.\nThen verify: for each of the 3 paths print MOVED (source gone, destination exists) or MISSING (source did not exist). Final line: `RESULT moved=<n> missing=<m>`.\n",
+  "from": "ai_darkhero",
+  "created_at": "2026-11-30T14:33:00+00:00",
+  "expires_at": "2026-12-02T14:33:00+00:00"
+}
