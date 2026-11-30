@@ -110,7 +110,7 @@ def _calls(path: str) -> tuple[int, int, float]:
 
 
 def _weight(u: dict) -> float:
-    return ((u.get("input_tokens") or 0) + 1.25 * (u.get("cache_creation_input_tokens") or 0)
+    return ((u.get("input_tokens") or 0) + waste.cache_write_cost(u)
             + 0.1 * (u.get("cache_read_input_tokens") or 0) + 5 * (u.get("output_tokens") or 0))
 
 
