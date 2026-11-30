@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-11-29T13:46:45",
+  "at": "2026-11-30T10:00:22",
   "hub": "C:\\ai_workspace",
-  "seconds": 168.1,
+  "seconds": 120.4,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-29",
+        "newest_file": "2026-11-30",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -62,7 +62,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-29",
+        "newest_file": "2026-11-30",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -71,33 +71,30 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 22,
+        "dirty": 16,
         "unpushed": 0,
-        "last_commit": "2026-11-10",
+        "last_commit": "2026-11-30",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-29",
+        "newest_file": "2026-11-30",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
       {
         "seat": "ai_wallpaper",
         "missing": [],
-        "findings": [
-          "dirty_files:274",
-          "prunable_worktrees:1"
-        ],
+        "findings": [],
         "repo": "own",
-        "dirty": 274,
+        "dirty": 4,
         "unpushed": 0,
-        "last_commit": "2026-11-10",
-        "worktrees": 1,
-        "worktrees_prunable": 1,
+        "last_commit": "2026-11-29",
+        "worktrees": 0,
+        "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-11-29",
+        "newest_file": "2026-11-30",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -123,17 +120,8 @@
       "IDLE": 0,
       "DORMANT": 2
     },
-    "violations": 6,
-    "claude_cli_drift": [
-      {
-        "cli": "2.1.248",
-        "npm": "2.1.332",
-        "behind": 84,
-        "limit": 10,
-        "path": "C:\\Users\\scss1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe\\claude.EXE",
-        "fix": "claude update"
-      }
-    ],
+    "violations": 3,
+    "claude_cli_drift": [],
     "producers": [
       {
         "dir": "_registry",
@@ -586,7 +574,7 @@
             "vulns": [
               "GHSA-22qq-2fwx-7p67"
             ],
-            "latest": "4.1.4"
+            "latest": "4.1.5"
           },
           {
             "package": "pypdf",
@@ -770,19 +758,23 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 1,
-    "planned_bytes": 607026,
+    "planned": 8,
+    "planned_bytes": 3243852,
     "by_class": {
       "cache_dir": {
+        "count": 7,
+        "bytes": 3243645
+      },
+      "orphan_inbox": {
         "count": 1,
-        "bytes": 607026
+        "bytes": 207
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 1,
+    "moved": 8,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -793,10 +785,10 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 9896671743,
+  "delete_bytes": 21479772684,
   "summary": {
     "seats": 7,
-    "violations": 6,
+    "violations": 3,
     "activity": {
       "ACTIVE": 5,
       "IDLE": 0,
@@ -808,12 +800,10 @@
     "stale_memories": 2,
     "memory_index_oversize": 0,
     "runtime_cves": 1,
-    "claude_cli_drift": [
-      "2.1.248 behind 84: claude update"
-    ],
+    "claude_cli_drift": [],
     "seat_budget": "applied seats=2 deny+0 pins->sonnet 0",
-    "moved": 1,
-    "planned_bytes": 607026,
+    "moved": 8,
+    "planned_bytes": 3243852,
     "applied": true
   }
 }
