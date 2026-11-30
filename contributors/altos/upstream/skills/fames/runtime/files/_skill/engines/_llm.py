@@ -11,7 +11,7 @@ Keys: $CLAUDE_SHARED\_secrets\api-matrix.json (gitignored).
 import os,sys,json,re,socket,threading,urllib.request,urllib.error,time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # co-located engines (_paths)
 from _paths import SKILL, INBOX, TECHNIQUE_OUTPUT, API_MATRIX, ENGINES
-from _free_api_supervisor import CircuitStore
+from _free_api_supervisor import CircuitStore, retry_after_s
 
 HUB=SKILL  # kept for back-compat (consumers may use _llm.HUB)
 I=INBOX
@@ -48,6 +48,25 @@ def load_matrix():
     return json.loads(open(MATRIX,encoding="utf-8-sig").read())
 
 _TIER_LOCAL=threading.local()
+_HINT=threading.local()   # soonest server-announced 429 clear time (s) seen during the current provider call; read by _chat_via
+def _note_hint(e,body=None):
+    """Keep the server's own Retry-After / retryDelay for the circuit (min over keys: the provider is back when ANY key is)."""
+    try:
+        h=retry_after_s(429,getattr(e,"headers",None),body)
+    except Exception:
+        return
+    if h is not None:
+        cur=getattr(_HINT,"secs",None); _HINT.secs=h if cur is None else min(cur,h)
+
+class _FailBudget:
+    """Wall time burned by FAILED attempts inside one chat()/chat_for() call. 2026-11-30 ledger: 24 of 276 answers that
+    followed a failure took >45 s from first failure to answer (max 216 s). Once `pool.fail_budget_s` is spent the
+    remaining providers get `pool.fail_floor_s` per attempt; a success never adds to it and is never cut before that."""
+    def __init__(self,pool): self.pool=pool; self.spent=0.0
+    def kw(self):
+        return {"timeout":self.pool.fail_floor_s} if self.spent>=self.pool.fail_budget_s else {}
+    def note(self,t0,out):
+        if isinstance(out,str) and out.startswith("__ERR__"): self.spent+=max(0.0,self.pool.clock()-t0)
 
 class Pool:
     """Rotating Groq key pool + Gemini fallback. All calls send a browser UA."""
@@ -133,7 +152,7 @@ class Pool:
             "kilo":      (_url("kilo","https://api.kilo.ai/api/gateway/chat/completions"),"kilo-free",self.kilo),
             "llm7":      (_url("llm7","https://api.llm7.io/v1/chat/completions"),"llm7-free",self.llm7),
         }
-    def _groq(self,messages,jsonmode,max_tokens=3000):
+    def _groq(self,messages,jsonmode,max_tokens=3000,timeout=120):
         if not self.groq: return "__ERR__ no-groq"   # empty pool -> avoid %0 (see api-matrix status)
         model=self.gq["models"][0]; last=None
         for _ in range(max(1,len(self.groq))*3):     # 3 passes over the pool
@@ -144,9 +163,10 @@ class Pool:
                 "Authorization":f"Bearer {key}","Content-Type":"application/json",
                 "User-Agent":UA,"Accept":"application/json"})
             try:
-                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=120)
+                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=timeout)
                 return json.loads(r.read())["choices"][0]["message"]["content"]
             except urllib.error.HTTPError as e:
+                if e.code==429: _note_hint(e,e.read()[:4096])
                 if e.code in(429,503): self.gi+=1; time.sleep(1); last=str(e.code); continue
                 return f"__ERR__ groq {e.code} {redact(e.read()[:140])}"
             except Exception as e:
@@ -158,7 +178,7 @@ class Pool:
     # listed), gemini-decision-1 404 on the free tier. Free-tier quota is per model, so a model that answers 429/503/404
     # falls through to the next one on the same keys instead of failing the provider.
     GEMINI_FREE=["gemini-3.5-flash-lite","gemini-3.8-flash"]
-    def _gemini(self,messages,jsonmode):
+    def _gemini(self,messages,jsonmode,timeout=120):
         if not self.gem or not self.gemkeys: return "__ERR__ no-gemini"
         text="\n\n".join(m["content"] for m in messages)
         last="none"
@@ -169,10 +189,12 @@ class Pool:
                     headers={"Content-Type":"application/json","User-Agent":UA})
                 data={"contents":[{"parts":[{"text":text}]}],"generationConfig":{"temperature":0.1}}
                 try:
-                    r=urllib.request.urlopen(req,data=json.dumps(data).encode(),timeout=120)
+                    r=urllib.request.urlopen(req,data=json.dumps(data).encode(),timeout=timeout)
                     doc=json.loads(r.read())
                 except urllib.error.HTTPError as e:
-                    last="%s %s [%s]"%(e.code,e.read()[:120],model)   # 2026-10-27: 503 high-demand on one key -> next key
+                    raw=e.read()[:4096]   # RetryInfo sits at the END of Gemini's 429 body, past the 120 bytes kept for the log
+                    if e.code==429: _note_hint(e,raw)
+                    last="%s %s [%s]"%(e.code,raw[:120],model)   # 2026-10-27: 503 high-demand on one key -> next key
                     if e.code==404: skip_model=True; break         # model not on this tier: no key will have it
                     continue
                 except Exception as e:
@@ -206,7 +228,7 @@ class Pool:
             return "no-candidates"
         except (AttributeError,TypeError):
             return "unparseable"
-    def _hf(self,messages,jsonmode,max_tokens=3000):
+    def _hf(self,messages,jsonmode,max_tokens=3000,timeout=90):
         """HuggingFace Inference Providers router — OpenAI-compatible text fallback."""
         if not self.hfkeys: return "__ERR__ no-hf"
         d={"model":self.hf_model,"messages":messages,"max_tokens":max_tokens,"temperature":0.1}
@@ -216,10 +238,12 @@ class Pool:
             req=urllib.request.Request("https://router.huggingface.co/v1/chat/completions",
                 method="POST",headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","User-Agent":UA})
             try:
-                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=90)
+                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=timeout)
                 return json.loads(r.read())["choices"][0]["message"]["content"]
             except urllib.error.HTTPError as e:
-                last="%s %s"%(e.code,e.read()[:120]); continue
+                raw=e.read()[:4096]
+                if e.code==429: _note_hint(e,raw)
+                last="%s %s"%(e.code,raw[:120]); continue
             except Exception as e:
                 last=type(e).__name__; continue
         return "__ERR__ hf-failed (%s)"%redact(last)
@@ -256,7 +280,8 @@ class Pool:
                         d=dict(d,max_tokens=self.REASONING_FLOOR); widened=True; continue
                     last="empty-content"; break          # reasoning-only reply -> next key
                 except urllib.error.HTTPError as e:
-                    body=e.read()[:600]; last="%s %s"%(e.code,body[:120])
+                    raw=e.read()[:4096]; body=raw[:600]; last="%s %s"%(e.code,body[:120])
+                    if e.code==429: _note_hint(e,raw)
                     # 2026-10-27: OpenRouter's 429 "<model>:free is temporarily rate-limited upstream" is per MODEL
                     # (the same key answered on nemotron/laguna right after) -> next model, keep the key.
                     if e.code==429 and b"upstream" not in body: capped.add(key); break   # account-wide cap
@@ -367,19 +392,24 @@ class Pool:
             _TIER_LOCAL.depth-=1
         self._tier("note",task,out)
         return out
+    fail_budget_s=45.0   # per-instance override: pool.fail_budget_s = ...
+    fail_floor_s=20      # per-attempt timeout for providers tried after the budget is spent
+    clock=staticmethod(time.monotonic)
     def chat(self,messages,jsonmode=False,max_tokens=3000):
         """Cloud-first fallback with persistent per-provider circuit breaking."""
         return self._tiered("chat",lambda: self._chat(messages,jsonmode,max_tokens))
     def _chat(self,messages,jsonmode=False,max_tokens=3000):
-        last="__ERR__ no-provider"
+        last="__ERR__ no-provider"; fb=_FailBudget(self)
         for prov in ("groq","cerebras","openrouter","cf_ai","hf","gemini",
                      "mistral","nvidia-nim","sambanova","together","fireworks","kilo","llm7"):
             if prov not in self.available_providers():
                 continue
-            last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens)
+            t0=self.clock()
+            last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens,**fb.kw())
             if not last.startswith("__ERR__"):
                 self.last_served=prov
                 return last
+            fb.note(t0,last)
         if self._ollama_up():
             return self.chat_via("ollama",messages,jsonmode=jsonmode,max_tokens=max_tokens)
         return last
@@ -523,7 +553,18 @@ class Pool:
         No ledger, no budget, or any error = usable (UNKNOWN never blocks)."""
         try:
             import api_budget
-            return bool(api_budget.headroom(provider,self.METER_KEY)["usable"])
+            h=api_budget.headroom(provider,self.METER_KEY)
+            if h["usable"]: return True
+            # A 429 makes api_budget park a flat 900 s GUESS. When the circuit holds the server's own window (or the
+            # ladder step) and that window has ended, the guess no longer governs; rpm/rpd ceilings and any longer
+            # park written by a deliberate cooldown() still do.
+            cs=getattr(self,"circuits",None)
+            if not (h.get("parked") and hasattr(cs,"rate_limit_clear") and cs.rate_limit_clear(provider)): return False
+            now=time.time(); auto=api_budget.DEFAULT_PARK_SECONDS
+            if any(r.get("outcome")=="cooldown" and r.get("provider")==provider and r.get("key")==self.METER_KEY
+                   and float(r.get("until") or 0)>now and abs(float(r["until"])-float(r.get("ts") or 0)-auto)>2
+                   for r in api_budget._rows(since=now-api_budget.KEEP_SECONDS)): return False
+            return all(h.get(k) is None or h[k]>0 for k in ("rpm_left","rpd_left"))
         except Exception:
             return True
     def _budget_note(self,provider,task,out,model=None):
@@ -569,7 +610,7 @@ class Pool:
         Every routed call is metered (see _budget_note); a parked / spent provider is skipped, not bought.
         jsonmode=True (2026-10-18, ai_trader): a route that answers in prose is a failure (`not-json`), metered as
         `error`, and the next route is tried -- the caller never has to parse to find out the pool fell over."""
-        last="__ERR__ no-route"
+        last="__ERR__ no-route"; fb=_FailBudget(self)
         avail=set(self.available_providers())
         for route in self.TASK_ROUTES.get(task,[]):
             if route.startswith("omniroute:"):
@@ -581,9 +622,11 @@ class Pool:
                 model=route.split(":",1)[1]
                 # 2026-11-18: response_format json_object forces an OBJECT, so a bulk "[...]" prompt came back as its first
                 # item only; ask in plain mode (no stream) and let _json_ok below judge the reply instead.
+                t0=self.clock()
                 last=self.chat_model("nvidia-nim",model,messages,jsonmode=False,max_tokens=max_tokens,stream=not jsonmode)
                 if jsonmode and not last.startswith("__ERR__") and not self._json_ok(last):
                     last=f"__ERR__ nvidia-nim not-json {model}: {last[:60]!r}"
+                fb.note(t0,last)
                 self._budget_note("nvidia-nim",task,last,model)
                 if not last.startswith("__ERR__"):
                     self.last_provider,self.last_model="nvidia-nim",model   # 2026-11-02: f1s_parallel ledger reads the route
@@ -599,12 +642,14 @@ class Pool:
             if not self._budget_ok(prov):
                 last=f"__ERR__ {prov} budget-parked"
                 continue
+            t0=self.clock()
             if model:
-                last=self._gateway(model,messages,max_tokens=max_tokens)
+                last=self._gateway(model,messages,max_tokens=max_tokens)   # gateway timeout untouched; its failures still count
             else:
-                last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens)
+                last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens,**fb.kw())
             if jsonmode and not last.startswith("__ERR__") and not self._json_ok(last):
                 last=f"__ERR__ {prov} not-json {(model or prov)}: {last[:60]!r}"
+            fb.note(t0,last)
             self._budget_note(prov,task,last,model)
             if not last.startswith("__ERR__"):
                 self.last_provider,self.last_model=prov,model
@@ -681,12 +726,14 @@ class Pool:
             return f"__ERR__ {p} no-credentials"
         if not self.circuits.allowed(p):
             return f"__ERR__ {p} circuit-open"
-        if p=="groq": raw=self._groq(messages,jsonmode,max_tokens)
+        _HINT.secs=None
+        tk={"timeout":timeout} if timeout else {}   # only passed when set: a patched/legacy provider method keeps its old signature
+        if p=="groq": raw=self._groq(messages,jsonmode,max_tokens,**tk)
         elif p=="cerebras": raw=self._oai(self.cerebras or [],"https://api.cerebras.ai/v1/chat/completions",messages,jsonmode,max_tokens,timeout or 90)
         elif p=="openrouter": raw=self._oai(self.openrouter or [],"https://openrouter.ai/api/v1/chat/completions",messages,jsonmode,max_tokens,timeout or 90)
         elif p=="cf_ai": raw=self._cf(messages,jsonmode,max_tokens,timeout or 90)
-        elif p=="hf": raw=self._hf(messages,jsonmode,max_tokens)
-        elif p=="gemini": raw=self._gemini(messages,jsonmode)
+        elif p=="hf": raw=self._hf(messages,jsonmode,max_tokens,**tk)
+        elif p=="gemini": raw=self._gemini(messages,jsonmode,**tk)
         elif p=="ollama":
             if not self._local_enabled(): return "__ERR__ ollama disabled (A770 endpoint or not cpu_only)"
             if not self._ollama_up(): return "__ERR__ ollama unreachable"
@@ -702,7 +749,10 @@ class Pool:
         # its next route; the circuit is charged nothing and an existing genuine failure streak is left untouched.
         if failed and p=="gemini" and re.search(r"gemini-failed \(blocked:(PROHIBITED_CONTENT|SAFETY|IMAGE_SAFETY|RECITATION|BLOCKLIST|SPII)\b",raw): return raw
         # keep the real (redacted) cause in the health file: "provider-call-failed" alone hid 402/403/410 causes
-        self.circuits.record(p,not failed,("provider-call-failed: "+redact(raw[8:])[:130]) if failed else "ok")
+        detail=("provider-call-failed: "+redact(raw[8:])[:130]) if failed else "ok"
+        ra=getattr(_HINT,"secs",None) if failed else None
+        if ra is None: self.circuits.record(p,not failed,detail)
+        else: self.circuits.record(p,False,detail,retry_after=ra)   # park exactly as long as the server said
         return raw
     def _creds(self,p):
         """True/False when the provider's key pool is known non-empty/empty; None for an unknown provider name."""
@@ -740,6 +790,7 @@ class Pool:
                         if time.time()-t0>timeout:
                             finish="client-cap"; break
             except urllib.error.HTTPError as e:
+                if e.code==429: _note_hint(e,e.read()[:4096])
                 last=f"oai-stream-failed ({e.code})"; continue
             except Exception as e:  # noqa: BLE001 - a cut stream keeps what it already received
                 if not "".join(parts).strip():
@@ -762,13 +813,17 @@ class Pool:
         if not prov:
             return f"__ERR__ unknown provider {provider}"
         url,_fam,keys=prov
+        _HINT.secs=None
         pk=[(k,model) for k,_m in (keys or [])]
         if stream and not jsonmode:
             raw=self._oai_stream(pk,url,messages,max_tokens,thinking=thinking,timeout=timeout or 420)
         else:
             raw=self._oai(pk,url,messages,jsonmode,max_tokens,timeout or 120)
         failed=isinstance(raw,str) and raw.startswith("__ERR__")
-        self.circuits.record(key,not failed,"provider-call-failed" if failed else "ok")
+        detail=("provider-call-failed: "+redact(raw[8:])[:130]) if failed else "ok"
+        ra=getattr(_HINT,"secs",None) if failed else None
+        if ra is None: self.circuits.record(key,not failed,detail)
+        else: self.circuits.record(key,False,detail,retry_after=ra)
         return raw
     def ask_json(self,prompt,system=None):
         msgs=([{"role":"system","content":system}] if system else [])+[{"role":"user","content":prompt}]
