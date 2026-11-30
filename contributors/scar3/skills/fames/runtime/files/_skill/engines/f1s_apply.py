@@ -95,7 +95,7 @@ HOLD_MIN_ARTICLES = 2
 HOLD_MAX_KEPT = 0.1     # closed rows are mostly rejected, so a rule has to beat that by far before it spares anyone a turn
 HOLD_AUDIT_EVERY = 20   # one held row in this many still goes out: nothing else could ever prove a rule wrong
 HOLD_TEXT = {"absent_hardware": r"NVIDIA|RTX|CUDA|GeForce|(?<!\d)[34]090(?!\d)|Mac ?mini|MacBook|Mac Studio",     # Intel-only Windows box
-             "parked_stack": r"n8n|Obsidian|Grok|Telegram|WhatsApp|Open ?WebUI",    # HubClock and line-oa-send do this work; DSH is parked
+             "parked_stack": r"n8n|Grok|Telegram|WhatsApp|Open ?WebUI",    # HubClock and line-oa-send do this work; DSH is parked. Obsidian left 2026-11-30: f1s_vault.py is live
              "paid_plan": r"月費|付費|訂閱|充值|按使用量計費|BYOK|Pro ?方案|Max ?方案"}     # free-runtime red line
 NO_USE_RULE = "preread_opinion" # the free reader called the row an opinion: once the replay backs it, closed no-use, not just held
 NO_USE_MIN_HITS = 10            # closed rows an active rule must have matched before it closes rows (below that it only holds)
@@ -192,9 +192,16 @@ def _json(path: str, default):
 
 
 def save(doc: dict) -> None:
+    data = json.dumps(doc, ensure_ascii=False, indent=0).encode("utf-8")
+    try:
+        with open(STORE, "rb") as fh:
+            if fh.read() == data:       # unchanged document: skip the 6 MB rewrite (and the .tmp)
+                return
+    except OSError:
+        pass
     tmp = STORE + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(doc, fh, ensure_ascii=False, indent=0)
+    with open(tmp, "wb") as fh:
+        fh.write(data)
     os.replace(tmp, STORE)
 
 
