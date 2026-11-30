@@ -1002,10 +1002,20 @@ def _transcripts(cli_id: str) -> list[Path]:
     return out
 
 
+def _write_cost(u: dict) -> float:
+    """Weighted cache-write tokens: 1h tier 2.0, 5m tier 1.25, remainder or no split 1.25 (as f1s_waste.cache_write_cost)."""
+    flat = int(u.get("cache_creation_input_tokens") or 0)
+    tiers = u.get("cache_creation")
+    if not isinstance(tiers, dict):
+        return 1.25 * flat
+    t5, t1 = int(tiers.get("ephemeral_5m_input_tokens") or 0), int(tiers.get("ephemeral_1h_input_tokens") or 0)
+    return 1.25 * t5 + 2.0 * t1 + 1.25 * max(flat - t5 - t1, 0)
+
+
 def _weight(u: dict) -> float:
-    """Weighted tokens of one usage block, the same weights as f1s_waste.weight (input 1, cache write 1.25,
+    """Weighted tokens of one usage block, the same weights as f1s_waste.weight (input 1, cache write 1.25 (5m) / 2.0 (1h),
     cache read 0.1, output 5), so child spend compares with the TOKEN WATCH numbers."""
-    return (int(u.get("input_tokens") or 0) + 1.25 * int(u.get("cache_creation_input_tokens") or 0)
+    return (int(u.get("input_tokens") or 0) + _write_cost(u)
             + 0.1 * int(u.get("cache_read_input_tokens") or 0) + 5 * int(u.get("output_tokens") or 0))
 
 

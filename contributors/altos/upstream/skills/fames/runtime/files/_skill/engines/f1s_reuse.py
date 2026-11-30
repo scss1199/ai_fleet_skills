@@ -321,6 +321,16 @@ def _junction(path: str) -> bool:
         return False
 
 
+def _checkout(path: str) -> bool:
+    """A directory that is itself a git checkout (.git directory, or .git file for worktrees/submodules)."""
+    return os.path.exists(os.path.join(path, ".git"))
+
+
+def _cache_marked(path: str) -> bool:
+    """A directory that tools (cargo, pip, ...) mark as a cache with a CACHEDIR.TAG file: build output, not data."""
+    return os.path.isfile(os.path.join(path, "CACHEDIR.TAG"))
+
+
 def measure_store(path: str, now: float, cap: int = WALK_CAP) -> dict:
     n = size = old = media = 0
     newest = 0.0
@@ -457,7 +467,8 @@ def born(cwd: str, texts: dict, tracked: set, now: float | None = None, days: fl
     for root, dirs, files in os.walk(cwd):
         rel_root = os.path.relpath(root, cwd).replace(os.sep, "/")
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in BORN_SKIP and not CACHE_DIR.search(d)
-                   and not PROTECTED.search(f"{rel_root}/{d}/") and not _junction(os.path.join(root, d))]
+                   and not PROTECTED.search(f"{rel_root}/{d}/") and not _junction(os.path.join(root, d))
+                   and not _checkout(os.path.join(root, d)) and not _cache_marked(os.path.join(root, d))]  # a cloned repo's tracked files are not a writer's per-run output
         for name in files:
             seen += 1
             ext = os.path.splitext(name)[1].lower()
@@ -552,7 +563,8 @@ def duplicates(roots: list[str], min_bytes: int = DUP_MIN, cap: int = WALK_CAP *
         for root, dirs, files in os.walk(top):
             rel_root = _rel(root)
             dirs[:] = [d for d in dirs if d not in DUP_SKIP and not CACHE_DIR.search(d) and not PROTECTED.search(f"{rel_root}/{d}/")
-                       and not _junction(os.path.join(root, d)) and not os.path.exists(os.path.join(root, d, "Local State"))]
+                       and not _junction(os.path.join(root, d)) and not os.path.exists(os.path.join(root, d, "Local State"))
+                       and not _cache_marked(os.path.join(root, d))]
             for name in files:
                 path = os.path.join(root, name)
                 try:
@@ -849,8 +861,14 @@ def main(argv=None) -> int:
                           "junk": [r["file"] for r in rep["code"] if r["verdict"] == "JUNK"][:80],
                           "stores": rep["stores"][:80]}, ensure_ascii=False, indent=1))
     elif a.cmd == "born":
-        rows = load().get("born", [])
+        doc = load()
+        if "born" not in doc:
+            print(f"born: no ledger at {LEDGER}; run f1s_reuse.py tick first")
+            return 2
+        rows = doc["born"]
         want = {_rel(c) for c in a.cwd} if a.cwd else None
+        if not [r for r in rows if want is None or r.get("cwd") in want]:
+            print("born: 0 families")
         for r in rows:
             if want is None or r.get("cwd") in want:
                 print(f"{r['verdict']:9} {r['n']:5} {r['bytes'] // 1000:8} KB  last {r.get('last_h', '?'):>6} h  {r.get('cwd', '')}: {r['family']}"

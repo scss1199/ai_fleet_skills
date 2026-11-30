@@ -2,7 +2,7 @@
 """f1s_waste.py -- where each cwd's Claude tokens went, by cause, from its own transcripts at no model cost.
 
 operator 2026-11-03: 「看不同cwd浪費token的原因是什麼?如果是流程就修改流程」「建立無token消耗的機制讓你知道各cwd使用起來的效果」.
-Weights are Opus-relative: input 1, cache write 1.25, cache read 0.1, output 5. A transcript writes one row per content block with
+Weights are Opus-relative: input 1, cache write 1.25 (5-minute tier) or 2.0 (1-hour tier), cache read 0.1, output 5. A transcript writes one row per content block with
 the same usage, so every count is deduped by message id; without that the numbers read about 3x high (2026-11-03).
 
   subagent   spend inside subagent files, split by whether they ran on Opus
@@ -54,8 +54,30 @@ CAUSE_NEXT = {"subagent_opus": "子代理預設 Sonnet，判斷才 opus", "over_
               "cold": "快取過期才續，里程碑 park 開新對話", "fat_exec": "交給輕量站執行，或 park 開新對話", "wake": "看喚醒來源，把例行喚醒改掉"}
 
 
+WEIGHTS = 2                  # weight version: 1 = every cache write at 1.25; 2 = 1-hour tier at 2.0 (2026-11-30). Stored rows carry it.
+WRITE_5M, WRITE_1H = 1.25, 2.0
+
+
+def cache_write_cost(u: dict) -> float:
+    """Weighted cache-write tokens of one usage block: 1h tier 2.0, 5m tier 1.25, tokens the tier split does not account for
+    (or a transcript with no split at all) 1.25."""
+    flat = int(u.get("cache_creation_input_tokens") or 0)
+    tiers = u.get("cache_creation")
+    if not isinstance(tiers, dict):
+        return WRITE_5M * flat
+    t5 = int(tiers.get("ephemeral_5m_input_tokens") or 0)
+    t1 = int(tiers.get("ephemeral_1h_input_tokens") or 0)
+    return WRITE_5M * t5 + WRITE_1H * t1 + WRITE_5M * max(flat - t5 - t1, 0)
+
+
+def weight_v1(u: dict) -> float:
+    """Weight version 1: every cache write at 1.25. Kept so the leverage baseline stays comparable (2026-11-30)."""
+    return ((u.get("input_tokens") or 0) + WRITE_5M * (u.get("cache_creation_input_tokens") or 0)
+            + 0.1 * (u.get("cache_read_input_tokens") or 0) + 5 * (u.get("output_tokens") or 0))
+
+
 def weight(u: dict) -> float:
-    return ((u.get("input_tokens") or 0) + 1.25 * (u.get("cache_creation_input_tokens") or 0)
+    return ((u.get("input_tokens") or 0) + cache_write_cost(u)
             + 0.1 * (u.get("cache_read_input_tokens") or 0) + 5 * (u.get("output_tokens") or 0))
 
 
@@ -126,7 +148,7 @@ def model_family(model: str) -> str:
 def new_row() -> dict:
     return {"w": 0.0, "calls": 0, "main": 0.0, "sub_opus": 0.0, "sub_opus_24h": 0.0, "sub_other": 0.0, "sub_calls": 0, "over_300k": 0.0, "cold": 0.0, "cold_calls": 0,
             "wake": {}, "resume": {"n": 0, "w": 0.0}, "thrash": {"n": 0, "w": 0.0}, "fat_exec": 0.0, "fat_calls": 0, "read_runs": 0, "read_calls": 0, "big_results": 0, "big_chars": 0, "big_by_tool": {}, "agent_calls": 0, "turns": 0, "by_model": {},
-            "sub_role": {}, "sub_inline_json": 0, "sub_poll": 0}
+            "sub_role": {}, "sub_inline_json": 0, "sub_poll": 0, "w1": 0.0, "fat_exec1": 0.0}
 
 
 def sub_role(path: str) -> str:
@@ -233,6 +255,8 @@ def scan_file(path: str, row: dict, since: str, is_sub: bool, recent: str = "") 
         u = seen[value]
         spent = weight(u)
         row["w"] += spent
+        spent1 = weight_v1(u)
+        row["w1"] = row.get("w1", 0.0) + spent1
         row["calls"] += 1
         fam = model_family(models[value])     # operator 2026-11-06: paid spend per cwd per model (Fable / Opus / Sonnet / Haiku)
         row.setdefault("by_model", {})[fam] = row.setdefault("by_model", {}).get(fam, 0.0) + spent
@@ -260,6 +284,7 @@ def scan_file(path: str, row: dict, since: str, is_sub: bool, recent: str = "") 
                 row["thrash"]["w"] += spent
         if value in tooled and size(u) >= FAT_EXEC:
             row["fat_exec"] += spent
+            row["fat_exec1"] = row.get("fat_exec1", 0.0) + spent1
             row["fat_calls"] += 1
 
 
@@ -294,19 +319,38 @@ def top_cause(row: dict) -> str | None:
     return name if row["w"] and found[name] / row["w"] >= SHIP_SHARE else None
 
 
-def history_row(seats: dict, at: float, days: int) -> dict:
-    """One non-overlapping window reduced to what the leverage question needs: the curator's spend against the other cwds'."""
-    row = {"at": at, "days": days, "others_w": 0.0, "others_typed": 0, "others_fat": 0.0, "others_agents": 0, "curator_w": 0.0}
+def history_row(seats: dict, at: float, days: int, wv: int = WEIGHTS) -> dict:
+    """One non-overlapping window reduced to what the leverage question needs: the curator's spend against the other cwds'.
+    A version-2 row also carries the same window under version-1 weights in `v1`, so the baseline stays comparable."""
+    row = {"at": at, "days": days, "others_w": 0.0, "others_typed": 0, "others_fat": 0.0, "others_agents": 0, "curator_w": 0.0, "wv": wv}
+    v1 = {"others_w": 0.0, "others_fat": 0.0, "curator_w": 0.0}
     for name, r in seats.items():
+        w1 = float(r.get("w1", r.get("w")) or 0)
         if name == CURATOR:
             row["curator_w"] += float(r.get("w") or 0)
+            v1["curator_w"] += w1
             continue
         woken = sum(int(v.get("turns") or 0) for v in (r.get("wake") or {}).values())
         row["others_w"] += float(r.get("w") or 0)
+        v1["others_w"] += w1
         row["others_typed"] += max(int(r.get("turns") or 0) - woken, 0)
         row["others_fat"] += float(r.get("fat_exec") or 0)
+        v1["others_fat"] += float(r.get("fat_exec1", r.get("fat_exec")) or 0)
         row["others_agents"] += int(r.get("agent_calls") or 0)
+    if wv >= 2:
+        row["v1"] = v1
     return row
+
+
+V2_AFTER = 3                 # rows carrying version-2 numbers before the comparison moves to them
+
+
+def _view(r: dict, version: int) -> dict | None:
+    """The row as it reads under one weight version, or None when it has no such numbers. A row without `wv` is version 1."""
+    wv = int(r.get("wv") or 1)
+    if version == 1:
+        return r if wv == 1 else ({**r, **r["v1"]} if isinstance(r.get("v1"), dict) else None)
+    return r if wv >= 2 else None
 
 
 def leverage(doc: dict) -> dict | None:
@@ -318,8 +362,15 @@ def leverage(doc: dict) -> dict | None:
     # the live window counts only once it no longer overlaps the newest kept row (measure() keeps rows the same way);
     # before 2026-11-20 it was always added, so up to a whole window of spend and savings was counted twice.
     live_at, live_days = float(doc.get("at") or 0), float(doc.get("days") or 0)
-    if live_at - float(rows[-1].get("at") or 0) >= live_days * 86400:
-        rows.append(history_row(doc.get("seats") or {}, live_at, live_days))
+    if not rows or live_at - float(rows[-1].get("at") or 0) >= live_days * 86400:
+        rows.append(history_row(doc.get("seats") or {}, live_at, live_days, int(doc.get("weights") or 1)))
+    # never two weight versions in one comparison: version 1 across every row (old rows natively, new rows through `v1`)
+    # until three rows carry version-2 numbers, then version 2 on those rows only.
+    n2 = sum(1 for r in rows if int(r.get("wv") or 1) >= 2)
+    version = 2 if n2 >= V2_AFTER else 1
+    rows = [v for v in (_view(r, version) for r in rows) if v is not None]
+    if not rows:
+        return None
     base_i = next((i for i, r in enumerate(rows) if r["others_typed"] > 0), None)
     if base_i is None:
         return None
@@ -336,7 +387,7 @@ def leverage(doc: dict) -> dict | None:
     total = now["curator_w"] + now["others_w"]
     fat = lambda r: r["others_fat"] / r["others_w"] if r["others_w"] else 0.0  # noqa: E731
     agents = lambda r: 100.0 * r["others_agents"] / r["others_typed"] if r["others_typed"] else 0.0  # noqa: E731
-    return {"baseline_at": base["at"], "windows": len(later), "base_per_typed": base_pt,
+    return {"version": version, "v2_rows": n2, "baseline_at": base["at"], "windows": len(later), "base_per_typed": base_pt,
             "now_per_typed": now["others_w"] / now["others_typed"] if now["others_typed"] else 0.0,
             "saved": saved, "spent": spent, "paid": saved >= spent and spent > 0,
             "share": now["curator_w"] / total if total else 0.0, "fat_base": fat(base), "fat_now": fat(now),
@@ -364,7 +415,8 @@ def leverage_line(doc: dict | None = None) -> str:
         ratio = lev["saved"] / lev["spent"] if lev["spent"] > 0 else 0.0
         verdict = f"NOT PAID x{ratio:.1f}"
         tail = ": the curator costs more than it saved; cut its own spend before any new F1S feature."
-    return head + verdict + tail
+    marker = f" (v1 weights; v2 after {V2_AFTER - lev['v2_rows']} more windows)" if lev["version"] == 1 else ""
+    return head + verdict + marker + tail
 
 
 def measure(days: int = 7, projects: Path = PROJECTS, now: float | None = None) -> dict:
@@ -392,21 +444,21 @@ def measure(days: int = 7, projects: Path = PROJECTS, now: float | None = None) 
     add_auto_closed(out, cutoff)
     previous = _load()
     if now - float(previous.get("at") or 0) >= days * 86400:      # windows that do not overlap, so a change is a change
-        before = {"at": previous.get("at"), "days": previous.get("days"), "seats": {s: r.get("w") for s, r in (previous.get("seats") or {}).items()},
+        before = {"at": previous.get("at"), "days": previous.get("days"), "weights": previous.get("weights") or 1, "seats": {s: r.get("w") for s, r in (previous.get("seats") or {}).items()},
                   "causes": {s: causes(r) for s, r in (previous.get("seats") or {}).items()},
                   "read_runs": {s: r.get("read_runs") for s, r in (previous.get("seats") or {}).items()}}
     else:
         before = previous.get("before") or {}
     last = previous.get("last") or {}
     if previous.get("seats") and now - float(previous.get("at") or 0) >= LAST_GAP_S:
-        last = {"at": previous.get("at"), "kinds": previous.get("kinds"), "flat": {s: flat(r) for s, r in previous["seats"].items()}}
+        last = {"at": previous.get("at"), "kinds": previous.get("kinds"), "weights": previous.get("weights") or 1, "flat": {s: flat(r) for s, r in previous["seats"].items()}}
     history = list(previous.get("history") or [])
     # measure runs about hourly, so "the previous measure is a window old" never happens (before.at stood at 11-08 on 11-17):
     # a row is kept when the previous window no longer overlaps the last one kept.
     kept_at = float(history[-1].get("at") or 0) if history else 0.0
     if previous.get("seats") and float(previous.get("at") or 0) - kept_at >= float(previous.get("days") or days) * 86400:
-        history.append(history_row(previous["seats"], previous["at"], previous["days"]))
-    doc = {"at": now, "days": days, "kinds": KINDS, "seats": out, "before": before, "last": last, "fed_at": previous.get("fed_at"),
+        history.append(history_row(previous["seats"], previous["at"], previous["days"], int(previous.get("weights") or 1)))
+    doc = {"at": now, "days": days, "kinds": KINDS, "weights": WEIGHTS, "seats": out, "before": before, "last": last, "fed_at": previous.get("fed_at"),
            "history": history[-HISTORY_MAX:]}
     _write(doc)
     return doc
@@ -463,7 +515,8 @@ def feedback(peek: bool = False) -> str:
     doc = _load()
     if not doc.get("seats") or float(doc.get("fed_at") or 0) >= float(doc.get("at") or 0):
         return ""
-    before = (doc.get("before") or {}).get("seats") or {}
+    prior = doc.get("before") or {}
+    before = (prior.get("seats") or {}) if int(prior.get("weights") or 1) == WEIGHTS else {}     # other weights: no "上期" figure
     parts = [f"F1S 各 cwd 用量（{doc['days']} 天，f1s_waste.py status）："]
     for seat, r in sorted(doc["seats"].items(), key=lambda x: -x[1]["w"])[:FEED_SEATS]:
         was = before.get(seat)
@@ -531,7 +584,7 @@ def largest_waste(doc: dict) -> str:
         return ""
     last = doc.get("last") or {}
     before = last.get("flat") or {}
-    known = last.get("kinds") == KINDS and bool(before)
+    known = last.get("kinds") == KINDS and int(last.get("weights") or 1) == WEIGHTS and bool(before)
     v, seat, k = cells[0]
     if known:
         d = v - float((before.get(seat) or {}).get(k) or 0)

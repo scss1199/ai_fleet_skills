@@ -465,9 +465,10 @@ def residue(seat: str) -> dict:
     duplicate functions f1s_prune last counted. Detection is reused (fleet-hygiene.py, f1s_prune.py's ledger); a
     number that cannot be read is None and prints UNKNOWN."""
     out = {"worktrees": None, "worktrees_safe": None, "worktrees_orphan": None, "untracked": None, "dead": None,
-           "duplicates": None, "retired": None, "retired_paths": None, "born": None, "born_rows": None}
+           "duplicates": None, "retired": None, "retired_paths": None, "born": None, "born_rows": None, "target_mb": None}
     out["born"], rows, _ = born_families(seat)
     out["born_rows"] = rows or None
+    out["target_mb"] = target_mb(seat)
     root = HUB / seat
     if root.is_dir():
         out["retired"], out["retired_paths"] = retired(retire_roots(seat))
@@ -501,6 +502,25 @@ def residue(seat: str) -> dict:
     except (OSError, ValueError, AttributeError):
         pass
     return out
+
+
+def target_mb(seat: str) -> int | None:
+    """MB of cargo build output kept inside the seat's rust/ folder (a `target` directory that holds release/ or debug/)."""
+    base = HUB / seat / "rust"
+    if not base.is_dir():
+        return None
+    total = 0
+    for dp, dns, _ in os.walk(base):
+        for d in list(dns):
+            if d == "target" and any((Path(dp) / d / x).is_dir() for x in ("release", "debug")):
+                dns.remove(d)
+                for dp2, _, fns in os.walk(Path(dp) / d):
+                    for fn in fns:
+                        try:
+                            total += os.path.getsize(os.path.join(dp2, fn))
+                        except OSError:
+                            pass
+    return total // (1024 * 1024)
 
 
 def _born_text(seat: str, r: dict) -> str:
@@ -541,12 +561,13 @@ Lean 驗收（2026-11-28 起，影片 4rdbey8wSGk）：這一輪改到的每個 
 
 目標：拉高真正的 Rust 移植量。指標 rs_lines，量法：`python C:/ai_workspace/_skill/engines/f1s_nonrust_count.py --share C:/ai_workspace/{seat}`，發令時 rs_lines={base if base is not None else 'UNKNOWN'}。
 
-1. 挑列：從 {seat} 自己的純計算 Python 模組挑（有 rust/inventory.tsv 就從那裡挑，沒有就用 f1s_nonrust_count 的輸出找最大的純計算檔）。每一列都要有等價測試，證明 Python 與 Rust 的輸出 byte-identical。
+1. 挑列：從 {seat} 自己的純計算 Python 模組挑（有 rust/inventory.tsv 就從那裡挑，沒有就用 f1s_nonrust_count 的輸出找最大的純計算檔）。每一列都要有等價測試，證明 Python 與 Rust 的輸出 byte-identical；測試要在同一次執行裡，對同一批輸入並排跑 Python 原版與 Rust 二進位檔再比對，不能只比對事先存好的預期輸出。
 2. 負載規則（硬規則）：每次 cargo build/test 或大型 pytest 都要包一層 `{gate}`；cargo 一律加 `-j 4`；同一時間只跑一個重工作；前景必須順暢；不准有 A770 負載。
 3. 每一輪：測試綠燈 → 用 git_smart 提交並推送 → 記下 rs_lines 前後數字。
-4. 做完或卡住時回覆：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> --evidence commit:<sha> [commit:<sha> ...] --note "rs_lines <前> -> <後>; tests <n> passed; 剩下什麼與原因"`。不能做就用 `--cannot "<原因>"`，這一棒會跳過，不會卡住整條接力。
+4. 做完或卡住時回覆：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> --evidence commit:<sha> [commit:<sha> ...] --note "rs_lines <前> -> <後>; tests <n> passed; 移除的限制 <牆鐘時間|常駐記憶體|常駐 Python 行程|依賴|追隨機跑不了> <前> -> <後>; target MB <前> -> <後>; 剩下什麼與原因"`。移除的限制只能選一種，數字是同一個指令、同一批輸入量到的一組前後值（例如牆鐘秒數）。不能做就用 `--cannot "<原因>"`，這一棒會跳過，不會卡住整條接力。
    2 小時內 rs_lines 沒有增加也沒有回覆，會收到催促；催 {MAX_NUDGES} 次後這一棒會被跳過。
 5. 移植算數的條件：二進位檔要用 `python C:/ai_workspace/_skill/engines/rlz_bin.py build {seat} <crate>` 建出並追蹤在 rust/bin（含 SHA256SUMS），正式路徑要有呼叫者經 `rlz_bin.py shim` 印出的驗證 shim 執行它、失敗時退回 Python；answer 的 --note 要寫呼叫者 file:line。新 clone 與沒有 cargo 的機器（altos）必須能直接跑。
+6. 專案資料夾裡的 rust/**/target 是建置產物，不是成果：建置一律用 `rlz_bin.py build`（輸出進共用建置目錄，不進專案資料夾）；crate 自己的測試用 `python C:/ai_workspace/_skill/engines/rlz_bin.py cargo {seat} <crate> -- test`；寫死 `target/release` 的測試或呼叫者，改指向 rust/bin 裡追蹤的 exe（經 shim）；最後對該 crate 執行 `cargo clean`。answer 的 --note 寫 target MB 前 -> 後（量法：`python C:/ai_workspace/_skill/engines/rlz_bin.py status {seat}`）。
 
 全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不 start_session、不另開陰／陽子對話視窗（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」）。
 
@@ -804,9 +825,10 @@ def residue_score(r: dict | None, floor: int = UNTRACKED_MIN) -> int | None:
         return None
     vals = [r.get(k) for k in ("worktrees_safe", "worktrees_orphan", "dead", "duplicates", "retired", "born")]
     un = r.get("untracked")
-    if un is None and all(v is None for v in vals):
+    tgt = r.get("target_mb")
+    if un is None and not tgt and all(v is None for v in vals):
         return None
-    return sum(v or 0 for v in vals) + (un if un and un > floor else 0)
+    return sum(v or 0 for v in vals) + (un if un and un > floor else 0) + (tgt // 100 if tgt else 0)   # 1 point per 100 MB of local build output
 
 
 def seat_idle_s(seat: str, now: float) -> float:
@@ -952,7 +974,7 @@ def _lane_judge(seat: str, st: dict, log: list, dry: bool, now: float) -> None:
     elif o.get("status") == "closed":
         if not dry:
             st.update(status="accepted", after=residue_score(residue(seat)), at=_now(), reason="closed outside rlz_chain")
-    elif not o.get("owner") and now - _epoch(o.get("reopened_at") or st.get("issued_at")) > 4 * CLAIM_WAIT_S:
+    elif st.get("status") != "unclaimed" and not o.get("owner") and now - _epoch(o.get("reopened_at") or st.get("issued_at")) > 4 * CLAIM_WAIT_S:
         if not dry:                                   # the order stays open for a chat that shows up later
             st.update(status="unclaimed", at=_now())
         log.append(f"residue {seat}#{st['n']} unclaimed -> lane freed")
@@ -996,8 +1018,11 @@ def _lane_due(d: dict, seat: str, now: float) -> str:
         return f"cleanup #{st.get('n')} open"
     if st.get("status") == "self":
         return "curator self-run open"
-    if st:
-        gap = RESIDUE_COOLDOWN_S if st.get("status") == "accepted" else RESIDUE_BACKOFF_S
+    curator_stale = seat == _curator_seat() and str(st.get("reason") or "").startswith("issue failed")   # self-run replaced that path
+    if st and not curator_stale:
+        # an order nobody claimed, on a seat over the untracked threshold, is asked again after a day, not a week (2026-11-30)
+        dirty = st.get("status") == "unclaimed" and (st.get("score") or 0) >= UNTRACKED_MIN
+        gap = RESIDUE_COOLDOWN_S if st.get("status") == "accepted" or dirty else RESIDUE_BACKOFF_S
         left = gap - (now - _epoch(st.get("at")))
         if left > 0:
             return f"{st.get('status')}, next in {left / 3600:.0f} h"
@@ -1020,7 +1045,11 @@ def _residue_tick(d: dict, log: list, dry: bool, now: float) -> None:
     forced = [s for s in d.get("residue_forced") or [] if s]
     seats = list(dict.fromkeys([s for s in d.get("residue_seats") or d["chain"] if s] + forced + list(lane)))
     for seat in seats:
-        if (lane.get(seat) or {}).get("status") == "open":
+        cur = lane.get(seat) or {}
+        if seat == _curator_seat() and str(cur.get("reason") or "").startswith("issue failed") and not dry:
+            lane.pop(seat, None)                       # pre-self-run record: the curator takes no order; re-measure it now
+            _lane_seen(d, seat, now)
+        if (lane.get(seat) or {}).get("status") in ("open", "unclaimed"):   # unclaimed = open order a chat may still claim
             _lane_judge(seat, lane[seat], log, dry, now)
         elif (lane.get(seat) or {}).get("status") == "self":
             _lane_self_judge(seat, lane[seat], log, dry, now)
@@ -1104,7 +1133,8 @@ def residue_status(now: float | None = None) -> list[str]:
         idle = seat_idle_s(seat, now)
         out.append(f"{seat:14s} {st.get('status', '-'):9s} #{st.get('n', '-')!s:4s} score {st.get('score')} -> {st.get('after')} "
                    f"seen {seen.get('score')} idle {'-' if idle == float('inf') else f'{idle / 60:.0f}m'} | {_lane_due(d, seat, now) or 'due'}"
-                   + (f" | {st['waiting']}" if st.get("waiting") else ""))
+                   + (f" | {st['waiting']}" if st.get("waiting") else "")
+                   + (f" | {str(st['reason'])[:90]}" if st.get("reason") and st.get("status") in ("stuck", "cannot") else ""))
     return out
 
 

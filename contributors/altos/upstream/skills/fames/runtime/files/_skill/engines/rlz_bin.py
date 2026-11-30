@@ -7,6 +7,7 @@ a sha256 pin in SHA256SUMS, and call it through a verifying shim that falls back
   python rlz_bin.py status [seat ...] [--json]    baseline table: crates, kind, rs lines, exe, tracked exe, caller
   python rlz_bin.py build <seat> <crate> [--jobs 4]   cargo build --release behind load_grant, then rust/bin + sums
   python rlz_bin.py verify <seat> [crate]         exe sha == SHA256SUMS and source digest current (else STALE); exit 0/1
+  python rlz_bin.py cargo <seat> <crate> -- <cargo args>   cargo in the crate with CARGO_TARGET_DIR = the shared build dir
   python rlz_bin.py shim                          print the single-function shim for a seat to paste into its code
 
 SHA256SUMS line (one per exe):  <exe sha256>  <name>.exe  src:<source digest>  rustc:<rustc -V>
@@ -24,6 +25,9 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 HUB = Path("C:/ai_workspace")
@@ -33,6 +37,53 @@ SCAN_SUFFIX = {".py", ".ps1", ".json", ".toml", ".yml", ".yaml"}
 SCAN_PRUNE = {"tests", "test", "rust", "target", ".git", "node_modules", "__pycache__", "_delete", ".venv", "venv"}
 SCAN_MAX_BYTES = 2_000_000
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+TARGET_REF = {".py", ".ps1", ".json", ".toml", ".yml", ".yaml", ".rs", ".bat", ".cmd", ".sh", ".md", ".txt"}
+TARGET_PRUNE = {"target", ".git", "node_modules", "__pycache__", "_delete", ".venv", "venv"}
+
+
+def shared_target_dir() -> Path:
+    """Build output is an intermediate: every crate of every cwd builds into this one dir (shared dependencies too)."""
+    return Path(os.environ.get("RLZ_TARGET_DIR") or tempfile.gettempdir()) / "rlz-target"
+
+
+@contextmanager
+def _build_lock(timeout: float = 3600.0):
+    """One exclusive file lock around cargo build + copy to rust/bin + SHA256SUMS (two cwds can share a bin name)."""
+    lp = shared_target_dir().parent / "rlz-target.build.lock"
+    lp.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(lp, "a+b")
+    got = False
+    try:
+        end = time.time() + timeout
+        while True:
+            try:
+                fh.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                got = True
+                break
+            except OSError:
+                if time.time() > end:
+                    raise TimeoutError(f"build lock {lp} busy for {timeout:.0f}s")
+                time.sleep(0.5)
+        yield
+    finally:
+        if got:
+            try:
+                fh.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+        fh.close()
 
 
 # ---------------------------------------------------------------- digests / sums
@@ -198,6 +249,47 @@ def find_callers(seat_root, infos: list) -> dict:
     return hits
 
 
+def _dir_mb(d: Path) -> float:
+    n = 0
+    for dp, _, fns in os.walk(d):
+        for fn in fns:
+            try:
+                n += os.path.getsize(os.path.join(dp, fn))
+            except OSError:
+                pass
+    return round(n / 1048576, 1)
+
+
+def find_target_refs(seat_root, crate_dirs: list) -> dict:
+    """{crate dir name: ['relpath:line', ...]} of files (tests included) that hard-code the crate's local build output:
+    rust/<dir>/target/(release|debug) anywhere, or a bare target/(release|debug) inside the crate's own folder."""
+    seat_root = Path(seat_root)
+    pats = {d: re.compile(r"rust[/\\]+" + re.escape(d) + r"[/\\]+target[/\\]+(?:release|debug)") for d in crate_dirs}
+    bare = re.compile(r"target[/\\]+(?:release|debug)")
+    out = {d: [] for d in crate_dirs}
+    for dp, dns, fns in os.walk(seat_root):
+        dns[:] = [d for d in dns if d not in TARGET_PRUNE]
+        rel_dp = Path(os.path.relpath(dp, seat_root)).as_posix()
+        for fn in fns:
+            if Path(fn).suffix.lower() not in TARGET_REF:
+                continue
+            p = os.path.join(dp, fn)
+            try:
+                if os.path.getsize(p) > SCAN_MAX_BYTES:
+                    continue
+                with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                    for n, line in enumerate(f, 1):
+                        if "target" not in line:
+                            continue
+                        for d, rx in pats.items():
+                            inside = rel_dp == f"rust/{d}" or rel_dp.startswith(f"rust/{d}/")
+                            if rx.search(line) or (inside and bare.search(line)):
+                                out[d].append(f"{Path(rel_dp, fn).as_posix().removeprefix('./')}:{n}")
+            except OSError:
+                continue
+    return out
+
+
 def status(seats=None) -> dict:
     rows = []
     for seat in seats_with_rust(seats):
@@ -207,6 +299,7 @@ def status(seats=None) -> dict:
         infos = [crate_info(c) for c in crates]
         tracked = _git_tracked_exes(root)
         callers = find_callers(root, infos)
+        trefs = find_target_refs(root, [c.name for c in crates])
         for i, c in zip(infos, crates):
             rel = f"rust/{c.name}"
             exes = sorted((c / "target" / "release").glob("*.exe")) if (c / "target" / "release").is_dir() else []
@@ -214,25 +307,28 @@ def status(seats=None) -> dict:
                                                                       or t.startswith(rel + "/")))
             rows.append({"seat": seat, "crate": i["dir"], "kind": i["kind"], "rs_lines": i["rs_lines"],
                          "built_exe": bool(exes), "tracked_exe": bool(tr), "tracked": tr,
-                         "caller": callers.get(i["dir"], "")})
+                         "caller": callers.get(i["dir"], ""),
+                         "target_mb": _dir_mb(c / "target") if (c / "target").is_dir() else 0,
+                         "target_refs": len(trefs.get(c.name, [])), "target_ref_list": trefs.get(c.name, [])[:3]})
     bins = [r for r in rows if r["kind"].startswith("bin")]
     tot = {"crates": len(rows), "bin_crates": len(bins),
            "with_caller": sum(1 for r in rows if r["caller"]),
            "with_tracked_exe": sum(1 for r in rows if r["tracked_exe"]),
            "bin_with_both": sum(1 for r in bins if r["caller"] and r["tracked_exe"])}
+    tot["target_mb"] = round(sum(r["target_mb"] for r in rows), 1)
     tot["both_share_of_bins"] = round(tot["bin_with_both"] / len(bins), 3) if bins else 0.0
     return {"rows": rows, "totals": tot}
 
 
 def _print_status(d: dict) -> None:
-    print(f"{'seat':14} {'crate':22} {'kind':8} {'rs':>6} {'built':5} {'tracked':7} caller")
+    print(f"{'seat':14} {'crate':22} {'kind':8} {'rs':>6} {'built':5} {'tracked':7} {'tgt_mb':>7} {'refs':>4} caller")
     for r in d["rows"]:
         print(f"{r['seat']:14} {r['crate']:22} {r['kind']:8} {r['rs_lines']:>6} {'yes' if r['built_exe'] else 'no':5} "
-              f"{'yes' if r['tracked_exe'] else 'no':7} {r['caller'] or '-'}")
+              f"{'yes' if r['tracked_exe'] else 'no':7} {r['target_mb']:>7} {r['target_refs']:>4} {r['caller'] or '-'}")
     t = d["totals"]
     print(f"TOTAL crates={t['crates']} bin_crates={t['bin_crates']} with_caller={t['with_caller']} "
           f"with_tracked_exe={t['with_tracked_exe']} bin_with_both={t['bin_with_both']} "
-          f"({t['both_share_of_bins']:.0%} of bin crates)")
+          f"({t['both_share_of_bins']:.0%} of bin crates) target_mb={t['target_mb']}")
 
 
 # ---------------------------------------------------------------- verify
@@ -323,10 +419,17 @@ def build(seat: str, crate: str, jobs: int = 4) -> int:
     if not info["bins"]:
         print(f"{crate} is a lib crate (no bin target): nothing to ship as an exe")
         return 1
+    with _build_lock():
+        return _build_locked(seat, root, cdir, info, jobs)
+
+
+def _build_locked(seat: str, root: Path, cdir: Path, info: dict, jobs: int) -> int:
+    import shutil
+    shared = shared_target_dir()
     env = dict(os.environ)
     env["RUSTFLAGS"] = (env.get("RUSTFLAGS", "") + " " + _remap_flags(root)).strip()
     cmd = [sys.executable, LOAD_GRANT, "run", "--owner", f"{seat}/rlz", "--step", "40", "--timeout", "3300", "--",
-           "cargo", "build", "--release", "-j", str(jobs)]
+           "cargo", "build", "--release", "-j", str(jobs), "--target-dir", str(shared)]
     r = subprocess.run(cmd, cwd=str(cdir), env=env, creationflags=NOWIN)
     if r.returncode == 2:
         print("load gate did NOT grant (exit 2): not building, not bypassing")
@@ -339,9 +442,8 @@ def build(seat: str, crate: str, jobs: int = 4) -> int:
     bindir = root / "rust" / "bin"
     bindir.mkdir(parents=True, exist_ok=True)
     recs = read_sums(root)
-    import shutil
     for b in info["bins"]:
-        src = cdir / "target" / "release" / f"{b}.exe"
+        src = shared / "release" / f"{b}.exe"
         if not src.is_file():
             print(f"missing built exe {src}")
             return 1
@@ -354,6 +456,20 @@ def build(seat: str, crate: str, jobs: int = 4) -> int:
     for b in info["bins"]:
         print(f"built {bindir / (b + '.exe')} ({(bindir / (b + '.exe')).stat().st_size} bytes)")
     return 0
+
+
+def cargo_pass(seat: str, crate: str, args: list) -> int:
+    """cargo <args> in the crate with CARGO_TARGET_DIR = shared dir for the child only; returns cargo's exit code."""
+    cdir = HUB / seat / "rust" / crate
+    if not (cdir / "Cargo.toml").is_file():
+        print(f"no crate {cdir}")
+        return 1
+    env = dict(os.environ)
+    env["CARGO_TARGET_DIR"] = str(shared_target_dir())
+    r = subprocess.run(["cargo"] + list(args), cwd=str(cdir), env=env, creationflags=NOWIN, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    print(r.stdout or "", end="")   # a no-window child does not reliably inherit our std handles: relay its output
+    return r.returncode
 
 
 # ---------------------------------------------------------------- runtime shim (vendor this function)
@@ -405,6 +521,10 @@ def main(argv=None) -> int:
     v = sub.add_parser("verify")
     v.add_argument("seat")
     v.add_argument("crate", nargs="?")
+    c = sub.add_parser("cargo")
+    c.add_argument("seat")
+    c.add_argument("crate")
+    c.add_argument("cargo_args", nargs=argparse.REMAINDER)
     sub.add_parser("shim")
     a = ap.parse_args(argv)
     if a.cmd == "status":
@@ -423,6 +543,9 @@ def main(argv=None) -> int:
         if not res:
             print("nothing listed in SHA256SUMS")
         return 0 if res and all(st == "OK" for _, st, _ in res) else 1
+    if a.cmd == "cargo":
+        ca = a.cargo_args[1:] if a.cargo_args[:1] == ["--"] else a.cargo_args
+        return cargo_pass(a.seat, a.crate, ca)
     if a.cmd == "shim":
         print(shim_source())
         return 0
