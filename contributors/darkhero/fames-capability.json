@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-01T07:43:00.507666+00:00",
+  "observed_at": "2026-12-01T08:42:59.967440+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,6 +356,12 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "ai_heartlink",
+        "surface": "claude",
+        "observed_at": "2026-12-01T16:18:36+08:00",
+        "receipt_sha256": "868fdf004f54f25eb2b881337bf11cc28e81292a9a10aed16b06807cbfb09d73"
+      },
+      {
         "agent": "ai_wallpaper",
         "surface": "claude",
         "observed_at": "2026-12-01T13:47:36+08:00",
@@ -368,10 +374,28 @@
         "receipt_sha256": "b167b388e35a77bf0131ef9ce57bf748a2ea6e6b56776450690dc23353e2723a"
       },
       {
+        "agent": "ai_photo",
+        "surface": "claude",
+        "observed_at": "2026-12-01T16:42:54+08:00",
+        "receipt_sha256": "6d985ae1ccd09b76bbd60aa63850c53444f7dc75ea6c3807acf707367543cfd5"
+      },
+      {
         "agent": "ai_eatery",
         "surface": "claude",
         "observed_at": "2026-12-01T14:36:40+08:00",
         "receipt_sha256": "59663688848c4f095d01ac71e804ff0dc9ddf76836014a8273cfba67993cd805"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-01T15:55:11+08:00",
+        "receipt_sha256": "90ca32be844a354b0f124d409d15a8b6be57acda317164e555cc34cacf5686d7"
+      },
+      {
+        "agent": "jci_taipei",
+        "surface": "claude",
+        "observed_at": "2026-12-01T16:36:47+08:00",
+        "receipt_sha256": "5876598f5be5269e76a38340c000fb4831b7232ee79d648ae6711696951e4a1a"
       },
       {
         "agent": "ai_nuwa",
