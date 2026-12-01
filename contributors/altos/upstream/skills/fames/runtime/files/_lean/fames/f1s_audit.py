@@ -2022,6 +2022,10 @@ ELEMENTS = [
     {"id": "EVO-omnivoice-first-trial-20261201", "element": "ai_zonghe reverse-learn memory seth-voice-clone-setup (ledger 93f1fc8958d8, f1s-harvest 2.514): cloned-voice setup and the settings that measured best (2026-11-30 trial)", "verdict": "REFINE",
      "requires": None, "detail": "zh-tts-narrate said OmniVoice was not trialled; the skill now carries the first trial next to that candidate note: reuse ai_zonghe/voice (omnivoice 0.2.1 venv, saved VoiceClonePrompt, synth.py; presence read 2026-12-01), own venv because of the numpy conflict with faster_whisper / pyannote, Simplified input + speed 0.8 + ~40-char clauses 17-20 % vs 27-33 % ASR syllable error, CPU ~35 s per audio second under load_grant, consenting speaker only. Numbers are ai_zonghe's; by-ear verdict open, edge-tts stays default; the seat's private reference path is not copied",
      "check_text": ("skill_zh_tts", "OmniVoice first trial (ai_zonghe 2026-11-30")},
+    # f1s-evolve 2026-12-01 (fifth tick)
+    {"id": "EVO-photo-body-ladder-seat-local-20261201", "element": "ai_photo reverse-learn memory body-ladder-from-photos (ledger 9d2bc48d0098, f1s-harvest 2.412): how body heights/widths were measured from photos for three named people on 2026-11-30, the pitfalls, and what stayed unknown", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific, no text added: the memory is one job's measured numbers for three named people plus the pitfalls of one tool chain only ai_photo runs (mediapipe PoseLandmarker visibility near 0, floor anchored on the silhouette bottom reads toe tips ~10 cm low, clothed silhouette widths are upper bounds); no other cwd measures bodies from photos, so no rule answers the same in every cwd, and per-person body measurements do not belong in fleet text. Its how-to-apply line (state a number as measured only with the evidence for it) is already rule ④ in ztm-verify-before-done; the method stays in the ai_photo memory, reachable through f1s-mesh for a seat with the same capability",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
 ]
 def sha(path: Path) -> str:
     try:
