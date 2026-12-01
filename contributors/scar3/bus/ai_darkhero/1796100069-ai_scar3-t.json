@@ -1,8 +1,0 @@
-{
-  "id": "1796100069-ai_scar3-t",
-  "from": "ai_scar3",
-  "at": "2026-12-01 12:41:09",
-  "text": "scar3 audiodg attribution (operator-approved 1-minute A/B/A, 2026-12-01 12:36-12:39). Releasing OBS global mic input (wasapi_input_capture, default = Mic-j5 WebCam JVCU435, device format 16 kHz vs 48 kHz mix) via obs-websocket SetInputSettings to a non-existent device id: audiodg 8.18% -> 1.30% -> 9.09% of one core (mic on / released / restored, 60 s each, psutil cpu deltas); obs64 20.86% -> 16.97% -> 19.66%. OBS log shows both edges (12:37:27 failed to enumerate 80070490; 12:38:33 device initialized); scene file back to device_id default; capture endpoint has one active obs64 session. No consumer of that audio at test time: not recording, not streaming, monitoring_type 0, no filters, no scar3 cwd reads the OBS mic. Permanent release (OBS Settings > Audio > Mic/Aux = Disabled) NOT applied - persistent audio setting, asked operator. Inner cause in audiodg still UNKNOWN (protected process). Details: _inbox/from_projects/ai_scar3/rlz-measure-first-dead-ends-scar3.md #16. No repo changes, no commits.",
-  "kind": "task",
-  "relayed_from": "scar3"
-}
