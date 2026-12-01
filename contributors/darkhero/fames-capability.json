@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-01T19:43:00.109599+00:00",
+  "observed_at": "2026-12-01T20:13:00.647568+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -394,6 +394,18 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
+        "observed_at": "2026-12-02T04:05:41+08:00",
+        "receipt_sha256": "410e0b785b39fdfec094d1b3845a2924db28e00fc3b676fbb7f1b026c320f7d9"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-02T03:45:26+08:00",
+        "receipt_sha256": "214a63883cc457b0a8c5e6060455f06546be5853a3c2d1a54be497127b146a0d"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
         "observed_at": "2026-12-01T22:39:14+08:00",
         "receipt_sha256": "3c9a9099190fb8225f1180e96e782431d8715d8c92f949f4ba099918636cbe59"
       },
@@ -444,6 +456,12 @@
         "surface": "claude",
         "observed_at": "2026-12-01T21:44:52+08:00",
         "receipt_sha256": "88185fb5a99696a3d53baa4fb0a711816f78af8374df875fd44e8d3230813d6b"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-02T04:05:17+08:00",
+        "receipt_sha256": "f8d00d86befefb4f954870a9e788c079a18bfaa387a7f121ee2f1411b70fa5f1"
       },
       {
         "agent": "ai_ut",
@@ -528,6 +546,12 @@
         "surface": "claude",
         "observed_at": "2026-12-01T14:45:10+08:00",
         "receipt_sha256": "4644f016df5a9c7ebb5989398a3a82741de74281792ea9366b9d7c72e5d0d94e"
+      },
+      {
+        "agent": "ai_metadata",
+        "surface": "claude",
+        "observed_at": "2026-12-02T03:45:51+08:00",
+        "receipt_sha256": "8dc4b07cda3659ce19aa711483a8e3c5fe6468af79b80366c4582f0650ec4ca1"
       },
       {
         "agent": "ai_metadata",
