@@ -2015,6 +2015,13 @@ ELEMENTS = [
     {"id": "EVO-photo-body-crops-resend-20261201", "element": "ai_photo reverse-learn correction 71ed95f3bd54 re-sent (ledger 22e82b7706a4): rejected at 03:48 as EVO-photo-prompt-sheets-seat-local-20261201", "verdict": "INFO",
      "requires": None, "detail": "rejected again, same reason: which body crop a reference sheet covers, the hair-angle and resolution wishes and one wedding role's prompt are one job's content decisions, no rule that answers the same in every cwd; the 「伴娘的提示詞也改動」 part is already f1s-intake 補完順序 ②. It came back because the 03:48 run's last message had no verdict line naming this ledger id (_registry/f1s-evolve.json: that run has no harvest_settled); this run's verdict line names it",
      "check_text": ("skill_intake", "「也／同樣／剩下的」＝本對話上一輪同類請求的完整流程與驗收，不重問")},
+    # f1s-evolve 2026-12-01 (fourth tick)
+    {"id": "EVO-retire-in-place-resend-covered-20261201", "element": "ai_darkhero reverse-learn correction 7825fb4dbb22 (ledger c1e1dd90f094, f1s-harvest 3.699): 去看個cwd為什麼有那麼多留不會再去運作的垃圾檔案習慣 (ai_photo jane/_old, jane/_frames)", "verdict": "INFO",
+     "requires": None, "detail": "rejected as a duplicate, no text added: the 2026-11-29 answer already ships in three places. Cause named there: 'never delete' was answered with a sibling _old / .bak. T1 刪除 forbids retire-in-place and sends intermediates to %TEMP%; _skill/engines/f1s_audit.py flags residue.retire_in_place / residue.retire_branch / residue.scratch_in_tree on PostToolUse (test_f1s_audit.py carries the jane/_old and jane/_frames cases); f1s-rlz section D moves the existing folders and removes the writing branch",
+     "check_text": ("skill_rlz", "再把寫出它們的分支拿掉")},
+    {"id": "EVO-omnivoice-first-trial-20261201", "element": "ai_zonghe reverse-learn memory seth-voice-clone-setup (ledger 93f1fc8958d8, f1s-harvest 2.514): cloned-voice setup and the settings that measured best (2026-11-30 trial)", "verdict": "REFINE",
+     "requires": None, "detail": "zh-tts-narrate said OmniVoice was not trialled; the skill now carries the first trial next to that candidate note: reuse ai_zonghe/voice (omnivoice 0.2.1 venv, saved VoiceClonePrompt, synth.py; presence read 2026-12-01), own venv because of the numpy conflict with faster_whisper / pyannote, Simplified input + speed 0.8 + ~40-char clauses 17-20 % vs 27-33 % ASR syllable error, CPU ~35 s per audio second under load_grant, consenting speaker only. Numbers are ai_zonghe's; by-ear verdict open, edge-tts stays default; the seat's private reference path is not copied",
+     "check_text": ("skill_zh_tts", "OmniVoice first trial (ai_zonghe 2026-11-30")},
 ]
 def sha(path: Path) -> str:
     try:
