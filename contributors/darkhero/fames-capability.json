@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-01T04:13:00.616718+00:00",
+  "observed_at": "2026-12-01T04:58:00.168306+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -362,6 +362,18 @@
         "receipt_sha256": "3b6f3fa800edb46a3d95fac1ce0cb7894b5f8315e63f3426a71f76994efe28d6"
       },
       {
+        "agent": "ai_nuwa",
+        "surface": "claude",
+        "observed_at": "2026-12-01T12:48:23+08:00",
+        "receipt_sha256": "72b21a43b8756d95592e2c04390c90ba66d1528e9b771f20a1c7f10981b4cdcb"
+      },
+      {
+        "agent": "ai_eatery",
+        "surface": "claude",
+        "observed_at": "2026-12-01T12:20:16+08:00",
+        "receipt_sha256": "c92479e5a59ad14a0b8f756100f31dc5b661c42bb138b07ff80cd98e2acade8d"
+      },
+      {
         "agent": "jci_taipei",
         "surface": "claude",
         "observed_at": "2026-12-01T12:03:28+08:00",
@@ -370,8 +382,8 @@
       {
         "agent": "jci_taipei",
         "surface": "claude",
-        "observed_at": "2026-12-01T11:31:54+08:00",
-        "receipt_sha256": "ff49e9fdc78e63e3c2c8b138bfd210301e9199e07c288264e4644838426820ba"
+        "observed_at": "2026-12-01T12:31:26+08:00",
+        "receipt_sha256": "f7fa2db0765d974f5928ed05f2390c5e7cf8947065fd36bb86de827a9f3c855b"
       }
     ],
     "runtime_release_sha256": "0a092875677abf49593482731a4abdbd50718234036bf20c98f80372b404e048"
