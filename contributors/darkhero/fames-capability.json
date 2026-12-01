@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-01T11:58:00.447157+00:00",
+  "observed_at": "2026-12-01T12:28:00.187562+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -384,6 +384,12 @@
         "surface": "claude",
         "observed_at": "2026-12-01T13:47:36+08:00",
         "receipt_sha256": "298ad08bcf9ac7302959451a80170e061d7e3830657e63d1434b9a3d909b1744"
+      },
+      {
+        "agent": "ai_ut",
+        "surface": "claude",
+        "observed_at": "2026-12-01T20:16:40+08:00",
+        "receipt_sha256": "28027979e7d4a07af22fe58b4abaea7691d331363918a71ad57ce0907dd43eeb"
       },
       {
         "agent": "ai_darkhero",
