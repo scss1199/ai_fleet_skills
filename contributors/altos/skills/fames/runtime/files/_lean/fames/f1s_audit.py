@@ -2008,6 +2008,13 @@ ELEMENTS = [
     {"id": "EVO-photo-sheets-resend-20261201", "element": "ai_photo reverse-learn correction 1c4e49e16d4d re-sent (ledger 2ed0fa454373): rejected at 03:48 as EVO-photo-prompt-sheets-seat-local-20261201", "verdict": "INFO",
      "requires": None, "detail": "rejected again for the same reason (one job's content decisions: which folder two people's sheets live in, how one role's sheet is composed; no rule that answers the same in every cwd). It came back because the 03:48 run's last message carried no verdict line for it at all; this run's verdict line names the ledger id, and the title-id fallback covers the other spelling",
      "check_text": ("evolve_engine", "A verdict that names the title's id settles the same ledger row.")},
+    # f1s-evolve 2026-12-01 (third tick)
+    {"id": "EVO-standing-loop-three-stages-20261201", "element": "ai_trader reverse-learn correction 5fda808ac7ac (ledger 0b47f102ef24, f1s-harvest 4.069): 為什麼沒有持續監控市場 依照市場回饋調整你的模擬策略?", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as text under rule ⑤ (已自動化 claims). Read in ai_trader 64af5399: the seat reported orders done and 沒有下一步; after the operator asked, its own answer found rider trader-sim-tick measuring but the only feedback mechanism was the FX per-symbol loss switch (-516.9 -> -269.15 AUD, kept trades still lose), so nothing adjusted the entry rule. Rule: a goal that is itself a standing loop names the runner of each of three stages (measure, feedback store, last adjustment made) or reports 迴路缺：<段>; switching bad items off is not the adjust stage. No gate, no new rider: arming stays the operator's (T1 授權)",
+     "check_text": ("skill_verify", "目標本身是持續迴路（監控→依回饋調整")},
+    {"id": "EVO-photo-body-crops-resend-20261201", "element": "ai_photo reverse-learn correction 71ed95f3bd54 re-sent (ledger 22e82b7706a4): rejected at 03:48 as EVO-photo-prompt-sheets-seat-local-20261201", "verdict": "INFO",
+     "requires": None, "detail": "rejected again, same reason: which body crop a reference sheet covers, the hair-angle and resolution wishes and one wedding role's prompt are one job's content decisions, no rule that answers the same in every cwd; the 「伴娘的提示詞也改動」 part is already f1s-intake 補完順序 ②. It came back because the 03:48 run's last message had no verdict line naming this ledger id (_registry/f1s-evolve.json: that run has no harvest_settled); this run's verdict line names it",
+     "check_text": ("skill_intake", "「也／同樣／剩下的」＝本對話上一輪同類請求的完整流程與驗收，不重問")},
 ]
 def sha(path: Path) -> str:
     try:
