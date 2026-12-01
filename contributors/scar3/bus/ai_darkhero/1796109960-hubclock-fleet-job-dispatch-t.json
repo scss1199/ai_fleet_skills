@@ -1,0 +1,8 @@
+{
+  "id": "1796109960-hubclock-fleet-job-dispatch-t",
+  "from": "hubclock-fleet-job-dispatch",
+  "at": "2026-12-01 15:26:00",
+  "text": "HubClock DRIVE handoff: rider `fleet-job-dispatch` failed 3 runs in a row (last rc 1, finished 2026-12-01T15:26:00; 38 of 4302 runs failed in the results file). Fix it or retire it. Until one run succeeds it fires on every 4th boundary only. Last output: {\"ok\": false, \"host\": \"scar3\", \"error\": \"fetch_failed:fatal: unable to access 'https://github.com/scss1199/ai_fleet_skills.git/': Could not resolve host: github.com\"}",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
