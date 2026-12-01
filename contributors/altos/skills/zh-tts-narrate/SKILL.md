@@ -66,5 +66,19 @@ cited here. Re-checked 2026-11-12 from the sssc1219 relay card 22b82fc9c6c3fafd:
 the same day, and its README states Windows x64 is stable on CPU, so nothing above changes and no trial ran
 (no consumer needs cloning, zh-TW is still absent, the by-ear test is the operator's).
 
+OmniVoice first trial (ai_zonghe 2026-11-30, the operator cloning his own voice to narrate a book; numbers are that
+seat's, the by-ear verdict is still open, so edge-tts stays the default). Reuse before installing again:
+`C:/ai_workspace/ai_zonghe/voice/` holds a private venv with omnivoice 0.2.1, a saved `VoiceClonePrompt` (.pt)
+built from a 7 s reference sentence plus its transcript, and `synth.py`. What the trial settled:
+- Give OmniVoice its own venv. In one interpreter with faster_whisper / pyannote the numpy pins conflict, so
+  synthesis runs in the venv and ASR scoring runs under the global `python`.
+- Simplified-character input, speed 0.8 and clause chunks of about 40 characters gave 17-20 % ASR syllable error,
+  against 27-33 % for Traditional input at default speed. Convert zh-Hant text to Simplified for synthesis only;
+  inline pinyin hints gave no measurable gain.
+- CPU only (`device_map="cpu"`) costs about 35 s of compute per second of audio, so a 32 s paragraph is ~19 min:
+  run it in the background under load_grant, one paragraph per run, and score each wav by ASR before the next.
+- Clone only the consenting speaker. A reference cut from a two-person call keeps that speaker's turns only; the
+  other party's voice is never cloned or copied into the project, and the reference audio stays gitignored.
+
 ## Evidence
 `ai_darkhero/evidence/ai-demo-pivot-20261011/` (render self-test 2026-10-11: 3 chapters narrated, 10.1 s MP4).
