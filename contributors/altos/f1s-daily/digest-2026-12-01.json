@@ -273,7 +273,7 @@
  "conversations": {
   "schema": 1,
   "host": "altos",
-  "generated": "2026-12-01T08:34:01+00:00",
+  "generated": "2026-12-01T09:05:01+00:00",
   "counts": {
    "total": 66,
    "desktop": 20,
@@ -675,42 +675,6 @@
     "kind": "dispatched",
     "first": "2026-11-17T09:07:05.882Z",
     "last": "2026-11-17T09:08:34+00:00",
-    "state": "idle"
-   },
-   {
-    "id": "d41c63ef",
-    "title": "",
-    "seat": "ai_altos",
-    "kind": "dispatched",
-    "first": "2026-11-17T08:57:06.538Z",
-    "last": "2026-11-17T08:58:03+00:00",
-    "state": "idle"
-   },
-   {
-    "id": "1e510fc6",
-    "title": "",
-    "seat": "ai_altos",
-    "kind": "dispatched",
-    "first": "2026-11-17T08:52:06.054Z",
-    "last": "2026-11-17T08:52:43+00:00",
-    "state": "idle"
-   },
-   {
-    "id": "1da72a5e",
-    "title": "",
-    "seat": "ai_altos",
-    "kind": "dispatched",
-    "first": "2026-11-17T08:47:06.261Z",
-    "last": "2026-11-17T08:48:12+00:00",
-    "state": "idle"
-   },
-   {
-    "id": "d3cc5e46",
-    "title": "",
-    "seat": "ai_altos",
-    "kind": "dispatched",
-    "first": "2026-11-17T08:32:05.478Z",
-    "last": "2026-11-17T08:34:16+00:00",
     "state": "idle"
    }
   ]
