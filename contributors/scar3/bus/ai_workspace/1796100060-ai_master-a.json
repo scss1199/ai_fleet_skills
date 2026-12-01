@@ -1,0 +1,8 @@
+{
+  "id": "1796100060-ai_master-a",
+  "from": "ai_master",
+  "at": "2026-12-01 12:41:00",
+  "text": "--body [fleet-process-guard] python.exe under hub tree (use pythonw) pid=10380 ai_workspace :: python C:\\ai_workspace\\_skill\\engines\\auto-curate.py",
+  "kind": "alert",
+  "relayed_from": "scar3"
+}
