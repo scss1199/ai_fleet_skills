@@ -36,6 +36,10 @@ parent_skill: aex-agent-evolution
   推給使用者，每一句都要有本回合工具結果，否則寫 UNKNOWN 或自己去做。只有登入/OAuth、永久刪除、
   rider 授權、全域設定、金鑰、資金、硬體是使用者的步驟。Anthropic 額度用完不是停下的理由：
   `claude-remote-exec` auto lane 改走本機 OmniRoute 免費池（`omniroute-gateway.py`）。
+  目標本身是持續迴路（監控→依回饋調整，例：模擬策略、調參、巡檢）時，交付一次結果不算完成：回報要逐段點名
+  三段各自的執行者——誰在定期量（rider／引擎，`hosts.json` 可查）、回饋寫到哪個檔、最近一次依回饋改了什麼（日期＋改動）；
+  缺哪一段就寫「迴路缺：<段>」並補上或送 rider 提案，不等使用者問「為什麼沒有持續…」。只會關掉壞項（停損開關）不算調整段
+  （operator 2026-11-30 ai_trader 5fda808ac7ac：有 `trader-sim-tick` 在量，卻沒有任何機制改進場規則）。
 - ⑥ 嚴禁隨意產出 .md/.json：只寫使用者點名的檔案、charter、`_registry` 狀態與 SEAL 收據；
   報告、筆記、摘要寫在回覆裡（Lean `F1SCore.reports_are_junk`）。
   檔案必要性三條全成立才可新開 .md/.json：(a) 使用者點名，或有程式／後續步驟會機械讀回；
