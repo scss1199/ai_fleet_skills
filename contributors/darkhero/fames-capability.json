@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-01T14:28:00.021024+00:00",
+  "observed_at": "2026-12-01T14:58:00.606639+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -384,6 +384,24 @@
         "surface": "claude",
         "observed_at": "2026-12-01T13:47:36+08:00",
         "receipt_sha256": "298ad08bcf9ac7302959451a80170e061d7e3830657e63d1434b9a3d909b1744"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-01T22:39:14+08:00",
+        "receipt_sha256": "3c9a9099190fb8225f1180e96e782431d8715d8c92f949f4ba099918636cbe59"
+      },
+      {
+        "agent": "jci_taipei",
+        "surface": "claude",
+        "observed_at": "2026-12-01T22:37:45+08:00",
+        "receipt_sha256": "aff3b143c3fd41a5120bd666488e0eef094dfa0381258cc79f46beda5efc4b18"
+      },
+      {
+        "agent": "ai_heartlink",
+        "surface": "claude",
+        "observed_at": "2026-12-01T22:49:31+08:00",
+        "receipt_sha256": "4016bf22176545fb52b1fc104a1e29a34763f1f5b07d7973d113f92c1ae2f16a"
       },
       {
         "agent": "ai_ut",
