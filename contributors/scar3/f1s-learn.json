@@ -7,7 +7,7 @@
     "ai_scar3",
     "ai_wallpaper"
   ],
-  "sha": "ec4c3ffc79318f09",
+  "sha": "44458f26731e5063",
   "memories": [
     {
       "seat": "ai_scar3",
@@ -131,33 +131,5 @@
     }
   ],
   "skills": [],
-  "conversations": [
-    {
-      "kind": "conversation",
-      "seat": "ai_scar3",
-      "name": "correction c63a082d7d94",
-      "path": "C:\\Users\\scss1\\.claude\\projects",
-      "state": "correction",
-      "summary": "為什麼 darkhero 說你 \"scar3 的 CLI 登入仍要你在瀏覽器完成授權，那邊的 RLZ 輔導還沒有回音。\"",
-      "text": "為什麼 darkhero 說你 \"scar3 的 CLI 登入仍要你在瀏覽器完成授權，那邊的 RLZ 輔導還沒有回音。\""
-    },
-    {
-      "kind": "conversation",
-      "seat": "ai_scar3",
-      "name": "correction 01f374bf01a8",
-      "path": "C:\\Users\\scss1\\.claude\\projects",
-      "state": "correction",
-      "summary": "chrome會被自動關掉 為什麼?",
-      "text": "chrome會被自動關掉 為什麼?"
-    },
-    {
-      "kind": "conversation",
-      "seat": "ai_scar3",
-      "name": "correction 49e58f1233bc",
-      "path": "C:\\Users\\scss1\\.claude\\projects",
-      "state": "correction",
-      "summary": "所以你RLZ沒?\n等什麼回覆?智障嗎?還浪費時間",
-      "text": "所以你RLZ沒?\n等什麼回覆?智障嗎?還浪費時間"
-    }
-  ]
+  "conversations": []
 }
