@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-02T00:13:00.495228+00:00",
+  "observed_at": "2026-12-02T00:43:00.100072+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -368,6 +368,12 @@
         "receipt_sha256": "b6cf87747481e85df70fd353afc0b8a34f3f19216a3848e6acb42f6d59971111"
       },
       {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-02T08:35:41+08:00",
+        "receipt_sha256": "bd1e983c235c62bec57feb88be9e02b1a9ebd72a3406cf6061eeea3f89bf20f4"
+      },
+      {
         "agent": "ai_demo",
         "surface": "claude",
         "observed_at": "2026-12-01T16:53:49+08:00",
@@ -420,6 +426,12 @@
         "surface": "claude",
         "observed_at": "2026-12-02T07:35:41+08:00",
         "receipt_sha256": "804d0bb0f7b2aa14e01b10a694db69a8ee6410eae6b67e6051197e0ea933404a"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-02T08:35:16+08:00",
+        "receipt_sha256": "23b2390ab66b07d3eb252ac964503f3f50ba469753df2d9132c0c8a64ebce064"
       },
       {
         "agent": "ai_darkhero",
@@ -492,6 +504,12 @@
         "surface": "claude",
         "observed_at": "2026-12-02T00:50:12+08:00",
         "receipt_sha256": "9b4c722ca2da4da5a91e9c31c68f9c67f9c53f0df618158e79707e37ca5a40ed"
+      },
+      {
+        "agent": "ai_network",
+        "surface": "claude",
+        "observed_at": "2026-12-02T08:13:14+08:00",
+        "receipt_sha256": "ff4b9ccf3322c4f898f3d5d44c86f502c9a7d8ea3dba3b0c5ae12949cad8cb07"
       },
       {
         "agent": "jci_taipei",
@@ -600,6 +618,12 @@
         "surface": "claude",
         "observed_at": "2026-12-01T19:10:42+08:00",
         "receipt_sha256": "7d5d4ecef3c28f269f6a3b458ff692d6317c474518753f1993c4f23fae8f5513"
+      },
+      {
+        "agent": "ai_metadata",
+        "surface": "claude",
+        "observed_at": "2026-12-02T08:13:39+08:00",
+        "receipt_sha256": "c66e040fbbc8ab306d55acc2d52b62597899a61366457129ddf381930ef44dad"
       },
       {
         "agent": "ai_network",
