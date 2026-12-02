@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-02T01:13:00.238603+00:00",
+  "observed_at": "2026-12-02T01:43:00.476565+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -500,6 +500,12 @@
         "receipt_sha256": "f1defa4bed422a0a29f8f900eeb3f1bae27c66e0f784309db70931f23ab2c100"
       },
       {
+        "agent": "ai_metadata",
+        "surface": "claude",
+        "observed_at": "2026-12-02T09:13:39+08:00",
+        "receipt_sha256": "fb96618bee429dead7e621674c6bbf8b02ead1672ae99fb900b6f1b309a0bb60"
+      },
+      {
         "agent": "ai_darkhero",
         "surface": "claude",
         "observed_at": "2026-12-01T22:39:14+08:00",
@@ -552,6 +558,12 @@
         "surface": "claude",
         "observed_at": "2026-12-01T22:49:31+08:00",
         "receipt_sha256": "4016bf22176545fb52b1fc104a1e29a34763f1f5b07d7973d113f92c1ae2f16a"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-02T09:13:13+08:00",
+        "receipt_sha256": "c954f67961b4781758ff9ef84f932958f344de8b114d2ed883e888c1fda8bd51"
       },
       {
         "agent": "ai_darkhero",
@@ -644,6 +656,12 @@
         "receipt_sha256": "6c634c44e5900f114b6cc43d76775b8a45aee4fd379fe79ced58eb0e879f8a7b"
       },
       {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-02T09:35:44+08:00",
+        "receipt_sha256": "2f3e08aed06c89f8827a35a9159c1f59c45b2098de2c3cc672e7ea7c64d9b227"
+      },
+      {
         "agent": "ai_metadata",
         "surface": "claude",
         "observed_at": "2026-12-02T01:24:02+08:00",
@@ -678,6 +696,12 @@
         "surface": "claude",
         "observed_at": "2026-12-02T08:46:53+08:00",
         "receipt_sha256": "a77f5e672a5320d237d0412f4ddeac4caadbacf07b95ef8cb2de3d369c010242"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-02T09:35:17+08:00",
+        "receipt_sha256": "bdbce09683db8eb2577afb839f667dcc0d057a589bcfd819cb3b552cd5deccb1"
       },
       {
         "agent": "ai_photo",
