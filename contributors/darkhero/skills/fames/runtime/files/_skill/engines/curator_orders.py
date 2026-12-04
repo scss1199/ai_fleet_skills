@@ -1706,6 +1706,25 @@ def _fanout_line() -> str:
     return chr(10).join(x for x in lines if x)
 
 
+def _station_login_dead(ledger: str | None = None) -> str:
+    """The newest station run died on the CLI's login (f1s_station writes the CLI's words to `why`): no station can take
+    any order until the operator signs the CLI in again. 2026-12-04: every station run failed at cost 0 for an hour
+    and nothing said why. '' when the last run was fine, the ledger is missing, or the reason is anything else."""
+    try:
+        with open(ledger or os.path.join(REGISTRY, "f1s-station.jsonl"), "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - 8192))
+            last = json.loads(fh.read().decode("utf-8", "replace").strip().splitlines()[-1])
+    except (OSError, ValueError, IndexError):
+        return ""
+    why = str(last.get("why") or "")
+    if last.get("error") and "authenticate" in why.lower():
+        return (f"STATION LOGIN EXPIRED — since {last.get('ts')} every lean station dies before its first turn ({why[:90]}). "
+                "Open `claude auth login --claudeai` in the operator's terminal tab (the one allowed popup) and poll "
+                "`claude auth status`; until then station orders wait.")
+    return ""
+
+
 def _unclaimed_orders() -> str:
     """An order waits for a chat in its seat, and a seat with no open chat never takes it (11-02: ai_network, ai_demo,
     ai_career, sdnext_a770 sat unowned). Engines cannot open a conversation, so the curator is told. An owned order whose
@@ -1727,7 +1746,7 @@ def _unclaimed_orders() -> str:
                 rows.append(f"{seat}#{o['n']} {o['title']}")
             elif owner_of(o) and _claim_silent_s(o) > STALE_OWNER_AFTER_S:
                 stale.append(f"{seat}#{o['n']} owner {owner_of(o)[:8]}")
-    lines = []
+    lines = [x for x in [_station_login_dead()] if x]
     if rows:
         lines.append(f"UNCLAIMED ORDERS — {len(rows)} open with no conversation: {'; '.join(rows[:6])}. Send each into that seat's main chat only when that chat holds under 80K context "
                      "(send_message; larger or no open chat: f1s_station.py run in that cwd with the order text in the prompt, the station "

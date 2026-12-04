@@ -158,6 +158,7 @@ def run(cwd: str, prompt: str, *, tools: str = READ_TOOLS, model: str = MODEL, s
         row["verifier"], row["verified"] = verifier, verify(cwd, verifier)
     if row["error"]:
         row["stderr"] = (err or "")[-300:]
+        row["why"] = str(text or "")[:200]   # the CLI's own words (2026-12-04: a logged-out CLI looked like 22 order failures)
     with open(LEDGER, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     return {**row, "text": text}
