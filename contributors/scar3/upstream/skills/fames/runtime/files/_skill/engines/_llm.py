@@ -11,7 +11,7 @@ Keys: $CLAUDE_SHARED\_secrets\api-matrix.json (gitignored).
 import os,sys,json,re,socket,threading,urllib.request,urllib.error,time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # co-located engines (_paths)
 from _paths import SKILL, INBOX, TECHNIQUE_OUTPUT, API_MATRIX, ENGINES
-from _free_api_supervisor import CircuitStore
+from _free_api_supervisor import CircuitStore, retry_after_s
 
 HUB=SKILL  # kept for back-compat (consumers may use _llm.HUB)
 I=INBOX
@@ -48,6 +48,25 @@ def load_matrix():
     return json.loads(open(MATRIX,encoding="utf-8-sig").read())
 
 _TIER_LOCAL=threading.local()
+_HINT=threading.local()   # soonest server-announced 429 clear time (s) seen during the current provider call; read by _chat_via
+def _note_hint(e,body=None):
+    """Keep the server's own Retry-After / retryDelay for the circuit (min over keys: the provider is back when ANY key is)."""
+    try:
+        h=retry_after_s(429,getattr(e,"headers",None),body)
+    except Exception:
+        return
+    if h is not None:
+        cur=getattr(_HINT,"secs",None); _HINT.secs=h if cur is None else min(cur,h)
+
+class _FailBudget:
+    """Wall time burned by FAILED attempts inside one chat()/chat_for() call. 2026-11-30 ledger: 24 of 276 answers that
+    followed a failure took >45 s from first failure to answer (max 216 s). Once `pool.fail_budget_s` is spent the
+    remaining providers get `pool.fail_floor_s` per attempt; a success never adds to it and is never cut before that."""
+    def __init__(self,pool): self.pool=pool; self.spent=0.0
+    def kw(self):
+        return {"timeout":self.pool.fail_floor_s} if self.spent>=self.pool.fail_budget_s else {}
+    def note(self,t0,out):
+        if isinstance(out,str) and out.startswith("__ERR__"): self.spent+=max(0.0,self.pool.clock()-t0)
 
 class Pool:
     """Rotating Groq key pool + Gemini fallback. All calls send a browser UA."""
@@ -70,6 +89,9 @@ class Pool:
         # (a concurrent harvester once left a phantom 'openrouter/free') so the pool never 404s on
         # garbage -> no "dying" calls from a bad roster. key-pool-tick refreshes the roster live.
         _or_models=[x for x in _or_models if isinstance(x,str) and "/" in x and x.endswith(":free")] or ["google/gemma-4-31b-it:free"]
+        # 2026-11-18 probe: the matrix roster held two laguna ids no longer in the :free list and two gemma ids answering
+        # 429; the measured roster goes first so a dead id never caps the key (see OPENROUTER_FREE).
+        _or_models=list(dict.fromkeys(self.OPENROUTER_FREE+_or_models))[:8]
         self.openrouter=[(k["key"],mdl) for k in m["keys"]
                          if k["provider"]=="openrouter" and k["status"]=="ok" and k.get("key")
                          for mdl in _or_models]
@@ -113,6 +135,13 @@ class Pool:
             if not acct: continue   # key present but no account_id -> excluded (env-aware)
             self.cf_ai.append((k["key"],k.get("model","@cf/meta/llama-3.1-8b-instruct"),
                                _cftpl.format(acct=acct)))
+        # 2026-11-25 OmniRoute free-catalog diff (operator 「免費池是否都包含OmniRoute給的內容」): two KEYLESS free
+        # providers answered 42 to "17+25" with no account: kilo-gateway (kilo-auto/free, 1.4 s; api.kilo.ai, authType
+        # optional) and llm7 (api.llm7.io, any bearer, model default, 0.7-1.6 s). Both LOG PROMPTS upstream (Kilo
+        # trainsOnPrompts), so they sit LAST in the cloud chains: only non-sensitive text reaches them after every
+        # credentialed route failed. Keyless = a (None,model) pair, the same shape the local ollama pool uses.
+        self.kilo=[(None,"kilo-auto/free")]
+        self.llm7=[("unused","default")]
         # provider -> (url, family, keypool) for the extra OpenAI-compatible providers
         self.XPROV={
             "mistral":   (_url("mistral","https://api.mistral.ai/v1/chat/completions"),"mistral",self.mistral),
@@ -120,8 +149,10 @@ class Pool:
             "sambanova": (_url("sambanova","https://api.sambanova.ai/v1/chat/completions"),"llama",self.sambanova),
             "together":  (_url("together","https://api.together.xyz/v1/chat/completions"),"qwen",self.together),
             "fireworks": (_url("fireworks","https://api.fireworks.ai/inference/v1/chat/completions"),"llama",self.fireworks),
+            "kilo":      (_url("kilo","https://api.kilo.ai/api/gateway/chat/completions"),"kilo-free",self.kilo),
+            "llm7":      (_url("llm7","https://api.llm7.io/v1/chat/completions"),"llm7-free",self.llm7),
         }
-    def _groq(self,messages,jsonmode,max_tokens=3000):
+    def _groq(self,messages,jsonmode,max_tokens=3000,timeout=120):
         if not self.groq: return "__ERR__ no-groq"   # empty pool -> avoid %0 (see api-matrix status)
         model=self.gq["models"][0]; last=None
         for _ in range(max(1,len(self.groq))*3):     # 3 passes over the pool
@@ -132,37 +163,50 @@ class Pool:
                 "Authorization":f"Bearer {key}","Content-Type":"application/json",
                 "User-Agent":UA,"Accept":"application/json"})
             try:
-                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=120)
+                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=timeout)
                 return json.loads(r.read())["choices"][0]["message"]["content"]
             except urllib.error.HTTPError as e:
+                if e.code==429: _note_hint(e,e.read()[:4096])
                 if e.code in(429,503): self.gi+=1; time.sleep(1); last=str(e.code); continue
                 return f"__ERR__ groq {e.code} {redact(e.read()[:140])}"
             except Exception as e:
                 # transient (SSL bad-record-mac, conn reset): rotate key + backoff, keep trying
                 self.gi+=1; time.sleep(1.5); last=str(e); continue
         return f"__ERR__ groq transient ({last})"
-    def _gemini(self,messages,jsonmode):
+    # 2026-11-18 curator article sweep (free_pool_sweep.py; AI Studio free tier, 4 keyed tasks, 3 keys): gemini-3.5-flash-lite
+    # 4/4 in 0.9-1.5 s, gemini-3.8-flash 3/4 in 4.5-6.0 s (one 503), gemini-4-hydrogen 3/4 in 19-63 s (too slow, not
+    # listed), gemini-decision-1 404 on the free tier. Free-tier quota is per model, so a model that answers 429/503/404
+    # falls through to the next one on the same keys instead of failing the provider.
+    GEMINI_FREE=["gemini-3.5-flash-lite","gemini-3.8-flash"]
+    def _gemini(self,messages,jsonmode,timeout=120):
         if not self.gem or not self.gemkeys: return "__ERR__ no-gemini"
-        model=self.gem["models"][0]; url=self.gem["url"].format(model=model)
         text="\n\n".join(m["content"] for m in messages)
         last="none"
-        for key in self.gemkeys:
-            req=urllib.request.Request(f"{url}?key={key}",method="POST",
-                headers={"Content-Type":"application/json","User-Agent":UA})
-            data={"contents":[{"parts":[{"text":text}]}],"generationConfig":{"temperature":0.1}}
-            try:
-                r=urllib.request.urlopen(req,data=json.dumps(data).encode(),timeout=120)
-                doc=json.loads(r.read())
-            except urllib.error.HTTPError as e:
-                last="%s %s"%(e.code,e.read()[:120]); continue   # 2026-10-27: 503 high-demand on one key -> next key
-            except Exception as e:
-                last=type(e).__name__; continue
-            text=self._gemini_text(doc)
-            if text is not None:
-                return text
-            # 2026-10-31: 124 'gemini-failed (KeyError)' rows in one day were safety-blocked replies with no parts
-            # (ai_theater subtitle text). The reason is now named, and a block repeats on every key: stop here.
-            last="blocked:"+self._gemini_block_reason(doc); break
+        for model in dict.fromkeys(list(self.gem["models"][:1])+self.GEMINI_FREE):
+            url=self.gem["url"].format(model=model); skip_model=False
+            for key in self.gemkeys:
+                req=urllib.request.Request(f"{url}?key={key}",method="POST",
+                    headers={"Content-Type":"application/json","User-Agent":UA})
+                data={"contents":[{"parts":[{"text":text}]}],"generationConfig":{"temperature":0.1}}
+                try:
+                    r=urllib.request.urlopen(req,data=json.dumps(data).encode(),timeout=timeout)
+                    doc=json.loads(r.read())
+                except urllib.error.HTTPError as e:
+                    raw=e.read()[:4096]   # RetryInfo sits at the END of Gemini's 429 body, past the 120 bytes kept for the log
+                    if e.code==429: _note_hint(e,raw)
+                    last="%s %s [%s]"%(e.code,raw[:120],model)   # 2026-10-27: 503 high-demand on one key -> next key
+                    if e.code==404: skip_model=True; break         # model not on this tier: no key will have it
+                    continue
+                except Exception as e:
+                    last=type(e).__name__; continue
+                out=self._gemini_text(doc)
+                if out is not None:
+                    return out
+                # 2026-10-31: 124 'gemini-failed (KeyError)' rows in one day were safety-blocked replies with no parts
+                # (ai_theater subtitle text). The reason is now named, and a block repeats on every key and model: stop here.
+                last="blocked:"+self._gemini_block_reason(doc)
+                return "__ERR__ gemini-failed (%s)"%redact(last)
+            if skip_model: continue
         return "__ERR__ gemini-failed (%s)"%redact(last)
     @staticmethod
     def _gemini_text(doc):
@@ -184,7 +228,7 @@ class Pool:
             return "no-candidates"
         except (AttributeError,TypeError):
             return "unparseable"
-    def _hf(self,messages,jsonmode,max_tokens=3000):
+    def _hf(self,messages,jsonmode,max_tokens=3000,timeout=90):
         """HuggingFace Inference Providers router — OpenAI-compatible text fallback."""
         if not self.hfkeys: return "__ERR__ no-hf"
         d={"model":self.hf_model,"messages":messages,"max_tokens":max_tokens,"temperature":0.1}
@@ -194,10 +238,12 @@ class Pool:
             req=urllib.request.Request("https://router.huggingface.co/v1/chat/completions",
                 method="POST",headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","User-Agent":UA})
             try:
-                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=90)
+                r=urllib.request.urlopen(req,data=json.dumps(d).encode(),timeout=timeout)
                 return json.loads(r.read())["choices"][0]["message"]["content"]
             except urllib.error.HTTPError as e:
-                last="%s %s"%(e.code,e.read()[:120]); continue
+                raw=e.read()[:4096]
+                if e.code==429: _note_hint(e,raw)
+                last="%s %s"%(e.code,raw[:120]); continue
             except Exception as e:
                 last=type(e).__name__; continue
         return "__ERR__ hf-failed (%s)"%redact(last)
@@ -234,7 +280,8 @@ class Pool:
                         d=dict(d,max_tokens=self.REASONING_FLOOR); widened=True; continue
                     last="empty-content"; break          # reasoning-only reply -> next key
                 except urllib.error.HTTPError as e:
-                    body=e.read()[:600]; last="%s %s"%(e.code,body[:120])
+                    raw=e.read()[:4096]; body=raw[:600]; last="%s %s"%(e.code,body[:120])
+                    if e.code==429: _note_hint(e,raw)
                     # 2026-10-27: OpenRouter's 429 "<model>:free is temporarily rate-limited upstream" is per MODEL
                     # (the same key answered on nemotron/laguna right after) -> next model, keep the key.
                     if e.code==429 and b"upstream" not in body: capped.add(key); break   # account-wide cap
@@ -302,7 +349,7 @@ class Pool:
             return False
 
     _CLOUD_FALLBACK = ("gemini", "groq", "openrouter", "cerebras", "hf", "cf_ai",
-                       "mistral", "nvidia-nim", "sambanova", "together", "fireworks")
+                       "mistral", "nvidia-nim", "sambanova", "together", "fireworks", "kilo", "llm7")
 
     def cloud_fallback(self, messages, jsonmode=False, max_tokens=1500, skip=()):
         """After a pinned provider fails, try cloud peers in decorrelated order. Local ollama only if enabled."""
@@ -345,19 +392,24 @@ class Pool:
             _TIER_LOCAL.depth-=1
         self._tier("note",task,out)
         return out
+    fail_budget_s=45.0   # per-instance override: pool.fail_budget_s = ...
+    fail_floor_s=20      # per-attempt timeout for providers tried after the budget is spent
+    clock=staticmethod(time.monotonic)
     def chat(self,messages,jsonmode=False,max_tokens=3000):
         """Cloud-first fallback with persistent per-provider circuit breaking."""
         return self._tiered("chat",lambda: self._chat(messages,jsonmode,max_tokens))
     def _chat(self,messages,jsonmode=False,max_tokens=3000):
-        last="__ERR__ no-provider"
+        last="__ERR__ no-provider"; fb=_FailBudget(self)
         for prov in ("groq","cerebras","openrouter","cf_ai","hf","gemini",
-                     "mistral","nvidia-nim","sambanova","together","fireworks"):
+                     "mistral","nvidia-nim","sambanova","together","fireworks","kilo","llm7"):
             if prov not in self.available_providers():
                 continue
-            last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens)
+            t0=self.clock()
+            last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens,**fb.kw())
             if not last.startswith("__ERR__"):
                 self.last_served=prov
                 return last
+            fb.note(t0,last)
         if self._ollama_up():
             return self.chat_via("ollama",messages,jsonmode=jsonmode,max_tokens=max_tokens)
         return last
@@ -423,24 +475,57 @@ class Pool:
     # 2026-10-27: mistral-large-latest answers 403 tier_not_allowed on the free tier (the key itself is valid);
     # ministral-14b-latest / ministral-8b-latest answer 200 in 0.6 s on the same key.
     RETIRED={"deepseek-ai/deepseek-v4-pro":"z-ai/glm-5.3-flash","mistral-large-latest":"ministral-14b-latest"}
+    # 2026-11-18 curator probe (one NVIDIA key, 33-model catalog; JSON extract / zh summary / ja->zh-TW / arithmetic,
+    # 6 calls in parallel): nemotron-3.5-super-vl-120b 4/4 in 0.7-3.4 s, nemotron-3-nano-omni-30b 4/4 in 1.1-2.2 s,
+    # nemotron-3-ultra-550b 4/4 in 0.9-4.5 s, kimi-k3.1-pro 4/4 in 2.1-7.1 s, nemotron-3.5-lightning 4/4 in 1.6-7.1 s,
+    # step-5-preview 4/4 in 2.6-52.7 s, minimax-m3.1-flash 4/4 in 25.9-35.4 s under load (ai_metadata: 1.0 s alone),
+    # gemma-4-31b 4/4 in 13.7-16.2 s, muse-glimmer-30b 4/4 in 17.6-46.1 s. laguna-xs-2.1 and nemotron-3.5-bolt-e4b
+    # 3/4 (arithmetic wrong), riva-translate-4b translate-only. Dead: glm-5.3-flash circuit-open, gpt-oss-20b timeout
+    # at 183 s x4, mistral-large-4 timeout 2/4, gemma-3-12b-it and gemma-3-4b-it 404. Each model has its own breaker
+    # (chat_model key `nvidia-nim:<model>`), so a dead one never closes the provider.
+    NV_FAST="nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b"
+    NV_OMNI="nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    NV_ULTRA="nvidia:nvidia/nemotron-3-ultra-550b-a55b"
+    # 2026-11-18: the OpenRouter key answered again (matrix said quota0; key-health probe --write flipped it to ok).
+    # 14 :free ids listed; 9 answered extract+translate correctly; the 8 fastest (1.0-6.1 s) are listed. gemma-4-26b/31b :free
+    # answered 429, lfm-3-1.7b 429 on the second call, nemotron-3.5-lightning:free empty content, inkling-2-small 403
+    # (agentic harnesses only) -> not listed.
+    OPENROUTER_FREE=["nvidia/nemotron-3.5-super-vl:free","cohere/north-mini-code:free","baidu/ernie-5.5-flash-preview:free",
+                     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free","recursive/flint-v1.0:free",
+                     "nvidia/nemotron-3-ultra-550b-a55b:free","particle-ai/particle-1:free","inclusionai/ling-3.2-flash:free"]
+    # 2026-11-18 cf_ai (Workers AI, free plan: account has no paid subscription, so the 10k-neuron/day cap stops, never bills):
+    # 4-task probe mistral-small-3.1-24b 4/4 0.4-1.2 s, gpt-oss-120b 4/4 0.8-2.2 s, llama-3.3-70b-fp8-fast 4/4 0.7-8.0 s;
+    # it goes before openrouter, whose :free daily cap answered 429 free-models-per-day the same day.
     TASK_ROUTES={
-        "summary":["gemini","omniroute:auto/coding"],
+        # 2026-11-18: without gemini, summary fell to auto/coding (7.7 s); nemotron-3.5-super-vl answered in 0.4-3.4 s.
+        "summary":["gemini",NV_FAST,NV_OMNI,"cf_ai","openrouter","omniroute:auto/coding"],
         # 2026-10-18 (ai_trader F1S proposal, 40-title JSON labelling): ddgw/gpt-5.4-mini 2.0/1.6/2.3 s and parsed on
         # every probe (88/120 labels agree with gemini); auto/coding and auto/reasoning answered in prose there, so
         # structured tasks take ddgw before auto/coding. auto/coding stays last: the curator probe the same night got
         # valid JSON from it in 4.2 s while ddgw answered 503 "Failed to acquire VQD token" (keyless upstream, volatile).
         # A prose answer no longer counts as success: chat_for(jsonmode=True) drops non-JSON output to the next route.
-        "extract":["gemini","omniroute:ddgw/gpt-5.4-mini","omniroute:auto/coding"],
+        # 2026-11-18 (ai_metadata F1S proposal, 172cm/48kg JSON probe): ddgw/* and auto/coding both timed out at 120 s,
+        # so one gemini 429 cost 240 s; nvidia minimax-m3.1-flash 1.0 s and cfp gpt-oss-120b 7.1 s answered correctly.
+        # 2026-11-18 curator re-probe without gemini: the route took 15.3 s to reach cfp gpt-oss-120b.
+        "extract":["gemini",NV_FAST,"nvidia:minimaxai/minimax-m3.1-flash",NV_OMNI,"cf_ai","openrouter",
+                   "omniroute:cfp/openai/gpt-oss-120b","omniroute:ddgw/gpt-5.4-mini","omniroute:auto/coding"],
         # 2026-10-27 re-probe: auto/reasoning answered 502 (its combo picked nvidia moonshotai/kimi-k3, EOL 410 since
         # 2026-10-15), then 1.5 s, then 63.8 s -> volatile, moved last. gemini 1.3 s; nvidia glm-5.3-flash 1.2-1.9 s.
-        "reasoning":["gemini","nvidia:z-ai/glm-5.3-flash","omniroute:auto/reasoning"],
-        "bulk":["gemini","omniroute:ddgw/gpt-5.4-mini","omniroute:auto/coding"],
+        # 2026-11-18: glm-5.3-flash circuit-open; super-vl 0.7 s, nano-omni 1.1 s, both correct.
+        "reasoning":["gemini",NV_FAST,NV_OMNI,"cf_ai","openrouter","omniroute:auto/reasoning"],
+        "bulk":["gemini",NV_FAST,"cf_ai","openrouter","omniroute:ddgw/gpt-5.4-mini","omniroute:auto/coding"],
         # 2026-10-16 ja->zh-TW probe: gemini 1.1 s, auto/reasoning 1.8 s, ddgw/gpt-5.4-mini 3.6 s, cfp glm-5.2 11 s,
         # nvidia glm-5.3-flash 42 s (all correct). auto/chat took 104 s -> not routed.
         # 2026-10-27: auto/reasoning volatile (see "reasoning") -> after the steady routes.
-        "translate":["gemini","omniroute:ddgw/gpt-5.4-mini","omniroute:cfp/zai-org/glm-5.2","nvidia-nim","omniroute:auto/reasoning"],
+        # 2026-11-18: without gemini, translate took 21.8 s to reach cfp glm-5.2; ultra 0.9 s, super-vl 1.5 s. The bare
+        # "nvidia-nim" route (matrix default model) is gone: its model is glm-5.3-flash, circuit-open.
+        "translate":["gemini",NV_ULTRA,NV_FAST,"cf_ai","openrouter","omniroute:ddgw/gpt-5.4-mini","omniroute:cfp/zai-org/glm-5.2",
+                     "omniroute:auto/reasoning"],
     }
-    def _gateway(self,model,messages,max_tokens=1500,timeout=120):
+    def _gateway(self,model,messages,max_tokens=1500,timeout=120,task=None):
+        """OmniRoute local gateway; a direct call writes one pool-tiers row (record only), nested calls none."""
+        return self._recorded(task or "via","omniroute",lambda: self._gateway_call(model,messages,max_tokens,timeout))
+    def _gateway_call(self,model,messages,max_tokens=1500,timeout=120):
         """OmniRoute local gateway (127.0.0.1:20128, Anthropic format); token from the vault, never printed."""
         try:
             import _secrets
@@ -468,7 +553,18 @@ class Pool:
         No ledger, no budget, or any error = usable (UNKNOWN never blocks)."""
         try:
             import api_budget
-            return bool(api_budget.headroom(provider,self.METER_KEY)["usable"])
+            h=api_budget.headroom(provider,self.METER_KEY)
+            if h["usable"]: return True
+            # A 429 makes api_budget park a flat 900 s GUESS. When the circuit holds the server's own window (or the
+            # ladder step) and that window has ended, the guess no longer governs; rpm/rpd ceilings and any longer
+            # park written by a deliberate cooldown() still do.
+            cs=getattr(self,"circuits",None)
+            if not (h.get("parked") and hasattr(cs,"rate_limit_clear") and cs.rate_limit_clear(provider)): return False
+            now=time.time(); auto=api_budget.DEFAULT_PARK_SECONDS
+            if any(r.get("outcome")=="cooldown" and r.get("provider")==provider and r.get("key")==self.METER_KEY
+                   and float(r.get("until") or 0)>now and abs(float(r["until"])-float(r.get("ts") or 0)-auto)>2
+                   for r in api_budget._rows(since=now-api_budget.KEEP_SECONDS)): return False
+            return all(h.get(k) is None or h[k]>0 for k in ("rpm_left","rpd_left"))
         except Exception:
             return True
     def _budget_note(self,provider,task,out,model=None):
@@ -514,7 +610,7 @@ class Pool:
         Every routed call is metered (see _budget_note); a parked / spent provider is skipped, not bought.
         jsonmode=True (2026-10-18, ai_trader): a route that answers in prose is a failure (`not-json`), metered as
         `error`, and the next route is tried -- the caller never has to parse to find out the pool fell over."""
-        last="__ERR__ no-route"
+        last="__ERR__ no-route"; fb=_FailBudget(self)
         avail=set(self.available_providers())
         for route in self.TASK_ROUTES.get(task,[]):
             if route.startswith("omniroute:"):
@@ -524,9 +620,13 @@ class Pool:
                 if not self._budget_ok("nvidia-nim"):
                     last="__ERR__ nvidia-nim budget-parked"; continue
                 model=route.split(":",1)[1]
-                last=self.chat_model("nvidia-nim",model,messages,jsonmode=jsonmode,max_tokens=max_tokens)
+                # 2026-11-18: response_format json_object forces an OBJECT, so a bulk "[...]" prompt came back as its first
+                # item only; ask in plain mode (no stream) and let _json_ok below judge the reply instead.
+                t0=self.clock()
+                last=self.chat_model("nvidia-nim",model,messages,jsonmode=False,max_tokens=max_tokens,stream=not jsonmode)
                 if jsonmode and not last.startswith("__ERR__") and not self._json_ok(last):
                     last=f"__ERR__ nvidia-nim not-json {model}: {last[:60]!r}"
+                fb.note(t0,last)
                 self._budget_note("nvidia-nim",task,last,model)
                 if not last.startswith("__ERR__"):
                     self.last_provider,self.last_model="nvidia-nim",model   # 2026-11-02: f1s_parallel ledger reads the route
@@ -542,12 +642,14 @@ class Pool:
             if not self._budget_ok(prov):
                 last=f"__ERR__ {prov} budget-parked"
                 continue
+            t0=self.clock()
             if model:
-                last=self._gateway(model,messages,max_tokens=max_tokens)
+                last=self._gateway(model,messages,max_tokens=max_tokens)   # gateway timeout untouched; its failures still count
             else:
-                last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens)
+                last=self.chat_via(prov,messages,jsonmode=jsonmode,max_tokens=max_tokens,**fb.kw())
             if jsonmode and not last.startswith("__ERR__") and not self._json_ok(last):
                 last=f"__ERR__ {prov} not-json {(model or prov)}: {last[:60]!r}"
+            fb.note(t0,last)
             self._budget_note(prov,task,last,model)
             if not last.startswith("__ERR__"):
                 self.last_provider,self.last_model=prov,model
@@ -597,8 +699,24 @@ class Pool:
             return out
         with ThreadPoolExecutor(max_workers=max(1,min(workers,len(jobs)))) as ex:
             return list(ex.map(one,enumerate(jobs)))
-    def chat_via(self,provider,messages,jsonmode=False,max_tokens=1500,timeout=None):
-        """Call one provider with persistent failure isolation and attribution."""
+    def chat_via(self,provider,messages,jsonmode=False,max_tokens=1500,timeout=None,task=None):
+        """Call one provider with persistent failure isolation and attribution.
+        2026-11-19: a direct call writes one pool-tiers row (record only, never gates); inside chat/chat_for it adds none."""
+        return self._recorded(task or "via",provider,lambda: self._chat_via(provider,messages,jsonmode,max_tokens,timeout))
+    def _recorded(self,task,provider,call):
+        if getattr(_TIER_LOCAL,"depth",0): return call()
+        _TIER_LOCAL.depth=1
+        try:
+            out=call()
+        finally:
+            _TIER_LOCAL.depth=0
+        try:
+            if not str(out).startswith("__ERR__"): self.last_served=provider
+            self._tier("note",task,out)
+        except Exception:
+            pass
+        return out
+    def _chat_via(self,provider,messages,jsonmode=False,max_tokens=1500,timeout=None):
         p=(provider or "").lower()
         if p!="ollama" and self._creds(p) is False:
             # 2026-10-27 audit: cerebras/cf_ai/hf/... had no status=ok key, yet every fallback chain called them and
@@ -608,12 +726,14 @@ class Pool:
             return f"__ERR__ {p} no-credentials"
         if not self.circuits.allowed(p):
             return f"__ERR__ {p} circuit-open"
-        if p=="groq": raw=self._groq(messages,jsonmode,max_tokens)
+        _HINT.secs=None
+        tk={"timeout":timeout} if timeout else {}   # only passed when set: a patched/legacy provider method keeps its old signature
+        if p=="groq": raw=self._groq(messages,jsonmode,max_tokens,**tk)
         elif p=="cerebras": raw=self._oai(self.cerebras or [],"https://api.cerebras.ai/v1/chat/completions",messages,jsonmode,max_tokens,timeout or 90)
         elif p=="openrouter": raw=self._oai(self.openrouter or [],"https://openrouter.ai/api/v1/chat/completions",messages,jsonmode,max_tokens,timeout or 90)
         elif p=="cf_ai": raw=self._cf(messages,jsonmode,max_tokens,timeout or 90)
-        elif p=="hf": raw=self._hf(messages,jsonmode,max_tokens)
-        elif p=="gemini": raw=self._gemini(messages,jsonmode)
+        elif p=="hf": raw=self._hf(messages,jsonmode,max_tokens,**tk)
+        elif p=="gemini": raw=self._gemini(messages,jsonmode,**tk)
         elif p=="ollama":
             if not self._local_enabled(): return "__ERR__ ollama disabled (A770 endpoint or not cpu_only)"
             if not self._ollama_up(): return "__ERR__ ollama unreachable"
@@ -624,8 +744,15 @@ class Pool:
             raw=self._oai(keys or [],url,messages,jsonmode,max_tokens,timeout or 90)
         else: return f"__ERR__ unknown provider {provider}"
         failed=isinstance(raw,str) and raw.startswith("__ERR__")
+        # 2026-11-16: a content-policy block (gemini `blocked:PROHIBITED_CONTENT|SAFETY|...`) refuses ONE prompt, not the
+        # provider: five of them opened the gemini circuit for every seat. The caller still gets the __ERR__ and falls to
+        # its next route; the circuit is charged nothing and an existing genuine failure streak is left untouched.
+        if failed and p=="gemini" and re.search(r"gemini-failed \(blocked:(PROHIBITED_CONTENT|SAFETY|IMAGE_SAFETY|RECITATION|BLOCKLIST|SPII)\b",raw): return raw
         # keep the real (redacted) cause in the health file: "provider-call-failed" alone hid 402/403/410 causes
-        self.circuits.record(p,not failed,("provider-call-failed: "+redact(raw[8:])[:130]) if failed else "ok")
+        detail=("provider-call-failed: "+redact(raw[8:])[:130]) if failed else "ok"
+        ra=getattr(_HINT,"secs",None) if failed else None
+        if ra is None: self.circuits.record(p,not failed,detail)
+        else: self.circuits.record(p,False,detail,retry_after=ra)   # park exactly as long as the server said
         return raw
     def _creds(self,p):
         """True/False when the provider's key pool is known non-empty/empty; None for an unknown provider name."""
@@ -663,6 +790,7 @@ class Pool:
                         if time.time()-t0>timeout:
                             finish="client-cap"; break
             except urllib.error.HTTPError as e:
+                if e.code==429: _note_hint(e,e.read()[:4096])
                 last=f"oai-stream-failed ({e.code})"; continue
             except Exception as e:  # noqa: BLE001 - a cut stream keeps what it already received
                 if not "".join(parts).strip():
@@ -685,13 +813,17 @@ class Pool:
         if not prov:
             return f"__ERR__ unknown provider {provider}"
         url,_fam,keys=prov
+        _HINT.secs=None
         pk=[(k,model) for k,_m in (keys or [])]
         if stream and not jsonmode:
             raw=self._oai_stream(pk,url,messages,max_tokens,thinking=thinking,timeout=timeout or 420)
         else:
             raw=self._oai(pk,url,messages,jsonmode,max_tokens,timeout or 120)
         failed=isinstance(raw,str) and raw.startswith("__ERR__")
-        self.circuits.record(key,not failed,"provider-call-failed" if failed else "ok")
+        detail=("provider-call-failed: "+redact(raw[8:])[:130]) if failed else "ok"
+        ra=getattr(_HINT,"secs",None) if failed else None
+        if ra is None: self.circuits.record(key,not failed,detail)
+        else: self.circuits.record(key,False,detail,retry_after=ra)
         return raw
     def ask_json(self,prompt,system=None):
         msgs=([{"role":"system","content":system}] if system else [])+[{"role":"user","content":prompt}]

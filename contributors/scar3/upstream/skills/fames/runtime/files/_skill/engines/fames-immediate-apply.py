@@ -146,11 +146,42 @@ def ensure_conformance(workspace):
                 shutil.copy2(recovery_path, target.with_name('recovery-previous.json'))
             shutil.copy2(target, recovery_path)
             _spent(target)
+        retire_stale_history(workspace)
         return {"ok": True, "state": "PASS", "receipt": str(path), "reused_phase_proof": phase_current,
                 'native_recovery_conformance': str(recovery_path),
                 "native_adoption": "UNKNOWN"}
     except Exception as exc:
         return {"ok": False, "state": "UNKNOWN", "reason": type(exc).__name__}
+
+
+def retire_stale_history(workspace, min_age_s=3600):
+    """The engine expires its own proof folders: phase_conformance/turn_recovery keep a retained folder per run and
+    the canonical receipts read only the one their proof_receipt/proof_source paths name. Everything else in
+    fames-phase-history that is older than min_age_s is removed here (a run in flight is younger)."""
+    import time
+    hist = (Path(workspace) / "_registry/fames-phase-history").resolve()
+    if not hist.is_dir():
+        return 0
+    live = set()
+    for name in ("fames-phase-conformance.json", "fames-turn-recovery-conformance.json"):
+        try:
+            doc = json.loads((Path(workspace) / "_registry" / name).read_text(encoding="utf-8"))
+            for key in ("proof_receipt", "proof_source"):
+                ref = Path(doc[key]["path"]).resolve()
+                if hist in ref.parents:
+                    live.add(ref.relative_to(hist).parts[0])
+        except (OSError, ValueError, KeyError, TypeError):
+            return 0  # cannot tell what is read: remove nothing
+    gone = 0
+    for entry in hist.iterdir():
+        try:
+            if entry.name in live or time.time() - entry.stat().st_mtime < min_age_s:
+                continue
+            shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
+            gone += 1
+        except OSError:
+            pass
+    return gone
 
 
 def _spent(target):

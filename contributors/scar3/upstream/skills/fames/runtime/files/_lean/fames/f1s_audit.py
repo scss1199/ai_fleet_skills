@@ -17,6 +17,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -32,12 +33,20 @@ MODULES = {
     "F1SCore": HERE / "F1SCore.lean",
     "ClaimContract": HERE / "ClaimContract.lean",
     "FamesKernel": HERE / "FamesKernel.lean",
+    "LoadGrant": HERE / "LoadGrant.lean",
+    "F1SMath": HERE / "F1SMath.lean",
+    "ProvedBound": HERE / "ProvedBound.lean",
+    "YinYang": HERE / "YinYang.lean",
+    "AexStall": HERE / "AexStall.lean",
+    "F1SParallel": HERE / "F1SParallel.lean",
+    "Krylov": HERE / "Krylov.lean",
 }
 TEXTS = {
     "hot_directive": HUB / "_registry" / "fames-protocol.json",
     "rules_blueprint": HUB / "_registry" / "rules-blueprint.json",
     "proof_config": HUB / "_registry" / "proof.json",
     "proof_hook": HUB / "_skill" / "engines" / "claude-proof-hook.py",
+    "station": HUB / "_skill" / "engines" / "f1s_station.py",
     "run_until_done_hook": HUB / "_skill" / "engines" / "claude-run-until-done-hook.py",
     "claim_conformance": HERE / "evidence" / "claim-conformance.json",
     "phase_conformance": HUB / "_registry" / "fames-phase-conformance.json",
@@ -47,6 +56,7 @@ TEXTS = {
     "skill_login": HUB / "_skill" / "fleet-skills" / "browser-login-handoff" / "SKILL.md",
     "skill_rea": HUB / "_skill" / "fleet-skills" / "rea-reverse-engineering" / "SKILL.md",
     "skill_ui": HUB / "_skill" / "fleet-skills" / "web-ui-taste" / "SKILL.md",
+    "skill_sync": HUB / "_skill" / "engines" / "fleet-skill-sync.py",
     "skill_reverse": HUB / "_skill" / "fleet-skills" / "f1s-reverse-learning" / "SKILL.md",
     "skill_atlas": HUB / "_skill" / "fleet-skills" / "web-page-atlas" / "SKILL.md",
     "skill_gas": HUB / "_skill" / "fleet-skills" / "gas-google-sso-webapp" / "SKILL.md",
@@ -67,27 +77,44 @@ TEXTS = {
     "omniroute_engine": HUB / "_skill" / "engines" / "omniroute-gateway.py",
     "session_hook": HUB / "_skill" / "fleet-skills" / "token-preflight" / "scripts" / "claude_session_hook.py",
     "skill_pool": HUB / "_skill" / "fleet-skills" / "mtm-api-pool-offload" / "SKILL.md",
+    "yt_transcript": HUB / "_skill" / "engines" / "fetch-youtube-transcript.py",
     "skill_lean": HUB / "_skill" / "fleet-skills" / "lean-math-prover" / "SKILL.md",
     "distill_url": HUB / "_skill" / "engines" / "distill-url.py",
     "websearch_engine": HUB / "_skill" / "engines" / "websearch.py",
     "skill_preflight": HUB / "_skill" / "fleet-skills" / "token-preflight" / "SKILL.md",
+    "operator_manual": HUB / "_skill" / "fleet-skills" / "fames" / "references" / "operator-manual.md",
     "session_tax": HUB / "_skill" / "engines" / "audit-session-tax.py",
+    "session_consolidate": HUB / "_skill" / "engines" / "session-consolidate.py",
     "transcript_audit": HUB / "_skill" / "engines" / "f1s-transcript-audit.py",
     "git_smart": HUB / "_skill" / "engines" / "git_smart.py",
+    "yinyang_engine": HUB / "_skill" / "engines" / "f1s_yinyang.py",
+    "rlz_chain": HUB / "_skill" / "engines" / "rlz_chain.py",
+    "skill_rlz": HUB / "_skill" / "fleet-skills" / "f1s-rlz" / "SKILL.md",
+    "verifyskill_engine": HUB / "_skill" / "engines" / "f1s_verifyskill.py",
+    "process_guard": HUB / "_skill" / "engines" / "fleet-process-guard.py",
+    "hubclock_singleton_test": HUB / "_skill" / "engines" / "tests" / "test_hubclock_singleton.py",
+    "cred_sync": HUB / "_skill" / "engines" / "fleet-credential-sync.py",
     "f1s_apply": HUB / "_skill" / "engines" / "f1s_apply.py",
     "fg_guard": HUB / "_skill" / "engines" / "zt-foreground-guard.py",
     "skill_hubpulse": HUB / "_skill" / "fleet-skills" / "hubpulse-ops" / "SKILL.md",
     "f1s_control": HUB / "_skill" / "engines" / "f1s_control.py",
     "register_rider": HUB / "_skill" / "engines" / "register-rider.py",
     "skill_compose": HUB / "_skill" / "fleet-skills" / "chapter-compose" / "SKILL.md",
+    "skill_burn_captions": HUB / "_skill" / "fleet-skills" / "burn-captions" / "SKILL.md",
     "llm_engine": HUB / "_skill" / "engines" / "_llm.py",
+    "pool_tiers_engine": HUB / "_skill" / "engines" / "pool_tiers.py",
+    "load_grant": HUB / "ai_darkhero" / "tray" / "scripts" / "load_grant.py",
     "load_guard": HUB / "ai_darkhero" / "tray" / "scripts" / "load_guard.py",
     "load_posture": HUB / "ai_darkhero" / "tray" / "load_posture.py",
+    "waste_engine": HUB / "_skill" / "engines" / "f1s_waste.py",
+    "bootstrap_pack": HUB / "_skill" / "engines" / "cursor_bootstrap_pack.py",
     "load_grant_lean": HUB / "_lean" / "fames" / "LoadGrant.lean",
     "f1s_posture": HUB / "_skill" / "engines" / "f1s_posture.py",
     "skill_jci_transfer": HUB / "_skill" / "fleet-skills" / "jci-drive-line-web-transfer" / "SKILL.md",
     "skill_line_ingest": HUB / "_skill" / "fleet-skills" / "line-oa-ingest" / "SKILL.md",
+    "skill_social": HUB / "_skill" / "fleet-skills" / "social-read" / "SKILL.md",
     "social_session": HUB / "ai_darkhero" / "line" / "social_session.py",
+    "knowledge_intake": HUB / "ai_darkhero" / "line" / "knowledge_intake.py",
     "zat_verify_gate": HUB / "_skill" / "engines" / "zat-verify-gate.py",
     "fames_fleet": HUB / "_skill" / "fleet-skills" / "fames" / "scripts" / "fames_fleet.py",
     "pickup_verify": HUB / "_skill" / "engines" / "fleet-session-pickup-verify.py",
@@ -96,6 +123,7 @@ TEXTS = {
     "curator_orders": HUB / "_skill" / "engines" / "curator_orders.py",
     "f1s_prune": HUB / "_skill" / "engines" / "f1s_prune.py",
     "fleet_hygiene": HUB / "_skill" / "engines" / "fleet-hygiene.py",
+    "f1s_repeat": HUB / "_skill" / "engines" / "f1s_repeat.py",
     "fleet_bridge": HUB / "_skill" / "engines" / "fleet-bridge.py",
     "f1s_live": HUB / "_skill" / "engines" / "f1s_live.py",
     "f1s_io": HUB / "_skill" / "engines" / "f1s_io.py",
@@ -185,10 +213,10 @@ ELEMENTS = [
      "requires": None, "detail": "consistent with ② (Jev only to choose / rank); no change"},
     {"id": "KB-unlimited-token", "element": "kyloren_bot c18d2b35 / 3ebcbcdc / bd3e87d5 (IG 2026-09-09/13/28): 無限量使用 Claude Code — route to free providers when quota runs out (OmniRoute / FreeLLMAPI)", "verdict": "FORMALIZED",
      "requires": "F1SCore.f1s_satisfiable", "detail": "reused, not written: OmniRoute 3.8.51 (MIT) headless on 127.0.0.1:20128, 11 vault connections, claude-remote-exec lane=auto falls back on quota/auth failure (test_remote_exec_gateway_lane); persistence proposed in _inbox (operator arms)",
-     "check_text": ("hot_directive", "OmniRoute")},
+     "check_text": ("skill_pool", "免費池＝本機 OmniRoute 閘道")},
     {"id": "OP-parallel-free-models", "element": "operator 2026-10-27: 時間最貴，能平行拆分就盡可能拆；夠簡單的子任務叫不同的免費模型去執行", "verdict": "REFINE",
      "requires": None, "detail": "hot_directive parallel clause: independent verifiable subtasks open subagents in the same turn, simple mechanical subtasks fan out to several free-pool models; results merge only after read-back (same 1399-char budget)",
-     "check_text": ("hot_directive", "有驗證器交免費池")},
+     "check_text": ("hot_directive", "平行（預設）：f1s_parallel.py plan→run")},
     {"id": "KB-claw-md", "element": "kyloren_bot 04171cf7 (IG 2026-10-14): Claw.md — think before writing, ask when unsure, simplest first, precise edits, define done + verify", "verdict": "INFO",
      "requires": None, "detail": "already ①③④⑤ (嚴禁猜, 先重用, verify before done); since 2026-10-15 the precise-edit rule is skill text in mtm-mto-first (精準修改); still no mechanical check",
      "check_text": ("skill_method", "精準修改")},
@@ -215,7 +243,7 @@ ELEMENTS = [
      "check_text": ("ui_lint", "no-reduced-motion")},
     {"id": "OP-reverse-learning", "element": "operator 2026-10-16: 「把他們各自用到的所有技能 經驗 系統 api 整合會到f1s 使得f1s直接建立一個從各cwd反向學習的機制」", "verdict": "REFINE",
      "requires": None, "detail": "skill f1s-reverse-learning + f1s-harvest.py: harvest skills/memory/tools/APIs from every cwd (never fracdigi/quant), best-single-document coverage, free-pool triage, self-updating goals.json",
-     "check_text": ("hot_directive", "f1s-reverse-learning")},
+     "check_text": ("skill_reverse", "從各cwd反向學習的機制")},
     {"id": "OP-reverse-goals", "element": "operator 2026-10-16: 「讓這個對話的f1s能夠維持長任務自己找目標自己更新目標」", "verdict": "REFINE",
      "requires": None, "detail": "f1s-harvest cycle recomputes goals.json every run; mark needs evidence and settles a whole cross-seat goal",
      "check_text": ("harvest_engine", "def cycle")},
@@ -375,7 +403,7 @@ ELEMENTS = [
      "check_text": ("skill_pool", "三層分工")},
     {"id": "EVO-trader-tier-pointer", "element": "hot_directive free-pool route names the three tiers", "verdict": "REFINE",
      "requires": None, "detail": "route clause now reads 免費池三層：已確認網站固定撈→零模型背景腳本，量大固定格式→chat_for，推理判斷→本對話模型 (1249 chars, under the 1400 cap); the how stays in the skill",
-     "check_text": ("hot_directive", "免費池三層")},
+     "check_text": ("skill_pool", "## 三層分工：固定撈零模型、量大免費池、思考才用高智能")},
     {"id": "EVO-trader-structured-route", "element": "ai_trader 2026-10-18: bulk/extract routes add OmniRoute ddgw/gpt-5.4-mini (40-title pure-JSON labelling 2.0/1.6/2.3 s, parsed every time, 88/120 agree with gemini; gemini shared quota throttled to ~200 s/day)", "verdict": "REFINE",
      "requires": None, "detail": "_llm.TASK_ROUTES bulk/extract = gemini, ddgw/gpt-5.4-mini, auto/coding; root cause fixed in the engine: chat_for(jsonmode=True) treats a non-JSON answer as that route's failure (not-json, metered error) and falls through (test_llm_task_routes: ddgw-before-auto-coding, prose-falls-through); evidence commit ai_trader 9a95bb69d, news_archive/labels/label_log.jsonl",
      "check_text": ("llm_engine", "not-json")},
@@ -486,6 +514,12 @@ ELEMENTS = [
     {"id": "EVO-sibling-session-merge", "element": "operator asked five times (10-15..10-21) to merge a seat's other conversations and close them", "verdict": "REFINE",
      "requires": None, "detail": "agc-auto-goal-compact gets the procedure: find, read the last report, re-verify claims as UNKNOWN, park the merged goal, archive (reversible) only idle sessions",
      "check_text": ("skill_agc", "同座位多對話收斂")},
+    {"id": "EVO-bg-task-handoff-20261121", "element": "ai_darkhero correction e7d6c94e2a8f: before closing, hand background tasks to a successor conversation so the original can be archived", "verdict": "REFINE",
+     "requires": None, "detail": "adopted with a split: waiters are rebuilt by the successor then stopped in the original; real work stays with the conversation that started it (a new conversation cannot adopt its process), long jobs go to detached pythonw writing a fixed file",
+     "check_text": ("skill_agc", "背景工作接手")},
+    {"id": "EVO-proof-write-retry-20261121", "element": "ai_darkhero/jci_taipei repeated tool error d267fae82ad1 (ledger 398f4ecd7064): PROOF write gate x12", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: the block is the gate working; ztm-verify-before-done already says judge false positive (fix the hook with a test) else put the content in the reply, and forbids renaming to bypass",
+     "check_text": ("skill_verify", "被 PROOF write gate 擋下時")},
     {"id": "EVO-feedback-stream-not-automated", "element": "automatic operator-feedback -> f1s-evolve stream (f1s-harvest kind `feedback`)", "verdict": "INFO",
      "requires": None, "detail": "rejected for now: lexical coverage cannot tell an integrated directive from a new one (「禁止寫垃圾 .md」 scored 0.14); 65 of 73 directive messages fell under 0.3, so the stream would flood evolve with covered items; sweeps stay curator-run like this one"},
     {"id": "EVO-codex-hook-silent", "element": "Codex surface: hooks configured with trusted-hash entries, yet no October Codex session carries F1S context; last Codex hook fire 2026-09-29", "verdict": "INFO",
@@ -508,6 +542,8 @@ ELEMENTS = [
      "check_text": ("run_until_done_hook", "(?:再|才)(?:檢查|確認|驗證|回報|繼續|看|跑)(?!的)")},
     {"id": "EVO-proof-capability-blocker-fp", "element": "ai_darkhero: PROOF tagged the tray capability reply as blocker", "verdict": "INFO",
      "requires": None, "detail": "rejected: the current hook judges that reply as `decision` only (its last line asks 需要你決定：要不要我現在…做出來, a model step), which is a true positive; no blocker hit reproduces, so nothing is loosened"},
+    {"id": "EVO-trader-news-lanes-v17-20", "element": "ai_trader 2026-10-17: v17 日頻新聞特徵、v19 盤中標題爆量→方向、v20 首分鐘價格方向，三者 NOT_QUALIFIED；但事件證明爆量後 5/15/30 分 |move| 為平時 1.72/1.62/1.50 倍（幅度可預測、方向不可行）", "verdict": "INFO",
+     "requires": None, "detail": "seat-specific reverse-learning; v17/v19/v20 methods unsuitable for direction prediction, magnitude prediction applies to risk management (options, exposure sizing)"},
     {"id": "EVO-operator-physical-step", "element": "ai_darkhero: 需要你決定 rejected twice for USB debugging / LINE mic steps only the operator can physically do", "verdict": "REFINE",
      "requires": None, "detail": "f1s-intake §3: an operator-only physical / third-party-app step is one plain line plus a background waiter that verifies when it happens, never a decision; PROOF passes the plain line (no decision/handback hit)",
      "check_text": ("skill_intake", "只有使用者能親手做的實體／第三方 App 步驟")},
@@ -553,7 +589,7 @@ ELEMENTS = [
     # prompt already says "parallel".
     {"id": "EVO-split-and-merge", "element": "parallel split and child-result merge left to the operator", "verdict": "REFINE",
      "requires": None, "detail": "hot directive: independent units -> subagents started in the same turn, results read back and merged by the parent; token-preflight step 3 carries the merge rule",
-     "check_text": ("hot_directive", "讀回證據才併入")},
+     "check_text": ("skill_preflight", "a report is a lead, not evidence")},
     {"id": "EVO-split-merge-skill", "element": "merge rule in the skill that the hot directive routes to", "verdict": "REFINE",
      "requires": None, "detail": "token-preflight: a report is a lead, not evidence; fold the verified part into the parent's result",
      "check_text": ("skill_preflight", "a report is a lead, not evidence")},
@@ -565,7 +601,7 @@ ELEMENTS = [
      "check_text": ("ship_engine", "Every ship checks the package it is about to commit")},
     # 2026-10-24 operator after two power losses 14 min apart: ai_darkhero is the one load scheduler; F1S asks it too.
     {"id": "EVO-load-grant", "element": "every planned load increase asks ai_darkhero's load grant (steady power, <= 40 W step, <= 250 W)", "verdict": "REFINE",
-     "requires": None, "detail": "windows-runtime-pitfalls rule for agents; ship-f1s and f1s-evolve wait for a grant before their gate tests; ai_theater ramp + CPU fleet ask before each step",
+     "requires": "Fames.LoadGrant.granted_within_budget", "detail": "windows-runtime-pitfalls rule for agents; ship-f1s and f1s-evolve wait for a grant before their gate tests; ai_theater ramp + CPU fleet ask before each step",
      "check_text": ("skill_runtime", "加負載先拿 load grant")},
     # 2026-10-24 operator: 「優先於 然後馬上實作疊代f1s (f1s就是會優先於其他cwd的意思 你構造f1s 用f1s統御其他cwd)」.
     {"id": "OP-f1s-governs", "element": "T1 f1s-governs: ai_darkhero correction orders outrank a seat's own decisions; red lines and the operator's own words stay above", "verdict": "REFINE",
@@ -990,7 +1026,16 @@ ELEMENTS = [
      "check_text": ("skill_fleet_github", "檔案到位、不啟動")},
     {"id": "EVO-theater-pst07-consolidate-duplicate", "element": "ai_theater operator 2026-10-30 (correction f71b9290c90e, ledger 5e19a9a59814): 「快速去看 PST-07 為何沒有翻譯出字幕? … 額外找處理器去處理完畢後去整併其他對話內容 如果你沒任務就關閉 讓另外一個長任務去統整你的結論與待辦」; pool triage rule 「當任務執行異常時應自動調度額外處理器進行修復並整合執行結果」", "verdict": "INFO",
      "requires": None, "detail": "rejected as duplicate + seat-local: 'merge into the other conversations, close when idle, let the long task consolidate' is the hot_directive 對話分派與合併 clause (operator 2026-10-28, session-consolidate.py absorb -> goal_compact park -> archive_session); 'find an extra processor' is the mtm-api-pool-offload route, and the pool-side cause of untranslated subtitles (gemini translate safety block, 124 failures) already landed as EVO-pool-capability-park; PST-07 itself is one seat's subtitle item; the pool's 'auto-dispatch extra processors on any anomaly' rule would be noise (unbounded load, no load_grant); no text added",
-     "check_text": ("hot_directive", "session-consolidate")},
+     "check_text": ("operator_manual", "session-consolidate.py absorb→goal_compact.py park→archive_session")},
+    {"id": "EVO-audit-rebind-consolidate-finished-only-20261127", "element": "f1s-evolve 2026-11-27: operator-manual consolidate line reworded from 「閒置對話 session-consolidate.py absorb→…」 to 「閒置且已完成的對話（plan 不是 keep:unfinished／keep:pending-operator；operator 2026-11-27 沒完成的不關）session-consolidate.py absorb→…」, leaving EVO-theater-pst07-consolidate-duplicate CONTRADICTION on the old prefix", "verdict": "INFO",
+     "requires": None, "detail": "no rule changed: the PST-07 proposal stays rejected as duplicate + seat-local; its check_text is rebound to the stable command chain (session-consolidate.py absorb→goal_compact.py park→archive_session) so a reworded qualifier in front of it no longer holds converge; this row binds the finished-only qualifier itself",
+     "check_text": ("operator_manual", "閒置且已完成的對話")},
+    {"id": "EVO-daily-skips-curator-order-prompts-20261126", "element": "_skill/engines/f1s_daily.py _human_text drops prompts matching MACHINE_PROMPT (^處理 <seat> 的 curator 校正令, the article_relay drive text a tick types into a chat), so F1S's own dispatches are never harvested as operator corrections", "verdict": "REFINE",
+     "requires": None, "detail": "f1s-evolve 2026-11-26: harvest proposals 8d59e0f6b788 (ai_theater) and 11c2d885a64b (sdnext_a770) were curator-order texts carrying article techniques, matched CORRECTION on 不是 etc. and scored >4; both rejected as noise (article techniques belong to the article lane) and the intake fixed; ai_trader c37db64fa5f2 (yin-yang auto-push, 4th time) rejected as covered by EVO-yinyang-selfpush-covered-20261124 (f1s_yinyang.py status 2026-11-26 lists ai_trader pairs fx_grid/fx_kill/main/money ACCEPT by themselves); tests/test_f1s_daily.py 21 passed",
+     "check_text": ("daily_engine", "MACHINE_PROMPT = re.compile")},
+    {"id": "EVO-audit-rebind-slim-hot-directive", "element": "f1s-evolve 2026-11-26: hot_directive slimmed to a 653-char skill pointer (4f1bd6d3) left 12 rows CONTRADICTION on phrases that moved into skills", "verdict": "INFO",
+     "requires": None, "detail": "no rule changed, only where its text lives: KB-unlimited-token + EVO-trader-tier-pointer -> mtm-api-pool-offload, OP-parallel-free-models + OP-decompose-free-models-dup -> hot_directive 平行（預設）f1s_parallel clause, the conversation-layer rows (EVO-cross-host-conversation-index, EVO-archive-step-is-app-tool-trader, EVO-yinyang-two-chats, EVO-l3-self-close, EVO-three-layer-chats-covered) -> operator-manual Conversation layers and yin-yang (hot_directive points there), OP-reverse-learning -> f1s-reverse-learning skill, EVO-split-and-merge -> token-preflight merge rule, EVO-theater-pst07 -> fames operator-manual consolidate line; the hot_directive was not re-grown",
+     "check_text": ("hot_directive", "F1S 做法在技能、按需載入")},
     {"id": "EVO-claim-ledger-measure-untested", "element": "ai_trader proposal 2026-10-31: 口頭／影音建議先變主張帳本再量，進度只算使用者的結果帳本 - ② UNTESTED claims measurable with existing data are measured against the speaker's own number as a pre-registered threshold, receipt JSON under runtime/research, ledger row written back, no new .md; ③ the first sentence reports whether the user's result ledger moved", "verdict": "REFINE",
      "requires": None, "detail": "① was adopted 2026-10-30 as EVO-dialogue-claim-ledger-not-summary and ③ is the ztm-verify-before-done 「進度」 rule (EVO-backtest-verdict-not-progress); ② added to the same mtm-api-pool-offload 逐條主張帳本 bullet (supported_if + design_sha256 in the receipt, result written back to the ledger row, first sentence = user's result ledger); evidence ai_trader 505d100c6 scripts/research_voice_claims.py + tests/test_research_voice_claims.py, runtime/research/voice_claims/report-20261030T194453Z.json (schema voice_claims.report.v1, design c6/c23 with supported_if, design_sha256 49af038c...), memory feedback-progress-means-ledger-20261012",
      "check_text": ("skill_pool", "預先登記門檻")},
@@ -1125,7 +1170,7 @@ ELEMENTS = [
      "requires": None, "detail": "web-ui-taste step 3 had only reference-image and phone+desktop checks, nothing comparing a new component against the existing ones in one image; step 3 now starts from the closest existing component and verifies new + existing side by side at 2-3x (size, outline/stroke, layers, existing accent colours) until all pass, with the side-by-side screenshot attached; evidence ai_darkhero/_registry/kyloren-knowledge-social/consolidate/cards/589a1ba3d1e7f2ce.json (quote at offset 3341, re-read in full.txt)",
      "check_text": ("skill_ui", "新素材與既有素材並排驗證")},
     {"id": "EVO-wait-within-cache-ttl", "element": "ai_metadata proposal 2026-11-05: background waits past ~55 min return to a cold prompt cache (7 days: >65 min cold 18/warm 0; 11 late notifications rebuilt 795k, all login/Chrome-close/multi-hour pulls)", "verdict": "REFINE",
-     "requires": None, "detail": "token-preflight 'Every wake is a full cache read' said when to background but not how long to wait; adds: slice jobs expected over 55 min into batches that report inside the window or hand them to the tick and end the turn, never a waiter on an event with no end time; stated as a window limit on run-until-no-next-step (T1 unchanged, the tick-owned step is not handed to the operator); evidence C:/Users/sc/.claude/projects/C--ai-workspace-ai-metadata/memory/cache-ttl-wait-rule.md",
+     "requires": "Fames.F1SMath.cold_wake_deferred", "detail": "token-preflight 'Every wake is a full cache read' said when to background but not how long to wait; adds: slice jobs expected over 55 min into batches that report inside the window or hand them to the tick and end the turn, never a waiter on an event with no end time; stated as a window limit on run-until-no-next-step (T1 unchanged, the tick-owned step is not handed to the operator); evidence C:/Users/sc/.claude/projects/C--ai-workspace-ai-metadata/memory/cache-ttl-wait-rule.md",
      "check_text": ("skill_preflight", "背景等待不超過快取壽命")},
     {"id": "OP-perishable-source-cadence", "element": "ai_metadata 37976db28eca (operator 2026-11-03): __queen 系列在 x.com 極易被禁，要更抓緊頻率抓 x.com 並頻繁更新同步的官網內容", "verdict": "REFINE",
      "requires": None, "detail": "already built in ai_metadata configs/acquisition_refresh.json section_hours __queen (twitter 3 h, person_page 3 h); library-bookmark-coverage Scheduling now states the general rule: cadence follows source mortality, mirror source at the same cadence, no new rider",
@@ -1135,7 +1180,7 @@ ELEMENTS = [
      "check_text": ("skill_subtitle", "Clean on P:, subtitle on Q:")},
     {"id": "OP-decompose-free-models-dup", "element": "ai_darkhero 144bd28b070c (operator): f1s 把問題拆成免費小模型能立刻解的小問題、合併提交、f1s 驗收；RC 之後再討論", "verdict": "INFO",
      "requires": None, "detail": "duplicate of OP-parallel-free-models: hot_directive already routes multi-unit work to f1s_parallel.py plan→run→merge with verifier-bearing units on the free pool; RC part is a deferred discussion, nothing to integrate",
-     "check_text": ("hot_directive", "f1s_parallel.py plan→run→merge")},
+     "check_text": ("hot_directive", "平行（預設）：f1s_parallel.py plan→run")},
     # f1s-evolve 2026-11-05 (ai_darkhero XERJ proposal).
     {"id": "EVO-xerj-code-search-trial", "element": "ai_darkhero proposal 2026-11-05: trial XERJ (xerj-org/xerj, Apache-2.0, Rust MCP code search; README claims 2.7x fewer output tokens than grep on 8 tasks, only on unmemorized code) beside f1s_map/Everything", "verdict": "REFINE",
      "requires": None, "detail": "not installed, no MCP wiring (operator authorization); the proposed measure audit-session-tax.py --replay replays hook injections only (window() -> _after), so it cannot compare search outputs; token-preflight states the adoption bar: tool_result bytes of the same recorded questions via Grep/Read vs the tool's CLI, lexical CPU-only, localhost dev mode",
@@ -1178,6 +1223,9 @@ ELEMENTS = [
     {"id": "EVO-f1s-apply-close-seat-guard", "element": "jci_taipei: close on a row with `also` returns it status=new under the next seat; a retry closed ai_eatery's turn with jci_taipei's evidence (78dcaaf79a)", "verdict": "REFINE",
      "requires": None, "detail": "close() takes the caller seat (CLI: --seat, default the seat owning cwd) and refuses another seat's row (curator exempt); the CLI prints 'handed to <seat>'; test_f1s_apply.py",
      "check_text": ("f1s_apply", "if you closed it already it was handed on; do not close it again")},
+    {"id": "EVO-f1s-apply-prior-seat-refusal", "element": "ai_nuwa 2026-11-26: rows 2f209b79f6/957aac987a 'stuck new under ai_darkhero', close refused (order #76)", "verdict": "REFINE",
+     "requires": None, "detail": "not a stuck row: ai_nuwa's covered close is in prior and the row was handed on via also, as designed; the refusal now names the caller's recorded close when it is in prior so the next seat does not spend a proposal on it; test_f1s_apply.py. The sdnext_a770 image_layers RGBA MISMATCH is a seat bug, not an F1S rule",
+     "check_text": ("f1s_apply", "recorded in prior and the row was handed on; nothing left for")},
     {"id": "EVO-f1s-apply-cli-parser-name", "element": "ai_theater 2026-11-06: main() reused 'ap' for the autopilot subparser, so close/list/... parsed as 'autopilot'", "verdict": "REFINE",
      "requires": None, "detail": "already fixed in the engine (au); test_every_subcommand_parses_as_itself added to test_f1s_apply.py, fails 4/5 on the reused-name form",
      "check_text": ("f1s_apply", 'au = sub.add_parser("autopilot"')},
@@ -1258,6 +1306,10 @@ ELEMENTS = [
     # f1s-evolve 2026-11-11: ai_metadata proposal (#27 owner 1b444af7 silent since 15:53, claim refused for 2907abc1)
     {"id": "EVO-order27-dead-owner-20261111", "element": "ai_metadata: finished order whose owner died mid-gate, claim refused for the seat's live chat", "verdict": "INFO",
      "requires": None, "detail": "covered by EVO-order-stale-claim-20261110 (release/answer stays a curator act, no automatic takeover; owner silent 3.3h, under the 6h STALE line); curator verified commit c64b635d, state/.pytest-order27.txt 1229 passed rc=0 and the _delete manifest, then answered and closed #27 at 19:08; no text added"},
+    # f1s-evolve 2026-11-17: ai_ziyaoastro proposal (#57/#58 owner 5709d587 silent since 02:30, done by 2d60a56b, answer refused)
+    {"id": "EVO-order-silent-owner-handover-20261117", "element": "ai_ziyaoastro: finished orders #57/#58 could not be answered by the seat conversation that did the work; third case after ai_metadata #14/#15 and #27", "verdict": "REFINE",
+     "requires": None, "detail": "supersedes the 'no automatic takeover' part of EVO-order-stale-claim-20261110 / EVO-order27-dead-owner-20261111 (one rule instead of a curator case each time): curator_orders.answer lets a conversation whose own session folder is the order's seat answer WITH evidence when the owner's transcript exists and is silent HANDOVER_AFTER_S (1 h, the cache TTL); it becomes the owner (by=handover, took_from). Unchanged: --cannot, claim/release, a missing transcript or unreadable projects dir (unknown), a station- owner, another seat's session all stay refused; the 6 h STALE CLAIMS line and f1s_control's 12 h release stay (test_curator_orders::test_a_same_seat_chat_with_evidence_takes_over_from_an_owner_silent_an_hour)",
+     "check_text": ("curator_orders", "answer --evidence 即接手")},
     # f1s-evolve 2026-11-10: three harvest proposals (ledger 83da1de0ae97 / 0260175589c8 / d11bcbfab3ab)
     {"id": "EVO-jci-sheet-formula-cols-20261110", "element": "jci_taipei memory jci-yearbook71-sheet: write content columns only, never formula columns; upload operator-given local files to Drive and fill the link; row attribution is the operator's", "verdict": "REFINE",
      "requires": None, "detail": "jci-drive-line-web-transfer §3 gains one line; sheet/folder ids and the paste keystroke recipe stay seat memory (jci data)",
@@ -1329,6 +1381,12 @@ ELEMENTS = [
     {"id": "EVO-stop-slop-prose-lint-20261111", "element": "ai_darkhero proposal 2026-11-11 (Stop Slop, IG @your.engineer.ben Dfg9v40j_p7, card kyloren-knowledge-social/consolidate/cards/ba9bfa5fdb50d02e.md): seats writing for people had no AI-tone check; f1s_repeat covers chat replies only", "verdict": "REFINE",
      "requires": None, "detail": "new 0-token _skill/engines/prose-slop-lint.py (filler-opener, not-x-but-y, dash-stack, triad, buzzword; --last N --summary for before/after counts), optional step pointed to from ztm-verify-before-done (重犯的錯誤改成機械檢查) and ptt-sale-post step 3; rewriting stays the seat's judgement. Baseline ai_career resumes/outreach/practice/jd: files=20 findings=4 (not-x-but-y 1, dash-stack 3). test_prose_slop_lint (3 passed); the reel's other 3 items already covered (f1s-apply 69894d40c5, web-ui-taste, f1s-reverse-learning + f1s_audit)",
      "check_text": ("skill_verify", "給人看的對外文字（履歷、面試稿、PTT 售文、行銷文案）交出前可選跑")},
+    {"id": "EVO-reply-long-sentence-rate-20261116", "element": "ai_darkhero proposal 2026-11-16 (ASD-STE100 article 0f96af0d61c0b4bf, card kyloren-knowledge-social/consolidate/cards/0f96af0d61c0b4bf.md): reply sentence length was never measured; baseline ai_darkhero 3 d 1763/4813 long (36.6%), avg 59.4 chars", "verdict": "REFINE",
+     "requires": None, "detail": "f1s_repeat.scan gains sentences / long_sentences (>60 chars) / long_rate_pct / avg_sentence_chars and its digest line (already the f1s_daily Repeated prose section) appends the rate; no new file. Live line over 3 d, all seats: 5550/20167 (27.5%, avg 47.6) because the split here is per sentence break, not the proposal's exact tool. Judged by the rate falling week over week. test_f1s_repeat::test_long_sentence_rate_counts_only_sentences_over_the_limit",
+     "check_text": ("f1s_repeat", "one fact per sentence")},
+    {"id": "EVO-memory-index-cap-20261116", "element": "ai_darkhero proposal 2026-11-16 (technique 19fad8f2b6): fleet-hygiene memories should flag a seat MEMORY.md over 16384 bytes or 140 lines", "verdict": "INFO",
+     "requires": None, "detail": "already covered: fleet-hygiene.memory_index_oversize (2026-11-16, same article family) flags every seat MEMORY.md over MEM_INDEX_BYTES=12288, stricter than the proposed 16384, and `fleet-hygiene.py memories` prints it (index_oversize); test_fleet_hygiene::test_memory_index_oversize_flags_only_seats_over_the_cap. Line cap not added: bytes bound the per-turn tax, the one-line-per-memory rule already keeps lines under bytes/80",
+     "check_text": ("fleet_hygiene", "MEM_INDEX_BYTES = 12288")},
     {"id": "EVO-acceptance-out-of-reach-20261111", "element": "ai_darkhero proposal 2026-11-11 (ledger 7459244e7003, YouTube QSQgNwpjyXo, card kyloren-knowledge-social/consolidate/cards/8f8d9476b6ad71eb.md): 驗收的標準放在它改不到的地方", "verdict": "REFINE",
      "requires": None, "detail": "ztm-verify-before-done 驗證器不是目標 gains one bullet: loosening a test/threshold/expected value in the same change that claims the fix does not count; the claim uses the pre-change acceptance. The red-on-bug bullet already covered weak tests, not tampered ones",
      "check_text": ("skill_verify", "驗收標準放在做事的人改不到的地方")},
@@ -1442,16 +1500,538 @@ ELEMENTS = [
     {"id": "EVO-no-intermediate-files-darkhero-20261115", "element": "ai_darkhero 2026-11-14 F1S proposal (ledger de8631f58464): reverse-learn correction cb622fcdb4cb 「去翻找每個cwd…無意義中間檔…盡可能連搬到_delete的這個過程都變少…在f1s內部疊代吸收文章使用rea的能力」", "verdict": "INFO",
      "requires": None, "detail": "rejected as already covered: ztm-verify-before-done ⑥ 搬到 _delete 不算修好 quotes this exact correction with the four write-before questions, delete_inflow gauge and f1s_reuse.py born/tick; the REA half is f1s_rea.py map/why/ledger/order; no new text"},
     {"id": "EVO-jci-yearbook71-sheet-20261114", "element": "jci_taipei 2026-11-14 F1S proposal (ledger d11bcbfab3ab): reverse-learn memory jci-yearbook71-sheet (upload local photos to Drive yourself, status column is a formula, attribution needs operator)", "verdict": "INFO",
-     "requires": None, "detail": "rejected as already covered: jci-drive-line-web-transfer SKILL.md 收稿／名冊類 sheet line (formula columns not overwritten, upload + link, attribution confirmed by operator, gviz read-back, 2026-11-09 元月刊收稿表) carries the same three points; seat-specific, no fleet text added"},
+     "requires": None, "detail": "jci-drive-line-web-transfer SKILL.md line 65 (收稿／名冊類 sheet, 2026-11-09 元月刊收稿表) already states all three points; no text added"},
+    {"id": "EVO-jci-people-table-integrate", "element": "jci_taipei: integrate jci-people-table memory into F1S as generalize type; includes structured people table (member_id, pid, name_zh, name_en, nickname, aliases, stt_heard, kinds, honorific, terms, note, sources), rebuild tool (people_build.py check/conflicts), and lexicon tool (people_lexicon.py fix-tsv, fix_segments, prompt_names) for STT recognition", "verdict": "REFINE",
+     "requires": None, "detail": "jci_people.md in ai_darkhero memory: 146 people with structured fields; STT_relevant fields: stt_heard, honorific, note, aliases; provides rebuild and lexicon tools for cross-seat reuse; adopted per f1s-reverse-learning triage as generalizable knowledge per-seat≥3→new skill, otherwise reference; check_text: (skill_jci_transfer, 先 grep 那個 handler 有沒有這個欄位)",
+     "check_text": ("skill_jci_transfer", "會員名冊 sheet")},
     {"id": "EVO-unauth-ratelimit-probe-20261116", "element": "ai_darkhero 2026-11-16 article autopilot rows 3c39232eb8 / c1ed82841b / b3b4c8f8f9 / 77d3fc8c71 (Lovable DB exposure, API rate limiting)", "verdict": "REFINE",
      "requires": None, "detail": "web-ui-taste gains a pre-done probe: unauthenticated curl to data APIs expects 401/403, the public client key read-only query on sensitive tables expects denial or 0 rows, login/OTP burst just past the limit expects 429; own sites only, no load testing; weakens nothing",
      "check_text": ("skill_ui", "未登入存取與限流探測")},
+    # f1s-evolve 2026-11-16: three harvest proposals (ledger fa4c7d18fe6a / fa8040bb5fb9 / d11bcbfab3ab)
+    {"id": "EVO-study-verdicts-index-20261116", "element": "ai_trader memory study-verdicts-index (ledger fa8040bb5fb9): one line per registered study grouped by verdict, grep before proposing or re-testing a rule", "verdict": "REFINE",
+     "requires": None, "detail": "mtm-mto-first step-2 research line: when a verdict retires the script, the same change adds one line to the seat's study verdict index and proposals/re-tests grep it first; live numbers stay in the engine; closes the gap where the script left the tree but the verdict was only findable by memory",
+     "check_text": ("skill_mto", "研究判決索引補一行")},
+    {"id": "EVO-token-article-correction-20261116", "element": "ai_darkhero correction 38e51478fabc (ledger fa4c7d18fe6a): read Threads _zN1zFFTt, keep pushing token saving, monitor where tokens are wasted", "verdict": "INFO",
+     "requires": None, "detail": "rejected as a task statement, not a lesson: the article (Lightpanda headless browser) is already judged rejected in the f1s_apply ledger 507ddd3b71 (no Windows build, AGPL, cuts no Claude tokens) and waste monitoring already runs as f1s_waste.py (TOKEN WATCH per cwd by cause); no text added"},
+    {"id": "EVO-jci-yearbook71-sheet-20261116", "element": "jci_taipei proposal re-sent (ledger d11bcbfab3ab, third time)", "verdict": "INFO",
+     "requires": None, "detail": "rejected as duplicate of EVO-jci-yearbook71-sheet-20261114: jci-drive-line-web-transfer already carries formula columns, own upload + link, operator-confirmed attribution; no text added"},
     {"id": "EVO-codex-security-wallet-reject-20261116", "element": "ai_darkhero 2026-11-16 article autopilot rows a4306880d6 (Codex Security scan) / 36c599a3ab (agent sub-wallet spend cap)", "verdict": "INFO",
      "requires": None, "detail": "rejected: Codex Security runs on paid OpenAI Codex access and dependency CVEs are already covered by fleet-hygiene.py cves; no seat lets an agent spend money (花錢 is operator-only), so a sub-wallet cap has nothing to bound; no new text"},
+    {"id": "EVO-skill-spec-deploy-gate-20261116", "element": "ai_darkhero 2026-11-16 F1S proposal: fleet-skill-vet spec_issues (frontmatter at byte 0, name==folder, [a-z0-9-]<=64, description 1..1024) gates deploy; typesafe-jev showed an HTML comment as its description for 16 days", "verdict": "REFINE",
+     "requires": None, "detail": "fleet-skill-sync._deploy_surface calls fleet-skill-vet.skill_spec_issues per canonical skill and skips one failing the Agent Skills spec (the already-deployed copy stays), reporting it under spec_blocked per root; live canon 0 failing so nothing stops deploying today. Not wired into f1s-mesh GATE: that gate scores peer-seat technique sources with SkillSpector, not fleet SKILL.md deploys. test_fleet_skill_vet_spec::test_deploy_skips_skill_failing_spec (fails on the old copy-anything code)",
+     "check_text": ("skill_sync", "Agent Skills spec gate")},
+    {"id": "EVO-plugin-always-on-cost-20261116", "element": "ai_darkhero 2026-11-16 F1S proposal: measure a plugin/skill's always-on token cost before enabling it (claude plugin details; ecc@ecc ~44834 tok/session; article Dfwu3TBJNtz)", "verdict": "REFINE",
+     "requires": None, "detail": "adopted at the install point, not f1s-mesh GATE (that gate scores peer-seat technique sources, see EVO-skill-spec-deploy-gate-20261116): fleet-skill-vet.plugin_cost_gate parses `claude plugin details` Always-on, >= 2000 tok -> blocked-risk, unreadable -> held; scan_skill_dir reports each skill's listing share (always_on, frontmatter name+description estimate; 58 canon skills ~4779 tok); CLI plugin-cost; mtm-mto-first ladder step 5 points at it. `claude plugin details` has no --json, so the text line is parsed; tests test_fleet_skill_vet_spec::test_plugin_cost_gate_blocks_heavy_and_holds_unreadable + test_skill_always_on_counts_listing_text; live ecc@ecc -> blocked-risk 44834",
+     "check_text": ("skill_vet", "Read a plugin's always-on figure BEFORE enabling it.")},
+    {"id": "EVO-plugin-hook-tax-20261116", "element": "ai_darkhero 2026-11-16 F1S proposal: plugin-tax gate for hook injection per prompt (article 788c89aff89668b9, +630 tok/prompt; ecc@ecc hooks.json 24 events)", "verdict": "REFINE",
+     "requires": None, "detail": "adopted inside the existing install-point gate, not a new f1s-mesh subcommand (f1s-mesh GATE scores peer-seat technique sources, see EVO-plugin-always-on-cost-20261116): fleet-skill-vet.plugin_cost_gate now adds hook_events from the installed hooks/hooks.json and inject_hooks for SessionStart/UserPromptSubmit/PreToolUse/PostToolUse, with the measure step audit-session-tax.py --replay (> +200 tok/prompt -> disable); tokens are not guessed statically; test_fleet_skill_vet_spec::test_plugin_cost_gate_lists_injecting_hooks (fails on the old signature); live ecc@ecc reads 24 events",
+     "check_text": ("skill_vet", "Always-on misses hook output")},
+    {"id": "EVO-memory-index-cap-20261116", "element": "ai_darkhero 2026-11-16 F1S proposal (ledger 19fad8f2b6): MEMORY.md is injected every session and no engine bounds it (ai_darkhero 24481 B / 170 files); article Agent = Model + Harness memory hard cap", "verdict": "REFINE",
+     "requires": None, "detail": "fleet-hygiene.memory_index_oversize (check key memory_index_oversize, summary count, `memories` subcommand index_oversize) lists seats whose MEMORY.md exceeds 12288 B with bytes and file count; advisory, the fix is editing the index (facts stay, task logs and stale lines go). Not adopted: a separate f1s_audit flag (hygiene already rides converge) and a before/after share in audit-session-tax (it already counts the MEMORY.md import in --replay). test_fleet_hygiene::test_memory_index_oversize_flags_only_seats_over_the_cap",
+     "check_text": ("fleet_hygiene", "facts stay, task logs and stale lines go")},
+    {"id": "EVO-station-cli-drift-20261117", "element": "ai_darkhero 2026-11-17 F1S proposal: station CLI version drift check (npm claude 2.1.289 vs desktop bundle 2.1.325, 36 releases unnoticed; f1s_station.py `claude -p`)", "verdict": "REFINE",
+     "requires": None, "detail": "fleet-hygiene.claude_cli_drift (check key claude_cli_drift, counted in violations, summary line with the command, `cli` subcommand) compares `claude --version` with the Claude Code version in the newest AnthropicClaude app-*/resources/app.asar and the npm registry latest; over 10 releases behind (or an older minor line) = one row with the exact upgrade command; no CLI = no row, nothing comparable = UNKNOWN; zero model cost, rides the per-machine hygiene run. The upgrade itself stays a named command, not an automatic install. test_fleet_hygiene::test_claude_cli_drift_flags_a_station_cli_over_ten_releases_behind + test_check_counts_cli_drift_as_a_violation",
+     "check_text": ("fleet_hygiene", "station CLI over CLI_DRIFT_RELEASES releases behind")},
+    # f1s-evolve 2026-11-17: three harvest proposals re-sent (ledger c8aae7450426 / de037ad87f90 / d11bcbfab3ab);
+    # all three were decided in earlier ticks but never marked in the harvest ledger, so propose kept sending them
+    {"id": "EVO-compilation-subtitle-reuse-20261117", "element": "ai_theater memory compilation-subtitle-reuse re-sent (ledger c8aae7450426)", "verdict": "INFO",
+     "requires": None, "detail": "rejected as duplicate of RC-compilation-subtitle-reuse: mtm-subtitle-two-phase already says Reuse before translating (subtitle_compilation_reuse.py map|merge|scan); ledger marked integrated so it is not proposed again; no text added"},
+    {"id": "EVO-judge-every-article-20261117", "element": "ai_trader memory feedback-judge-every-forwarded-article-20261110 re-sent (ledger de037ad87f90)", "verdict": "INFO",
+     "requires": None, "detail": "rejected as duplicate of EVO-judge-every-article-20261111: the fleet unit is f1s_apply.py (every technique gets a fate), the signal-class half stays in ai_trader; ledger marked seat-specific so it is not proposed again; no text added"},
+    {"id": "EVO-jci-yearbook71-sheet-20261117", "element": "jci_taipei memory jci-yearbook71-sheet re-sent (ledger d11bcbfab3ab, fourth time)", "verdict": "INFO",
+     "requires": None, "detail": "rejected as duplicate of EVO-jci-sheet-formula-cols-20261110: jci-drive-line-web-transfer carries the 收稿／名冊類 sheet line; ledger marked integrated, which is what the three earlier ticks skipped; no text added"},
+    {"id": "EVO-git-smart-order-trailer-20261117", "element": "ai_theater card 647ccaab36: 11 of 60 commits named neither Why nor a task id", "verdict": "REFINE",
+     "requires": None, "detail": "git_smart appends 'Order: <seat>#<n>' when --why is absent and this conversation owns exactly one open curator order of its cwd's seat; two or more stay unnamed, store failure names nothing (test_order_trailer_names_the_one_claimed_order_when_why_is_absent)",
+     "check_text": ("git_smart", "def _claimed_order")},
+    {"id": "EVO-ig-current-user-expired-20261117", "element": "ai_darkhero 2026-11-17 F1S proposal: IG session sssc1219 dead since ~21:47 while credential-fleet.json said OK (current_user answers the logged-out home page with HTTP 200)", "verdict": "REFINE",
+     "requires": None, "detail": "fleet-credential-sync probes instagram current_user: JSON with a user object = OK, HTML or /accounts/login redirect = EXPIRED (human_step cm cookies-import), other answers demote OK to NOT_LIVE_VERIFIED (test_instagram_logged_out_home_page_is_expired; live probe on the current jar returned EXPIRED). Re-sign-in of sssc1219, finding the 21:47 jar writer and re-reading Df1dnDZGVD1/DfzzXcaykVj are cases, not rules: left to the operator sign-in (password) and the ai_metadata seat",
+     "check_text": ("cred_sync", "def ig_identity_state")},
+    {"id": "EVO-preview-caption-reread-20261118", "element": "ai_darkhero 2026-11-18 F1S proposal: 13 IG rows VERIFIED as public_preview_caption (session rejected) never re-read after the e3a0406f reader fix", "verdict": "REFINE",
+     "requires": None, "detail": "knowledge_intake retry_walled also requeues VERIFIED social items whose source.json says public_preview_caption, first ingested within 14 days (immutable message_arrivals age, so a re-read cannot loop forever); status counts preview_caption_urls so a dead reader shows within one tick (test_retry_walled_requeues_recent_preview_captions_only). nothing calls retry-walled on a schedule; it was run once by hand on the social ledger 2026-11-18 (made_due 20: 13 previews + 7 BLOCKED)",
+     "check_text": ("knowledge_intake", "def preview_caption_items")},
+    {"id": "EVO-archive-remote-control-off-20261118", "element": "ai_photo 2026-11-18 F1S proposal: archive_session refuses idle chats with remoteControlActive=true as 'still has live work' (local_d13f480c refused, archived after set_remote_control off; local_fdf38493 archived with remoteControlState=off)", "verdict": "REFINE",
+     "requires": None, "detail": "curator_orders.ARCHIVE_RC_HINT is appended to the SESSION ARCHIVE DUE line and the ROLL OVER self-archive step; session-consolidate plan rule carries the same step (test_curator_orders archive_due + rollover asserts). The T1 close-when-done text in rules-blueprint is not edited (curator may not touch T1)",
+     "check_text": ("curator_orders", "set_remote_control(self, false) before archive_session(self)")},
+    {"id": "EVO-metadata-extract-route-20261118", "element": "ai_metadata 2026-11-18 F1S proposal gap 1: _llm extract route sends a gemini 429 to ddgw + auto/coding (both 120 s timeouts on the 172cm/48kg probe) and has no NVIDIA route", "verdict": "REFINE",
+     "requires": None, "detail": "TASK_ROUTES extract = gemini, nvidia:minimaxai/minimax-m3.1-flash, omniroute:cfp/openai/gpt-oss-120b, ddgw, auto/coding (volatile pair kept last, not removed: ddgw parsed every ai_trader probe 10-18). Curator live probe: minimax returned {height_cm:172, weight_kg:48}. test_llm_task_routes updated; bulk route unchanged (no probe for it)",
+     "check_text": ("llm_engine", "nvidia:minimaxai/minimax-m3.1-flash")},
+    {"id": "EVO-metadata-jina-search-20261118", "element": "ai_metadata 2026-11-18 F1S proposal gap 2: websearch has no r.jina.ai reader backend; gemini grounding first burns 429s and the pool's chat quota", "verdict": "REFINE",
+     "requires": None, "detail": "websearch._b_jina_ddg (DuckDuckGo through r.jina.ai, engine/reader links dropped, _relevant still applies) is BACKENDS[0], grounding second. Curator live probe 'Tzuyu TWICE height': 20 links in 1.2 s, search() top hits kpopbeen/twicetours. test_websearch_fixes::test_jina_ddg_keeps_result_links_and_drops_engine_links",
+     "check_text": ("websearch_engine", "def _b_jina_ddg")},
+    {"id": "EVO-metadata-tier3-one-seat-20261118", "element": "ai_metadata 2026-11-18 F1S proposal gap 6: tier 3 held fleet-wide ('tiers 1-2 are failing') by one seat's tier-2 errors (ledger: 89/89 errors = ai_theater translate)", "verdict": "REFINE",
+     "requires": None, "detail": "pool_tiers.pressure counts a rate limit every time but an error once per (seat, task): one task failing on its own input is not a pool shortage; two seats or two tasks still trip it. test_pool_tiers::test_one_seat_task_failing_again_and_again_is_not_pressure; tests that meant real pressure now fail on two seats",
+     "check_text": ("pool_tiers_engine", "an error counts once per (seat, task)")},
+    {"id": "EVO-metadata-pool-gaps-rejected-20261118", "element": "ai_metadata 2026-11-18 F1S proposal gaps 3-5: distill-url --search spends a digest call; provider keys quota0/invalid; OmniRoute has no web-search credential", "verdict": "INFO",
+     "requires": None, "detail": "not adopted: (3) a digest is what distill-url --search is for; a raw hit list is websearch.search() at zero model calls. (4) dead keys are the api-key-apply skill + key recovery rider's work, and new sign-ups are the operator's. (5) a search credential means a new account; the jina reader backend already covers the gap keyless",
+     "check_text": ("websearch_engine", "def _b_jina_ddg")},
+    {"id": "EVO-sdnext-compact-reinject-20261118", "element": "sdnext_a770 2026-11-18 F1S proposal 1: ~9 compactions 11:10-11:17 UTC then 'Autocompact is thrashing'; SessionStart re-injected ~12.7KB after every compaction", "verdict": "REFINE",
+     "requires": None, "detail": "claude_session_hook on SessionStart source=compact: STATUS_LINE_PREFIXES lines are dropped and not recorded as held (the next prompt delivers them once), F1S RECORD and AUTO-MODE POSTURE skipped; contract, hard lines and curator orders still go out. test_f1s_expand::test_a_post_compact_start_drops_status_lines_and_the_next_prompt_still_gets_them",
+     "check_text": ("session_hook", "if compact and line.strip().startswith(STATUS_LINE_PREFIXES)")},
+    {"id": "EVO-sdnext-thrash-handoff-20261118", "element": "sdnext_a770 2026-11-18 F1S proposal 3: f1s_live thrash_due only told the curator to reopen the same stuck session", "verdict": "REFINE",
+     "requires": None, "detail": "thrash_due alert now hands over: curator_orders.py rollover-brief (parks the seat, prints the hand-over prompt) into a new conversation in that cwd, then archive the stuck one; no archive/unarchive reopen of a thrashing context. The handoff stays the curator's step: opening a session from a waiter is not possible headlessly. test_f1s_live::test_only_the_curator_hears_of_a_stuck_session_and_not_every_prompt",
+     "check_text": ("f1s_live", "a reopened thrashing context thrashed again")},
+    {"id": "EVO-sdnext-thrash-rejected-20261118", "element": "sdnext_a770 2026-11-18 F1S proposals 2 and 4 + optional CLAUDE_CODE_DISABLE_1M_CONTEXT route", "verdict": "INFO",
+     "requires": None, "detail": "not adopted: (2) a platform abort ends the turn without a Stop event, so no hub hook can fire there; the transcript-tail thrash watch (f1s_live.thrash_stuck) is the detector and now leads to a handoff. (4) the per-session goal mint is already T1 fleet-accountability and the AGC page prints the mint command (agc_lib goal_extract); an automatic mint on every SessionStart would add a per-run _logs writer (result-files-only). The env-var route changes environment variables = operator authorization, not adopted by the curator",
+     "check_text": ("f1s_live", "def thrash_stuck")},
+    {"id": "EVO-metadata-claimed-deferred-order-20261119", "element": "ai_metadata 2026-11-19 F1S proposal: stop:orders blocked session 427c8dd3 twice (14:35:06Z, 14:35:18Z) on #51 after it claimed the order and said it could not answer before a real multi-unit task (deadline 2026-11-22)", "verdict": "REFINE",
+     "requires": None, "detail": "no new defer state (it would be a quiet way around T1 f1s-governs/run-until-no-next-step): the orders Stop reason now names the existing exit, answer --cannot \"not yet: <prerequisite>, <date>\", which T1 f1s-governs already allows (不能做＋原因) and curator review reopens; ai_metadata #51 is still open+claimed in _registry/curator-orders/ai_metadata.json. Measured cost after the 1.45.357 ship: 2 turns / 0.05M",
+     "check_text": ("run_until_done_hook", "when it cannot be done yet (a claim alone keeps it open")},
+    {"id": "EVO-metadata-wake-waste-dup-20261120", "element": "ai_metadata 2026-11-20 F1S proposal: wake waste 5.90M/80 wakes; post-ship stop:orders re-blocks claimed+deferred order 2x at 427c8dd3 14:35Z", "verdict": "INFO",
+     "requires": None, "detail": "not adopted: duplicate of EVO-metadata-claimed-deferred-order-20261119 (same session, same 14:35Z pushes); the orders Stop reason already names --cannot \"not yet: <prerequisite>, <date>\" and #51 was answered and closed 2026-11-20T00:09:12 in _registry/curator-orders/ai_metadata.json; the cited wake-findings.md was already digested off _inbox, so the 5.90M/80-wake figure carries no new mechanism",
+     "check_text": ("run_until_done_hook", "--cannot \\\"not yet: \"")},
+    {"id": "EVO-trader-fat-exec-rejected-20261119", "element": "ai_trader 2026-11-19 F1S proposal: fat_exec 4.43M/2d, 37-call turns at 190-205K; asks for park/compact or station hand-off before 150K because the AGC uncompact limit never fired; stop:proof wakes 9/10 no edit", "verdict": "INFO",
+     "requires": None, "detail": "not adopted: the lever exists since 2026-11-17 (curator_orders.handoff_line: FAT CHAT over 150K, ROLL OVER over 180K) and reached the named transcripts: 608fecef carried FAT CHAT 167K 3 times and ROLL OVER 183K-207K 29 times, a388177d FAT CHAT 159K-177K 12 times and ROLL OVER 180K-205K 14 times, and the work ran on there anyway; more prompt text adds nothing, and an automatic hand-over cannot open a session headlessly. The AGC uncompact limit is a silent compact-page refresh by design, not a hand-off. A PROOF wake that rewrites a claim makes no edit by design (it fixes the reply, not code)",
+     "check_text": ("curator_orders", "FAT CHAT {context // 1000}K > {over // 1000}K")},
+    {"id": "EVO-ig-account-flow-dup-20261120", "element": "ai_darkhero correction 8f82ecc10499 (ledger 36b8fb33cdd0): operator 「把這個能力流程化並傳給 jci_taipei 讓它能夠去分析自己的IG內容」", "verdict": "INFO",
+     "requires": None, "detail": "not adopted: already done 2026-11-18, _skill/engines/ig_account_analysis.py + social-read SKILL.md section 帳號分析 (read-only, viewer_is_target), and jci_taipei order #79 IG 帳號分析 is closed in _registry/curator-orders/jci_taipei.json",
+     "check_text": ("skill_social", "_skill/engines/ig_account_analysis.py")},
+    {"id": "EVO-photo-archive-refused-dup-20261120", "element": "ai_photo correction 3bb41afcd6ca (ledger 977d01f325f2): chat could not self-archive ('still has background work') after detaching its child; operator asked why and for a fix", "verdict": "INFO",
+     "requires": None, "detail": "not adopted: covered since 2026-11-18 by EVO-archive-remote-control-off-20261118; curator_orders.ARCHIVE_BG_HINT (relay = TaskStop then archive, wait = keep, sidebar = nothing to adopt) and ARCHIVE_RC_HINT (set_remote_control off, then archive; still refused with no bg = stale app task list, sidebar archive) ride the SESSION ARCHIVE DUE line; the pasted reply followed the last branch. The remaining refusal is in the app's task list, which no hub hook can clear",
+     "check_text": ("curator_orders", "the app's task list is stale, no successor helps")},
+    {"id": "EVO-sdnext-llama-pause-seat-local-20261120", "element": "sdnext_a770 correction 9a340cbfe99b (ledger 7f7ec9a452a0): operator 「先查 CPU llama-server 的作用目的…近期都沒用過它 那就暫停它 並派子對話去調查原本建立的目的」", "verdict": "INFO",
+     "requires": None, "detail": "rejected as a case, not a rule: a one-off instruction about one sdnext_a770 process; its generic parts already exist (T1 free-runtime for local models, f1s-intake no-diagnostic-questions, one session per problem). No fleet procedure or runtime trap to add; no text changed"},
+    {"id": "EVO-sdnext-no-autocompact-covered-20261121", "element": "sdnext_a770 correction 5e80a8d6dbf4 (ledger 5832e126e94f): operator 「去看f1s為什麼沒自動壓縮或是自動換對話繼續推進？」", "verdict": "INFO",
+     "requires": None, "detail": "not adopted: the sdnext_a770 occurrences (transcripts 2026-11-18T12:52Z..2026-11-19T19:46Z) all predate commit 69cc3a53 (2026-11-19T23:26Z), which added f1s_live.idle_rollover_due: a chat that finished a turn above the roll-over line is woken once while the cache is warm and hands over without anyone typing. Same root cause, already fixed; no text changed",
+     "check_text": ("f1s_live", "IDLE ROLL OVER: the last turn ended above the roll-over line")},
+    {"id": "EVO-silent-owner-cannot-handover-20261120", "element": "ai_search proposal: order #19 owner fad3b104 silent since 17:04, a non-owner --cannot is refused; measured lines 290->791 only by order #17's lean/conformance tests, f1s_prune dead 0 dup 0, commit bddec0d", "verdict": "REFINE",
+     "requires": None, "detail": "adopted: curator_orders.answer hands a silent owner's order (HANDOVER_AFTER_S, same seat, transcript readable) to a same-seat chat for a --cannot as well as for evidence; a cannot still lands in curator review, where a STALE release would have put it 3 h later. test_curator_orders silent-owner test covers #3. #19 itself closed by the curator: acceptance (slimmer) unmeetable for a measured reason, outcome declared, tests 13/13",
+     "check_text": ("curator_orders", "A measured `--cannot` hands over too")},
+    {"id": "EVO-open-source-prior-art-20261121", "element": "ai_theater correction 20d5a0d2a7fe (ledger 9901fd9194fa): before building a new project, search the free pool for an existing open-source one and reverse-engineer it", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into mtm-mto-first reuse order as an open-source prior-art step (free pool, read-only per the viral-tool recipe, write 查過：無 when none); the femdom sorting / subtitle specifics stay in ai_theater",
+     "check_text": ("skill_mto", "再加一步開源先例")},
+    {"id": "EVO-drive-exposure-check-20261121", "element": "jci_taipei correction eedb32dd6b95 (ledger 441aa48e50fc): can the outside vendor's staff read the roster on Drive before the site moves to tpejc", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into jci-drive-line-web-transfer: list Drive permissions of personal-data files before a vendor handover and report the measured list; changing sharing stays the operator's; parallel child chats per ask already in hot_directive L1/L2/L3",
+     "check_text": ("skill_jci_transfer", "外人看得到嗎")},
+    {"id": "EVO-defined-but-not-running-20261121", "element": "ai_darkhero correction 1cf6e2518b87 (ledger 239eb23166ab): are SCF/AEX/Lean and the many definitions actually executing", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: f1s_audit.py runs 8 rule families on every PostToolUse, fames-phase-conformance binds phases to Lean, fleet-accountability bans fake automation; no new rule"},
+    {"id": "EVO-article-lane-reopen-20261121", "element": "ai_darkhero correction c0bbd79d5690 (ledger 0d371af9c66f): the article-reading/notes child chat was missing; reopen it and dispatch to every cwd", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: curator_orders.article_lane/article_lane_line (ARTICLE_LANE_TITLE F1S｜文章線) prints ARTICLE LANE MISSING with the start_session brief when no live lane exists, session-consolidate LANE_TITLE keeps it from being archived, fames references/autonomous-knowledge.md fixes the article line mode; the dispatch-to-all-cwds half is the one-off of that day, not a rule"},
+    {"id": "EVO-why-lean-not-continued-20261121", "element": "ai_darkhero correction 44359850d4ba (ledger 8e470295d1d8): open a chat that challenges every cwd and F1S on why they stopped verifying logic with Lean", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: f1s_formalize.py tick works the unformalized F1S elements through the kernel loop (status = coverage), the Lean 掃描 curator orders (ai_trader#164, sdnext_a770#5) already put the question to the cwds and their answers sit in curator review, and EVO-defined-but-not-running-20261121 decided the same ask the same day; opening the chat is that day's one-off, not a rule"},
+    {"id": "EVO-a770-load-read-not-stress-20261121", "element": "sdnext_a770 correction cbe017a097af (ledger 164337e49b30): is the A770 loaded now, and test whether ai_theater's ollama running together makes the box unstable", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into windows-runtime-pitfalls: answer load from a770_window.py status/report, prove another seat's ollama is off the A770 by ollama ps 100% CPU / size_vram 0 plus flat A770 W; a deliberate co-start stability test is itself a load stack (power-loss red line) and is not run",
+     "check_text": ("skill_runtime", "先讀紀錄，不做同時加壓測試")},
+    {"id": "EVO-long-bash-write-first-20261121", "element": "ai_trader proposal: write long bash scripts to a file first instead of heredoc / python -c (24h repeated error x34 unexpected EOF while looking for matching)", "verdict": "REFINE",
+     "requires": None, "detail": "measured by ai_trader over 3,400 heredoc calls: EOF error 1.7% with commands after the terminator vs 0.2% without, 4.0% with an odd apostrophe count; adopted into the existing windows-runtime-pitfalls Bash backslash bullet (same root: the tool wraps command text before bash parses it); no new file, no red line touched",
+     "check_text": ("skill_runtime", "長腳本（超過幾行）一律先 Write 成檔再用一行命令執行")},
+    {"id": "EVO-rejected-close-ends-row-20261121", "element": "ai_trader proposal: f1s_apply close hands an applied (ea5a175b2a -> ai_ziyaoastro) or rejected (19e2c7709a -> ai_eatery) row to an unrelated seat", "verdict": "REFINE",
+     "requires": None, "detail": "measured on f1s-apply.json: after a rejected close the next seat applied 1 of 236 rows, after applied 4 of 22, after covered 9 of 165; adopted: close_decision drops `also` on any rejected close (ArticleClose.lean rejected_never_handed_on, conformance 320 cells 0 mismatch); the applied half is not adopted (applied hand-ons yield best), and 'area match' is already the router's holds() check",
+     "check_text": ("f1s_apply", 'dropped = has_also and kept == "rejected"')},
+    {"id": "EVO-archive-idle-yang-trader-20261121", "element": "ai_trader proposal: archive the idle 'ai_trader｜陽' chat local_7ac3dd98 for order #175", "verdict": "INFO",
+     "requires": None, "detail": "not a rule: a one-off session action; session-consolidate.py plan already marks it archive:closed and its absorb->park->archive route covers it; this unattended tick has no archive_session tool, so the archive is done from the curator desktop session"},
+    {"id": "EVO-topic-hub-session-20261121", "element": "jci_taipei memory yearbook71-single-hub-session (ledger 67fce9db6ade): one operator-named main chat coordinates a topic; tasks go to child chats that report back", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into token-preflight fan-out: an operator-named topic hub takes every ask on its topic and never gets a sibling chat for it; the L1/L2/L3 layering in the hot directive already covers dispatch and fold-back, so only the topic-routing half is new (seen twice in jci_taipei: tpejc and 元月刊)",
+     "check_text": ("skill_preflight", "never opens a second chat for the same topic")},
+    {"id": "EVO-cross-host-conversation-index-20261121", "element": "ai_darkhero proposal (operator 2026-11-21 altos: logged-in Claude Code apps disagree on conversations by a large time lag); darkhero transcripts 1890 vs app store 509", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into the hot_directive conversation-layering sentence: across hosts the carrier contributors/*/f1s-daily/conversations.json index (merged by f1s_daily.py into the live.md cross-host section) is authoritative; the app list only covers the local box",
+     "check_text": ("operator_manual", "跨機以 carrier contributors/*/f1s-daily/conversations.json")},
+    {"id": "EVO-captions-onscreen-text-20261121", "element": "ai_demo memory captions-avoid-onscreen-text (ledger 154d2fe9f1df): a burnt-in caption covered logo wording in 2027-teaser-01 and was caught only on review", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as a burn-captions rule: one frame per shot is checked for caption/on-screen-text overlap before a render is reported; the skill already required a frame grab but not this overlap check",
+     "check_text": ("skill_burn_captions", "Captions must never cover text already in the frame")},
+    {"id": "EVO-study-verdicts-index-dup-20261121", "element": "ai_trader memory study-verdicts-index (ledger fa8040bb5fb9) re-proposed 2026-11-21", "verdict": "INFO",
+     "requires": None, "detail": "duplicate: already adopted 2026-11-16 (EVO-study-verdicts-index-20261116) into mtm-mto-first, which says grep the seat's study-verdict index before proposing or re-testing a rule; nothing new in the re-send",
+     "check_text": ("skill_mto", "研究判決索引")},
+    {"id": "EVO-external-party-delta-list-20261122", "element": "jci_taipei conversation correction 0f49d20252d9 (ledger 7e7480009827): a correction list for a vendor must lead with the data updates the vendor does not have, not items it already acknowledged or postponed", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into f1s-intake section 4 (reporting): a list for an external party is diffed against that party's latest reply; acknowledged items shrink to one line, postponed items are dropped, new data updates go first as directly applicable values",
+     "check_text": ("skill_intake", "給外部對象（廠商、合作方）的清單只寫對方還不知道的")},
+    {"id": "EVO-jci-signup-email-source-20261122", "element": "jci_taipei conversation correction 0c21f11c853d (ledger 32718357b66d): operator declined clearing no-show emails and asked to capture each person's email from their Google Sheet sign-up instead", "verdict": "INFO",
+     "requires": None, "detail": "rejected as a rule: the email-capture step is a jci_taipei task, not a fleet rule; the general part (do not add an unrequested cleanup step) is already f1s-intake section 1",
+     "check_text": ("skill_intake", "不擴大、不縮小、不替換")},
+    {"id": "EVO-junk-writer-retry-20261121", "element": "ai_trader conversation tool-error 9c0f39e1b0da (ledger 2852e8ed6c43): the PROOF junk-writer gate blocked the same Write 3 times", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into the gate's own block message (the one text every cwd sees at the failure): re-sending unchanged lines is blocked again, change the writer; the fix options themselves were already in the message",
+     "check_text": ("proof_hook", "never retry it unchanged")},
+    {"id": "EVO-always-on-no-confirmation-20261121", "element": "ai_theater memory always-on-no-confirmation (ledger 03476a0df04f): no confirmation steps; load/progress claims need a live reading", "verdict": "INFO",
+     "requires": None, "detail": "rejected as covered: T1 禁止問 operator forbids confirmation asks, ztm-verify-before-done ⑤ already requires a this-turn tool result for every 推進 claim or UNKNOWN; the subtitle always-on half is ai_theater's own lane policy"},
+    {"id": "EVO-distillation-article-20261121", "element": "article card 5939ae7265502b84 (ledger 8fba3d5c27d3): model distillation teaches a small model only the surface; it cannot surpass the teacher", "verdict": "INFO",
+     "requires": None, "detail": "rejected as an opinion with no mechanism to take apart; the usable half (small free models produce drafts, load-bearing facts verified against the source, judgment stays on the top model) is already mtm-api-pool-offload's 'results are drafts' rule and free-pool task granularity"},
     {"id": "KB-article-proctor-standard", "element": "YouTube Media transcript: 驗收標準必須獨立於Agent之外，防止其透過修改測試程式來掩蓋錯誤", "verdict": "INFO",
      "requires": None, "detail": "驗證標準須放Agent改不到的地方；人類監考官是F1S座位設計核心；與ClaimContract.claimState模型相符"},
+    {"id": "F1SMATH-leverage-saved", "element": "f1s_waste.leverage: saved = (baseline - w) * typed per window; curator spend charged in every window, typed or not; PAID iff saved >= spent", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.idle_window_charges", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-leverage-paid", "element": "f1s_waste.leverage: PAID is antitone in curator spend and equals ratio >= 1", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.paid_iff_ratio", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-weight", "element": "f1s_waste.weight = input + 1.25 cache_write + 0.1 cache_read + 5 output; a cold wake costs 12.5x a warm one", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.cold_is_12_5x_warm", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-cold-defer", "element": "f1s_live.cold_deferrable: a wake past 3300 s (cache TTL 3600 s - 300 s) without a real order is deferred", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.cold_wake_deferred", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-hubclock-backoff", "element": "hubclock: streak backoff and learned skip never stack; a rider runs at most 4x slower (old rule 12x)", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.at_most_4x_slower", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-window-need", "element": "f1s_window.need: per-cwd compact window clamps into its range and is monotone in the measured need", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.need_in_range", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-learn-mult", "element": "hubclock_learn.backoff_for: multiplier stays in range and is monotone in the idle streak", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.mult_in_range", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-pending", "element": "load_grant.pending_w: pending watts stay within [0, step] and fall as the measured rise grows", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.pending_bounds", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "F1SMATH-p95", "element": "f1s_control._queue_window p95 = sorted[ceil(0.95 n) - 1] (nearest rank; the old int() index was one rank low at n=21)", "verdict": "FORMALIZED",
+     "requires": "Fames.F1SMath.p95_nearest_rank", "detail": "F1SMath.lean (Mathlib) 2026-11-20; bound cell by cell to the engine by f1smath_conformance.py (evidence/f1smath-conformance.json)"},
+    {"id": "EVO-tone-entj-memory-career-20261122", "element": "ai_career 2026-11-22 F1S proposal (ledger acddba537dc3): reverse-learn memory outbound-tone-entj-facts (recruiter messages short, facts only, no flattery/self-deprecation/boasting)", "verdict": "INFO",
+     "requires": None, "detail": "duplicate of EVO-tone-facts-only-career-20261114: f1s-intake §4 tone bullet already names all three failures and brevity; the ENTJ label and recruiter scope are ai_career's own memory, nothing new to generalize",
+     "check_text": ("skill_intake", "語氣只講事實：不討好")},
+    {"id": "EVO-stale-ref-viewport-jci-20261122", "element": "jci_taipei 2026-11-22 F1S proposal (ledger 97c8b1ce61a3): repeated tool error x12 'ref is entirely outside the viewport (center (0, 0))' in the built-in browser", "verdict": "REFINE",
+     "requires": None, "detail": "transcripts show the same stale/unrendered ref retried on GAS function selector, Drive share, WordPress Quick Edit, Meet join; web-page-atlas step 4: never retry the same ref, re-read after opening its parent or act by coordinates, second miss becomes a !! quirk; no red line touched",
+     "check_text": ("skill_atlas", "Never retry the same ref")},
+    {"id": "EVO-index-from-disk-trader-20261122", "element": "ai_trader 2026-11-22 F1S proposal: memory index named 21 of 74 on-disk verdict folders (53 drifted); fix money_potential.py --find TERM (commit 909e09c85)", "verdict": "REFINE",
+     "requires": None, "detail": "generalized into mtm-mto-first tool discipline: memory notes must not hand-copy lists of on-disk artifacts; a read-only query command scans disk and memory keeps the one command line; no red line touched",
+     "check_text": ("skill_mto", "索引從磁碟推導，不靠手記")},
+    {"id": "EVO-dead-pid-ended-trader-20261122", "element": "ai_trader 2026-11-22 F1S proposal: order #190 leftover, archive second conversation 7bd0d339 (ai-trader-25, 6.1 d, status busy); answering chat has no archive tool", "verdict": "REFINE",
+     "requires": None, "detail": "measured: sessions/<pid>.json for 7bd0d339 has pid 63700 not alive and no hostSessionId, so it is an exited headless tick run, not a second chat, and has no archive_session target; the defect is session-consolidate reporting a dead pid's stale busy status; seat_sessions now marks it ended and classify gives gone:ended (test_dead_pid_busy_record_is_ended_not_a_second_chat); the archive request itself is a one-off and is not adopted; no red line touched",
+     "check_text": ("session_consolidate", "a dead pid's sessions/<pid>.json still says busy")},
+    {"id": "EVO-archive-step-is-app-tool-trader-20261122", "element": "ai_trader 2026-11-22 F1S proposal (same #190 leftover): session-consolidate.py has no park/archive subcommand, the answering chat has no archive tool", "verdict": "REFINE",
+     "requires": None, "detail": "the hot_directive 'absorb→park→archive' read as three session-consolidate subcommands; it now names goal_compact.py park and the archive_session app tool, says gone:ended needs no archive, and routes chats without the tool to ai_darkhero by inbox; 7bd0d339 measured gone:ended in _registry/session-consolidate/ai_trader.json, so no archive was done; no red line touched",
+     "check_text": ("operator_manual", "archive_session（app 工具，不是子命令")},
+    {"id": "EVO-rollover-pending-per-host-darkhero-20261122", "element": "ai_darkhero 2026-11-22 F1S proposal: 文章線 rollover hand-over never delivered (delivered=[], startup past 30 min TTL); one file per seat so two chats overwrite; brief model said sonnet", "verdict": "REFINE",
+     "requires": None, "detail": "TTL and model parts were already fixed in b495a9ec (ROLLOVER_SAME_HOST_TTL_S, sidechain rows skipped); the remaining overwrite: arm_rollover now carries other desktop conversations' fresh undelivered hand-overs in 'pending' and take_rollover serves a start/rewake from its own host's entry (test_a_second_chat_rolling_over_keeps_the_first_chats_hand_over); no red line touched",
+     "check_text": ("curator_orders", "Undelivered fresh hand-overs of OTHER desktop conversations ride along")},
+    {"id": "EVO-lean-yinyang-20261122", "element": "_skill/engines/f1s_yinyang.py judge (yin side of the yin/yang pair, R1-R4) modelled in _lean/fames/YinYang.lean, bound by yinyang_conformance.py", "verdict": "REFINE",
+     "requires": "Fames.YinYang.iteration_terminates", "detail": "operator 2026-11-22: every F1S mechanism proved in Lean (yin/yang, matrix, iteration). 7 theorems for every input: failed verifier / no metric never ACCEPT, ACCEPT strictly beats the best, REJECT after REJECT = STOP, token-unit ACCEPT from round 2 means saving >= spend, and the iteration terminates (lower-is-better nonnegative metric STOPs within 2*best+3 rounds whatever yang does). 1080-cell table 0 mismatch, 10/10 mutants killed, seeded mismatch exits 1; receipt evidence/yinyang-conformance.json"},
+    {"id": "EVO-lean-aex-stall-20261122", "element": "_skill/engines/aex-evolve-tick.py classify (AEX iteration status) modelled in _lean/fames/AexStall.lean, bound by aex_stall_conformance.py", "verdict": "REFINE",
+     "requires": "Fames.AexStall.stalled_never_active", "detail": "the proof found a real bug: the old if/elif tested stall == 3 before stall >= 6, so stall 4 and 5 went back to active (old_bug_stall4). Fixed engine: classify(stall) with >= thresholds; theorems stalled_never_active, classify_monotone, novelty_resets, iteration_reaches_prune (6 idle ticks reach prune from any count); 13 cells 0 mismatch, 2/2 mutants killed; receipt evidence/aex-stall-conformance.json"},
+    {"id": "EVO-lean-parallel-audited-20261122", "element": "_lean/fames/F1SParallel.lean (lane matrix: accepted_implies_verified, escalation_bounded, mergeComplete_iff_all) now re-checked by f1s_audit on every ship", "verdict": "REFINE",
+     "requires": "Fames.F1SParallel.mergeComplete_iff_all", "detail": "was proved and bound by parallel_conformance.py (2112 cells 0 mismatch) but missing from f1s_audit MODULES, so a ship did not re-check it"},
+    {"id": "EVO-eocc-sac-20261122", "element": "EoCC (yang hands over near a full window) vs SAC (single-action L3 unit in a fresh context with a state card); f1s_parallel validate_units refuses history:true", "verdict": "INFO",
+     "detail": "NVIDIA You Don't Need Long Context (jzPInuXHkqs): a unit that must recall early raw history stays in yang unless its history is a file it can grep; test_history_routes_eocc_or_sac; commit c946ea29",
+     "check_text": ("hot_directive", "EoCC")},
+    {"id": "EVO-yinyang-data-event-20261123", "element": "_skill/engines/f1s_yinyang.py tick --event NAME (alternative to --commit) for riders whose verifier reads runtime receipts that change with no commit", "verdict": "INFO",
+     "detail": "ai_trader proposal: fx_grid/fx_kill receipts refresh nightly in trading_day_eod_chain.py (HubClock 18:18) with no commit, so the commit-only tick never judged them. The round id is event:<name>@<utc>; the existing unchanged-metric skip keeps a no-op refresh from being a round, so R1-R5 are untouched. Wiring the call into the chain is ai_trader's own edit; test_tick_on_a_data_event_judges_a_receipt_that_changed_without_a_commit",
+     "check_text": ("yinyang_engine", "tg.add_argument(\"--event\")")},
+    {"id": "EVO-yinyang-two-chats-20261123", "element": "_registry/fames-protocol.json hot_directive conversation layering: yin and yang are two resident chats that push each other and stay open; yin chat (lowest model) wakes only per yang commit, runs f1s_yinyang.py round and sends yang sha + one verdict line", "verdict": "REFINE",
+     "detail": "operator's own words typed in ai_trader session 64af5399 at 2026-11-23T08:54Z supersede the 11-21 'no second yin chat, no session_message'; R1-R5 stay in the engine (the yin chat runs, never judges), so no red line or proof changes. ai_trader pilot (master 35114c47b): trader-yin transcript e8e49f5d = 1 Sonnet call, 0.08M tokens at integration; the 79.7M 11-22 baseline is the proposal's figure, its source was not found in _registry",
+     "check_text": ("operator_manual", "陰、陽是兩個常駐對話")},
+    {"id": "EVO-yinyang-docstring-yin-chat-20261123", "element": "_skill/engines/f1s_yinyang.py module docstring: yin may be a second resident lowest-model chat that runs round per yang commit; the engine still judges (R1-R5)", "verdict": "INFO",
+     "detail": "ai_trader re-proposal 2026-11-23 (master 35114c47b) of the two-chat layering already adopted as EVO-yinyang-two-chats-20261123; the engine docstring still said 'No second chat, no session_message, no wake', contradicting hot_directive. Measured yin-chat cost vs the 79.7M 11-22 baseline (source = this engine's own docstring): trader-yin transcript e8e49f5d, 2 claude-sonnet-5-5 calls deduped by message.id, 0.136M weighted (f1s_waste.weight) = 0.17% of baseline. The L1/L2 chat-id handover (aa293e41/9e057533/3492ad03) stays seat-local routing, not hot_directive text",
+     "check_text": ("yinyang_engine", "the verdict is this engine's (R1-R5), never the chat's")},
+    {"id": "EVO-l3-self-close-20261123", "element": "_registry/fames-protocol.json hot_directive conversation layering L3: short sub-chats report up and archive_session(self) when done", "verdict": "REFINE",
+     "detail": "operator 2026-11-23 via ai_trader 「短任務型子對話(完成後自動關閉並往上回報)」/「第三層是更小的子對話」: the L3 clause said only 完成自動回 L2; it now names short sub-chats and self-archive. The ai_trader chat ids (L1 aa293e41, yang 9e057533, yin 3492ad03) are seat-local routing, recorded per order by curator_orders.py deliver --session, not a fleet rule. To stay under the 1400-char cap the carrier clause lost the redundant words 的 conversations 索引 (1396 chars)",
+     "check_text": ("operator_manual", "完成回報並 archive_session(self)")},
+    {"id": "EVO-shared-resource-speed-20261123", "element": "_skill/fleet-skills/ztm-verify-before-done/SKILL.md latency-evidence section: a speed number on a shared resource (line/CPE, CPU, GPU) must name what else was using it", "verdict": "INFO",
+     "detail": "ai_network reverse-learn 8e8883423c3e (memory cpe-speed-readings-are-shared): darkhero and scar3 both draw on the CPE, so busy-hour throughput is no verdict; generalised from CPE to any shared resource, the dated band note (B8_only) stays in ai_network's memory",
+     "check_text": ("skill_verify", "共用資源上的速度")},
+    {"id": "EVO-box-settings-owner-20261123", "element": "_skill/fleet-skills/f1s-intake/SKILL.md section 1: box-wide settings (power posture, background queue, tray, load grant) belong to ai_darkhero; other cwds forward one inbox line", "verdict": "INFO",
+     "detail": "ai_trader reverse-learn f92b239bb8e3 (memory feedback-machine-control-belongs-to-darkhero-20261111, operator 2026-11-11): matches SEAT-SPEC mandate (b) and load_grant as sole load owner; no red line touched, a seat's own riders stay its own",
+     "check_text": ("skill_intake", "整機設定（電源姿態")},
+    {"id": "EVO-gate-cheat-negative-control-20261123", "element": "_skill/fleet-skills/ztm-verify-before-done/SKILL.md verifier-is-not-the-goal section: every new or changed gate is first attacked with the cheapest do-nothing pass (reward-hacking path) as a negative control and must FAIL", "verdict": "REFINE",
+     "detail": "ai_darkhero reverse-learn c9aed4645593 (operator 2026-11-22: use RL to catch holes, not to do the task; youtu.be/VDoQ6KWK2qs): the defensive side already exists (verify.test_weakened hint, verifier-is-not-the-goal section); this adds the offensive check on the gate itself",
+     "check_text": ("skill_verify", "把獎勵駭客反過來用來抓漏洞")},
+    {"id": "EVO-project-host-darkhero-20261123", "element": "_skill/fleet-skills/f1s-intake/SKILL.md section 1: projects on altos run from darkhero; work opened on altos moves to the same cwd on darkhero", "verdict": "INFO",
+     "detail": "ai_darkhero reverse-learn c9aed4645593 (operator 2026-11-22): consistent with SEAT-SPEC mandate (b) allocation and followers being sync-only; the actual migration of the altos work is a case, not a rule, and stays with the conversation that owns it",
+     "check_text": ("skill_intake", "專案執行機是 darkhero")},
+    {"id": "EVO-social-read-signed-in-pane-20261123", "element": "_skill/fleet-skills/social-read/SKILL.md session line: while the social-read cookie is rejected, read the post in an already signed-in built-in browser pane; never ask the operator whether to log in", "verdict": "REFINE",
+     "detail": "jci_taipei reverse-learn memory jci-ig-browser-signed-in (927576eecb42): the skill only said tell ai_darkhero on session_rejected, so seats stalled or asked the operator; reusing an existing signed-in pane matches browser-login-handoff reuse-first and keeps the no-self-login line; the dated cookie expiry itself is a case",
+     "check_text": ("skill_social", "絕不問 operator 要不要登入")},
+    {"id": "EVO-named-output-folder-20261123", "element": "_skill/fleet-skills/ztm-verify-before-done/SKILL.md reference-sample section: the operator-named output location holds every result and test of the task, one yyyymmdd-<task id> folder per task", "verdict": "REFINE",
+     "detail": "ai_nuwa reverse-learn d6cca236ba34 (operator 2026-11-23, said twice in 24h): the 10-31 rule covered only comparison PNGs; widened to results+tests in a per-task dated folder (convention already in _quick_output: 20261122-q09). The Q09 sock/shoe design principle is ai_nuwa taste and stays in that seat's memory; jci_taipei 333d9abeab43 rejected as a project task (DM title, QR workflow, handbook vs DM split), not an F1S rule",
+     "check_text": ("skill_verify", "每個任務一個 `yyyymmdd-<任務代號>` 資料夾")},
+    {"id": "EVO-content-sample-means-class-tracker-20261123", "element": "_skill/fleet-skills/f1s-intake/SKILL.md section 6 expansion table: one piece of content about one person/company/event plus an action verb = a standing tracker of the whole signal class, not a summary of that item", "verdict": "REFINE",
+     "detail": "ai_trader reverse-learn 6d43c06eba7a (memory feedback-person-news-means-track-people-20261110, operator angry 2026-11-10): the 例子 row only fired on explicit cue words (如／這一類／等等); a bare sent video with 「加入投資方案」 got a claims ledger instead of people_tracker. The tech-people scope and the tracker itself stay seat-local. ai_photo 0260175589c8 person-retouch-traits re-sent a third time: rejected again per EVO-harvest-retouch-lawfirm-20261110 (per-person face data, ai_photo-only chain)",
+     "check_text": ("skill_intake", "那則內容是一個訊號類別的樣本")},
+    {"id": "EVO-load-grant-replace-retry-20261123", "element": "tray/scripts/load_grant.py _replace: every tmp->state rename retries PermissionError with bounded backoff, and a learned-file write that still fails is logged as learned_write_skipped instead of crashing the caller", "verdict": "REFINE",
+     "detail": "ai_theater SIMG-329 2026-11-23T21:34 (runtime/video_cleanup.jsonl): four parallel film processes hit WinError 5 on load_grant.learned.json.tmp -> learned.json. Writers already serialize on LOCK, so the race is a reader/scanner holding the target without FILE_SHARE_DELETE; retry covers it. Skipping one learned row only delays a later charge raise, never loosens budget/step/spacing. tests/test_load_grant.py 42 passed; decide() untouched (settling_note kept)",
+     "check_text": ("load_grant", "learned_write_skipped")},
+    {"id": "EVO-station-child-env-ab-20261124", "element": "_skill/engines/f1s_station.py run(env_extra=...) / `run --env K=V`: an env var set on one station child only, recorded as `env` in the station ledger, so a CLI experiment (CLAUDE_CODE_EXPERIMENTAL_CODE_MODE) is A/B'd on identical briefs without touching os.environ or settings.json", "verdict": "REFINE",
+     "detail": "ai_darkhero proposal (Code Mode A/B): 2026-11-24 grep of npm @anthropic-ai/claude-code bin/claude.exe (2.1.325) finds CLAUDE_CODE_EXPERIMENTAL_CODE_MODE x7, _RESTART x7, CODE_MODE_OPT_IN_GATE x2, so the env var alone may be gated. Only the child-only mechanism is adopted (tests/test_f1s_station.py 12 passed); the station default stays off until an on/off pair of identical briefs shows identical output and lower spend in the ledger. The article's ~half-token claim is unmeasured; interactive/global enablement stays operator authorization",
+     "check_text": ("station", "env_extra")},
+    {"id": "EVO-openvino-cpu-only-not-routed-20261124", "element": "_skill/fleet-skills/mtm-api-pool-offload/SKILL.md provider table: OpenVINO not routed; any trial pins device=CPU (AUTO/GPU would pick the A770), asks load_grant first, and is adopted only on the same transcript at fewer CPU-seconds", "verdict": "INFO",
+     "detail": "ai_darkhero proposal from card bc6c9753b20673d7: openvino not installed here, no benchmark exists, so nothing is routed; the row records the A770-safe trial conditions so no seat runs OpenVINO with AUTO/GPU device selection",
+     "check_text": ("skill_pool", "AUTO`／`GPU` 會挑到 A770")},
+    {"id": "EVO-audio-health-after-capture-20261124", "element": "_skill/fleet-skills/windows-runtime-pitfalls/SKILL.md audio section: after any recording/capture stops and before reporting done, open one render stream (0x88890010 = audiodg gone), check Application Error 1000 AUDIODG.EXE, restore any per-app echo mute; fix = self-elevating Restart-Service Audiosrv, proved by a test tone peak > 0", "verdict": "REFINE",
+     "detail": "jci_taipei proposal eb3d056a1933 (correction 4181e72d3ac2): transcript 35a3758f shows audiodg.exe crashed in BongioviAPO.dll at 23:36:51 as the meeting ended and the seat reported done without checking; jci already wired audio_health() into meeting_capture_bridge.py, this generalizes the check to every seat that captures audio (ai_darkhero linecall). Proposals c3a331b95116 (yin-yang auto-push, already in hot_directive + f1s_yinyang.py) and 84162964e186 (_quick_output, already ztm-verify-before-done line 244) rejected as covered",
+     "check_text": ("skill_runtime", "0x88890010")},
+    {"id": "EVO-yinyang-selfpush-covered-20261124", "element": "_skill/engines/git_smart.py starts f1s_yinyang.py tick after every commit (yin judges, queued goal opens and is ordered to yang): the self-driving yin-yang push already exists", "verdict": "INFO",
+     "requires": None,
+     "detail": "ai_darkhero harvest proposals 9aed5041c2b6 (correction c4d7ed84470c: start yin-yang after the token-waste work and have every cwd correct and push at the same time) and c3a331b95116 (correction f4db67c8775f, re-proposed: why the yin-yang auto-push had no effect) rejected as covered: the operator's own 「不是應該你的架構自己推進?」 is the reason git_smart.py calls the tick (2026-11-22), the hot_directive already carries the two-chat yin/yang layering, and `f1s_yinyang.py status` on 2026-11-24 lists 16 pairs over 9 cwds moving by themselves (e.g. ai_ziyaoastro/main ACCEPT 49.58->6.78, ai_darkhero/untested-core 6 rounds). Every ship's per-cwd fan-out covers the 'other cwds at the same time' part",
+     "check_text": ("git_smart", "Every commit is a yin round")},
+    {"id": "EVO-guard-checks-daemon-lock-20261125", "element": "ai_darkhero/tray/desktop_liveness.py guard_once: before respawning a stale probe it calls daemon_lock_held(); a held single-instance lock means a live daemon, so no second probe is spawned; lesson added to windows-runtime-pitfalls", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_janeliao proposal 2026-11-25: shared hang_watch.json.tmp write errors made the receipt stale, hub_tray guard respawned ~64 --daemon probes (66522 probe-error lines). 23cb39fc added the daemon lock; this closes the guard side (tests/test_desktop_liveness.py 10 passed incl. test_guard_does_not_spawn_while_daemon_lock_is_held)",
+     "check_text": ("skill_runtime", "看守重啟前先試單例鎖")},
+    {"id": "EVO-feedback-status-writeback-20261127", "element": "_skill/fleet-skills/windows-runtime-pitfalls/SKILL.md data-freshness section: a portal feedback row handled by a local mirror gets status/reply/ref/resolved_at written back without bumping updated_at, so the updated_at>since puller never re-queues it; an author edit bumps updated_at and reopens; badge counts open only", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_trader proposal e50e5593c 2026-11-27: worker.js resolve route UPDATE leaves updated_at (comment line 583) while the edit route sets status='open'; portal_sync.py resolve; node:sqlite DO test + pytest 26 passed; adopted as a bullet in the existing skill, no new file",
+     "check_text": ("skill_runtime", "回饋處理狀態寫回來源列，不動 updated_at")},
+    {"id": "EVO-three-layer-chats-covered-20261125", "element": "hot_directive 對話分層 (operator 2026-11-21) already states L1 main chat / L2 one resident execution chat (yin-yang pair) / L3 short child chats reporting back; ai_trader correction 8d034ec4b542 and jci_taipei memory yearbook71-single-hub-session are instances of it", "verdict": "INFO",
+     "requires": None,
+     "detail": "harvest proposals f2af1ca6be4f and 67fce9db6ade rejected as covered; ai_trader correction bc43b1e522b7 (summarise a transcript, monitor large daily movers) is a seat-local task, rejected as noise for F1S (ledger cac9610fa082)",
+     "check_text": ("operator_manual", "對話分層（operator 2026-11-21）")},
+    {"id": "EVO-evolve-settles-harvest-ledger-20261125", "element": "_skill/engines/f1s-evolve-tick.py _settle_harvest: the curator's final `REJECTED <ledger id>` line marks the f1s-harvest ledger row rejected (ADOPTED marks integrated only once shipped), so a decided harvest proposal is never re-proposed", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_darkhero harvest proposal c3a331b95116 (correction f4db67c8775f, yin-yang auto-push) arrived a third time on 2026-11-25 after being rejected as covered on 11-23 and 11-24 (EVO-yinyang-selfpush-covered-20261124): the ledger still read status=candidate score 4.305 because no step wrote the verdict back. Rejected again as covered; ledger row marked rejected by hand (f1s-harvest.py mark) and the tick now does it mechanically (tests/test_f1s_evolve_tick.py 33 passed)",
+     "check_text": ("evolve_engine", "LEDGER_ID_RE = re.compile")},
+    {"id": "EVO-evolve-verdict-either-order-20261126", "element": "_skill/engines/f1s-evolve-tick.py _verdict also accepts `<ledger id> ... ADOPTED|REJECTED` on one line, not only a line that starts with the verdict", "verdict": "REFINE",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: ai_trader c37db64fa5f2 (yin-yang auto-push, 5th time) and sdnext_a770 11c2d885a64b (F1S's own article-technique order) came back hours after the 05:05 run rejected them, because that run wrote `- [ai_trader] c37db64fa5f2 — REJECTED：...` and the start-anchored regex missed it (no harvest_settled in the run record). Both rejected again (covered by EVO-yinyang-selfpush-covered-20261124; noise per EVO-daily-skips-curator-order-prompts-20261126), ledger rows marked rejected, test test_a_verdict_written_after_the_ledger_id_still_settles_the_harvest_ledger; tests/test_f1s_evolve_tick.py 34 passed",
+     "check_text": ("evolve_engine", "Either order on one line settles it.")},
+    {"id": "EVO-bootstrap-waste-pointer-20261124", "element": "_skill/engines/cursor_bootstrap_pack.py Obedience line and mtm_inject.py Audit line point every seat at f1s_waste.py status --seat <seat> instead of mtm-token-waste-scan.py --brief", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_nuwa proposal (1) 2026-11-24: mtm-token-waste-scan.py --agent ai_nuwa --brief re-run this tick prints 'UNKNOWN: pptt ledger has no billable sessions', while f1s_waste.py status --seat ai_nuwa prints the seat's row (119.7M, sub_opus 72.2M). The bootstrap told every seat to run the dead one",
+     "check_text": ("bootstrap_pack", "`f1s_waste.py status --seat {agent}`")},
+    {"id": "EVO-waste-subagent-role-split-20261124", "element": "_skill/engines/f1s_waste.py: subagent spend split by role (review/build/unknown from the sibling .meta.json description) and in-subagent counters sub_inline_json (python -c ... json.load) and sub_poll (tail/cat/Get-Content); status --seat prints them under the seat row", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_nuwa proposal (2) 2026-11-24: sub_opus was one number (72.2M); the seat split it by hand into Opus builders 46.2M vs reviewers 26.5M and found 1259 inline-python (986 json.load) + 1302 tail/cat calls inside subagents (seat fix ai_nuwa 65e184a). Role comes from the spawn description since meta.json has no role field (agentType is general-purpose for both). tests/test_f1s_waste.py 25 passed incl. test_subagent_spend_splits_by_role_and_counts_inline_json_and_polls",
+     "check_text": ("waste_engine", "inline python json {r.get('sub_inline_json', 0)}")},
+    {"id": "EVO-proof-cfg-adds-to-defaults-20261125", "element": "_skill/engines/claude-proof-hook.py junk_target: md_allowed_dirs / md_allowed_names from _registry/proof.json are unioned with DEFAULTS instead of replacing them; ztm-verify-before-done ⑥ says a write blocked once is never retried unchanged", "verdict": "REFINE",
+     "requires": None,
+     "detail": "jci_taipei reverse-learn 95b9a8313e00 (tool-error x5, session 28341e12 2026-11-17): a hand-over .md under side-session-notes was denied although DEFAULTS allowed that folder since 10-28; live proof.json held the 10-13 lists, so the side-session-notes and clasp-manifest (10-16) exemptions never reached production (reproduced with the live config: all three True before, allowed after). tests/test_proof_*.py 191 passed incl. test_config_lists_add_to_defaults_never_replace",
+     "check_text": ("proof_hook", "*DEFAULTS[\"md_allowed_dirs\"], *(cfg.get(\"md_allowed_dirs\") or [])")},
+    {"id": "KB-ui-library-by-interface-type-20261125", "element": "_skill/fleet-skills/web-ui-taste/SKILL.md step 1: pick a component library by interface type (dashboard / micro-interaction / accessibility / page blocks), not by looks; reuse the repo's existing library", "verdict": "INFO",
+     "requires": None,
+     "detail": "reverse-learn 80a99aae77c6 (IG Df7Dh01P5pa, card 42e43707876079ab): only the selection rule adopted; library names in the ASR text are garbled so none are named",
+     "check_text": ("skill_ui", "元件庫按介面類型挑，不按外觀挑")},
+    {"id": "EVO-static-pass-runtime-unknown-20261125", "element": "_skill/fleet-skills/ztm-verify-before-done/SKILL.md verifier-is-not-the-goal section: evidence is bound to the exact candidate (hash/version/build id); static-only evidence is reported STATIC_PASS_RUNTIME_UNKNOWN, never PASS", "verdict": "INFO",
+     "requires": None,
+     "detail": "ai_nuwa reverse-learn e7c0e806be29 (skill nuwa-hs2-asset-workflow): only the domain-free part adopted; the HS2 task routing, render-set sizes and M00/S00 series rules stay seat-local. No red line touched",
+     "check_text": ("skill_verify", "STATIC_PASS_RUNTIME_UNKNOWN")},
+    {"id": "EVO-worktree-seat-of-20261125", "element": "_skill/engines/curator_orders.py seat_of: a path under HUB/_worktrees/<seat>-<suffix> resolves to <seat> when <seat> is a registered seat folder (else hub infra -> curator as before)", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_trader proposal 2026-11-25: _worktrees/ai_trader-dev resolved to ai_darkhero, so git_smart._yin_tick -> f1s_yinyang tick never ran ai_trader rounds (rust rounds=0 over 5 commits) and the worktree also passed is_curator. Probe: ai_trader-dev and ai_trader-dev/rust -> ai_trader, pt68 / fames-platform-neutral-20260818 -> ai_darkhero, is_curator(ai_trader-dev) False. Test test_a_seat_worktree_under_the_hub_belongs_to_its_seat_not_the_curator",
+     "check_text": ("curator_orders", "def _worktree_seat(path: str) -> str:")},
+    {"id": "EVO-reopen-cannot-frees-owner-20261125", "element": "_skill/engines/curator_orders.py _curator_change: reopening an order whose last answer had no evidence (cannot) drops an owner taken by that answer, so another conversation of the seat can claim it; a done answer keeps its owner", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_trader proposal 2026-11-25: resident yin e8e49f5d answered cannot on article-technique orders #221/#222 and stayed owner, locking out article lane local_759ab229; reopen kept the owner. Test test_reopening_a_cannot_frees_the_order_for_another_conversation",
+     "check_text": ("curator_orders", "order.pop(\"owner\", None)\n    order[\"status\"] = status")},
+    {"id": "EVO-yinyang-one-round-per-commit-scoped-20261125", "element": "_skill/engines/f1s_yinyang.py tick: same_commit treats a full and an abbreviated sha as one commit, so a (pair, commit) already judged is skipped; pair_scope (pair `paths`, else folders of the files its verify names) skips a pair whose folders the commit's diff did not touch before the verifier runs; git unknown or a verify naming no file = judged as before", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_trader proposal 2026-11-25, ai_trader/runtime/f1s-yinyang.jsonl rows 37-38: research commit 9eba5a518 judged rust twice (full sha REJECT 1.297 at 10:53:52 from git_smart, short sha STOP 1.073 at 10:55:10 from ship_dev.py): the existing exact-string dedup missed the short sha and the unchanged-value guard misses wall-time noise. Tests test_tick_does_not_judge_one_commit_twice_by_full_and_short_sha and test_tick_skips_a_pair_whose_verify_folder_the_commit_did_not_touch. The rust STOP row itself stays (ledger is append-only; reopen needs a new goal per R3)",
+     "check_text": ("yinyang_engine", "def same_commit(a: str | None, b: str | None) -> bool:")},
+    {"id": "EVO-yinyang-double-judge-resend-covered-20261125", "element": "_skill/engines/f1s_yinyang.py tick already skips a (pair, commit) judged under a full or short sha and a pair whose verify folders the commit did not touch", "verdict": "INFO",
+     "requires": None,
+     "detail": "ai_trader proposal re-sent 2026-11-25 (rust REJECT 1.297 then STOP 1.073 on 9eba5a518): both parts are the REFINE EVO-yinyang-one-round-per-commit-scoped-20261125 (commit 60435bb2); tests/test_f1s_yinyang.py 17 passed on re-run. Rejected as covered, no engine change",
+     "check_text": ("yinyang_engine", "is skipped before the verifier runs, because a noisy wall-time metric changes on any commit")},
+    {"id": "EVO-yinyang-close-negative-20261126", "element": "_skill/engines/f1s_yinyang.py close <seat> --pair P --negative --why: after any REJECT yang ends a family with a receipt (kind=close_negative: commit, value, verdict, why); the pair stops holding the queue, and open/queue refuse the same goal with the same metric", "verdict": "REFINE",
+     "requires": None,
+     "detail": "Ruling relayed by the parent main chat 2026-11-26 (option B, one rule for every cwd): ai_trader money_next3 stayed in progress after v73 and v76 were both NOT_QUALIFIED and held money_next5 in the queue. _kick no longer passes the caller's CLAUDE_CODE_SESSION_ID to the opened pair. tests/test_f1s_yinyang.py 30 passed",
+     "check_text": ("yinyang_engine", "close_negative (2026-11-26) after any REJECT yang may end the pair")},
+    {"id": "EVO-evolve-suite-timeout-record-20261126", "element": "_skill/engines/f1s-evolve-tick.py: _run returns rc 124 on TimeoutExpired and the test gate gets SUITE_TIMEOUT_S 2400", "verdict": "REFINE",
+     "requires": None,
+     "detail": "2026-11-26 06:03 tick died at 06:50:37 about 1800 s into pytest (previous green suite 1273 s): no run record in _registry/f1s-evolve.json, curator edits left unshipped, and the next tick started a curator again. Two tests added in test_f1s_evolve_tick.py. Why that suite ran long is UNKNOWN",
+     "check_text": ("evolve_engine", "SUITE_TIMEOUT_S = 2400")},
+    {"id": "EVO-yinyang-queue-wakes-reject-orders-20261125", "element": "_skill/engines/f1s_yinyang.py: queue with no pair in progress starts a detached `tick <seat> --open-next` (CREATE_NO_WINDOW) that opens the goal and orders yang; tick orders yang on every REJECT (next round is yours); a failed curator_orders.issue is printed and written to the ledger as kind=order_failed because tick runs with stdout discarded", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_trader proposal 2026-11-25: runtime/f1s-yinyang.jsonl open rust two_lane 13:27:29 with no order (orders #231 12:33 then #232 13:48 from the next tick), queued goals waited for the next commit, REJECT ordered nothing. Tests test_queue_with_no_pair_in_progress_kicks_open_next_and_it_orders_yang and test_reject_orders_yang_and_a_failed_order_is_written_to_the_ledger; tests/test_f1s_yinyang.py 19 passed",
+     "check_text": ("yinyang_engine", "_append(seat, {\"kind\": \"order_failed\"")},
+    {"id": "EVO-yinyang-scope-relative-to-seat-20261125", "element": "_skill/engines/f1s_yinyang.py pair_scope resolves relative pair `paths` and verify-named files against HUB/<seat> (the verifier's cwd), not the process cwd", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_trader proposal 2026-11-25: pair rollout paths ['sinopac-trading-system/rust',...] became C:/ai_workspace/sinopac-trading-system/rust when round ran from C:/ai_workspace, so commit 0ca30d5a1 (sinopac-trading-system/rust/inventory.tsv) printed 'touches none of 3 scope dirs'. Test test_relative_pair_paths_resolve_against_the_seat_dir_not_the_process_cwd; tests/test_f1s_yinyang.py 23 passed; the live ai_trader pair now scopes C:/ai_workspace/ai_trader/sinopac-trading-system/rust",
+     "check_text": ("yinyang_engine", "resolve against the seat dir, the folder the verifier runs in")},
+    {"id": "EVO-yin-commit-sampling-rejected-20261125", "element": "Proposal: yin judges every Nth yang commit plus red-line commits (Lauren Tan A42)", "verdict": "INFO",
+     "requires": None,
+     "detail": "Rejected 2026-11-25: the per-commit judgment is the engine's verifier at zero model tokens (judge R1-R5), not a chat turn, and the A48 blast-radius spot-check (f1s_blast.flag) already samples red-line / top-scoring commits; skipping verifier rounds would let a regression land on a later commit's round and break R2/R3, so 'REJECT catch rate unchanged' cannot hold",
+     "check_text": ("yinyang_engine", "A48 blast-radius sampling: yin spot-checks red-line / top-scoring commits first")},
+    {"id": "EVO-overnight-commit-digest-rejected-20261125", "element": "Proposal: morning digest of overnight auto-commits per cwd in the curator injection, each closed keep/rollback/new-rule (Lauren Tan A43)", "verdict": "INFO",
+     "requires": None,
+     "detail": "Rejected 2026-11-25: evidence is only an absent grep, no rollback or reopen incident; the idle sweeper (mtm-git-ship-tick.py) commits only --staged-only, every commit already starts a yin tick, and a daily per-cwd keep/rollback closure is a recurring curator judgment turn that the one-body LEVERAGE rule says must not grow without a measured saving",
+     "check_text": ("yinyang_engine", "git_smart.py starts `tick` after each commit")},
+    {"id": "EVO-stale-test-runs-stopped-20261125", "element": "_skill/engines/fleet-process-guard.py scan_stale_tests: python/pythonw running pytest (argv or a script inside a pytest basetemp) older than stale_test_hours (12) is stopped every run, identity-checked, logged kind=stale_test_stop (registry stale_test_stop false = report only); the sandboxed HubClock daemon in tests/test_hubclock_singleton.py exits when its pytest parent dies or after 300 s", "verdict": "REFINE",
+     "requires": None,
+     "detail": "ai_trader proposal 2026-11-25: run_hubclock.py from pytest-2865/test_daemon_steps_down_only_on0 alive 21 h (~1339 cpu-s) and `python -m pytest -q -p no:cacheprovider tests` 45 h; the agent-shell whitelist hid both from the guard and a pytest killed mid-test skips the finally that stops its daemon. Both pids already gone at integration (psutil.pid_exists False), live scan 0 rows. test_stale_test_runs_are_rows_only_past_the_age_limit; test_fleet_process_guard_safety.py 17 passed, test_hubclock_singleton.py 6 passed",
+     "check_text": ("process_guard", "def scan_stale_tests(reg: dict, now: float | None = None) -> list[dict]:")},
+    {"id": "EVO-sandbox-daemon-parent-watch-20261125", "element": "tests/test_hubclock_singleton.py WRAPPER: daemon watches HUBCLOCK_TEST_PARENT and HUBCLOCK_TEST_MAX_S", "verdict": "INFO",
+     "requires": None,
+     "detail": "Root-cause half of EVO-stale-test-runs-stopped-20261125: the leaked 21 h daemon came from this test's sandbox",
+     "check_text": ("hubclock_singleton_test", "HUBCLOCK_TEST_PARENT=str(os.getpid())")},
+    {"id": "EVO-prune-hyphen-stem-tested-20261125", "element": "ai_ut proposal: f1s_prune _test_for missed hyphenated stems (vercel-env-sync, embed-app) because test words were split on word chars only; already fixed in bd108aa3 (test words also keep hyphenated tokens, stem.replace('-','_') name match), tests/test_f1s_prune.py::test_hyphenated_stem_counts_as_tested green, scan_code(code_roots(ai_ut)) untested 0", "verdict": "INFO",
+     "requires": None,
+     "detail": "No new edit: the proposal arrived after its own fix shipped; re-measured on ai_ut this tick",
+     "check_text": ("f1s_prune", r'set(re.findall(r"\w[\w-]*\w", t))')},
+    {"id": "EVO-yinyang-push-is-mechanical-20261126", "element": "ai_trader correction 78ad5528e5ad (ledger 97c7de856a85): yin and yang push each other mechanically and L1 neither relays nor integrates between them", "verdict": "REFINE",
+     "requires": None,
+     "detail": "Mechanism already exists (git_smart._yin_tick on every commit -> f1s_yinyang.py cmd_tick -> _issue via curator_orders, f1s_live wakes idle yang); only the operator-manual text lacked the no-relay rule, so one sentence was added there; no engine or red line changed",
+     "check_text": ("operator_manual", "互推是機械的、L1 不轉話也不整合")},
+    {"id": "EVO-harvest-verifyskill-echo-20261126", "element": "ai_metadata reverse-learn proposal 18fb2621c29e (skill ai_metadata-verify)", "verdict": "INFO",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: rejected as noise; the skill is F1S's own output (its SKILL.md says it is generated by f1s_verifyskill.py generate <cwd>, do not edit), so harvesting it back only echoes the generator; its one command (python -m pytest tests) is seat-specific",
+     "check_text": ("verifyskill_engine", "Generated; do not edit. Refresh:")},
+    {"id": "EVO-harvest-skip-generated-ziyaoastro-20261126", "element": "ai_ziyaoastro reverse-learn proposal e0ea4902ca78 (skill ai_ziyaoastro-verify)", "verdict": "REFINE",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: proposal rejected as an echo (third today after ai_metadata 18fb2621c29e); root cause fixed instead: harvest_skills now skips any SKILL.md carrying the f1s_verifyskill.py generated mark, test test_skips_skills_generated_by_f1s_verifyskill",
+     "check_text": ("harvest_engine", "if GENERATED_MARK in t:")},
+    {"id": "EVO-harvest-skip-generated-zonghe-20261126", "element": "ai_zonghe reverse-learn proposal 02b2a004900b (skill ai_zonghe-verify)", "verdict": "INFO",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: rejected as an echo of f1s_verifyskill.py output; the cited evidence path does not exist this tick (ai_zonghe/.claude/skills has no ai_zonghe-verify); covered by the harvest generated-mark skip",
+     "check_text": ("harvest_engine", "GENERATED_MARK = \"Generated; do not edit. Refresh:")},
+    {"id": "EVO-yinyang-autopush-f4009fc8d2c7-covered-20261126", "element": "ai_trader correction f4009fc8d2c7 (ledger 3510e4142970) 讓陰陽繼續自動推進，不要等我提示", "verdict": "INFO",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: rejected as covered; same ask as 08ec427aa699 and 78ad5528e5ad (adopted today as EVO-yinyang-push-is-mechanical-20261126) and EVO-yinyang-selfpush-covered-20261124: git_smart starts f1s_yinyang.py tick on every commit and a queued goal opens by itself; f1s_yinyang.py status this tick lists ai_trader fx_grid/fx_kill/main/money/rollout ACCEPT; ai_trader's own order note already folded it into its memory",
+     "check_text": ("git_smart", "Every commit is a yin round")},
+    {"id": "EVO-harvest-propose-drops-generated-career-20261126", "element": "ai_career reverse-learn proposal b54cf0fc58d1 (skill ai_career-verify)", "verdict": "REFINE",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: rejected as an echo of f1s_verifyskill.py output; it still arrived after the harvest skip because the ledger was last scanned 03:40 (skip shipped 14:22) and propose sent a stale goals.json row at 15:25; propose now re-checks the evidence file for the generated mark, test test_propose_drops_stale_goals_whose_file_is_f1s_verifyskill_output; ledger row marked rejected",
+     "check_text": ("harvest_engine", "if r.get(\"id\") not in set(skip) and not _generated(str(r.get(\"path\", \"\")))")},
+    {"id": "EVO-harvest-propose-drops-generated-photo-20261126", "element": "ai_photo reverse-learn proposal 2ab7bd07215e (skill ai_photo-verify)", "verdict": "INFO",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: rejected as an echo of f1s_verifyskill.py output (same stale-goal path as ai_career b54cf0fc58d1); covered by the propose generated-mark re-check; ledger row marked rejected",
+     "check_text": ("harvest_engine", "so propose re-checks the evidence file itself instead of trusting a stale goal list")},
+    {"id": "EVO-data-gap-not-end-state-20261126", "element": "ai_trader reverse-learn proposal 6101279c0ade (memory data-gaps-closed-20261110)", "verdict": "REFINE",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: adopted the generalizable part: a no-data / unreadable verdict is not an end state while a free route is untried (operator 11-10 quote; ai_trader closed 4/4 gaps and 3/6 unreadables the same day with free sources); seat-specific parts (histock broker8, look-ahead open, market_events families, article_judgment) stay in ai_trader",
+     "check_text": ("skill_pool", "缺資料不是終點")},
+    {"id": "EVO-social-read-no-text-ladder-20261126", "element": "ai_trader reverse-learn proposal 6101279c0ade (memory data-gaps-closed-20261110)", "verdict": "REFINE",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-26: social-read exit 2 logged_in_no_text (line/social_session.py raises it when no caption/OCR/speech section; OCR only runs with --ocr-budget > 0) gets a ladder: rerun with --ocr-budget 3 on the free pool, then a signed-in built-in browser screenshot; Threads ?error=invalid_post is the only final unreadable",
+     "check_text": ("skill_social", "`logged_in_no_text`（純圖片貼文")},
+    {"id": "EVO-stt-truncation-flag-20261127", "element": "ai_darkhero proposal: local STT transcript for youtube yQmAYyvB7Xk is 4200 chars and stops mid-video", "verdict": "REFINE",
+     "requires": None,
+     "detail": "f1s-evolve 2026-11-27: no character cap exists in distill-media.py / fetch-youtube-transcript.py whisper_fallback (receipt chars 4200 is what faster-whisper returned; video is 1215 s by yt-dlp); adopted as a measured flag: stt_local writes audio_s / speech_end_s into the raw header, truncation_flag adds a '# TRUNCATED' header line to transcript.txt when speech ends over 15% and 60 s before the video; cause of this one stop stays UNKNOWN (audio already dropped)",
+     "check_text": ("yt_transcript", "# TRUNCATED: speech ends at %ds of %ds")},
+    # f1s-evolve 2026-11-27: ai_darkhero jci_taipei reverse-learn proposals
+    {"id": "EVO-ai-darkhero-character-identity-key-20261127", "element": "ai_darkhero reverse-learn article (ledger b3187e4572a4, f1s-harvest 2.004): AI 古風角色妝造 - 身分和服飾是關鍵，精緻五官不足以表達角色身分", "verdict": "INFO",
+     "requires": None, "detail": "rejected 2026-11-27 f1s-evolve: an image-prompt craft tip for character-art seats, not an F1S rule; the row claimed text in f1s-reverse-learning that was never written (CONTRADICTION held fames-converge); nothing added to any skill"},
+    {"id": "EVO-jci-taipei-backup-dual-system-20261127", "element": "jci_taipei reverse-learn memory (ledger 2f6764f1abe8, f1s-harvest 1.992): 會議紀錄兩套備份（jcitaipei1957 Drive 快照 + altos D:/jci_taipei-backup）", "verdict": "INFO",
+     "requires": None, "detail": "rejected 2026-11-27 f1s-evolve: a jci_taipei-specific operating fact (its own Drive account, altos path, sync_drive.py) that stays in that seat's memory; not generalizable to F1S; the row claimed f1s-reverse-learning text that was never written (CONTRADICTION held fames-converge); nothing added to any skill"},
+    # f1s-evolve 2026-11-28: ai_darkhero x2 + jci_taipei reverse-learn proposals
+    {"id": "EVO-ai-darkhero-start-here-direct-spawn-covered-20261128", "element": "ai_darkhero reverse-learn correction f79e50cbac35 (ledger c81f388e889d, f1s-harvest 3.696): 不要等「在此開始」就直接開始；所有「在此開始」＝直接產生子對話；流程 rust-lean 化", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: f1s_spawn.py (Rust f1s spawn decide, Lean SpawnRs, test_f1s_spawn.py) has REUSE/DROP/START/QUEUE and no CARD outcome, and the operator-manual carries the same rule; the operator's later 2026-11-26/27 words (no extra session windows, yin = f1s_yinyang tick) narrow child chats to one main chat per cwd, so nothing wider is added",
+     "check_text": ("operator_manual", "f1s_spawn.py request")},
+    {"id": "EVO-ai-darkhero-rlz-laggard-cwds-covered-20261128", "element": "ai_darkhero reverse-learn correction b7ab6d5987fa (ledger cd2334782504, f1s-harvest 4.481): 查哪些有對話的 cwd 還沒完全 rust-lean 化，用陰陽架構推動", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: rlz_chain.py tick (event + clock via f1s_event_watch) measures rs_lines per seat, issues the RLZ order, judges it mechanically and hands the baton with a parallel pool; its RLZ CHAIN line reaches the curator every turn; yin judging is f1s_yinyang tick; no text added",
+     "check_text": ("yinyang_engine", "def cmd_tick(")},
+    {"id": "EVO-jci-operator-named-project-chats-stay-open-20261128", "element": "jci_taipei reverse-learn memory never-archive-yearbook-trainee-sessions (ledger ddc7b966a7c4, f1s-harvest 4.396): 元月刊與 2027-01 見習講習會的對話任務沒完成前不准 archive", "verdict": "REFINE",
+     "requires": None, "detail": "session-consolidate keep:unfinished (2026-11-27) only held chats whose last report named something undone; a section ending 沒有下一步 still came out archive:closed and SESSION ARCHIVE DUE (12月見習講習會宣傳（續） was listed due on 2026-11-28). OPERATOR_KEEP title match now gives keep:operator-named in classify and skips the chat in due(); only the operator closes them (test_operator_named_project_is_never_archive_or_due). T1 close-when-done is not edited and not weakened: its own text bars closing unfinished work",
+     "check_text": ("session_consolidate", "OPERATOR_KEEP = re.compile(")},
+    {"id": "EVO-ai-trader-progress-in-main-chat-covered-20261128", "element": "ai_trader reverse-learn correction d257474095d3 (ledger cc177fa0f5af, f1s-harvest 3.587): 進度條放在你的母對話 不是放在這邊 然後回報 f1s/ai_darkhero", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: typed 2026-11-26T16:31Z into the ai_trader 陽 child chat, hours before the operator's own wider rule (no child chat windows at all; progress of Agent subagents shows in the main chat's band), which the operator manual, the hot_directive, curator_orders.ROLE_RULE and the rlz_chain order text already carry; reporting back to ai_darkhero is curator_orders answer; the second sentence is a status question, not a rule; no text added",
+     "check_text": ("operator_manual", "f1s-progress-band")},
+    {"id": "EVO-theater-orders-once-per-context-20261128", "element": "_skill/engines/curator_orders.py injection: once_per_context sends an unchanged orders block (sha256) to the same conversation once per context, one line after that; a changed block, a new conversation, a compaction or an unknown transcript gets the full text. CLI `show <seat> <n>` prints one order", "verdict": "REFINE",
+     "requires": None, "detail": "ai_theater proposal 2026-11-28 (session 5b5a93b8): the 5954-char orders block reached the owning conversation 4x in ~15 tool calls (~24K chars of repeats) and `curator_orders.py show` failed once per new chat (no such subcommand). Adopted in the engine every hook path calls, fail-open so no order is lost; T1 f1s-governs is not weakened: the order text is still delivered first and returns on any change (test_curator_orders once_per_context case)",
+     "check_text": ("curator_orders", "def once_per_context(")},
+    {"id": "EVO-ziyaoastro-round-short-sha-one-verdict-20261128", "element": "_skill/engines/f1s_yinyang.py cmd_round: the already-judged check uses same_commit (full or abbreviated sha), as tick does; git_smart prints that the started tick judges the commit and round must not be run", "verdict": "REFINE",
+     "requires": None, "detail": "ai_ziyaoastro proposal 2026-11-28: tick judged f7160f26c5... ACCEPT (row 36), a direct `round --commit f7160f2` compared raw strings and added a spurious REJECT (row 37, yin_spend 15099). test_round_does_not_judge_a_ticked_commit_again_by_its_short_sha. Row 37 of the seat's judge ledger is NOT edited: the ledger is append-only and the engine has no void row; the next ACCEPT resets the pair's last verdict",
+     "check_text": ("yinyang_engine", "or same_commit(r.get(\"commit\"), a.commit) for r in rounds)")},
+    {"id": "EVO-ziyaoastro-midturn-sig-order-text-20261128", "element": "claude_session_hook._midturn_sig: a seat's own order file counts by its order text (_orders_sig: n, title, do, issued_at, wake_at, reopen, freeze, forbid; digest cached per stat), so claim / answer / close are no upgrade; the curator still watches every seat's file by stat", "verdict": "REFINE",
+     "requires": None, "detail": "ai_ziyaoastro proposal 2026-11-28: its own `curator_orders.py claim` rewrote the file and the next PostToolUse re-sent the unchanged #100 text (~1.9 KB) as F1S MID-TURN UPDATE, the third copy in one turn; the same stat change also wakes the seat's idle chats through f1s_live. A new order or a reopen still changes the signature (test_a_seats_own_claim_or_answer_is_not_an_upgrade_but_a_new_order_or_a_reopen_is); unreadable rows fall back to the stat",
+     "check_text": ("session_hook", "def _orders_sig(path: Path)")},
+    {"id": "EVO-anthropic-ipo-zitron-interview-noise-20261128", "element": "f1s-sources card 5f03ab2bcc6beccf (ledger d432a6f1c70e, f1s-harvest 2.054): youtube interview, Ed Zitron on Anthropic's S-1, compute bill and financing risk", "verdict": "INFO",
+     "requires": None, "detail": "rejected as noise: untrusted commentator opinion about another company's finances (card topic 投資心法, trust line 'no truth, policy or trading authority'); no procedure, tool, API or runtime trap a seat could reuse, and its figures are unverified claims that must not become F1S text; harvest score came from low coverage (0.088), not content; no text added",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
+    {"id": "EVO-mimo-v2-flash-attention-sink-news-noise-20261128", "element": "f1s-sources card 30453e764013d7cd (ledger 995625c842d9, f1s-harvest 2.103): youtube, Xiaomi MiMo-V2-Flash 15B active parameters, 128-token window hybrid attention with learnable attention sink bias, multi-teacher distillation", "verdict": "INFO",
+     "requires": None, "detail": "rejected as noise: model-architecture news about training a model, which no seat does (F1S runs free-pool APIs and CPU-only local models, T1 free-runtime); no procedure, tool or runtime trap to reuse, the card kept one grounded point and dropped 3 ungrounded, and the claim that it beats the large labs is unverified promotion; harvest score came from low coverage (0.066), not content; no text added",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
+    {"id": "EVO-solow-paradox-ai-productivity-noise-20261128", "element": "f1s-sources card 53b701279de7663a (ledger ab7647c3366c, f1s-harvest 1.995): youtube, 'AI 为什么还没有提高生产效率', Solow paradox, on-screen work got faster while off-screen production did not reorganise", "verdict": "INFO",
+     "requires": None, "detail": "rejected as noise: macro-economic commentary (Solow 1987, Ford 1913 assembly line) from an untrusted source whose captured text is 295 chars (trust line 'no truth, policy or trading authority'); no procedure, tool, API or runtime trap a seat could reuse, and the card dropped 1 ungrounded point; harvest score came from low coverage (0.113), not content; no text added",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
+    {"id": "EVO-load-grant-cpu-only-class-20261128", "element": "tray/scripts/load_grant.py a770_owner: an owner whose exact last segment is in CPU_ONLY_CLASSES ('rlz') is not an A770 owner, so a CPU-only job of a seat named *a770* skips the a770_window 15-min record precheck", "verdict": "REFINE",
+     "requires": None, "detail": "sdnext_a770 proposal: tray/logs/load_grant.log 2026-11-28T14:06:39 and 14:21:40 refused owner sdnext_a770/rlz (cargo test, pytest; no card use) with no_record because the SEAT name contains 'a770'. Only the exact last segment 'rlz' is exempt; sdnext_a770/t2i, sdnext_a770/tests, relay/sdnext_a770 and every other a770 name keep the window. budget / step / steadiness / spacing / repel in decide() are untouched, so no power rule is loosened; a job that loads the card must not name itself rlz. tray/tests/test_a770_window.py::test_a_cpu_only_class_of_an_a770_seat_skips_the_window_but_nothing_else_does",
+     "check_text": ("load_grant", "CPU_ONLY_CLASSES: tuple[str, ...] = (\"rlz\",)")},
+    {"id": "EVO-load-grant-run-cap-per-suite-20261128", "element": "ai_theater 5b5a93b8 proposal 1: a pytest replay sent ~1M requests in one exe call and sat at the load_grant run cap (3600 s, rc 124; pytest-timeout never fired); asks for a shorter default --max-s for pytest owners", "verdict": "REFINE",
+     "requires": None, "detail": "default cap not lowered: MAX_RUN_S rlz/tests/ship = 3600 s was set the same day and no log records how long the other seats' cargo+pytest runs take (load_grant.log has grants, not run durations), so a shorter fleet default would end healthy runs unmeasured. The per-suite cap already exists (`run --max-s`); windows-runtime-pitfalls now tells every seat to set it to about 3x its last green wall time and names the caps. No power rule touched",
+     "check_text": ("skill_runtime", "設成上次全綠耗時的約 3 倍")},
+    {"id": "EVO-load-grant-wait-is-built-in-20261128", "element": "ai_theater 5b5a93b8 proposal 2: load_grant refusals (over budget / unsteady spread) cost manual retries; asks for a built-in --wait-for-grant", "verdict": "INFO",
+     "requires": None, "detail": "duplicate of existing behaviour: wait_grant() polls try_grant every 2 s until --timeout (default 900 s) for both `wait` and `run`, with a FIFO ticket; only reasons starting 'step ' / 'held' return at once because waiting cannot change them (tray/logs/load_grant.log: ai_theater's 7 refusals in the last 400 rows were all 'step 25 W announced but ...'). No flag added; the skill bullet now says the wait is built in and which refusals need a smaller --step instead",
+     "check_text": ("skill_runtime", "等待是內建的")},
+    {"id": "EVO-prune-dead-skill-move-verified-20261128", "element": "ai_theater 5b5a93b8 proposal 4: a DEAD-skill move to _delete left an empty folder (no copy); restored from git 984bd341~1 into ai_theater/_delete/2026-11-28-skills/ai_theater-verify/", "verdict": "REFINE",
+     "requires": None, "detail": "f1s_prune.py order text: after moving a DEAD skill folder the seat lists the destination and the file count must equal the source's, else the move is not done and an empty destination is restored from git (T1 刪除: copy -> verify). Why that move emptied the folder is UNKNOWN (not reproduced here). Proposal 3 (wake still top cause, 15.5M of 20.4M) carries no change: f1s_waste already reports it per cwd",
+     "check_text": ("f1s_prune", "an empty destination = restore from git")},
+    {"id": "EVO-ai-photo-wait-chatgpt-quota-body-data-noise-20261129", "element": "ai_photo reverse-learn correction 7f0268b7bcfe (ledger e7beeb89286d, f1s-harvest 4.881): 先不產圖等 ChatGPT 額度恢復；先對齊人物身體資料；另開對話分析聊天內容與 MBTI", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific: one task's sequencing for one image project plus a personal chat-analysis request; no procedure, tool or runtime trap another cwd could reuse. Its 'open another conversation' part is older than and narrower than the operator's 2026-11-26/27 rule (one main chat per cwd, Agent subagents, no extra session windows), which the operator manual already carries; harvest score came from low coverage (0.166), not content; no text added",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
+    {"id": "EVO-jci-delivery-location-one-home-20261129", "element": "jci_taipei reverse-learn correction 9a8804a14095 (ledger e167b9911cf8, f1s-harvest 4.705): 元月刊 sheet 會長特助應有三人卻沒寫全；整理好的賀詞與照片傳到哪裡了，要統一資料架構還是都放 sheet，目前有點混亂", "verdict": "REFINE",
+     "requires": None, "detail": "jci-drive-line-web-transfer section 3 gains one read-back bullet: the destination folder link and file count go in the same report as the transfer, one kind of material has one home (files in the Drive folder, the sheet holds rows and links), and roster rows are counted against the number of people holding the role. Seat skill only, no fleet rule; which structure to use stays the operator's choice in that chat",
+     "check_text": ("skill_jci_transfer", "同一類素材只放一個家")},
+    {"id": "EVO-jci-rename-rule-every-copy-20261129", "element": "jci_taipei reverse-learn correction 5d1dbd1af9ad (ledger a35a3751a1b3, f1s-harvest 4.692): 依 3480_胡襗洋_形象照.jpg 的邏輯（會籍編號 姓名 檔案名稱）命名，掃完整個 drive、網頁與傳給廠商的資料夾都正確", "verdict": "REFINE",
+     "requires": None, "detail": "jci-drive-line-web-transfer section 3 gains one bullet: a naming rule applies to every copy (local folder, Drive, website references, vendor folder) through an old-name to new-name dry-run list, drive_rename_files and a read-back per place; an unknown membership number is written UNKNOWN, never invented (T1 嚴禁猜). The pattern is the operator's own example, not a fleet naming standard",
+     "check_text": ("skill_jci_transfer", "改命名規則＝每一份副本都改")},
+    {"id": "EVO-jci-unfinished-chats-stay-open-covered-20261129", "element": "jci_taipei reverse-learn correction 240bbcb237ef (ledger 68bbd222764b, f1s-harvest 4.667): 不要隨便關閉元月刊跟明年1月見習講習會的對話，任務還沒完成", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: the same operator sentence reached F1S on 2026-11-28 as the seat's memory (ledger ddc7b966a7c4, row EVO-jci-operator-named-project-chats-stay-open-20261128). session-consolidate OPERATOR_KEEP matches both titles (元月刊, 見習講習會) and gives keep:operator-named in classify and due(); keep:unfinished, T1 close-when-done, agc-auto-goal-compact step 4 and the operator manual carry the general rule. The rest of the message (advert page size against a 心得) is that chat's task, not a rule; harvest score came from low coverage (0.202), not new content; no text added",
+     "check_text": ("session_consolidate", "OPERATOR_KEEP = re.compile(r\"元月刊|見習講習會\")")},
+    {"id": "EVO-ai-photo-inventory-all-references-20261129", "element": "ai_photo reverse-learn correction 4eef92eec2e1 (ledger 9e0f3ba049e7, f1s-harvest 4.565): 參考的面部資料不夠多，我有很多張不同角度的面部應該優先；鞋跟約 5 cm 好像畫超過了，去翻照片；BMI 不用寫出來", "verdict": "REFINE",
+     "requires": None, "detail": "ztm-verify-before-done reference-sample section gains step (6): with more than one reference, inventory all of them and sample across angles and expressions (report used/total); every number in the deliverable is measurable in the references or left out / UNKNOWN; derived values and labels nobody asked for stay out. The sheet's own layout and wording choices (body type slender, no INFJ, panel swaps, smile instead of serious) are that seat's task and stay in its memory, no fleet text",
+     "check_text": ("skill_verify", "參考不只一份時先盤點使用者全部的參考再動手")},
+    {"id": "EVO-jci-ad-spend-held-site-page-seat-task-20261129", "element": "jci_taipei reverse-learn correction d39d6696f309 (ledger 3bb264f66123, f1s-harvest 4.649): 2000 元廣告先壓著，確定能在 IG/FB 排程發文；官網哪一頁放對外活動動態、建非新聞稿的宣傳頁；到下週三見習講習的廣告與限動時間點", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific plus already covered: the message is one campaign's task list (which site page, a promo page, ad and story timing) with no procedure another cwd could reuse. Its one rule-shaped part, hold the paid advert until the free scheduled-post path is confirmed, is the operator's own spending decision, and f1s-intake section 6 already keeps spending and outward sending out of any expansion as a 需要你決定 line; harvest score came from low coverage (0.205), not new content; no text added",
+     "check_text": ("skill_intake", "會造成永久刪除、花錢、對外發送或不可回復的那一部分不算在展開內")},
+    # f1s-evolve 2026-11-29 (second tick): ai_darkhero + ai_photo reverse-learn corrections
+    {"id": "EVO-ai-darkhero-rlz-supervise-main-chats-covered-20261129", "element": "ai_darkhero reverse-learn correction c7469021598e (ledger 1b23c502b5ee, f1s-harvest 4.539): RLZ 使整台電腦嚴重卡頓；前景與 claude 對話不准回應慢；RLZ 應由你監督各 cwd 的主對話去執行而不是都在你這邊執行；合理安排哪個 CWD 先", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already covered: the operator typed this on 2026-11-27 and rlz_chain.py was built from it; its order text quotes the same sentences, issues each round to the cwd's own main chat (curator_orders claim/answer back to ai_darkhero), orders the seats by measured rs_lines with the baton, admits pool lanes only under POOL_ADMIT_W and while the seat is quiet, and wraps every heavy job in load_grant (cargo -j 4, one at a time, no A770 load, foreground smooth); skill f1s-rlz opens with the same quote. Harvest score came from low coverage (0.224) because the harvest compares skill text, not engine text; no text added",
+     "check_text": ("rlz_chain", "RLZ的過程應當你監督各cwd的主對話去執行而不是都在你這邊執行")},
+    {"id": "EVO-ai-photo-sheet-panel-layout-seat-task-20261129", "element": "ai_photo reverse-learn correction 2ccd3aa2b775 (ledger 0727307a204a, f1s-harvest 4.512): 伴娘那張表情錯位直接細改；troubled 改成裝生氣；整體格局要像我給的截圖，不要用右下左下取代 face angle；legs 與 Feet & shoes 合併成 feet，不要赤腳", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific plus already covered: every item is one character sheet's panel, expression and label choice, with no procedure, tool or runtime trap another cwd could reuse (same call as row EVO-ai-photo-inventory-all-references-20261129, which left that sheet's layout and panel swaps in the seat's memory). Its one rule-shaped part, the layout must match the screenshot the user gave, is the ztm-verify-before-done reference-sample section (a named reference binds every later change; measure it, 版面尺寸 included) and f1s-intake's no-substitution rule; harvest score came from low coverage (0.229), not new content; no text added",
+     "check_text": ("skill_verify", "參考樣本是量測目標，不是素材")},
+    {"id": "EVO-stop-hook-one-push-per-stop-20261129", "element": "ai_darkhero reverse-learn correction 3a89fb2cdf89 (ledger 25b6d024fa87, f1s-harvest 4.154): ai_photo chat ended on 「要不要我先在本機樹上移植下一個純計算模組…commit 另交給獨立判決？」 and nothing moved", "verdict": "REFINE",
+     "requires": None, "detail": "measured in _registry/run-until-done/log.jsonl: the Stop hook is invoked twice per Stop, so session 03541eb3 logged pushes 1/2 and 2/2 in the same second (2026-11-27 21:33:59) and the routing reason for the next reply was budget_exhausted (21:34:19, 21:34:29); 108 same-second double blocks 2026-11-22..29. claude-run-until-done-hook.py now counts one push per closing assistant row (closing_row_id); settings.json untouched (test_one_stop_invoked_twice_is_one_push)",
+     "check_text": ("run_until_done_hook", "def closing_row_id(")},
+    {"id": "EVO-stop-hook-waiting-on-seat-20261129", "element": "ai_darkhero reverse-learn correction 89de1c1f2079 (ledger f06318e7d5a4, f1s-harvest 4.305): 「為啥一堆對話…在等誰派任務卡在那邊…陰陽架構就是要讓他們互相推動不是浪費時間問問題等指示」", "verdict": "REFINE",
+     "requires": None, "detail": "the question half was already shipped 2026-11-27 (routing_question); the gap was a reply that parks on another chat and still writes 沒有下一步 (ai_photo 03541eb3 21:34:43: 「這兩件事由 ai_darkhero curator 處理…沒有下一步」 passed as done). claude-run-until-done-hook.py waiting_on_seat blocks that line outside the curator seat, quoted text and operator-only lines exempt, same 2-per-prompt budget; on the 400 newest closings it hits 4 of 376, all four real waits (test_parking_on_the_curator_is_not_no_next_step)",
+     "check_text": ("run_until_done_hook", "def waiting_on_seat(")},
+    {"id": "EVO-article-relay-url-card-and-stale-hold-20261129", "element": "ai_darkhero 2026-11-29 F1S proposal: article_relay handed the 103-char caption note card 5f26b161f59ac2b3 while the same message's URL card 19015876d2ebdb8a was still a too_short stub; its full.txt (927 chars, 8 slides) landed at 17:50 and the card was rebuilt at 18:08", "verdict": "REFINE",
+     "requires": None, "detail": "article_relay.pending: a message whose URL has a content card is handed as that card (the caption note rides along as `note`, shown in the order line, never a second article), and a message with an unhanded card whose artifact text changed after the card was built (_card_stale: mtime newer and text sha differs, the same test knowledge-consolidate rebuilds on) is skipped until the rebuild; bounded to messages younger than HOLD_LOOK_S=24 h and texts younger than HOLD_MAX_S=2 h so a dead consolidate rider cannot stop the relay, any doubt fails open; replay of the incident message with an empty handed set yields the URL card with the note attached; live pending x6 0.06 s; test_article_relay 36 passed (2 new); no red line touched",
+     "check_text": ("article_relay", "def _card_stale(")},
+    {"id": "EVO-recipe-aliases-and-order-known-20261129", "element": "ai_trader 2026-11-29 F1S proposal: order #312 carried 9 volume-profile rows of which 8 were already measured (v57/v63/v79); the recipe lookup for 'volume profile POC' missed the closed POC rows of #271 and a station failed the order twice on 'repo search 0 hits'", "verdict": "REFINE",
+     "requires": None, "detail": "f1s_apply.recipe reads a closed row's evidence path next to its note and matches an idea under any name in RECIPE_ALIASES (volume profile / 價量分佈 / 成交量分布, POC / point of control, HVN, LVN; ASCII names on word boundaries so poc is not epoch); a need naming several such ideas takes a row holding one. order_prompt adds up to 2 of the seat's own closed rows per new row (6 an order, each once) with evidence and note. Live store: 'volume profile POC' 1 -> 8 rows. A looser rare-ASCII-name tier was measured and dropped (10 of 17 lines off-topic); POC and volume profile stay separate ideas. test_recipe_finds_an_idea_under_its_other_names_and_an_order_carries_the_closed_rows",
+     "check_text": ("f1s_apply", "先讀這個結論，同一件事不重查、不重量")},
+    # f1s-evolve 2026-11-29: ai_darkhero + jci_taipei reverse-learn proposals
+    {"id": "EVO-ai-darkhero-rlz-synonyms-20261129", "element": "ai_darkhero reverse-learn correction c78d418f8923 (ledger d2a73bbba256, f1s-harvest 3.992): 不要隨便關閉還沒完成的對話，確認由 F1S 套用至所有 cwd；用 F1S 看各 cwd rust-lean化 還缺多少；RLZ = rustleanize = rust-lean化", "verdict": "REFINE",
+     "requires": None, "detail": "adopted the naming part only: f1s-rlz had no rustleanize / rust-lean化 keyword, so the operator's two other names did not select the skill; both are now in its Keywords and the status section says the three names are one thing and that 'how much is missing' is answered by rlz_chain.py status. Already covered, no text added: the no-closing-unfinished-chats rule is T1 close-when-done, found in 22 cwd AGENTS.md files on 2026-11-29 (20 ai_* plus jci_taipei and sdnext_a770) and judged by session-consolidate.py; event watch is f1s_event_watch",
+     "check_text": ("skill_rlz", "「RLZ」「rustleanize」「rust-lean化」三個詞同義")},
+    {"id": "EVO-jci-ig-dm-auto-reply-seat-task-20261129", "element": "jci_taipei reverse-learn correction 6db9ddc9446e (ledger ab9f93137af8, f1s-harvest 3.935): IG 對話很多人問入會與聯繫，自動回覆導到官網／見習講習會頁；幹部 tag 與友會 IG 另行分析", "verdict": "INFO",
+     "requires": None, "detail": "rejected 2026-11-29 f1s-evolve: a jci_taipei product task (its own IG inbox, its own promo URL, its own officer and sister-chapter accounts) with no rule another cwd could reuse; it stays that seat's work and nothing is added to any skill or engine"},
+    # f1s-evolve 2026-11-30: ai_photo + jci_taipei reverse-learn proposals
+    {"id": "EVO-ai-photo-noop-wake-already-fixed-20261130", "element": "ai_photo reverse-learn correction 2cf246b606c4 (ledger 410bed80f89f, f1s-harvest 3.859; chat ec1127c1 2026-11-27T18:36Z): 沒意義的對話沒下一步也沒關閉，浪費 token 回應又說沒有下一步，找到機制處理掉", "verdict": "INFO",
+     "requires": None, "detail": "rejected as already fixed, no text changed: the two wakes the operator saw (16:26Z and 17:29Z, orders #75/#76 held by chat afa19147, each answered 沒有下一步 with no tool) predate three f1s_live mechanisms that now hold exactly that wake: order_index owner (a row another chat holds is not this chat's work), claim_orders (one idle chat per new order) and NOOP_QUIET_S (a chat that answered a wake without a tool is not woken again); the not-closed half is session-consolidate due (ended 沒有下一步 -> archive). Re-run 2026-11-30: tests/test_f1s_live.py claim/owner/no-op cases green",
+     "check_text": ("f1s_live", "another chat holds it and nobody judged that chat silent")},
+    {"id": "EVO-jci-site-drive-token-own-files-20261130", "element": "jci_taipei reverse-learn memory jci-site-drive-token-own-files-only (ledger b67df2394a14, f1s-harvest 2.946): 網站的 Drive 憑證只能讀自己建立的檔案；網站要讀的試算表得用該憑證建立", "verdict": "REFINE",
+     "requires": None, "detail": "adopted: the jci-drive-line-web-transfer credential table said only 其他資料夾 for the website token, so a hand-made sheet id inside an allowed folder looked readable (metadata 200, export 403, jci_taipei measured 2026-11-28 on /trainee-stats). The row now names the per-file grant and the working route (create the sheet with that token by multipart CSV upload, then write its id into the code). The seat's measurement is cited, not re-run here: the curator does not hold that token",
+     "check_text": ("skill_jci_transfer", "逐檔授權：metadata 回 200、`export` 回 403")},
+    # f1s-evolve 2026-11-30 (second run): ai_darkhero corrections 6221b200c391 / 5e32efc09aed, ai_photo correction b21f6adcbd16
+    {"id": "EVO-model-lane-child-no-switch-covered-20261130", "element": "ai_darkhero reverse-learn correction 6221b200c391 (ledger 2203dfad5a12, f1s-harvest 3.51): 把缺口修掉 子對話不要收到切換提示", "verdict": "INFO",
+     "requires": None, "detail": "already in the engine, no text added: curator_orders.model_lane_line passes seat only when f1s_model_lane.is_child_name(title) is false, so a yin/yang child, a chat titled with another model, or an untitled chat gets neither the stay-on-Fable line (main_line) nor the curator refresh prompt; re-run this tick: test_f1s_model_lane.py + test_curator_orders.py -k 'child or model_lane or main' 18 passed. Kept on purpose: the spent-quota line (target()) still reaches any conversation whose own model window is spent, because without it that chat stops at the limit error; removing it is not what the words ask (the correction followed the 2026-11-28 主對話應該要維持fable rule) and its effect on children is unmeasured",
+     "check_text": ("curator_orders", "not ml.is_child_name(_session_name(session_id))")},
+    {"id": "EVO-per-chat-waste-watch-covered-20261130", "element": "ai_darkhero reverse-learn correction 5e32efc09aed (ledger d7b029a2ee45, f1s-harvest 3.785): 開三個接手對話 現在每個對話是否能邊跑邊檢查哪裡會浪費token 發現就直接反向修f1s", "verdict": "INFO",
+     "requires": None, "detail": "rejected as covered plus superseded, no text added: every conversation already gets the per-cwd TOKEN WATCH by cause at session open and mid-turn (f1s_waste.py), f1s_audit runs on PostToolUse at zero model cost, and a finding goes back through the hot_directive route 提案 inbox.py send ai_darkhero <seat> --kind task that f1s-evolve integrates; the first half (open three takeover chats) is a one-off task and is superseded by operator 2026-11-26 no extra session windows",
+     "check_text": ("hot_directive", "提案 inbox.py send ai_darkhero <seat> --kind task")},
+    {"id": "EVO-derived-rebuild-by-stat-20261130", "element": "ai_photo reverse-learn correction b21f6adcbd16 (ledger a8c9e9bcde63, f1s-harvest 4.134): jane的臉我刪掉不要的了 系統是否會自動重新生成combo? 弄成會自動生成且不能吃token…完全靠系統自然條件觸發 或是靠時間觸發", "verdict": "REFINE",
+     "requires": None, "detail": "adopted: windows-runtime-pitfalls had the outbox kick and the derived-store size rule but nothing on rebuilding a derived product after the user prunes its sources; new bullet generalizes the seat's shipped answer: stat-only staleness (source folder mtime and newest file vs the oldest derived page), no stored fingerprint, a 120 s quiet window while the user is still deleting, trigger rides the existing sync run through CREATE_NO_WINDOW instead of a new HubClock rider, never-built sources left alone. Evidence ai_photo src/ai_photo/face_combo.py auto() + drive_sync.py combo_auto() (called at drive_sync.py:397); re-run this tick: tests/test_face_combo.py -k auto 2 passed. The combo layout itself stays seat-local",
+     "check_text": ("skill_runtime", "衍生成品（合成頁、索引、縮圖表）靠 stat 比對自動重建")},
+    {"id": "EVO-no-migrated-bak-even-one-time-20261130", "element": "ai_darkhero reverse-learn correction b2c797504669 (ledger 3d2843bde499, f1s-harvest 3.495), first half: 回收筒正在清空了 去看各處那些無意義的 mitigated.bak 檔案如何避免生成", "verdict": "REFINE",
+     "requires": None, "detail": "adopted, two lines: the writers were fixed earlier (EVO-engine-output-discipline, commit ee445ee9, proof hook migrated-bak pattern, fleet-hygiene producers) but two skill lines still taught making the file, against T1 刪除 (不留 .bak/.orig/.MIGRATED-bak 副本): ztm-verify-before-done said .MIGRATED-bak is for one-time user-data migrations, windows-runtime-pitfalls said rename a stale .git/index.lock to index.lock.stale-<time>.MIGRATED-bak. Both now say move the old file to _delete/<date>-<cwd>/ and leave no copy. Not changed (engines, left for a tested edit): intent2directive.py _HUB_CONSTRAINTS and the claude-proof-hook migrated-bak message still carry the one-time-migration wording",
+     "check_text": ("skill_verify", "一次性遷移使用者資料也不留 `.MIGRATED-bak`／`.bak` 副本")},
+    {"id": "EVO-model-by-difficulty-covered-20261130", "element": "ai_darkhero reverse-learn correction b2c797504669 (ledger 3d2843bde499), second half: f1s 是不是忘記依照任務難度自動切換模型? 主對話應該要維持fable 改變架構或思考架構用fable 其他你依照claude建議來選模型", "verdict": "INFO",
+     "requires": None, "detail": "already in the engines since 2026-11-28, no text added: claude-subagent-model-hook.py (PreToolUse on Agent) sends architecture work to Fable, search/lookup to Haiku and any other Opus/Fable brief to Sonnet; f1s_model_lane.main_line keeps the ai_darkhero main chat on Fable; f1s_parallel CHILD_MODEL maps unit kind to Sonnet/Opus. Re-run this tick: tests/test_claude_subagent_model_hook.py + tests/test_f1s_model_lane.py 21 passed",
+     "check_text": ("curator_orders", "not ml.is_child_name(_session_name(session_id))")},
+    {"id": "EVO-self-login-password-rejected-20261130", "element": "ai_darkhero reverse-learn correction 562591300fe8 (ledger 0f785b1e813a, f1s-harvest 3.218; chat c8d8681f 2026-11-28T05:23Z, FB alt account asked for its password when marking a listing sold): 你是不會自己登入喔 又不是沒有技能 浪費我時間", "verdict": "INFO",
+     "requires": None, "detail": "rejected, no text added: the part an agent may do itself is already the skill (browser-login-handoff steps 1-2 reuse a session or adapter and probe before any handoff, 4b does OAuth consent in the built-in browser); the chat then ran site-login-inventory.py check facebook.com and found only browser-saved passwords, so the remaining step was typing a password, which ztm-web-auth-ops and T1 金鑰 keep with the operator. A rule telling agents to enter passwords or lift cookies would weaken that line. The real fault was order (the chat asked before running step 1), which the skill text already forbids; the FB specifics are in the seat skill ptt-sale-post",
+     "check_text": ("skill_login", "要輸入密碼／MFA 才交給使用者，且只交一次")},
+    {"id": "EVO-batch-fail-cause-jci-20261130", "element": "jci_taipei 2026-11-30 F1S proposal (ledger 8feb86fec58f, tool-error f5d2be3cc011): repeated tool error x3 '[computer:left_click] left_click at (N, N) [ref_N]'", "verdict": "REFINE",
+     "requires": None, "detail": "adopted, rewritten: the clicks did not fail; chat 8df63f38 2026-11-28T05:34-05:39Z re-sent a 14-step browser_batch 5x and each stopped at a later step (its own JS guard 'unexpected dialog', or a coordinate click without a screenshot); the triaged rule (stop retrying clicks, re-locate) is step 4 already; web-page-atlas step 5: read the last failed line, end the batch at the first unseen click, look, then batch the rest",
+     "check_text": ("skill_atlas", "end the batch at the first click whose result you have not seen")},
+    {"id": "EVO-daily-batch-error-sig-20261130", "element": "_skill/engines/f1s_daily.py error_sig took the first line of a failed browser_batch, which is a step that succeeded, so ledger 8feb86fec58f named a click as the error and merged different failures", "verdict": "REFINE",
+     "requires": None, "detail": "error_sig prefers the last '(tool:action) failed:' line (BATCH_STEP_FAILED) over the first line; other errors unchanged; tests/test_f1s_daily.py test_error_sig_names_the_failed_batch_step",
+     "check_text": ("daily_engine", "BATCH_STEP_FAILED.search(ln)")},
+    # f1s-evolve 2026-11-30 (tick): ai_trader proposal 'forward shadow instead of v+1 on the same data'
+    {"id": "EVO-forward-shadow-not-vplus1-20261130", "element": "ai_trader proposal 2026-11-30: a SIGNIFICANT_NOT_ROBUST study whose data cannot carry another registered variant goes to a pre-registered forward shadow, not v+1 on the same data (sinopac-trading-system/scripts/shadow_c4_v83.py @ adf02f249)", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as step (6) of the ztm-verify-before-done 要先登記再算 section (extends EVO-preregistered-claim, no new section or gate): rule frozen at one commit and the shadow sets no parameter (refuses to score when a rule file differs), fixed checkpoint N, PASS/FAIL/INCONCLUSIVE written beforehand and decided once, append-only rows, stale recorded not filled, zero order path, PASS is only a proposal to the owner; verified in the script header at adf02f249 (FROZEN_COMMIT 21c5a7d79, 250th scored day, >10% stale = INCONCLUSIVE) with tests/test_shadow_c4_v83.py in the same commit; the trading thresholds (Sharpe 0.80, C4 votes) stay in the seat",
+     "check_text": ("skill_verify", "同一份資料用盡就改前測影子")},
+    # f1s-evolve 2026-12-01 (tick): ai_photo corrections 71ed95f3bd54 / 1c4e49e16d4d, jci_taipei correction 382e1816be2d
+    {"id": "EVO-harvest-src-packages-20261201", "element": "jci_taipei reverse-learn correction 382e1816be2d (ledger b2f5c250a3d2, f1s-harvest 4.743): 我們是否能夠讓照片的密度提升? 你看ai_photo裡面是如何提升照片品質的?從sq變成hq但不要搞其他濾鏡", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as an engine fix, no skill text: the operator had to name the other cwd because the prescribed cross-seat lookup (mtm-mto-first: f1s-harvest.py tools) could not find it; harvest_systems read only tools/ scripts/ _line/, and ai_photo keeps its tools in src/ai_photo/ (hd.py: CPU-only detail pass, luma NR + clamped micro detail, no generative model, no invented pixels). Measured this tick: tools 'photo quality' / '畫質' / 'sharpen' returned no ai_photo row; harvest_systems('ai_photo') now returns 29 rows incl. hd, polish, develop. harvest_systems also reads src/<package>/*.py (package = has __init__.py, underscore modules skipped there only); rows stay catalog-only through settle_systems. tests/test_f1s_harvest.py test_systems_include_src_package_modules, 14 passed. The photo method itself stays in ai_photo",
+     "check_text": ("harvest_engine", "(d / \"__init__.py\").is_file()")},
+    {"id": "EVO-photo-prompt-sheets-seat-local-20261201", "element": "ai_photo reverse-learn corrections 71ed95f3bd54 (ledger 22e82b7706a4, f1s-harvest 4.55: shoulder 會帶到胸部跟脖子…torso 從胸部往下帶到大腿…hair details 視角不要重複…伴娘的提示詞也改動) and 1c4e49e16d4d (ledger 2ed0fa454373, 4.571: jane/mirei 移到 _photo_index，伴娘與海盜用更大更完整的照片合成，全部 face_expression 不分檔)", "verdict": "INFO",
+     "requires": None, "detail": "rejected, no text added: both are one job's content decisions (which body crop a reference sheet covers, which folder two people's sheets live in, how one wedding role's prompt is worded); no other cwd builds reference sheets, so there is no rule that gives the same answer in every cwd. The parts that do generalize are already text: the combo layout was kept seat-local by EVO-derived-rebuild-by-stat-20261130 and its auto-rebuild rule is in windows-runtime-pitfalls; ai_photo's modules are now findable from any cwd through EVO-harvest-src-packages-20261201",
+     "check_text": ("skill_runtime", "衍生成品（合成頁、索引、縮圖表）靠 stat 比對自動重建")},
+    # f1s-evolve 2026-12-01 (second tick): the same two proposals came back the same day
+    {"id": "EVO-evolve-verdict-title-id-20261201", "element": "jci_taipei reverse-learn correction 382e1816be2d re-sent (ledger b2f5c250a3d2): decided and shipped at 03:48 as EVO-harvest-src-packages-20261201, yet the harvest ledger row stayed `candidate`", "verdict": "REFINE",
+     "requires": None, "detail": "the adoption stands, nothing new to learn from the conversation; the resend is the defect. _registry/f1s-evolve.json run 2026-12-01T03:48:07 has shipped True and no harvest_settled: the verdict line read `[jci_taipei] 382e1816be2d:ADOPTED`, the id in the proposal's title, and _settle_harvest searched only for the ledger id. _settle_harvest now falls back to the hex id inside the quoted title (NAME_ID_RE) when the ledger id is on no verdict line. test_f1s_evolve_tick.py test_a_verdict_naming_the_title_id_settles_the_ledger_row",
+     "check_text": ("evolve_engine", "NAME_ID_RE = re.compile")},
+    {"id": "EVO-photo-sheets-resend-20261201", "element": "ai_photo reverse-learn correction 1c4e49e16d4d re-sent (ledger 2ed0fa454373): rejected at 03:48 as EVO-photo-prompt-sheets-seat-local-20261201", "verdict": "INFO",
+     "requires": None, "detail": "rejected again for the same reason (one job's content decisions: which folder two people's sheets live in, how one role's sheet is composed; no rule that answers the same in every cwd). It came back because the 03:48 run's last message carried no verdict line for it at all; this run's verdict line names the ledger id, and the title-id fallback covers the other spelling",
+     "check_text": ("evolve_engine", "A verdict that names the title's id settles the same ledger row.")},
+    # f1s-evolve 2026-12-01 (third tick)
+    {"id": "EVO-standing-loop-three-stages-20261201", "element": "ai_trader reverse-learn correction 5fda808ac7ac (ledger 0b47f102ef24, f1s-harvest 4.069): 為什麼沒有持續監控市場 依照市場回饋調整你的模擬策略?", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as text under rule ⑤ (已自動化 claims). Read in ai_trader 64af5399: the seat reported orders done and 沒有下一步; after the operator asked, its own answer found rider trader-sim-tick measuring but the only feedback mechanism was the FX per-symbol loss switch (-516.9 -> -269.15 AUD, kept trades still lose), so nothing adjusted the entry rule. Rule: a goal that is itself a standing loop names the runner of each of three stages (measure, feedback store, last adjustment made) or reports 迴路缺：<段>; switching bad items off is not the adjust stage. No gate, no new rider: arming stays the operator's (T1 授權)",
+     "check_text": ("skill_verify", "目標本身是持續迴路（監控→依回饋調整")},
+    {"id": "EVO-photo-body-crops-resend-20261201", "element": "ai_photo reverse-learn correction 71ed95f3bd54 re-sent (ledger 22e82b7706a4): rejected at 03:48 as EVO-photo-prompt-sheets-seat-local-20261201", "verdict": "INFO",
+     "requires": None, "detail": "rejected again, same reason: which body crop a reference sheet covers, the hair-angle and resolution wishes and one wedding role's prompt are one job's content decisions, no rule that answers the same in every cwd; the 「伴娘的提示詞也改動」 part is already f1s-intake 補完順序 ②. It came back because the 03:48 run's last message had no verdict line naming this ledger id (_registry/f1s-evolve.json: that run has no harvest_settled); this run's verdict line names it",
+     "check_text": ("skill_intake", "「也／同樣／剩下的」＝本對話上一輪同類請求的完整流程與驗收，不重問")},
+    # f1s-evolve 2026-12-01 (fourth tick)
+    {"id": "EVO-retire-in-place-resend-covered-20261201", "element": "ai_darkhero reverse-learn correction 7825fb4dbb22 (ledger c1e1dd90f094, f1s-harvest 3.699): 去看個cwd為什麼有那麼多留不會再去運作的垃圾檔案習慣 (ai_photo jane/_old, jane/_frames)", "verdict": "INFO",
+     "requires": None, "detail": "rejected as a duplicate, no text added: the 2026-11-29 answer already ships in three places. Cause named there: 'never delete' was answered with a sibling _old / .bak. T1 刪除 forbids retire-in-place and sends intermediates to %TEMP%; _skill/engines/f1s_audit.py flags residue.retire_in_place / residue.retire_branch / residue.scratch_in_tree on PostToolUse (test_f1s_audit.py carries the jane/_old and jane/_frames cases); f1s-rlz section D moves the existing folders and removes the writing branch",
+     "check_text": ("skill_rlz", "再把寫出它們的分支拿掉")},
+    {"id": "EVO-omnivoice-first-trial-20261201", "element": "ai_zonghe reverse-learn memory seth-voice-clone-setup (ledger 93f1fc8958d8, f1s-harvest 2.514): cloned-voice setup and the settings that measured best (2026-11-30 trial)", "verdict": "REFINE",
+     "requires": None, "detail": "zh-tts-narrate said OmniVoice was not trialled; the skill now carries the first trial next to that candidate note: reuse ai_zonghe/voice (omnivoice 0.2.1 venv, saved VoiceClonePrompt, synth.py; presence read 2026-12-01), own venv because of the numpy conflict with faster_whisper / pyannote, Simplified input + speed 0.8 + ~40-char clauses 17-20 % vs 27-33 % ASR syllable error, CPU ~35 s per audio second under load_grant, consenting speaker only. Numbers are ai_zonghe's; by-ear verdict open, edge-tts stays default; the seat's private reference path is not copied",
+     "check_text": ("skill_zh_tts", "OmniVoice first trial (ai_zonghe 2026-11-30")},
+    # f1s-evolve 2026-12-01 (fifth tick)
+    {"id": "EVO-photo-body-ladder-seat-local-20261201", "element": "ai_photo reverse-learn memory body-ladder-from-photos (ledger 9d2bc48d0098, f1s-harvest 2.412): how body heights/widths were measured from photos for three named people on 2026-11-30, the pitfalls, and what stayed unknown", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific, no text added: the memory is one job's measured numbers for three named people plus the pitfalls of one tool chain only ai_photo runs (mediapipe PoseLandmarker visibility near 0, floor anchored on the silhouette bottom reads toe tips ~10 cm low, clothed silhouette widths are upper bounds); no other cwd measures bodies from photos, so no rule answers the same in every cwd, and per-person body measurements do not belong in fleet text. Its how-to-apply line (state a number as measured only with the evidence for it) is already rule ④ in ztm-verify-before-done; the method stays in the ai_photo memory, reachable through f1s-mesh for a seat with the same capability",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
 ]
-
 def sha(path: Path) -> str:
     try:
         return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -1494,6 +2074,114 @@ def text_has(key: str, needle: str) -> bool:
         return False
 
 
+# PROVED means bound (ledger a06762913d, 2026-11-20): a theorem is about its model; it says something about the
+# running hub only when a conformance script compares that model with the production Python. Every theorem file
+# in these trees carries one line `-- F1S-BINDING: bound <hub-relative conformance script> <module.function,...>`
+# or `-- F1S-BINDING: model-only <reason>`. Only `bound` files whose script exists count toward a PROVED count.
+# The decision is `binding_class`, modelled in ProvedBound.lean and compared cell by cell by
+# proved_bound_conformance.py. evidence/ holds generated eval copies of the sources; those are not theorem files.
+BINDING_ROOTS = [HUB / "_lean" / "fames", HUB / "_lean" / "hubclock", HUB / "_lean" / "pfkt",
+                 HUB / "_skill" / "engines" / "lean"]
+BINDING_SKIP = {"evidence", ".lake", "__pycache__"}
+BINDING_LINE = "-- F1S-BINDING:"
+THEOREM_RE = re.compile(r"^\s*(theorem|lemma)\s", re.M)
+
+
+def binding_class(label, script_exists: bool) -> tuple[str, bool, bool]:
+    """(class, counted toward PROVED, reported as a finding) for a file's label and its script's presence.
+
+    label: None (no label line), "bound", "model-only", or "invalid" (several label lines, or an unknown word)."""
+    if label == "bound":
+        cls = "bound" if script_exists else "bound-missing-script"
+    elif label == "model-only":
+        cls = "model-only"
+    elif label is None:
+        cls = "unlabelled"
+    else:
+        cls = "invalid"
+    return cls, cls == "bound", cls not in ("bound", "model-only")
+
+
+def read_binding(text: str) -> tuple:
+    """(label, script, functions or reason) from the file's `-- F1S-BINDING:` lines."""
+    lines = [ln[len(BINDING_LINE):].strip() for ln in text.splitlines() if ln.startswith(BINDING_LINE)]
+    if not lines:
+        return None, "", ""
+    words = lines[0].split(None, 2)
+    if len(lines) > 1 or not words or words[0] not in ("bound", "model-only"):
+        return "invalid", "", lines[0]
+    if words[0] == "bound":
+        return "bound", words[1] if len(words) > 1 else "", words[2] if len(words) > 2 else ""
+    return "model-only", "", lines[0][len("model-only"):].strip()
+
+
+def binding_scan(roots=None, hub: Path = HUB) -> dict:
+    """Classify every .lean file with at least one theorem under the roots; counts and findings."""
+    files = []
+    for root in roots if roots is not None else BINDING_ROOTS:
+        for path in sorted(Path(root).rglob("*.lean")):
+            if BINDING_SKIP & set(path.relative_to(root).parts) or path.name.endswith(".hollow-probe.lean"):
+                continue
+            try:
+                text = path.read_text(encoding="utf-8-sig", errors="replace")
+            except OSError:
+                continue
+            n = len(THEOREM_RE.findall(text))
+            if not n:
+                continue
+            label, script, rest = read_binding(text)
+            exists = bool(label == "bound" and script and script.endswith(".py") and (Path(hub) / script).is_file())
+            cls, counted, reported = binding_class(label, exists)
+            files.append({"path": str(path), "theorems": n, "label": label, "class": cls, "counted": counted,
+                          "reported": reported, "script": script, "binds": rest})
+    tot = sum(f["theorems"] for f in files)
+    bound = [f for f in files if f["counted"]]
+    model = [f for f in files if f["class"] == "model-only"]
+    return {"files": files, "n_files": len(files), "bound_files": len(bound), "theorems": tot,
+            "bound_theorems": sum(f["theorems"] for f in bound), "model_only_files": len(model),
+            "model_only_theorems": sum(f["theorems"] for f in model),
+            "findings": [{"path": f["path"], "class": f["class"], "script": f["script"]} for f in files if f["reported"]]}
+
+
+def binding_line(scan: dict) -> str:
+    by = {c: sum(1 for f in scan["findings"] if f["class"] == c) for c in ("unlabelled", "bound-missing-script", "invalid")}
+    return (f"BINDING bound/total theorems {scan['bound_theorems']}/{scan['theorems']}, files {scan['bound_files']}/"
+            f"{scan['n_files']}; model-only {scan['model_only_files']} files {scan['model_only_theorems']} theorems "
+            f"(not PROVED); unlabelled {by['unlabelled']}, bound-missing-script {by['bound-missing-script']}, "
+            f"invalid {by['invalid']}")
+
+
+def receipt_drift(evidence: Path = HERE / "evidence") -> list[dict]:
+    """Conformance receipts whose bound files (engine, lean model, runner...) changed since they were written."""
+    out = []
+    for receipt in sorted(Path(evidence).glob("*conformance*.json")):
+        try:
+            doc = json.loads(receipt.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        bound = doc.get("bound") if isinstance(doc.get("bound"), dict) else {}
+        runner = (bound.get("runner") or {}).get("path") if isinstance(bound.get("runner"), dict) else None
+        if not runner:
+            continue
+        changed = [k for k, v in bound.items() if isinstance(v, dict) and v.get("path") and v.get("sha256")
+                   and (not Path(v["path"]).is_file() or sha(Path(v["path"])) != v["sha256"])]
+        if changed or doc.get("ok") is not True:
+            out.append({"receipt": str(receipt), "runner": runner, "changed": changed, "was_ok": doc.get("ok")})
+    return out
+
+
+def reprove_drift(drift: list[dict], timeout: float = 900.0) -> list[dict]:
+    """A changed mechanism is re-proved, not waved through: re-run its runner (it rewrites the receipt)."""
+    for d in drift:
+        try:
+            run = subprocess.run([sys.executable, d["runner"]], capture_output=True, text=True, timeout=timeout,
+                                 cwd=str(Path(d["runner"]).parent), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            d["reproved"] = run.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            d["reproved"] = False
+    return drift
+
+
 def main() -> int:
     started = time.time()
     proofs = {}
@@ -1530,6 +2218,10 @@ def main() -> int:
             proofs[name] = {**lean(path, receipt), "reused": False}
         MODULES_RUN[name] = path
     proved = {t for p in proofs.values() for t in p["theorems"]}
+    scan = binding_scan()
+    counted_paths = {str(Path(f["path"]).resolve()) for f in scan["files"] if f["counted"]}
+    module_bound = {name: str(Path(path).resolve()) in counted_paths for name, path in {**MODULES, **MODULES_RUN}.items()}
+    theorem_module = {t: name for name, p in proofs.items() for t in p["theorems"]}
     rows = []
     unresolved = 0
     for el in ELEMENTS:
@@ -1538,11 +2230,13 @@ def main() -> int:
         frow = formal.get(el["id"])
         if not req and frow and frow.get("theorem") in proved:      # root-namespace theorem, bound as is
             row.update(verdict="FORMALIZED", lean_theorem=frow["theorem"], lean_ok=True,
+                       lean_bound=module_bound.get(theorem_module.get(frow["theorem"], ""), False),
                        detail=f"f1s_formalize: {frow.get('kind')} proved round {frow.get('proved_round')}, faithful {frow.get('faithful')} -- {row.get('detail', '')}"[:600])
         if req:
             full = req if req.startswith("Fames.") else "Fames." + ("F1S." + req[8:] if req.startswith("F1SCore.") else req)
             row["lean_theorem"] = full
             row["lean_ok"] = full in proved
+            row["lean_bound"] = module_bound.get(theorem_module.get(full, ""), False)
             if not row["lean_ok"]:
                 row["verdict"] = "CONTRADICTION"
         chk = el.get("check_text")
@@ -1569,20 +2263,40 @@ def main() -> int:
         directive, directive_ok = "", False
     if not directive_ok:
         print(f"  FAIL hot_directive length {len(directive)} outside 100..1400 (fames_capabilities cap)")
-    ok = all(p["verdict"] == "PROVED" for p in proofs.values()) and unresolved == 0 and conf_ok and directive_ok
+    for f in scan["findings"]:
+        print(f"  FAIL binding {f['class']} {f['path']}" + (f" (script {f['script'] or '-'} not on disk)"
+                                                            if f["class"] == "bound-missing-script" else ""))
+    # 2026-11-22 (operator: every F1S mechanism must be strictly proved in Lean after each fix): a receipt whose
+    # bound engine/model changed is stale proof; re-prove it here, and only a failed re-proof fails the audit.
+    drift = reprove_drift(receipt_drift()) if "--no-reprove" not in sys.argv[1:] else receipt_drift()
+    for d in drift:
+        print(f"  {'REPROVED' if d.get('reproved') else 'FAIL'} receipt-drift {Path(d['receipt']).name} changed={d['changed']}")
+    drift_ok = all(d.get("reproved") for d in drift)
+    ok = (all(p["verdict"] == "PROVED" for p in proofs.values()) and unresolved == 0 and conf_ok and directive_ok
+          and not scan["findings"] and drift_ok)
+    # only bound modules' theorems count as PROVED; a model-only module is still kernel-checked (verdict kept)
+    proved_counts = {k: (v["verdict"], len(v["theorems"]) if module_bound.get(k) else 0) for k, v in proofs.items()}
+    binding = {"bound_theorems": scan["bound_theorems"], "theorems": scan["theorems"], "bound_files": scan["bound_files"],
+               "files": scan["n_files"], "model_only_files": scan["model_only_files"],
+               "model_only_theorems": scan["model_only_theorems"], "findings": scan["findings"],
+               "model_only_modules": sorted(k for k in proofs if not module_bound.get(k)),
+               "proved_bound": sum(n for v, n in proved_counts.values() if v == "PROVED"),
+               "formalized_bound": sum(1 for r in rows if r["verdict"] == "FORMALIZED" and r.get("lean_bound"))}
     doc = {
         "schema": "f1s-audit/1", "ok": ok, "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "elapsed_s": round(time.time() - started, 1), "pattern": "ai_ut/ut_theory/rederive",
         "proofs": proofs, "claim_conformance_current": conf_ok, "unresolved": unresolved,
         "verdict_counts": {v: sum(1 for r in rows if r["verdict"] == v) for v in sorted({r["verdict"] for r in rows})},
-        "elements": rows,
+        "elements": rows, "binding": {**binding, "files_detail": scan["files"]}, "receipt_drift": drift,
         "bound": {k: {"path": str(p), "sha256": sha(p)} for k, p in {**MODULES, **MODULES_RUN, **TEXTS}.items()},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({"ok": ok, "proofs": {k: (v["verdict"], len(v["theorems"])) for k, v in proofs.items()},
-                      "verdicts": doc["verdict_counts"], "claim_conformance_current": conf_ok, "unresolved": unresolved},
+    print(json.dumps({"ok": ok, "proofs": proved_counts,
+                      "verdicts": doc["verdict_counts"], "claim_conformance_current": conf_ok, "unresolved": unresolved,
+                      "binding": {k: v for k, v in binding.items() if k != "findings"} | {"findings": len(scan["findings"])}},
                      ensure_ascii=False))
+    print(binding_line(scan))
     for r in rows:
         if r["verdict"] in {"CONTRADICTION", "REFINE"}:
             print(" ", r["verdict"], r["id"], "-", r["detail"][:110])

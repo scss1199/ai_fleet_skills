@@ -30,6 +30,12 @@ import threading
 import time
 from typing import Callable
 
+import sys
+
+if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shared_io  # noqa: E402
+
 _TRAY_DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(_TRAY_DIR, "state", "load_posture.json")
 POSTURES = ("awake", "nap", "sleep")
@@ -101,24 +107,28 @@ def posture_from_doc(doc: dict | None, now: float, stale_s: float = STALE_S) -> 
 
 
 # ------------------------------------------------------------------ state file
-def load_doc(path: str = STATE_FILE) -> dict:
-    try:
-        with open(path, encoding="utf-8") as fh:
-            doc = json.load(fh)
-        return doc if isinstance(doc, dict) else {}
-    except (OSError, ValueError):
-        return {}
+def load_doc(path: str | None = None) -> dict:
+    # shared read: a reader must never block save_doc's replace (WinError 5 on 11-25, tray-tick-posture)
+    # path resolved per call: a `= STATE_FILE` default froze the live path, so tests that patched STATE_FILE
+    # read and WROTE the tray's real load_posture.json (11-26: test_phone_back flaked on the live posture)
+    return shared_io.read_json_shared(path or STATE_FILE, encoding="utf-8")
 
 
-def save_doc(doc: dict, path: str = STATE_FILE) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(doc, fh, indent=1)
-    os.replace(tmp, path)
+def save_doc(doc: dict, path: str | None = None) -> None:
+    shared_io.write_json_atomic(path or STATE_FILE, doc, indent=1)
+    shared_io.gate_forget(path or STATE_FILE)      # an ungated write (phone_back) changed the file behind the gate
 
 
-def read(path: str = STATE_FILE, now: float | None = None) -> str:
+def save_doc_gated(doc: dict, path: str | None = None) -> bool:
+    """tick's publish: skip the write when only `at` / inputs.idle_s moved and the last write is under STALE_S / 3 old.
+    Readers use posture / at / since with a STALE_S freshness bound, so the file's `at` stays < STALE_S / 3 + one
+    tick old; a changed posture, since, nap_buffer or input flag is written at once."""
+    sig = {k: v for k, v in doc.items() if k != "at"}
+    sig["inputs"] = {k: v for k, v in (doc.get("inputs") or {}).items() if k != "idle_s"}
+    return shared_io.write_json_gated(path or STATE_FILE, doc, min_interval_s=STALE_S / 3, sig=sig, indent=1)
+
+
+def read(path: str | None = None, now: float | None = None) -> str:
     """For load_guard / load_grant (other processes): the current posture, 'awake' when missing or stale."""
     return posture_from_doc(load_doc(path), time.time() if now is None else now)
 
@@ -182,7 +192,7 @@ def tick(_event: str | None = None) -> str:
     phone = phone_present(now=now)
     with _LOCK:
         doc, events = decide(load_doc(), sleep_on, nap_on, remote, now, phone=phone, idle_s=idle_s)
-        save_doc(doc)
+        save_doc_gated(doc)
     for ev in events:
         if ev == "release_nap_buffer":
             try:

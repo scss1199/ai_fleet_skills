@@ -211,6 +211,7 @@ def cold_deferrable(titles: dict | None, known, idle_s: float) -> bool:
     return bool(new) and all(DEFER_RE.search(titles[k] or "") for k in new)
 
 
+STATION_FAIL_MAX = 2    # same number as curator_orders.STATION_FAIL_MAX: after it the conversation is woken
 STATION_OVER_K = 80     # a conversation holding more context than this is not woken for a routine order
 TAIL_BYTES = 262144
 
@@ -285,7 +286,7 @@ def station_route(index: dict | None, known, context: int) -> tuple[list[int], i
     if not limit or context < limit or index is None or known is None:
         return None
     new = [index[k] for k in set(index) - set(known)]
-    if not new or not all(o.get("routine") for o in new):
+    if not new or not all(o.get("routine") or o.get("station") for o in new):
         return None
     held = [o for o in new if o.get("ledger") or "self-review" in (o.get("title") or "").lower()]
     return sorted(o["n"] for o in new if o not in held), len(held)
@@ -656,6 +657,13 @@ def order_index(hook, seat: str) -> dict | None:
                         "routine": own and o.get("routine") is True and not (o.get("owner") or {}).get("session")
                         and not o.get("reopened_at") and isinstance(o.get("n"), int),
                         "ledger": bool(o.get("ledger")),
+                        # a machine-issued series order (rlz_chain) a lean station may take: routed like a routine one
+                        # while no chat owns it and the station has not failed it twice. Measured 2026-12-04 over 7
+                        # days: 264 RLZ orders carried neither flag, so the 80K gate never applied and they woke
+                        # conversations at 231K-310K Opus-relative tokens per turn (132.6M of 298M wake tokens).
+                        "station": own and o.get("station") is True and not (o.get("owner") or {}).get("session")
+                        and not o.get("reopened_at") and isinstance(o.get("n"), int)
+                        and int((o.get("station_failures") or {}).get("count") or 0) < STATION_FAIL_MAX,
                         "not_sessions": list(o.get("not_sessions") or []) if own else [],
                         # another chat holds it and nobody judged that chat silent (no wake_at): its row is not this
                         # chat's work. Measured 2026-11-29 over 3 days: 93 of 318 live wakes ended "#n is owned by

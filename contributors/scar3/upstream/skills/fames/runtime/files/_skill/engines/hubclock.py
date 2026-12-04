@@ -83,7 +83,7 @@ RUNS_SCHEMA = 1
 LOAD_GUARD = os.path.join(HUB, "ai_darkhero", "tray", "state", "load_guard.json")  # rewritten every ~2 s
 LOAD_GUARD_STALE_S = 120            # an older sample says nothing about this run -> null, not a stale number
 CTX_KEYS = ("cpu_w", "a770_w", "combined_w", "other_cpu_pct")
-METER_KEYS = ("cpu_tree_s", "peak_mb", "io_read_mb", "io_write_mb", "procs")
+METER_KEYS = ("cpu_tree_s", "peak_mb", "io_read_mb", "io_write_mb", "procs", "top_writer")
 _CTX_CACHE = {"key": None, "value": None}
 _JOBMETER = {"tried": False, "mod": None}
 # HubClock v2 adaptive scheduling (operator 2026-10-28): the learner (hubclock_learn.py) writes a per-rider proposal
@@ -250,6 +250,20 @@ def _job_priority(job):
         return int(job.get("priority") or 0)
     except (TypeError, ValueError):
         return 0
+
+
+def dispatch_order(candidates, deferred, is_protected):
+    """The capacity race order: protected riders first, then aging (capacity races lost), then priority.
+
+    Proved in _lean/hubclock/HubClockKernel.lean (`dispatch`: protected first, then the rest, cut to the cap) and
+    bound by _lean/fames/hubclock_dispatch_conformance.py. Before 2026-11-22 aging was the first key, so a
+    non-protected rider that had lost one race displaced a protected rider that was due on its own boundary.
+    The sort is stable, so equal keys keep the registration order."""
+    return sorted(
+        candidates,
+        key=lambda j: (is_protected(j) is True, deferred.get(j.get("id"), 0), _job_priority(j)),
+        reverse=True,
+    )
 
 
 def base_tick(jobs):
@@ -511,8 +525,21 @@ def _attach_meter(proc):
         pass
 
 
+def _sample_writers(proc):
+    """Part of the reap poll: note which process of the rider's job has written most so far (additive, fail-open)."""
+    try:
+        handle, meter = getattr(proc, "hubclock_meter", None), _jobmeter()
+        if handle and meter is not None:
+            state = getattr(proc, "hubclock_writers", None)
+            if state is None:
+                state = proc.hubclock_writers = {}
+            meter.sample_writers(handle, state)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _collect_meter(proc):
-    """Read and close the rider's job: {cpu_tree_s, peak_mb, io_read_mb, io_write_mb, procs}, or {}."""
+    """Read and close the rider's job: {cpu_tree_s, peak_mb, io_read_mb, io_write_mb, procs, top_writer}, or {}."""
     handle = getattr(proc, "hubclock_meter", None)
     if not handle:
         return {}
@@ -522,6 +549,9 @@ def _collect_meter(proc):
             return {}
         try:
             data = meter.read_meter(handle) or {}
+            state = getattr(proc, "hubclock_writers", None)
+            if state:
+                data["top_writer"] = meter.top_writer(state)
         finally:
             meter.close_meter(handle)
             proc.hubclock_meter = None
@@ -627,6 +657,37 @@ def _log_refusal(jid, cmd, rule, viols):
         pass
 
 
+def _widen_affinity(proc):
+    """Give a rider the whole system CPU mask instead of the daemon's own pin.
+
+    fames-local-compute.json rule `hubclock-resident` pins the daemon to p=1 e=1 ([0, 16]), and Windows children
+    inherit the parent's mask, so on 2026-11-25 all 8 concurrent riders shared those 2 logical CPUs: rc 124 at
+    600 s, fames-converge/fleet-skill-pulse 2 h overdue, metadata-acq-tick holding the heavy slot ~3 h. The pin was
+    meant for the light resident loop, not its work. Fail-open: a refused call leaves the inherited mask.
+    """
+    if os.name != "nt":
+        return
+    handle = getattr(proc, "_handle", None)
+    if not handle:
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # private prototypes: 64-bit HANDLEs, not c_int
+        get_mask = k32.GetProcessAffinityMask
+        get_mask.argtypes = [wintypes.HANDLE, ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_size_t)]
+        get_mask.restype = wintypes.BOOL
+        set_mask = k32.SetProcessAffinityMask
+        set_mask.argtypes = [wintypes.HANDLE, ctypes.c_size_t]
+        set_mask.restype = wintypes.BOOL
+        pmask, smask = ctypes.c_size_t(), ctypes.c_size_t()
+        if get_mask(wintypes.HANDLE(int(handle)), ctypes.byref(pmask), ctypes.byref(smask)) and smask.value:
+            if smask.value != pmask.value:
+                set_mask(wintypes.HANDLE(int(handle)), smask.value)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def dispatch(job):
     """Fire-and-forget: spawn the command with NO console window, do NOT wait. Returns the Popen (or None)."""
     jid = job.get("id", "?")
@@ -676,6 +737,7 @@ def dispatch(job):
                 proc = subprocess.Popen(cmd, shell=True, **kw)
             else:
                 proc = subprocess.Popen(argv, shell=False, **kw)
+            _widen_affinity(proc)  # before the rider can start children; fail-open
             _attach_meter(proc)  # before the rider can start children; fail-open, counts only
         finally:
             if err:
@@ -1032,6 +1094,7 @@ class HubClock:
         now = time.time()
         for jid in list(self.running):
             proc, started = self.running[jid]
+            _sample_writers(proc)      # before a timeout kill, and once more after the exit through the held handles
             rc = proc.poll()
             max_runtime = int((jobs_by_id.get(jid) or {}).get("max_runtime") or DEFAULT_MAX_RUNTIME)
             if rc is None and now - started > max_runtime:
@@ -1172,11 +1235,14 @@ class HubClock:
 
     def _backed_off(self, job, now):
         """A non-protected interval rider in a failure streak fires on every BACKOFF_EVERY-th boundary only."""
+        return self._streak_applies(job) and boundary_key(job, now) % BACKOFF_EVERY != 0
+
+    def _streak_applies(self, job):
         row = self.results.get(job.get("id")) or {}
         if int(row.get("consecutive_failures") or 0) < DRIVE_STREAK or _job_priority(job) >= PROTECTED_PRIORITY:
             return False
         p = parse_cadence(job.get("cadence"))
-        return bool(p and p[0] == "interval" and boundary_key(job, now) % BACKOFF_EVERY != 0)
+        return bool(p and p[0] == "interval")
 
     def _record_result(self, jid, rc, fired, epoch, info=None, handoff=True):
         """Fold one observed completion into the rider's durable row.
@@ -1338,13 +1404,9 @@ class HubClock:
                 continue  # refused at this boundary already: only the minute tick retries (one log line a minute)
             candidates.append(job)
 
-        # Aging is the primary key: after losing one capacity race even a
-        # legacy priority-0 rider runs before a freshly-due high-priority one.
-        # Priority remains useful for the first race and equal-age peers.
-        candidates.sort(
-            key=lambda j: (self.deferred.get(j.get("id"), 0), _job_priority(j)),
-            reverse=True,
-        )
+        # Protected riders first (HubClockKernel.lean `dispatch`); then aging: after losing one capacity race
+        # even a legacy priority-0 rider runs before a freshly-due high-priority one; priority breaks the rest.
+        candidates = dispatch_order(candidates, self.deferred, lambda j: self._protected(j) is True)
         capacity = max(0, max_concurrent() - len(self.running))
         queued = set()
         for job in candidates:
@@ -1407,7 +1469,7 @@ class HubClock:
         Never for protected riders, daily/@ cadences or periods of a day or more."""
         jid = job["id"]
         k = self._rider(jid).get("k") or 1
-        if k <= 1 or self._protected(job):
+        if k <= 1 or self._protected(job) or self._streak_applies(job):   # k <= 4: the streak rule alone is max(k, 4)
             return False
         p = parse_cadence(job.get("cadence"))
         if not p or p[0] != "interval" or p[1] >= 86400:
@@ -1422,7 +1484,9 @@ class HubClock:
 
     def _class_full(self, job):
         """v2 class caps: '' when the rider may start, else the reason (e.g. 'class heavy 1/1')."""
-        if self._protected(job):
+        # load_grant self-gated riders are metered per load step already (same exemption as _held); 2026-11-26 a
+        # 29-min f1s-evolve held the one heavy slot back to back and starved a 0.9 s janeliao-line-live.
+        if self._protected(job) or self._rider(job["id"]).get("self_gated"):
             return ""
         cls = self._rider(job["id"]).get("class")
         cap = (self.plan.get("caps") or {}).get(cls)
@@ -1430,7 +1494,8 @@ class HubClock:
             return ""
         by_id = {j.get("id"): j for j in self.jobs}
         n = sum(1 for rid in self.running
-                if self._rider(rid).get("class") == cls and not self._protected(by_id.get(rid) or {"id": rid}))
+                if self._rider(rid).get("class") == cls and not self._rider(rid).get("self_gated")
+                and not self._protected(by_id.get(rid) or {"id": rid}))
         return "class %s %d/%d" % (cls, n, cap) if n >= cap else ""
 
     def _held(self, job, now):

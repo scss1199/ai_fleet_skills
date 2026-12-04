@@ -452,15 +452,99 @@ STATUS_LINE_PREFIXES=("TOKEN WATCH ","F1S REUSE ","F1S NIGHT","F1S RECURRENCE ",
                       "F1S 各 cwd 用量","F1S 文章回饋","回報: python ",
                       # same replay, third pass: 92K more were these reminders said again word for word
                       "FAMES ROUTE ","FAMES PHASE GATE ","AGC LANE ","Read the compact instead","STALE CLAIMS ",
-                      "UNCLAIMED ORDERS ","ARTICLE TECHNIQUES ","F1S EXPAND BASE","STATION DONE ","FAT CHAT ")
+                      "UNCLAIMED ORDERS ","ARTICLE TECHNIQUES ","F1S EXPAND BASE","STATION DONE ","FAT CHAT ","ROLL OVER ")
 # Counters that drift on every look. Replay of the same 7 days after the cut above: 117K tokens were a line that
 # differed from one already held only in its digits (TOKEN WATCH 58K, ARTICLE RELAY 10K, F1S NIGHT 10K). These compare
 # with digits blanked, so the line goes out again when its words change (a seat enters OVER SHARE, the posture flips),
 # not when 361/416 becomes 365/420. Other status lines still compare whole: there a number is the news.
-DRIFT_LINE_PREFIXES=("TOKEN WATCH ","F1S NIGHT","ARTICLE RELAY ")
+DRIFT_LINE_PREFIXES=("TOKEN WATCH ","F1S NIGHT","ARTICLE RELAY ","F1S COST ")
+# 2026-11-19 audit (2 days, every cwd): F1S text was 12.1M injected tokens (7%). CURATOR REVIEW and F1S LEVERAGE went out
+# verbatim on every prompt and again mid-turn; they are status lines now (the review line changes when the queue does, so
+# a wake for a new answer still carries it). CURATOR ORDERS stay outside this list: an order is never deduplicated away.
+STATUS_LINE_PREFIXES+=("CURATOR REVIEW ","F1S LEVERAGE ","F1S RECORD ","F1S COST ")
+# The three cost lines said the same thing three ways; _slim_context merges them into one F1S COST line whose parts are
+# compared one by one (a part already held this conversation is dropped, digits blanked).
+COST_LINE_PREFIXES=("TOKEN WATCH ","F1S LEVERAGE ","F1S RECORD ")
+COST_HEAD="F1S COST — "
+COST_SEP=" ‖ "
+_COST_LEGENDS=(re.compile(r"classes: fat_exec = .*?resume = spend after a compaction until the next turn; "),
+               re.compile(r" \(over_300k>30% = .*?\)\.$"))
 
 
-def _contract_dedup(surface_id: str, session_id: str, text: str, *, agent_id: str="", reset: bool=False) -> str:
+def _slim_context(text: str, *, event: str="", hard_lines_state: str | None=None) -> str:
+    """The 2026-11-19 cuts, before dedup. (1) OPERATOR RED LINES restates T1 hard lines every seat charter carries, and
+    SessionStart injects T1 itself where no charter does: dropped unless the hard lines were UNKNOWN this start. (2) TOKEN
+    WATCH, F1S LEVERAGE and F1S RECORD become one F1S COST line without their static legends (the class and OVER SHARE
+    glossaries live in f1s_waste.py). Pure text transform; never raises."""
+    try:
+        lines=text.split("\n")
+        if hard_lines_state != "UNKNOWN":
+            lines=[l for l in lines if not l.strip().startswith("OPERATOR RED LINES:")]
+        parts,first=[],None
+        out=[]
+        for line in lines:
+            s=line.strip()
+            if s.startswith(COST_LINE_PREFIXES):
+                for rx in _COST_LEGENDS:
+                    s=rx.sub(".",s) if rx.pattern.endswith("$") else rx.sub("",s)
+                parts.append(s)
+                if first is None:
+                    first=len(out)
+                    out.append("")
+                continue
+            out.append(line)
+        if parts:
+            out[first]=COST_HEAD+COST_SEP.join(parts)
+        return "\n".join(out)
+    except Exception:
+        return text
+
+
+# Claude Code caps hook additionalContext at 10,000 characters; anything longer is saved to a file and the model sees a
+# 2,000-character preview (code.claude.com/docs/en/hooks). 2026-11-27 scan of 200 transcripts: 72 of 335 SessionStart
+# injections were over the cap, so most of their lines never reached the model.
+CONTEXT_BUDGET = 9500
+_BUDGET_KEEP = ("ROLLOVER", "CURATOR ORDER", "STANDING RULES", "T1 HARD LINES", "OPERATOR RED LINES", "SPAWN QUEUE")
+
+
+def _budget_context(text: str, budget: int = CONTEXT_BUDGET) -> str:
+    """Fit text under budget: drop duplicate lines, then shorten the longest unprotected lines, then drop the last
+    unprotected lines. Lines starting with a _BUDGET_KEEP prefix (hand-over, orders, hard lines) are never touched.
+    Pure; never raises."""
+    try:
+        if len(text) <= budget:
+            return text
+        seen, lines = set(), []
+        for line in text.split("\n"):
+            k = line.strip()
+            if k and k in seen:
+                continue
+            seen.add(k)
+            lines.append(line)
+        keep = [l.lstrip().upper().startswith(_BUDGET_KEEP) for l in lines]
+
+        def size() -> int:
+            return sum(len(l) + 1 for l in lines) - 1
+
+        cap = 1200
+        while size() > budget and cap >= 300:
+            for i, l in enumerate(lines):
+                if not keep[i] and len(l) > cap:
+                    lines[i] = l[:cap - 1] + "…"
+            cap -= 300
+        i = len(lines) - 1
+        while size() > budget and i >= 0:
+            if not keep[i]:
+                lines.pop(i)
+                keep.pop(i)
+            i -= 1
+        return "\n".join(lines)
+    except Exception:
+        return text
+
+
+def _contract_dedup(surface_id: str, session_id: str, text: str, *, agent_id: str="", reset: bool=False,
+                    compact: bool=False) -> str:
     """Drop the contract lines this conversation already holds verbatim, and record the rest as held.
 
     2026-10-26 (audit-session-tax.py, 7 days of ai_darkhero conversations): the first prompt repeated the FAMES CORE
@@ -483,6 +567,21 @@ def _contract_dedup(surface_id: str, session_id: str, text: str, *, agent_id: st
                 held=set()
         kept=[]
         for line in text.split("\n"):
+            if compact and line.strip().startswith(STATUS_LINE_PREFIXES):
+                # Post-compact SessionStart (sdnext_a770 2026-11-18: ~12.7KB re-injected per compaction refilled the
+                # window, 9 compacts in 7 min, then "Autocompact is thrashing"). Status lines are dropped and NOT held,
+                # so the next prompt delivers them once; contract, hard lines and orders still go out.
+                continue
+            if line.strip().startswith(COST_HEAD):
+                fresh=[]
+                for part in line.strip()[len(COST_HEAD):].split(COST_SEP):
+                    digest=hashlib.sha256(re.sub(r"\d+(\.\d+)?","#",part).encode("utf-8")).hexdigest()[:32]
+                    if digest not in held:
+                        held.add(digest)
+                        fresh.append(part)
+                if fresh:
+                    kept.append(COST_HEAD+COST_SEP.join(fresh))
+                continue
             if line.strip().startswith(CONTRACT_LINE_PREFIXES+STATUS_LINE_PREFIXES):
                 shape=re.sub(r"\d+(\.\d+)?","#",line.strip()) if line.strip().startswith(DRIFT_LINE_PREFIXES) else line.strip()
                 digest=hashlib.sha256(shape.encode("utf-8")).hexdigest()[:32]
@@ -511,11 +610,45 @@ def _orders_files(seat: str) -> list[Path]:
     return [root/f"{seat}.json"]
 
 
+def _orders_sig(path: Path) -> str:
+    """What a seat must receive from its own order file: the text and stamps of its orders (n, title, do, issued_at, wake_at, reopen, freeze, forbid: the fields f1s_live.order_rows wakes on),
+    not the file's stat. ai_ziyaoastro 2026-11-28: its own `claim` rewrote the file (owner field only) and the next tool
+    call re-sent the unchanged #100 text as a MID-TURN UPDATE, the third copy in one turn. claim / answer / close change
+    no order text, so they are no upgrade; a new order or a reopen is. The digest is cached per stat, so an unchanged
+    file costs one stat and one small read. Unreadable or unexpected rows = the stat, as before."""
+    stat="%s:%s"%(path.stat().st_mtime_ns,path.stat().st_size)
+    try:
+        import hashlib
+        cache=HUB/"_registry"/"fames-hot"/f"orders-sig-{path.stem}.json"
+        try:
+            kept=json.loads(cache.read_text(encoding="utf-8"))
+            if kept.get("stat")==stat and kept.get("sig"):
+                return str(kept["sig"])
+        except (OSError,ValueError,AttributeError):
+            pass
+        rows=json.loads(path.read_text(encoding="utf-8-sig"))["orders"]
+        if not all(isinstance(o,dict) for o in rows):
+            return stat
+        text=json.dumps([[o.get("n"),o.get("title"),o.get("do"),o.get("issued_at"),o.get("wake_at"),o.get("reopened_at"),
+                          o.get("note") if o.get("reopened_at") else None,o.get("freeze"),o.get("forbid")]
+                         for o in rows],ensure_ascii=False,sort_keys=True)
+        sig="orders:"+hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+        cache.parent.mkdir(parents=True,exist_ok=True)
+        cache.write_text(json.dumps({"stat":stat,"sig":sig}),encoding="utf-8")
+        return sig
+    except Exception:
+        return stat
+
+
 def _midturn_sig(seat: str="") -> str:
     """stat() of the files an upgrade rewrites plus this seat's curator orders (T1 f1s-governs: an order must not
-    wait for the next prompt either)."""
-    paths=[HUB/rel for rel in MIDTURN_WATCH]+_orders_files(seat)
-    return "|".join("%s:%s"%(p.stat().st_mtime_ns,p.stat().st_size) if p.is_file() else "-" for p in paths)
+    wait for the next prompt either). A seat's own order file counts by its order text (_orders_sig); the curator
+    watches every seat's file by stat, because an answer is what it reviews."""
+    stat=lambda p: "%s:%s"%(p.stat().st_mtime_ns,p.stat().st_size) if p.is_file() else "-"
+    orders=_orders_files(seat)
+    own=len(orders)==1 and seat != _seat_for_cwd(str(HUB))
+    return "|".join([stat(HUB/rel) for rel in MIDTURN_WATCH]
+                    +[(_orders_sig(p) if own and p.is_file() else stat(p)) for p in orders])
 
 
 def _midturn_path(surface_id: str, session_id: str, agent_id: str="") -> Path:
@@ -609,7 +742,8 @@ def live_update(doc, *, event: str="PostToolUse", watch_seat: str | None=None) -
                                     transcript_path=str(doc.get("transcript_path") or ""))):
         if update:
             parts.append(update)
-    return _contract_dedup(surface_id,session_id,"\n".join(p for p in parts if p).strip(),agent_id=agent_id)
+    return _contract_dedup(surface_id,session_id,_slim_context("\n".join(p for p in parts if p).strip(),event=event),
+                           agent_id=agent_id)
 
 
 MAP_STREAK=8
@@ -780,6 +914,21 @@ def _curator_orders(agent: str, session_id: str = "") -> str:
         return ""
 
 
+def _rollover_start(agent: str, session_id: str) -> str:
+    """The armed rollover brief of this seat for a conversation that just cleared itself (curator_orders.
+    rollover_start_text). "" when none. Never raises."""
+    path = HUB / "_skill" / "engines" / "curator_orders.py"
+    try:
+        spec = importlib.util.spec_from_file_location("fames_hook_curator_orders_rollover", path)
+        if not path.is_file() or spec is None or spec.loader is None:
+            return ""
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return str(module.rollover_start_text(agent, session_id) or "")
+    except Exception:
+        return ""
+
+
 def _expand_frame(prompt: str) -> str:
     """operator 2026-11-14: a short abstract sentence arrives already unfolded - the readings its wording fires, each
     with how many of the operator's own past sentences back it, plus the unsaid defaults and limits (the standing line
@@ -796,19 +945,37 @@ def _expand_frame(prompt: str) -> str:
         return ""
 
 
-def _article_seen(prompt: str) -> str:
+def _article_seen(prompt: str, session_id: str = "") -> str:
     """operator 2026-11-03: a link pasted into any seat answers what already happened to it, so nothing is read twice.
-    "" without a link, for an unknown link or on any error (_skill/engines/f1s_apply.py). Never raises."""
+    2026-11-16: a prompt naming a tool an article recipe checked gets that one RECIPE line (f1s_apply.recipe_hint: whole-word
+    tool name only, RECIPE_HINTS per conversation). "" without either, or on any error (_skill/engines/f1s_apply.py). Never raises."""
     path = HUB / "_skill" / "engines" / "f1s_apply.py"
     try:
-        if "http" not in (prompt or ""):
+        if len((prompt or "").strip()) < 4:
             return ""
         spec = importlib.util.spec_from_file_location("fames_hook_f1s_apply", path)
         if not path.is_file() or spec is None or spec.loader is None:
             return ""
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        return str(module.seen_context(prompt) or "")
+        seen = str(module.seen_context(prompt) or "") if "http" in prompt else ""
+        hint = getattr(module, "recipe_hint", None)
+        return chr(10).join(x for x in (seen, str(hint(prompt, session_id) or "") if hint else "") if x)
+    except Exception:
+        return ""
+
+
+def _skill_candidate(prompt: str, cwd: str) -> str:
+    """operator 2026-11-25: the third time the operator sends the same instruction block in this seat, one line proposes
+    saving it as a skill (f1s_repeat.skill_candidate_line). "" when under 3 repeats, covered by a skill, or on any error."""
+    path = HUB / "_skill" / "engines" / "f1s_repeat.py"
+    try:
+        spec = importlib.util.spec_from_file_location("fames_hook_f1s_repeat", path)
+        if not (prompt or "").strip() or not path.is_file() or spec is None or spec.loader is None:
+            return ""
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return str(module.skill_candidate_line(prompt, cwd) or "")
     except Exception:
         return ""
 
@@ -938,8 +1105,9 @@ def main():
                        _charter_refresh(surface_id, session_id, cwd, at_start=False, transcript_path=transcript_path),
                        _proof_carry(session_id), "" if machine_event else _proof_recurrence(cwd),
                        "" if machine_event else _article_relay(agent, cwd, session_id),
-                       "" if machine_event else _article_seen(prompt),
-                       "" if machine_event else _expand_frame(prompt)):
+                       "" if machine_event else _article_seen(prompt, session_id),
+                       "" if machine_event else _expand_frame(prompt),
+                       "" if machine_event else _skill_candidate(prompt, cwd)):
             if update:
                 context=(context+"\n"+update).strip()
     else:
@@ -955,16 +1123,18 @@ def main():
     t1_state=None
     if event == "SessionStart":
         # The hard lines must not depend on the FAMES harness above having succeeded.
-        t1_state,hard_lines=_hard_lines(cwd)
+        # 2026-11-27 (D1): the hook cwd follows a tool's `cd`; after a compaction in _skill/engines/rust the charter
+        # walk stopped at the hub root and re-injected ~5 KB of T1 the seat charter already carries. Use the open cwd.
+        t1_state,hard_lines=_hard_lines(_session_seat(doc, None)[1])
         if hard_lines:
             context=(context+"\n"+hard_lines).strip()
         # operator 2026-10-13: every conversation sees its seat's own lying / 推託 / junk-file record, and
         # the sweep that produces it restarts itself (hidden) when stale.  Never raises, never blocks.
-        record=_f1s_record(agent)
+        record="" if session_source == "compact" else _f1s_record(agent)
         if record:
             context=(context+"\n"+record).strip()
         # operator 2026-10-31: the auto-mode classifier posture is F1S-carried; every session sees whether this host has it.
-        posture=_auto_mode_line(agent)
+        posture="" if session_source == "compact" else _auto_mode_line(agent)
         if posture:
             context=(context+"\n"+posture).strip()
         _everything_bg_prewarm()
@@ -976,7 +1146,21 @@ def main():
     orders=_curator_orders(agent, session_id)
     if orders:
         context=(orders+"\n"+context).strip()
-    context=_contract_dedup(surface_id, session_id, context, reset=event == "SessionStart")
+    context=_slim_context(context, event=event, hard_lines_state=t1_state)
+    context=_contract_dedup(surface_id, session_id, context, reset=event == "SessionStart",
+                            compact=event == "SessionStart" and session_source == "compact")
+    # operator 2026-11-19 「建立自動換對話(保持一樣的模型)的機制」: a full conversation armed a hand-over and cleared
+    # itself (clear_session "self" keeps model/folder/permissions); the cleared one starts with the brief as its task,
+    # above everything else and never deduplicated away.
+    # 2026-11-19: the desktop app's clear_session("self") restarts the process, so its SessionStart says "startup",
+    # never "clear" (transcript 3ef5ff65: hook_success SessionStart:startup, rollover delivered []). take_rollover
+    # already refuses the armed session itself, a stale (>30 min) brief and a second delivery.
+    if event == "SessionStart" and session_source in ("clear", "startup"):
+        handover=_rollover_start(agent, session_id)
+        if handover:
+            context=(handover+"\n"+context).strip()
+    if event == "SessionStart":
+        context=_budget_context(context)
     status_path=CODEX_STATUS if surface_id == "open-agent-standard" else STATUS
     status_path.parent.mkdir(parents=True,exist_ok=True)
     status_path.write_text(json.dumps({"schema":3,"last_fired":datetime.now(timezone.utc).isoformat(),"event":event,"cwd":cwd,"agent":agent,"surface_id":surface_id,"runtime_event_observed":bool(locals().get("runtime_event_observed", False)),"fames_state":state,"t1_hard_lines":t1_state,"session_source":session_source or None,"agc":{k:(result.get("auto_goal_compact") or {}).get(k) for k in ("state","agent","seat_resolution","refreshed","trigger","precompact_hook_armed","elapsed_ms")} if isinstance(locals().get("result"),dict) else None},indent=2),encoding="utf-8")

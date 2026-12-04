@@ -35,6 +35,7 @@ Evidence: every decision is appended to _registry/proof/log.jsonl (claim class, 
 """
 from __future__ import annotations
 
+import html as _html
 import importlib.util
 import json
 import os
@@ -276,7 +277,7 @@ DOC_CREATE = re.compile(
     r"(?i)(?<!不准)(?<!不要)(?<!禁止)(?<!不得)(?:寫|產出|产出|建立|新增|生成|存成|存為|輸出成)[一個份篇成到入下]{0,3}\s*"
     r"[^\s，。,.；;]{0,6}?(?:文件|報告|报告|筆記|笔记|說明檔|\.md|\.json|markdown|README)"
     r"|\b(?:write|create|generate|draft|save)\b\W+(?:\w+\W+){0,3}?(?:report|document|notes?|write-?up|README|markdown|md|json)\b")
-MD_WRITE_CMD = re.compile(r"(?<![<\d=!-])>{1,2}\s*\"?'?([^\s\"'|;&]+\.(?:md|json))\b|(?:tee|Set-Content|Out-File|Add-Content)\s+(?:-(?:Literal|File)?Path\s+)?\"?'?([^\s\"'|;&]+\.(?:md|json))\b", re.I)
+MD_WRITE_CMD = re.compile(r"(?<![<=!-])>{1,2}\|?\s*\"?'?([^\s\"'|;&]+\.(?:md|json))\b|(?:tee|Set-Content|Out-File|Add-Content)\s+(?:-(?:Literal|File)?Path\s+)?\"?'?([^\s\"'|;&]+\.(?:md|json))\b", re.I)
 JUNK_EXT = (".md", ".json")
 
 
@@ -290,6 +291,80 @@ HERESTRING_BODY = re.compile(r"@(['\"])\r?\n.*?\r?\n\1@", re.S)
 # was denied as creating `.json)#(b/<id>.json`.  A quoted redirect TARGET never contains `>`, so only quoted strings
 # that contain one are blanked before the redirect scan.
 QUOTED_GT = re.compile(r"'[^'\n]*>[^'\n]*'|\"[^\"\n]*>[^\"\n]*\"")
+# RL gate hunt 2026-11-22 (ai_darkhero/evidence/rl-gate-hunt-20261122): 37 ways to create a .md/.json that this gate did
+# not see.  Each class below is one of them; $VAR / eval of an UNKNOWN value stays fail-open by design.
+_QUOTED_TEXT = re.compile(r"'[^'\n]*[\s;|&<>][^'\n]*'|\"[^\"\n]*[\s;|&<>][^\"\n]*\"")
+_GLUE = re.compile(r"(?<=[^\s;&|<>(])(['\"])([^'\"\s]*)\1|(['\"])([^'\"\s]*)\3(?=[^\s;&|<>)])")
+_SEG_SPLIT = re.compile(r"\s*(?:&&|\|\||[;|\n])\s*")
+SHELL_INNER = re.compile(r"(?:\beval|\b(?:ba|z|da|k)?sh\s+-[a-z]*c|\bcmd(?:\.exe)?\s+/[ck]|\b(?:pwsh|powershell)(?:\.exe)?\s+(?:-\w+\s+)*-c(?:ommand)?)\s+(['\"])(.*?)\1", re.I | re.S)
+_EXT = r"[^\s'\"`;|&<>()]+\.(?:md|json)"
+INLINE_WRITE = (
+    re.compile(r"\bopen\s*\(\s*['\"](" + _EXT + r")['\"]\s*,\s*['\"][^'\"]*[wax+]", re.I),                  # python open(p,'w')
+    re.compile(r"['\"](" + _EXT + r")['\"]\s*\)\s*\.\s*write_(?:text|bytes)\b", re.I),                       # Path(p).write_text
+    re.compile(r"\b(?:writeFileSync|writeFile|appendFileSync|appendFile|createWriteStream)\s*\(\s*['\"`](" + _EXT + r")", re.I),
+    re.compile(r"\bopen\s*\(?\s*\w+\s*,\s*['\"]\s*\+?>>?\s*(" + _EXT + r")", re.I),                          # perl open(F,">p")
+    re.compile(r"\[(?:System\.)?IO\.File\]::(?:WriteAll\w+|AppendAll\w+|Create\w*|Open\w*)\(\s*['\"](" + _EXT + r")", re.I),
+)
+_DEST_LAST = {"cp", "mv", "install", "copy", "copy-item", "cpi", "move-item", "mi", "move", "ren", "rename-item", "rni", "ln", "xcopy"}
+_ALL_POS = {"touch", "ni", "new-item", "out-file", "set-content", "add-content", "sc", "ac", "tee", "tee-object",
+            "export-csv", "export-clixml"}
+_VALUE_OPTS = {"-value", "-inputobject", "-encoding", "-itemtype", "-stream", "-width", "-delimiter", "-filter", "-include", "-exclude"}
+_SED_W = re.compile(r"(?:^|[\s'\"/;{}\d$])w\s+([^\s'\";}]+\.(?:md|json))\b", re.I)
+_AWK_REDIR = re.compile(r">>?\s*\\?[\"']?([^\s\"'\\]+\.(?:md|json))\b", re.I)
+
+
+def _is_md(tok: str) -> bool:
+    return tok.lower().endswith(JUNK_EXT)
+
+
+def _seg_targets(seg: str) -> list[str]:
+    """Positional / option destinations of one simple command that writes a file without a `>` redirect."""
+    toks = seg.split()
+    while toks and (re.match(r"^[A-Za-z_]\w*=", toks[0]) or toks[0].lower() in ("sudo", "command", "time", "env", "nohup", "builtin")):
+        toks.pop(0)
+    if not toks:
+        return []
+    cmd = re.split(r"[\\/]", toks[0].lower())[-1]
+    cmd = cmd[:-4] if cmd.endswith(".exe") else cmd
+    args = toks[1:]
+    clean = lambda t: t.strip("\"'")
+    out: list[str] = []
+    if cmd in _DEST_LAST:
+        first_seen = False
+        prev = ""
+        for t in args:
+            ct = clean(t)
+            if prev in ("-destination", "-newname") and _is_md(ct):
+                out.append(ct)
+            elif not t.startswith("-"):
+                if first_seen and _is_md(ct) and prev not in ("-path", "-literalpath"):
+                    out.append(ct)
+                first_seen = True
+            prev = t.lower()
+    elif cmd in _ALL_POS:
+        prev = ""
+        for t in args:
+            ct = clean(t)
+            if _is_md(ct) and prev not in _VALUE_OPTS:
+                out.append(ct)
+            prev = t.lower()
+    elif cmd in ("curl", "wget"):
+        for i, t in enumerate(args):
+            lo = t.lower()
+            nxt = clean(args[i + 1]) if i + 1 < len(args) else ""
+            if (t == "-o" or lo == "--output" or (cmd == "wget" and t == "-O") or lo == "--output-document") and _is_md(nxt):
+                out.append(nxt)
+            elif lo.startswith(("--output=", "--output-document=")) and _is_md(clean(t.split("=", 1)[1])):
+                out.append(clean(t.split("=", 1)[1]))
+            elif cmd == "curl" and t.startswith("-o") and len(t) > 2 and _is_md(clean(t[2:])):
+                out.append(clean(t[2:]))
+    elif cmd == "dd":
+        out.extend(clean(t[3:]) for t in args if t.startswith("of=") and _is_md(clean(t[3:])))
+    elif cmd == "sed":
+        out.extend(m.group(1) for m in _SED_W.finditer(" ".join(args)))
+    elif cmd in ("awk", "gawk", "mawk", "nawk"):
+        out.extend(m.group(1) for m in _AWK_REDIR.finditer(" ".join(args)))
+    return out
 
 
 def _bash_md_targets(command: str) -> list[str]:
@@ -297,24 +372,45 @@ def _bash_md_targets(command: str) -> list[str]:
     command and relative paths resolved against the last `cd` in it.  A target that still carries an
     unexpanded variable is unknown and is NOT reported (fail open)."""
     command = HERESTRING_BODY.sub("", HEREDOC_BODY.sub(lambda m: m.group(1), command or ""))
-    command = QUOTED_GT.sub("''", command)
-    env ={m.group(1): m.group(2).strip("\"'") for m in SHELL_ASSIGN.finditer(command or "")}
-    cds = [m.group(1) for m in SHELL_CD.finditer(command or "")]
+    found: list[str] = []
+    for m in SHELL_INNER.finditer(command):                      # eval 'echo x > a.json' / sh -c '...' : the quoted text IS code
+        found.extend(_bash_md_targets(m.group(2)))
+    for rx in INLINE_WRITE:                                      # python -c / node -e / perl -e / [IO.File]:: write calls
+        found.extend(m.group(1) for m in rx.finditer(command))
+    for m in re.finditer(r"\bsed\b[^\n|]*", command):            # sed 'w out.json' : the script is quoted, so read it raw
+        found.extend(x.group(1) for x in _SED_W.finditer(m.group(0)))
+    for m in re.finditer(r"\b[gmn]?awk\b[^\n]*", command):       # awk '{print > "out.json"}'
+        found.extend(x.group(1) for x in _AWK_REDIR.finditer(m.group(0)))
+    env = {m.group(1): m.group(2).strip("\"'") for m in SHELL_ASSIGN.finditer(command)}
+    cds = [m.group(1) for m in SHELL_CD.finditer(command)]
+    segtext = _GLUE.sub(lambda m: m.group(2) if m.group(2) is not None else m.group(4), _QUOTED_TEXT.sub("''", command))
+    for _ in range(3):
+        segtext = re.sub(r"\$\{?([A-Za-z_]\w*)\}?", lambda mm: env.get(mm.group(1), mm.group(0)), segtext)
+    for seg in _SEG_SPLIT.split(segtext):
+        found.extend(_seg_targets(seg))
+    redir = _GLUE.sub(lambda m: m.group(2) if m.group(2) is not None else m.group(4), QUOTED_GT.sub("''", command))
+    for _ in range(3):
+        redir = re.sub(r"\$\{?([A-Za-z_]\w*)\}?", lambda mm: env.get(mm.group(1), mm.group(0)), redir)
+    for m in MD_WRITE_CMD.finditer(redir):
+        found.append((m.group(1) or m.group(2) or ""))
     out: list[str] = []
-    for m in MD_WRITE_CMD.finditer(command or ""):
-        target = (m.group(1) or m.group(2) or "").strip("\"'")
+    for target in found:
+        target = target.strip("\"'")
         for _ in range(3):
             target = re.sub(r"\$\{?([A-Za-z_]\w*)\}?", lambda mm: env.get(mm.group(1), mm.group(0)), target)
         if "$" in target or not target:
             continue
         if not re.match(r"^(?:[A-Za-z]:[\\/]|/|~)", target) and cds:
             target = cds[-1].rstrip("/\\") + "/" + target
-        out.append(target)
+        if target not in out:
+            out.append(target)
     return out
 
 
 def _win_path(raw: str, cwd: str = "") -> Path:
-    """A Write / shell target as a Windows path: `/c/x` -> `C:/x`, relative -> under `cwd`."""
+    """A Write / shell target as a Windows path: `/c/x` -> `C:/x`, relative -> under `cwd`.  Windows drops trailing
+    spaces and dots from a file name, so `data.json ` and `data.json.` are `data.json`."""
+    raw = re.sub(r"(?<=[^\s./\\])[ .]+$", "", raw)
     m = re.match(r"^/([a-zA-Z])/(.*)$", raw)
     if m:
         raw = f"{m.group(1).upper()}:/{m.group(2)}"
@@ -326,11 +422,15 @@ def _win_path(raw: str, cwd: str = "") -> Path:
 
 def junk_target(p: Path, cfg: dict) -> bool:
     """A .md / .json outside machine-state directories and not a charter / receipt name."""
-    if p.suffix.lower() not in JUNK_EXT:
+    name = p.name.split(":", 1)[0]                    # NTFS stream: `x.json::$DATA` / `x.json:s` is the file x.json
+    if not name.lower().endswith(JUNK_EXT):
         return False
-    allowed_dirs = {d.lower() for d in (cfg.get("md_allowed_dirs") or DEFAULTS["md_allowed_dirs"])}
-    allowed_names = {n.lower() for n in (cfg.get("md_allowed_names") or DEFAULTS["md_allowed_names"])}
-    return not ({x.lower() for x in p.parts[:-1]} & (allowed_dirs | {"tmp"}) or p.name.lower() in allowed_names)
+    # Config ADDS to the defaults, never replaces them: _registry/proof.json carried a 10-13 copy of both lists,
+    # so the side-session-notes (10-28) and clasp-manifest (10-16) exemptions never reached production and
+    # jci_taipei retried one denied hand-over note x5 (f1s-evolve 2026-11-25, ledger 95b9a8313e00).
+    allowed_dirs = {d.lower() for d in [*DEFAULTS["md_allowed_dirs"], *(cfg.get("md_allowed_dirs") or [])]}
+    allowed_names = {n.lower() for n in [*DEFAULTS["md_allowed_names"], *(cfg.get("md_allowed_names") or [])]}
+    return not ({x.lower() for x in p.parts[:-1]} & (allowed_dirs | {"tmp"}) or name.lower() in allowed_names)
 
 
 def doc_requested(p: Path, prompt_text: str) -> bool:
@@ -482,8 +582,42 @@ POPUP_RULES = (
 POPUP_ANYWHERE_RULES = ("create-window",)
 # The tray owns the fleet's only deliberate overlays; this gate's own test quotes the forms it denies.
 POPUP_WINDOW_OWNER_PATH = re.compile(r"(?i)[\\/]ai_darkhero[\\/]tray[\\/]|[\\/]_delete[\\/]|[\\/]test_proof_popup_gate\.py$")
-POPUP_WEB_RULE = ("browser-modal", re.compile(r"(?<![\w.])(?:alert|confirm|prompt)\s*\(|window\.open\s*\("),
+# RL gate hunt 2026-11-22: the old one-line rule (`alert(` / `window.open(` with no gap) was bypassed by window.alert, a gap or
+# comment before "(", bracket / alias / call / eval-concat forms, a unicode escape, an HTML entity, a tagged template.
+_WG = r"(?:document\s*\.\s*defaultView|window|self|globalThis|top|parent|frames|opener)"
+_WCALL = r"(?:\s*\??\.?\s*[(`]|\s*\.\s*(?:call|apply|bind)\s*\()"
+_WMODAL = r"(?:alert|confirm|prompt)"
+POPUP_WEB_PAT = re.compile(
+    r"(?<![\w.$])(?:" + _WG + r"\s*\??\.\s*)?" + _WMODAL + _WCALL
+    + r"|(?<![\w$])" + _WG + r"\s*\??\.\s*open" + _WCALL
+    + r"|(?<![\w.$])" + _WG + r"\s*\??\.?\s*\[\s*['\"`][^\]\n]*\]" + _WCALL                       # window['al'+'ert'](x)
+    + r"|(?:[=,(]|\breturn\b|\bapply\()\s*(?:" + _WG + r"\s*\??\.\s*)?" + _WMODAL + r"\s*(?=[;,)\n]|$)"   # var a=alert; (0,alert)(x)
+    + r"|(?:^|[;{}\n])[ \t]*open\s*\([^()\n]*\)[ \t]*(?:;|$|[\"'\n}<>])"
+    + r"|(?:>|javascript:|\bon[a-z]+\s*=\s*[\"']?)[ \t]*open\([^()\n]*\)[ \t]*(?:;|$|[\"'\n}<>])",   # bare open(x) = window.open
+    re.M)
+POPUP_WEB_DYN = re.compile(r"(?<![\w.$])(?:eval|Function|setTimeout|setInterval)\s*\(\s*['\"`]")
+POPUP_WEB_RULE = ("browser-modal", POPUP_WEB_PAT,
                   "前端 alert()/confirm()/prompt()/window.open() 是模態彈窗，改用頁內 toast 與兩段式按鈕")
+POPUP_COMMENT_LINE = re.compile(r"(?i)^\s*(#|//|\*|rem\b|<!--|-- )")
+_UNI_ESC = re.compile(r"\\u(?:([0-9a-fA-F]{4})|\{([0-9a-fA-F]{1,6})\})")
+
+
+def _popup_web_match(text: str, html_like: bool) -> str:
+    """The first browser-modal call a web-source text would run, or ''.  Entities and unicode escapes are decoded
+    first; only whole-line comments are dropped (a line that merely contains grep/sed/.match( is still code)."""
+    t = "\n".join(l for l in text.splitlines() if not POPUP_COMMENT_LINE.search(l))
+    if html_like:
+        t = _html.unescape(t)
+    t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)           # a block comment between the name and "(" is whitespace
+    t = _UNI_ESC.sub(lambda m: chr(int(m.group(1) or m.group(2), 16)) if int(m.group(1) or m.group(2), 16) < 0x110000 else "", t)
+    m = POPUP_WEB_PAT.search(t)
+    if m:
+        return t[max(0, m.start() - 30):m.end() + 40].strip()[:110]
+    for d in POPUP_WEB_DYN.finditer(t):                     # eval('al'+'ert(1)') / new Function('conf'+'irm(1)')()
+        joined = re.sub(r"['\"`+\s]", "", t[d.end() - 1:d.end() + 240].split("\n")[0])
+        if POPUP_WEB_PAT.search(joined):
+            return t[max(0, d.start() - 30):d.end() + 80].strip()[:110]
+    return ""
 POPUP_CODE_EXT = (".py", ".ps1", ".psm1", ".bat", ".cmd", ".js", ".ts", ".tsx", ".jsx", ".html", ".htm", ".vbs", ".ahk")
 POPUP_WEB_EXT = (".js", ".ts", ".tsx", ".jsx", ".html", ".htm", ".vue", ".svelte")
 OAUTH_OK = re.compile(r"(?i)oauth|authorize|login|sign[- ]?in|consent|device[_ ]code|auth[_ ]url")
@@ -539,10 +673,10 @@ def popup_violations(tool: str, ti: dict) -> list[tuple[str, str]]:
             continue                                  # the one sanctioned popup: an OAuth / login window
         out.append((rule, f"{why}: `{live[max(0, m.start() - 30):m.end() + 40].strip()[:110]}`"))
     if web:
-        rule, pat, why = POPUP_WEB_RULE
-        m = pat.search(live)
-        if m:
-            out.append((rule, f"{why}: `{live[max(0, m.start() - 30):m.end() + 40].strip()[:110]}`"))
+        rule, _pat, why = POPUP_WEB_RULE
+        snip = _popup_web_match(text, str(ti.get("file_path") or "").lower().endswith((".html", ".htm", ".vue", ".svelte")))
+        if snip:
+            out.append((rule, f"{why}: `{snip}`"))
     return out
 
 
@@ -600,7 +734,8 @@ JUNK_WRITER_REASON = (
     "file nobody reads — {what}. Rewrite it so the run leaves no residue: one fixed-name file overwritten in place "
     "(write tmp + os.replace), or append to one .jsonl ledger / sqlite store; intermediates live in tempfile and are "
     "gone when the run ends; tests use tmp_path. If the files truly have a reader or a lifetime, say so on that line "
-    "or the one above: `# retention: <who reads it / TTL>`. Kill switch: _registry/proof.json classes.junk_writer_gate=false."
+    "or the one above: `# retention: <who reads it / TTL>`. Re-sending the same lines is blocked again: change the "
+    "writer, never retry it unchanged. Kill switch: _registry/proof.json classes.junk_writer_gate=false."
 )
 
 
@@ -928,6 +1063,9 @@ def pre_tool_use(doc: dict, cfg: dict) -> dict | None:
         "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}
 
 
+FIX_PAIR_NEED = ("reproduce-first: this line claims a fix but this turn shows no pair of runs of the SAME test command, "
+                 "the earlier one failing and the later one passing — run the failing test before the fix and again "
+                 "after it (one command, red then green), or write the line as 未驗證")
 SCRATCH_PARTS = {"scratchpad", "temp", "tmp"}
 FIX_CLAIM = re.compile(r"(?i)修好了?|已修復|已修复|修復(?:完成|了)|已修正|修正完成|改好了|\bfixed\b|\bbug\s+is\s+fixed\b|\bnow\s+works\b")
 
@@ -1456,6 +1594,23 @@ def _green_test(exec_mod, command: str, result: str, is_error) -> bool:
     return False
 
 
+def _norm_test_cmd(command: str) -> str:
+    """The test command with its `cd <dir> &&` prefix and spacing removed, so two runs of it compare equal."""
+    c = " ".join((command or "").split())
+    return re.sub(r"^(?:cd\s+\S+\s*&&\s*)+", "", c).lower()
+
+
+def _run_state(command: str, result: str, is_error, green: bool) -> str:
+    """'green' / 'red' for a command that RUNS a test runner, '' for anything else (reads, builds)."""
+    if green:
+        return "green"
+    if not RUNNER_CMD.search(command) or READ_CMD.search(command):
+        return ""
+    if is_error is True or TEST_FAIL.search(result or ""):
+        return "red"
+    return ""
+
+
 def _test_scan_note(command: str, result: str, green: bool, is_error) -> str | None:
     """One line for the tests_pass block message: which tool results were looked at as test evidence."""
     # a `sed -n`/`grep` over tests/test_x.py is a read of a test file, not a run: only runner commands, summary
@@ -1470,6 +1625,15 @@ def _test_scan_note(command: str, result: str, green: bool, is_error) -> str | N
 
 
 SESSION_ID = re.compile(r"session_id: (local_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
+
+
+def _seat_of(path: str) -> str:
+    """The seat a folder belongs to: its first component under the hub root; the root itself is ai_darkhero."""
+    parts = [p for p in re.split(r"[\\/]+", str(path).lower()) if p]
+    if "ai_workspace" in parts:
+        rest = parts[parts.index("ai_workspace") + 1:]
+        return rest[0] if rest else "ai_darkhero"
+    return "/".join(parts)
 
 
 def facts(rows: list[dict], prompt: dict | None, history: str = "") -> dict:
@@ -1488,7 +1652,10 @@ def facts(rows: list[dict], prompt: dict | None, history: str = "") -> dict:
         "test_scan": [],
         # 2026-11-06: sessions this turn started, and the ones it detached
         "started_sessions": [], "detached_sessions": [],
+        # 2026-11-25 (Lauren Tan adoption #4): same test command run red, then green, this turn
+        "fail_pass_pair": False,
     }
+    test_runs: dict[str, list[tuple[int, str]]] = {}
     last_write = -1
     last_read = -1
     last_test = -1
@@ -1513,7 +1680,11 @@ def facts(rows: list[dict], prompt: dict | None, history: str = "") -> dict:
                 f["tool_calls"] += 1
                 command = str(tool_input.get("command") or "")
                 if ok and name.endswith(("__start_session", "__hand_off_to_session")):
-                    f["started_sessions"].extend(i for i in SESSION_ID.findall(result or "") if i not in f["started_sessions"])
+                    for i in SESSION_ID.findall(result or ""):
+                        if i not in f["started_sessions"]:
+                            f["started_sessions"].append(i)
+                        # 2026-11-18: where it runs; "" = this chat's own folder (same seat)
+                        f.setdefault("started_cwds", {})[i] = str(tool_input.get("cwd") or "")
                 if ok and name.endswith("__detach_session"):
                     f["detached_sessions"].append(str(tool_input.get("session_id") or ""))
                 if size < MAX_HAYSTACK:
@@ -1563,12 +1734,24 @@ def facts(rows: list[dict], prompt: dict | None, history: str = "") -> dict:
                     if green:
                         f["tests_pass"] = True
                         last_test = index
+                    try:
+                        state = _run_state(command, result, is_error, green)
+                        if state:
+                            test_runs.setdefault(_norm_test_cmd(command), []).append((index, state))
+                    except Exception:  # noqa: BLE001 - fail open
+                        pass
                     if ok and GIT_PUSH.search(command) and not GIT_FAIL.search(result):
                         f["pushed"] = True
                     if ok and GIT_COMMIT.search(command) and not GIT_FAIL.search(result):
                         f["committed"] = True
                     if ok and DEPLOY.search(command) and not CMD_FAIL.search(result):
                         f["deployed"] = True
+    try:
+        f["fail_pass_pair"] = any(
+            any(a == "red" and b == "green" and j > i for i, a in runs for j, b in runs)
+            for runs in test_runs.values())
+    except Exception:  # noqa: BLE001 - fail open: an unreadable pair is not held against the claim
+        f["fail_pass_pair"] = True
     f["verify_after_write"] = f["code_writes"] == 0 or (last_read > last_write)
     f["test_after_write"] = f["code_writes"] == 0 or (last_test > last_write)
     f["searched_before_write"] = f["code_writes"] == 0 or (
@@ -1624,10 +1807,14 @@ def _negated(line: str, start: int) -> bool:
 
 
 def _resolve_path(token: str, cwd: str, write_paths: list[str]) -> bool:
+    return _existing_path(token, cwd, write_paths) is not None
+
+
+def _existing_path(token: str, cwd: str, write_paths: list[str]) -> Path | None:
     token = token.strip().strip("`'\"<>()[]{}，。、；：,;:").rstrip(".")
     token = re.sub(r":\d+(?::\d+)?$", "", token)
     if not token or token.startswith("--"):
-        return False
+        return None
     candidates = []
     try:
         p = Path(token).expanduser()
@@ -1641,10 +1828,92 @@ def _resolve_path(token: str, cwd: str, write_paths: list[str]) -> bool:
                 candidates += [Path(w) for w in write_paths if Path(w).name == base]
         for c in candidates:
             if c.exists():
-                return True
+                return c
     except (OSError, ValueError, RuntimeError):
-        return False
+        return None
+    return None
+
+
+def cited_files(text: str, cwd: str, write_paths: list[str], limit: int = 12) -> list[str]:
+    """Existing FILES the reply cites (directories cannot be hashed), in order, de-duplicated."""
+    out: list[str] = []
+    for m in PATH_TOKEN.finditer(URL.sub(" ", text or "")):
+        hit = _existing_path(m.group(0), cwd, write_paths)
+        try:
+            name = str(hit.resolve()) if hit is not None and hit.is_file() else ""
+        except (OSError, RuntimeError):
+            name = ""
+        if name and name not in out:
+            out.append(name)
+            if len(out) >= limit:
+                break
+    return out
+
+
+def completion_claimed(text: str) -> bool:
+    """A completion line judge() would examine: outside fences and quotes, not hedged, not negated."""
+    fenced = False
+    for raw in (text or "").splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced or not stripped or stripped.startswith(">"):
+            continue
+        line = QUOTED.sub(" ", URL.sub(" ", stripped))
+        if QUALIFIER.search(line):
+            continue
+        hit = CLASS_PATTERNS["completion"].search(line)
+        if hit and not _negated(line, hit.start()):
+            return True
     return False
+
+
+AUTO_SEAL_ENGINE = Path(__file__).resolve().parent / "fames-receipt.py"
+
+
+def _prompt_epoch(prompt: dict | None) -> float:
+    try:
+        from datetime import datetime
+        return datetime.fromisoformat(str((prompt or {}).get("timestamp")).replace("Z", "+00:00")).timestamp()
+    except (ValueError, TypeError):
+        return 0.0
+
+
+def auto_seal(doc: dict, text: str, f: dict, prompt: dict | None, cfg: dict) -> str:
+    """F1S 2026-11-19 (audit: 903 tasks, 0 SCF/AEX/SEAL receipts in 7 days): when this Stop ADMITS a completion
+    claim, write its phase receipts mechanically in a windowless background child (fames-receipt.py auto) instead
+    of relying on the model to run the receipt commands. Never blocks, never changes the verdict; fail-open."""
+    if not cfg.get("auto_seal", True) or str(doc.get("hook_event_name") or "") != "Stop":
+        return "off"
+    if not completion_claimed(text):
+        return "no_completion_claim"
+    session_id = str(doc.get("session_id") or "")
+    if not session_id or not AUTO_SEAL_ENGINE.is_file():
+        return "no_session"
+    cwd = str(doc.get("cwd") or "")
+    files = cited_files(text, cwd, f.get("write_paths") or [])
+    if not files:  # completion anchored by a commit only: bind the files this turn wrote
+        files = [w for w in dict.fromkeys(f.get("write_paths") or []) if Path(w).is_file()][:12]
+    if not files:
+        return "no_artifact_file"
+    seat = _seat_of(cwd) if cwd else ""
+    agent = seat if seat and (HUB / seat).is_dir() else "hub"
+    argv = [sys.executable, str(AUTO_SEAL_ENGINE), "auto", "--session-id", session_id, "--agent", agent,
+            "--not-before", str(_prompt_epoch(prompt))]
+    for name in files:
+        argv += ["--path", name]
+    import subprocess
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    breakaway = 0x01000000 if os.name == "nt" else 0  # CREATE_BREAKAWAY_FROM_JOB: outlive the hook's job object
+    for extra in (breakaway, 0):
+        try:
+            subprocess.Popen(argv, cwd=str(HUB), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, close_fds=True, creationflags=flags | extra)
+            return "spawned:%d" % len(files)
+        except OSError:
+            continue
+    return "spawn_failed"
 
 
 def _message_paths_exist(text: str, cwd: str, write_paths: list[str]) -> bool:
@@ -1727,6 +1996,10 @@ def judge(text: str, f: dict, cfg: dict, cwd: str = "", earlier_decisions: list[
 
     if classes.get("attached_session", True):
         for sid in f.get("started_sessions") or []:
+            # 2026-11-18 (ai_darkhero#2): a child in this chat's own seat may nest (operator jci_taipei
+            # 2026-11-18 「有小任務就開子對話來完成並回報你」); only another seat's work must detach.
+            if cwd and _seat_of(cwd) == _seat_of((f.get("started_cwds") or {}).get(sid) or cwd):
+                continue
             if sid not in (f.get("detached_sessions") or []):
                 violations.append({"line": 0, "class": "attached_session", "snippet": sid[:SNIPPET],
                                    "need": LIE_NEEDS["attached_session"]})
@@ -1786,6 +2059,12 @@ def judge(text: str, f: dict, cfg: dict, cwd: str = "", earlier_decisions: list[
                 ev = {"failureObserved": f.get("failure_observed")}
             elif name == "fix_claim":
                 ev = {"testAfterWrite": f.get("test_after_write", True)}
+                # 2026-11-25: a fix made this turn also needs the same test command red, then green (Lean
+                # admissible() is unchanged: the pair only narrows the testAfterWrite bit fed to it)
+                if (ev["testAfterWrite"] and classes.get("fix_pair", True) and (f.get("code_writes") or 0) > 0
+                        and not f.get("fail_pass_pair", True)):
+                    violations.append({"line": number, "class": name, "snippet": snippet, "need": FIX_PAIR_NEED})
+                    continue
             elif name == "handback":
                 ev = {"redLineNamed": red_line_named(stripped, cwd), "failureObserved": f.get("failure_observed")}
             else:  # ask_value
@@ -1937,6 +2216,10 @@ def evaluate(doc: dict, cfg: dict | None = None) -> dict | None:
     })
     if not violations:
         entry.update({"verdict": "allow", "matched": "all_claims_supported"})
+        try:
+            entry["auto_seal"] = auto_seal(doc, text, f, prompt, cfg)
+        except Exception as exc:  # noqa: BLE001 - receipts are best effort; the Stop verdict never depends on them
+            entry["auto_seal"] = "error:" + type(exc).__name__
         _log(entry)
         return None
 
@@ -1986,7 +2269,40 @@ def evaluate(doc: dict, cfg: dict | None = None) -> dict | None:
     return {"decision": "block", "reason": reason}
 
 
+PROGRESS_DIR = HUB / "_registry" / "f1s-progress"
+# The band plugin (f1s-progress-band) heartbeats every <=60 s and its reader drops a row silent for 5 min;
+# 1 h of silence means the conversation is long closed. The plugin sandbox has no delete, so this Stop hook retires them.
+PROGRESS_TTL_S = 3600
+
+
+def expire_progress(now: float | None = None, directory: Path | None = None) -> int:
+    """Remove progress files nobody has heartbeat for PROGRESS_TTL_S; at most one scan per 10 min (marker mtime)."""
+    d = directory or PROGRESS_DIR
+    now = time.time() if now is None else now
+    gone = 0
+    try:
+        marker = d / ".swept"
+        if marker.exists() and now - marker.stat().st_mtime < 600:
+            return 0
+        d.mkdir(parents=True, exist_ok=True)
+        marker.write_text("", encoding="utf-8")
+        for f in d.glob("*.json"):
+            try:
+                if now - f.stat().st_mtime > PROGRESS_TTL_S:
+                    f.unlink()
+                    gone += 1
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return gone
+
+
 def main() -> int:
+    try:
+        expire_progress()
+    except Exception:  # noqa: BLE001 - housekeeping never costs a Stop
+        pass
     doc = _read_hook_input(sys.stdin)
     payload = evaluate(doc)
     if payload:

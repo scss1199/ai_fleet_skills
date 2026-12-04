@@ -152,7 +152,15 @@ def load() -> dict:
 
 
 def admit() -> tuple[bool, str]:
-    """Headroom for one more RLZ lane: recent CPU+A770 package power from load_grant's sensor read."""
+    """Headroom for one more RLZ lane: the plan's weekly pace first, then recent CPU+A770 package power from
+    load_grant's sensor read."""
+    try:
+        import f1s_model_lane  # noqa: PLC0415
+        ahead, why = f1s_model_lane.pace()
+    except Exception:  # noqa: BLE001 - an unreadable pace never stops the relay
+        ahead, why = False, ""
+    if ahead:
+        return False, why + ": no new RLZ round until the pace is back under linear"
     try:
         sys.path.insert(0, str(HUB / "ai_darkhero" / "tray" / "scripts"))
         import load_grant  # noqa: PLC0415
@@ -691,7 +699,7 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
             log.append(f"{seat}#{o['n']} superseded")
     try:
         o = co.issue(seat, TITLE, prompt(seat, nxt, base, note, rnd, pool, second), cwd=CURATOR_CWD,
-                     not_sessions=banned)
+                     not_sessions=banned, station=True)
     except Exception as exc:  # noqa: BLE001 - an unknown seat must not stop the relay
         d["steps"][seat] = {"status": "skipped", "reason": f"issue failed: {exc}", "at": _now()}
         log.append(f"{seat} skipped: {exc}")
@@ -1208,7 +1216,7 @@ def _residue_tick(d: dict, log: list, dry: bool, now: float) -> None:
         if str(o.get("title", "")) == RESIDUE_TITLE:
             co.close(seat, o["n"], cwd=CURATOR_CWD, note="superseded by rlz_chain residue")
     try:
-        o = co.issue(seat, RESIDUE_TITLE, residue_prompt(seat, r, score, forced=is_forced), cwd=CURATOR_CWD)
+        o = co.issue(seat, RESIDUE_TITLE, residue_prompt(seat, r, score, forced=is_forced), cwd=CURATOR_CWD, station=True)
     except Exception as exc:  # noqa: BLE001
         lane[seat] = {"status": "stuck", "reason": f"issue failed: {exc}", "at": _now()}
         log.append(f"residue {seat} issue failed: {exc}")

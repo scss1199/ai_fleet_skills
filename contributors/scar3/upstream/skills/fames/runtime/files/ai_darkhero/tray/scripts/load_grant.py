@@ -12,12 +12,16 @@ asks first, and gets a grant only when:
   3. no other grant was given in the last SPACING_S seconds (one increase at a time, each settles before the next),
      and load granted in the last OBSERVE_TO_S seconds that the sensors do not show yet counts against BUDGET_W
      (2026-10-27: a job still loading its model looked steady, so the next +40 W could stack past the budget),
-  4. the sensor log is fresh (older than STALE_S = no grant: unknown power is not safe power).
+  4. the sensor log is fresh (older than STALE_S = no grant: unknown power is not safe power),
+  5. heavy grants repel (operator 2026-11-27, Khan EP11 GUE level repulsion; `_skill/engines/spacing.py`,
+     `_lean/fames/Spacing.lean`): a step of HEAVY_W or more waits until the last heavy grant is REPEL_S old, so
+     each heavy start's load is in the sensors before the next one is admitted. 24 h before: 470 grants, 25.2 % of
+     gaps under a quarter of the mean (Poisson 22.1 %, GUE 1.6 %), 227 of 457 gaps under 120 s.
 A job that needs more than MAX_STEP_W ramps itself in steps and asks before each one.
 
 Python:  from load_grant import wait_grant; g = wait_grant("ai_theater/stt", 40, timeout_s=900)  # g["ok"]
 CLI:     python load_grant.py wait --owner ai_theater/stt --step 40 [--timeout 900]   (exit 0 granted, 2 not)
-         python load_grant.py run --owner seat/tests --step 60 -- python -m pytest -q ...
+         python load_grant.py run --owner seat/tests --step 60 [--max-s 1800] -- python -m pytest -q ...
          python load_grant.py status
 State: tray/state/load_grant.json (last grant). Log: tray/logs/load_grant.log (one JSON line per decision).
 """
@@ -38,9 +42,17 @@ TRAY = os.path.dirname(HERE)
 if TRAY not in sys.path:
     sys.path.insert(0, TRAY)
 import load_posture  # noqa: E402  (tray/load_posture.py: awake | nap | sleep)
+import shared_io  # noqa: E402  (tray/shared_io.py: FILE_SHARE_DELETE reads, per-process tmp)
 RING = "D:/__hwlog"
 STATE = os.path.join(TRAY, "state", "load_grant.json")
 LOCK = os.path.join(TRAY, "state", "load_grant.lock")
+RUNNING = os.path.join(TRAY, "state", "load_grant_running")  # one marker per live heavy `run`
+QUEUE = os.path.join(TRAY, "state", "load_grant_queue")  # one ticket per live heavy `wait_grant`
+TICKET_TTL_S = 30.0       # a waiter re-touches its ticket every poll; silent longer = gone
+# Run cap (2026-11-28: an ai_theater/rlz pytest ran 87 min at one full core and held the heavy slot for every waiter).
+# Keyed by the owner's last segment; `run --max-s` overrides; at the cap the child tree is ended and the slot freed.
+MAX_RUN_S = {"rlz": 3600.0, "tests": 3600.0, "ship": 3600.0}
+MAX_RUN_DEFAULT_S = 7200.0
 LOG = os.path.join(TRAY, "logs", "load_grant.log")
 WINDOW_S = 60
 STABLE_SPREAD_W = 30.0
@@ -50,6 +62,8 @@ MAX_STEP_W = 40.0
 # time (budget, steadiness window and spacing unchanged); nap and awake keep MAX_STEP_W.
 SLEEP_MAX_STEP_W = 60.0
 SPACING_S = 20.0
+HEAVY_W = 25.0            # 24 h of grants: 288 x 40 W, 42 x 25 W, 61 x 20 W, 78 x 5 W
+REPEL_S = 120.0           # = OBSERVE_TO_S: a heavy start has shown its rise by then
 STALE_S = 10.0
 TAIL_BYTES = 262144
 POWER_COLUMNS = ("cpu.CPU Package [W]", "a770.GPU Package [W]")
@@ -62,6 +76,30 @@ OBSERVE_FROM_S, OBSERVE_TO_S = 30.0, 120.0
 OVERRUN_MARGIN_W = 15.0
 LEARN_KEEP = 3
 LEARN_TTL_S = 6 * 3600.0
+# Hold (operator 2026-11-17: 「使用它很高機率會當機…除非我們找到一個穩定保證不會當機的策略再真的給A770負載」): an owner whose
+# name starts with one of these is refused outright, before any sensor is read, on every host and in every posture.
+# Lifting it is the operator's decision: remove the prefix here, re-run load_grant_conformance.py, ship.
+HELD_OWNERS: tuple[str, ...] = ()  # lifted by the operator 2026-11-17: 「同時解除 A770 hold，照清單開跑」
+
+
+def held(owner: str) -> str | None:
+    low = (owner or "").strip().lower()
+    return next((p for p in HELD_OWNERS if low.startswith(p)), None)
+
+
+# Job classes (the owner's last segment, as in MAX_RUN_S) that never touch the A770 whatever the seat is called
+# (2026-11-28: `sdnext_a770/rlz` cargo test + pytest were refused twice with no_record because the SEAT name holds
+# "a770"). Exact last segment only; they still pass every power rule in decide(). A job that loads the card must not
+# use one of these names.
+CPU_ONLY_CLASSES: tuple[str, ...] = ("rlz",)
+
+
+def a770_owner(owner: str) -> bool:
+    """A job that loads the A770: it needs 15 continuous minutes of sensor record behind it (a770_window)."""
+    low = (owner or "").strip().lower()
+    if "/" in low and low.rsplit("/", 1)[-1] in CPU_ONLY_CLASSES:
+        return False
+    return low.startswith(("sdnext",)) or "a770" in low
 
 
 def _log(row: dict) -> None:
@@ -71,6 +109,30 @@ def _log(row: dict) -> None:
             fh.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **row}, ensure_ascii=False) + "\n")
     except OSError:
         pass
+
+
+REPLACE_TRIES = 6             # ~1.5 s total backoff for a reader/scanner holding the target open
+
+
+def _replace(tmp: str, dst: str, tries: int = REPLACE_TRIES) -> None:
+    """os.replace with a bounded retry on PermissionError (2026-11-23, ai_theater SIMG-329: four parallel film
+    processes; WinError 5 on load_grant.learned.json.tmp -> load_grant.learned.json while another process or a
+    scanner held the target open without FILE_SHARE_DELETE). Writers already hold LOCK; the retry covers readers."""
+    for i in range(tries):
+        try:
+            os.replace(tmp, dst)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(0.05 * (2 ** i))
+
+
+MAX_PLAUSIBLE_W = 1500.0      # CPU + A770 package cannot exceed this; anything above is a corrupt sample
+
+
+def _finite(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and abs(x) != float("inf")
 
 
 def recent_power(window_s: float = WINDOW_S, ring: str = RING) -> dict:
@@ -99,9 +161,11 @@ def recent_power(window_s: float = WINDOW_S, ring: str = RING) -> dict:
     for line in lines[-int(window_s * 2):]:
         row = next(csv.reader([line.rstrip("\r")]), [])
         try:
-            totals.append(sum(float(row[i]) for i in idx))
+            tot = sum(float(row[i]) for i in idx)
         except (ValueError, IndexError):
             continue
+        if _finite(tot) and 0 <= tot <= MAX_PLAUSIBLE_W:        # nan / inf / negative / absurd cell = bad sample, skipped
+            totals.append(tot)
     totals = totals[-int(window_s):]
     if len(totals) < window_s * 0.8:
         return {"ok": False, "reason": f"too_few_samples_{len(totals)}"}
@@ -139,12 +203,7 @@ def window_mean(t0: float, t1: float, ring: str = RING) -> float | None:
 
 
 def _learned() -> dict:
-    try:
-        with open(LEARNED, encoding="utf-8") as fh:
-            doc = json.load(fh)
-        return doc if isinstance(doc, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    return shared_io.read_json_shared(LEARNED)
 
 
 def learned_step(owner: str, now: float, learned: dict | None = None) -> float:
@@ -172,19 +231,17 @@ def observe_last(last: dict, now: float, ring: str = RING) -> dict | None:
         rows = (doc.get(last.get("owner") or "?") or []) + [{"at": epoch, "announced": float(last.get("step_w") or 0),
                                                               "rise": rise}]
         doc[last.get("owner") or "?"] = rows[-LEARN_KEEP * 2:]
-        tmp = LEARNED + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(doc, fh)
-        os.replace(tmp, LEARNED)
+        try:
+            shared_io.write_json_atomic(LEARNED, doc)   # per-process tmp + retry (2026-11-25)
+        except PermissionError as exc:
+            # learned rows only ever RAISE a later charge; losing one row delays learning, it never loosens the
+            # budget, step or spacing checks. A crash here killed the caller's whole job (SIMG-329).
+            _log({"ok": None, "owner": last.get("owner"), "reason": f"learned_write_skipped: {exc}"})
     return last
 
 
 def _last_grant() -> dict:
-    try:
-        with open(STATE, encoding="utf-8") as fh:
-            return json.load(fh)
-    except (OSError, ValueError):
-        return {}
+    return shared_io.read_json_shared(STATE)
 
 
 def unsettled(last: dict, now: float) -> list:
@@ -219,8 +276,208 @@ def pending_w(recent: list, now_w: float) -> float:
     return round(max(0.0, granted - shown), 1)
 
 
+def repel(charged_w: float, recent: list, now: float) -> str | None:
+    """Refusal reason while a heavy grant younger than REPEL_S stands; None when this step may start.
+    Kept out of `decide` (Lean grid, load_grant_conformance.py); proved in _lean/fames/Spacing.lean."""
+    if charged_w < HEAVY_W:
+        return None
+    heavy = [r for r in recent if float(r.get("charged_w") or 0) >= HEAVY_W and 0 <= now - float(r["epoch"]) < REPEL_S]
+    if not heavy:
+        return None
+    r = heavy[-1]
+    return f"repel: heavy grant to {r.get('owner')} {now - float(r['epoch']):.0f} s ago (< {REPEL_S:.0f} s)"
+
+
+def mark_running(owner: str, charged_w: float) -> str:
+    """Marker for a live heavy `run` (pid + create time, so a reused pid never counts); cleared by clear_running."""
+    import psutil
+
+    os.makedirs(RUNNING, exist_ok=True)
+    path = os.path.join(RUNNING, f"{os.getpid()}.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"owner": owner, "charged_w": charged_w, "pid": os.getpid(),
+                   "created": psutil.Process().create_time()}, fh)
+    return path
+
+
+def clear_running() -> None:
+    try:
+        os.remove(os.path.join(RUNNING, f"{os.getpid()}.json"))   # this process's own runtime marker only
+    except OSError:
+        pass
+
+
+def _ticket_path(pid: int | None = None) -> str:
+    return os.path.join(QUEUE, f"{pid or os.getpid()}.json")
+
+
+def touch_ticket(owner: str, step_w: float, since: float, own: bool = False) -> str:
+    """FIFO ticket (2026-11-28: f1s/ship polled 900 s and lost every slot to rlz riders that asked later). Rewritten
+    each poll, so its mtime is the heartbeat; `own` = this waiter's last refusal was its own (step/held/A770 window)
+    and must not hold the others back."""
+    import psutil
+
+    os.makedirs(QUEUE, exist_ok=True)
+    path = _ticket_path()
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"owner": owner, "step_w": step_w, "pid": os.getpid(), "created": psutil.Process().create_time(),
+                   "since": since, "own": own}, fh)
+    return path
+
+
+def drop_ticket() -> None:
+    try:
+        os.remove(_ticket_path())   # this process's own ticket only
+    except OSError:
+        pass
+
+
+def older_waiter(since: float, me: int | None = None) -> dict | None:
+    """Oldest live heavy waiter that asked before `since`. Expired: dead pid (or pid reused: create time differs) or
+    no heartbeat for TICKET_TTL_S. Stale files are skipped, never deleted here."""
+    if not os.path.isdir(QUEUE):
+        return None
+    import psutil
+
+    me = os.getpid() if me is None else me
+    now = time.time()
+    best = None
+    for name in os.listdir(QUEUE):
+        path = os.path.join(QUEUE, name)
+        try:
+            if now - os.path.getmtime(path) > TICKET_TTL_S:
+                continue
+            with open(path, encoding="utf-8") as fh:
+                t = json.load(fh)
+            pid = int(t["pid"])
+            if pid == me or t.get("own") or float(t.get("step_w") or 0) < HEAVY_W or float(t["since"]) >= since:
+                continue
+            if psutil.Process(pid).create_time() != float(t["created"]):
+                continue
+        except (OSError, ValueError, KeyError, TypeError, psutil.Error):
+            continue
+        if best is None or float(t["since"]) < float(best["since"]):
+            best = t
+    return best
+
+
+def max_run_s(owner: str, override: float | None = None) -> float:
+    if override:
+        return float(override)
+    return MAX_RUN_S.get(owner.rsplit("/", 1)[-1], MAX_RUN_DEFAULT_S)
+
+
+HELD_ENV = "LOAD_GRANT_HELD"   # owner|watts|pid|created of the granted `run` whose tree this process lives in
+
+
+def held_by_parent(step_w: float) -> str | None:
+    """Owner of the live granted `run` this process descends from, when that grant already covers `step_w`; else None.
+    A test suite running under a grant that itself calls `load_grant.py run` (ai_metadata 2026-11-30: each nested Lean
+    scan waited a full repel window, a 90 s suite took 750 s; awake, it waited on its own parent until the timeout) is
+    the same job: the parent waits while the child works, so the tree's draw is the step already charged."""
+    raw = os.environ.get(HELD_ENV, "")
+    if not raw:
+        return None
+    import psutil
+
+    try:
+        owner, watts, pid, created = raw.rsplit("|", 3)
+        if not owner or not float(watts) >= float(step_w):       # NaN compares false: refused
+            return None
+        return owner if psutil.Process(int(pid)).create_time() == float(created) else None
+    except (ValueError, TypeError, OSError, psutil.Error):
+        return None
+
+
+def _held_env(owner: str, charged_w: float) -> dict:
+    import psutil
+
+    return dict(os.environ, **{HELD_ENV: f"{owner}|{charged_w}|{os.getpid()}|{psutil.Process().create_time()}"})
+
+
+def _open_meter(proc):
+    """(module, job handle) counting the job's whole process tree, or None. Fail-open: no meter, job runs as before."""
+    try:
+        engines = os.path.join(os.path.dirname(os.path.dirname(TRAY)), "_skill", "engines")
+        if engines not in sys.path:
+            sys.path.insert(0, engines)
+        import hubclock_jobmeter
+
+        handle = hubclock_jobmeter.open_meter(proc)
+        return (hubclock_jobmeter, handle) if handle else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _log_ran(owner: str, rc, ran_s: float, meter) -> None:
+    """One 'ran' row per finished `run` job: what its process tree wrote. ok is None on purpose: ok True/False rows are
+    grant decisions (hubclock_board counts them), this row is not one. Never raises."""
+    try:
+        data = {}
+        if meter:
+            try:
+                data = meter[0].read_meter(meter[1]) or {}
+            finally:
+                meter[0].close_meter(meter[1])
+        _log({"ok": None, "owner": owner, "reason": "ran", "rc": rc, "ran_s": round(ran_s, 1),
+              "write_mb": data.get("io_write_mb"), "read_mb": data.get("io_read_mb")})
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def end_tree(proc) -> int:
+    """Terminate a child and all its descendants (then kill what is left after 5 s); returns how many were ended."""
+    import psutil
+
+    try:
+        root = psutil.Process(proc.pid)
+        tree = root.children(recursive=True) + [root]
+    except psutil.Error:
+        return 0
+    for p in tree:
+        try:
+            p.terminate()
+        except psutil.Error:
+            pass
+    _, alive = psutil.wait_procs(tree, timeout=5)
+    for p in alive:
+        try:
+            p.kill()
+        except psutil.Error:
+            pass
+    return len(tree)
+
+
+def busy(posture: str, charged_w: float) -> str | None:
+    """operator 2026-11-27 「剛剛又卡頓一次」: the watt gate let ten 40 W RLZ steps stack 120 s apart while the operator
+    sat at the box (cargo, rustc, Lean, pytest at once). Awake, a heavy step waits until no other heavy run lives."""
+    if posture != "awake" or charged_w < HEAVY_W or not os.path.isdir(RUNNING):
+        return None
+    import psutil
+
+    for name in os.listdir(RUNNING):
+        try:
+            with open(os.path.join(RUNNING, name), encoding="utf-8") as fh:
+                m = json.load(fh)
+            pid = int(m["pid"])
+            if psutil.Process(pid).create_time() == float(m["created"]):
+                return f"busy: {m.get('owner')} still running (awake: one heavy job at a time)"
+        except (OSError, ValueError, KeyError, psutil.Error):
+            continue
+    return None
+
+
 def max_step_w(posture: str = "awake") -> float:
     return SLEEP_MAX_STEP_W if posture == "sleep" else MAX_STEP_W
+
+
+def settling_note(pending: float, granted: bool = False) -> str:
+    """Reason-text suffix for load granted earlier that the sensors do not show yet; empty when none.
+    Kept out of `decide` so decide holds only the decision the Lean grid checks (load_grant_conformance.py);
+    the text itself is checked by tests/test_load_grant.py."""
+    if not pending:
+        return ""
+    return f" (+{pending:.0f} W settling)" if granted else f" + {pending:.0f} W still settling from earlier grants"
 
 
 def decide(owner: str, step_w: float, power: dict, last: dict, now: float, measured_w: float = 0.0,
@@ -229,6 +486,13 @@ def decide(owner: str, step_w: float, power: dict, last: dict, now: float, measu
     this owner's earlier grants really added (learned_step); it is charged when larger than what it announces.
     `pending` is granted load that has not shown up in the sensors yet (pending_w); it counts against the budget.
     `posture` (load_posture.read()): 'sleep' widens the step to SLEEP_MAX_STEP_W; nap and awake use MAX_STEP_W."""
+    # RL gate hunt 2026-11-22: NaN / negative / non-numeric inputs made every comparison below false, so the gate
+    # granted (and charged NaN or a negative number) instead of refusing. Unknown or nonsensical input = no grant.
+    for _name, _v in (("step", step_w), ("measured", measured_w), ("pending", pending), ("last epoch", last.get("epoch") or 0)):
+        if not _finite(_v) or (_v < 0 and _name != "last epoch"):
+            return {"ok": False, "reason": f"bad_input_{_name.replace(' ', '_')}"}
+    if power.get("ok") and not all(_finite(power.get(k)) and power[k] >= 0 for k in ("now_w", "spread_w")):
+        return {"ok": False, "reason": "bad_input_power"}
     limit = max_step_w(posture)
     if measured_w > step_w:
         if measured_w > limit:
@@ -243,17 +507,17 @@ def decide(owner: str, step_w: float, power: dict, last: dict, now: float, measu
     if power["spread_w"] > STABLE_SPREAD_W:
         # sleep posture (operator 2026-11-11: fill the CPU at night): bursty CPU work never holds a 30 W window, so the
         # gate stayed shut with 100 W of budget unused. There the budget is judged against the window's PEAK instead.
-        if posture != "sleep" or float(power.get("max_w") or 1e9) + pending + step_w > BUDGET_W:
+        peak = power.get("max_w")
+        if posture != "sleep" or not peak or not _finite(peak) or float(peak) + pending + step_w > BUDGET_W:
             return {"ok": False, "reason": f"unsteady: {power['spread_w']} W spread in {WINDOW_S} s"}
         level = float(power["max_w"])
     if level + pending + step_w > BUDGET_W:
-        settling = f" + {pending:.0f} W still settling from earlier grants" if pending else ""
-        return {"ok": False, "reason": f"{level} W{settling} + {step_w:.0f} W > budget {BUDGET_W:.0f} W"}
+        return {"ok": False, "reason": f"{level} W{settling_note(pending)} + {step_w:.0f} W > budget {BUDGET_W:.0f} W"}
     since = now - float(last.get("epoch") or 0)
     if since < SPACING_S:
         return {"ok": False, "reason": f"last grant {since:.0f} s ago to {last.get('owner')}"}
     return {"ok": True, "charged_w": step_w, "reason": f"steady {power['spread_w']} W spread at {power['now_w']} W"
-                                                       + (f" (+{pending:.0f} W settling)" if pending else "")}
+                                                       + settling_note(pending, granted=True)}
 
 
 def unmetered_host(ring: str = RING, host: str | None = None) -> bool:
@@ -264,19 +528,29 @@ def unmetered_host(ring: str = RING, host: str | None = None) -> bool:
     return not os.path.isdir(ring) and not host.startswith("dark-hero")
 
 
-def try_grant(owner: str, step_w: float) -> dict:
+def try_grant(owner: str, step_w: float, since: float | None = None) -> dict:
     """One attempt; the grant is recorded under an exclusive file lock so two jobs never step at the same moment."""
     import msvcrt
 
+    if held(owner):
+        return {"ok": False, "held": True, "owner": owner, "step_w": step_w,
+                "reason": f"held: {held(owner)}* may not add A770 load until the operator lifts the hold (HELD_OWNERS)"}
     if unmetered_host():
         return {"ok": True, "owner": owner, "step_w": step_w, "charged_w": 0.0, "reason": "unmetered_host"}
+    pre = None
+    if a770_owner(owner):
+        import a770_window
+
+        pre = a770_window.precheck(time.time(), RING)
+        if not pre["ok"]:
+            return {"ok": False, "owner": owner, "step_w": step_w, "reason": pre["reason"]}
     os.makedirs(os.path.dirname(LOCK), exist_ok=True)
     with open(LOCK, "a+b") as lock:
         lock.seek(0)  # lock and unlock the same byte: "a+b" opens positioned at the end
         try:
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
-            return {"ok": False, "reason": "another grant is being decided"}
+            return {"ok": False, "owner": owner, "step_w": step_w, "reason": "another grant is being decided"}
         try:
             now = time.time()
             last = _last_grant()
@@ -284,7 +558,7 @@ def try_grant(owner: str, step_w: float) -> dict:
                 tmp = STATE + ".tmp"
                 with open(tmp, "w", encoding="utf-8") as fh:
                     json.dump(last, fh)
-                os.replace(tmp, STATE)
+                _replace(tmp, STATE)
             power = recent_power()
             recent = unsettled(last, now)
             pending = pending_w(recent, power["now_w"]) if power.get("ok") else 0.0
@@ -292,27 +566,54 @@ def try_grant(owner: str, step_w: float) -> dict:
             result = decide(owner, step_w, power, last, now, learned_step(owner, now), pending, posture)
             result["posture"] = posture
             if result["ok"]:
+                why = repel(result["charged_w"], recent, now) or busy(posture, result["charged_w"])
+                if not why and result["charged_w"] >= HEAVY_W:
+                    w = older_waiter(now if since is None else since)
+                    if w:
+                        why = f"queued: {w.get('owner')} waiting {now - float(w['since']):.0f} s (FIFO)"
+                if why:
+                    result = {"ok": False, "reason": why, "posture": posture}
+            if result["ok"]:
                 recent.append({"owner": owner, "charged_w": result["charged_w"], "epoch": now,
                                "before_w": power.get("now_w")})
                 tmp = STATE + ".tmp"
                 with open(tmp, "w", encoding="utf-8") as fh:
                     json.dump({"owner": owner, "step_w": step_w, "epoch": now, "power": power,
                                "recent": recent}, fh)
-                os.replace(tmp, STATE)
+                _replace(tmp, STATE)
+                if pre is not None:
+                    a770_window.open_window(owner, now, pre, "grant")
             return {**result, "owner": owner, "step_w": step_w, "power": power}
         finally:
             lock.seek(0)
             msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
+SHARED_REASONS = ("unsteady", "repel", "busy", "queued", "another grant", "last grant", "power", "bad_input_power")
+
+
 def wait_grant(owner: str, step_w: float, timeout_s: float = 900.0, poll_s: float = 2.0) -> dict:
-    deadline = time.time() + timeout_s
-    while True:
-        result = try_grant(owner, step_w)
-        if result["ok"] or time.time() >= deadline or result["reason"].startswith("step "):
-            _log({k: result[k] for k in ("ok", "owner", "step_w", "reason", "posture") if k in result})
-            return result
-        time.sleep(poll_s)
+    start = time.time()
+    deadline = start + timeout_s
+    heavy = step_w >= HEAVY_W
+    own = False
+    try:
+        while True:
+            if heavy:
+                try:
+                    touch_ticket(owner, step_w, start, own)
+                except Exception:  # noqa: BLE001  no ticket = old behaviour, never block the waiter itself
+                    pass
+            result = try_grant(owner, step_w, since=start)
+            if result["ok"] or time.time() >= deadline or result["reason"].startswith(("step ", "held")):
+                _log({k: result[k] for k in ("ok", "owner", "step_w", "reason", "posture") if k in result})
+                return result
+            # over budget is shared; any reason not in the shared list (A770 window etc.) is this waiter's own
+            own = not (result["reason"].startswith(SHARED_REASONS) or "budget" in result["reason"])
+            time.sleep(poll_s)
+    finally:
+        if heavy:
+            drop_ticket()
 
 
 def main(argv=None) -> int:
@@ -324,19 +625,55 @@ def main(argv=None) -> int:
         s.add_argument("--step", type=float, required=True, help="watts this job is about to add")
         s.add_argument("--timeout", type=float, default=900.0)
         if name == "run":
+            s.add_argument("--max-s", type=float, default=None,
+                           help="end the job tree after this many seconds (default: per owner class, MAX_RUN_S)")
             s.add_argument("command", nargs=argparse.REMAINDER)
     sub.add_parser("status")
     a = ap.parse_args(argv)
     if a.cmd == "status":
         print(json.dumps({"power": recent_power(), "last_grant": _last_grant()}, ensure_ascii=False))
         return 0
-    g = wait_grant(a.owner, a.step, a.timeout)
+    nested = held_by_parent(a.step) if a.cmd == "run" else None
+    if nested:
+        g = {"ok": True, "owner": a.owner, "step_w": a.step, "reason": f"nested under {nested}: its grant covers this step"}
+        _log({"ok": None, "owner": a.owner, "reason": "nested", "under": nested, "step_w": a.step})
+    else:
+        g = wait_grant(a.owner, a.step, a.timeout)
     print(json.dumps({k: g[k] for k in ("ok", "owner", "step_w", "reason")}, ensure_ascii=False))
     if not g["ok"]:
         return 2
     if a.cmd == "run":
         cmd = a.command[1:] if a.command[:1] == ["--"] else a.command
-        return subprocess.call(cmd, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        # Handles must be passed explicitly: with CREATE_NO_WINDOW and no redirect the child writes to its own hidden
+        # console and its whole output is lost (2026-11-25: a pytest run under a grant left nothing but the grant line).
+        sys.stdout.flush()
+        charged = float(g.get("charged_w") or a.step)
+        heavy = not nested and charged >= HEAVY_W       # a nested run never touches its parent's running marker
+        if heavy:
+            try:
+                mark_running(a.owner, float(g.get("charged_w") or a.step))
+            except Exception:
+                heavy = False                      # no marker = old behaviour; never block the job itself
+        try:
+            cap = max_run_s(a.owner, a.max_s)
+            t_start = time.time()
+            proc = subprocess.Popen(cmd, stdout=sys.stdout, stderr=sys.stderr,
+                                    env=None if nested else _held_env(a.owner, charged),
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            meter = None if nested else _open_meter(proc)       # the parent's meter already counts this tree
+            try:
+                rc = proc.wait(timeout=cap)
+            except subprocess.TimeoutExpired:
+                n = end_tree(proc)
+                _log({"ok": False, "owner": a.owner, "killed": n, "reason": f"run cap: ended after {cap:.0f} s"})
+                print(f"load_grant: {a.owner} ended at its {cap:.0f} s cap ({n} processes)", file=sys.stderr)
+                rc = 124
+            if not nested:
+                _log_ran(a.owner, rc, time.time() - t_start, meter)
+            return rc
+        finally:
+            if heavy:
+                clear_running()
     return 0
 
 

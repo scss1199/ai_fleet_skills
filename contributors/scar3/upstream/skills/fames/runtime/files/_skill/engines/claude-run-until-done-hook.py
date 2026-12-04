@@ -40,6 +40,7 @@ STATE_DIR = HUB / "_registry" / "run-until-done"
 CLAUDE_PROJECTS_ROOT = Path.home() / ".claude" / "projects"
 TAIL_BYTES = 4 * 1024 * 1024      # how much of the transcript tail to scan
 TAIL_CHARS = 1800                 # judge only the closing part of the reply
+STANDING_REASONS = ("pinned_unshipped:", "curator_orders:", "unattended_capture:")  # same state every turn until acted on
 MAX_ROWS = 400                    # rows walked backwards before giving up
 
 DEFAULTS = {
@@ -115,7 +116,9 @@ REASON_ORDERS = (
     "run-until-done / F1S governs this cwd (T1 f1s-governs): the curator's correction order(s) {orders} for seat "
     "{seat} are still open. They outrank this seat's own plan; red lines and the operator's own words here stay "
     "above them. Before ending the turn, do the order and answer it: {command} <n> --evidence <path>, or "
-    "--cannot \"<reason>\" when a red line or the operator's instruction here forbids it. (push {n}/{cap})"
+    "--cannot \"<reason>\" when a red line or the operator's instruction here forbids it, or --cannot \"not yet: "
+    "<missing prerequisite>, <date>\" when it cannot be done yet (a claim alone keeps it open and pushes every Stop; "
+    "the curator reopens it when the prerequisite exists). Your role is never the reason: 每 cwd 只有一個主對話（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」、11-27 重申）：令由收到的對話自己 claim 自己做，要平行就在本對話開 Agent 子代理（進度顯示在輸入框上方的進度條），不 start_session、不另開陰／陽子對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由. (push {n}/{cap})"
 )
 REASON_CAPTURE = (
     "run-until-done / live capture (operator 2026-10-24: a Google Meet caption scraper in a background tab stalled at "
@@ -156,6 +159,59 @@ def _unattended_capture(text: str, session_id: str) -> str | None:
         except Exception:  # noqa: BLE001 - fail open: a broken watch store never blocks a turn
             return None
         return hit.group(0)
+    return None
+
+
+# 「需要你決定」 asked about who does the work or which way to go is the chats' own job, not the operator's
+# (operator 2026-11-27: ai_photo's yin answered RLZ #71 cannot 「本對話是 yin 審查者」 and asked 「由誰接 RLZ #71，yang 或
+# 另派執行對話？」; 7 seat chats sat idle on such lines). Lines naming operator-only authority stay decisions.
+ROUTING_LINE = re.compile(r"(?:需要你(?:決定|授權)|需要 ?operator ?決定)[^\n]*", re.IGNORECASE)
+ROUTING_WORDS = re.compile(r"誰|哪個|哪一個|yang|yin|陽|陰|接手|另派|改派|派給|take over|stand down|執行對話|rollout|"
+                           r"改寫目標|要停止|還是改|是否繼續|要不要繼續|哪條|which", re.IGNORECASE)
+OPERATOR_ONLY = re.compile(r"密碼|password|登入|sign.?in|2FA|驗證碼|OTP|付款|付費|花錢|購買|刷卡|錢|刪除|永久|金鑰|secret|"
+                           r"token|cookie|OAuth|TWNIC|NS |DNS|A770|簽|寄出|發送|公開|發布|上架|帳號|本人|實體|手機|"
+                           r"重開機|reboot|BIOS|電源", re.IGNORECASE)
+REASON_ROUTING = (
+    "run-until-done / 陰陽互推 (operator 2026-11-27「我創造陰陽架構就是要讓他們互相推動不是浪費時間問問題等指示」): "
+    "「需要你決定」只留給 operator 本人的權限（密碼、付錢、永久刪除、對外發送、金鑰、A770 負載）。這一行問的是分工或方向"
+    "（{line!r}），那是對話之間自己的事：每 cwd 只有一個主對話（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」、11-27 重申）：令由收到的對話自己 claim 自己做，要平行就在本對話開 Agent 子代理（進度顯示在輸入框上方的進度條），不 start_session、不另開陰／陽子對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由。現在就做（claim／本對話的 Agent 子代理），"
+    "做完只寫一行結果，不要再問。(push {n}/{cap})"
+)
+
+
+def routing_question(text: str) -> str | None:
+    """The 「需要你決定」 line when it asks who works or which way to go and names no operator-only authority."""
+    for hit in ROUTING_LINE.finditer(text[-TAIL_CHARS:]):
+        line = hit.group(0)
+        if ROUTING_WORDS.search(line) and not OPERATOR_ONLY.search(line):
+            return line.strip()[:160]
+    return None
+
+
+# 「沒有下一步」 written beside 「這兩件事由 ai_darkhero curator 處理」 parks the chat on somebody else's move (operator
+# 2026-11-28 correction 89de1c1f2079: ai_photo's chat closed on a closed order #73 and an unopened pair, then sat idle).
+WAITING_SEAT = re.compile(
+    r"(?:由|等|待|交給|留給)\s*(?:ai_darkhero|curator|L1|母對話|主對話|上層)[^\n。]{0,24}"
+    r"(?:處理|決定|指派|派|開|重開|回覆|回應|發令|下令|核准)"
+    r"|等(?:待|候)?(?:指派|派工|派任務|下一張令|新的?令|指示)", re.IGNORECASE)
+REASON_WAITING = (
+    "run-until-done / 陰陽互推 (operator 2026-11-28「為啥一堆對話…在等誰派任務卡在那邊…陰陽架構就是要讓他們互相推動」): "
+    "這一行把回合停在等別的對話（{line!r}）。令已關閉、pair 沒開、沒人指派都不是閘：工作本身（移植、修、測、commit）不需要令，"
+    "commit 就觸發 f1s_yinyang.py tick 機械判決；pair 自己開：python {yinyang} open <seat> --pair <name> --goal … "
+    "--verify … --metric …。現在就做你能做的那一部分；只有 curator 能動的東西（_skill/technique_output、別的 cwd）已送 "
+    "inbox 就算交出，其餘照做，不停下來等。(push {n}/{cap})"
+)
+
+
+def waiting_on_seat(text: str, cwd: str) -> str | None:
+    """The closing line that parks this chat on the curator or on being dispatched; None in the curator's own seat,
+    for quoted text, and for lines naming operator-only authority."""
+    if Path(cwd or ".").name.lower() == "ai_darkhero":
+        return None
+    for line in text[-TAIL_CHARS:].splitlines():
+        line = QUOTED.sub("", line)
+        if WAITING_SEAT.search(line) and not OPERATOR_ONLY.search(line):
+            return line.strip()[:160]
     return None
 
 
@@ -360,6 +416,37 @@ def closing_text(path: Path) -> tuple[str, str | None]:
     return "\n".join(parts).strip(), turn_uuid
 
 
+def closing_row_id(path: Path) -> str:
+    """uuid of the newest assistant row: one Stop event, however many times the hook is invoked for it."""
+    walked = 0
+    for row in _tail_rows(path):
+        walked += 1
+        if walked > MAX_ROWS:
+            break
+        if row.get("type") == "assistant":
+            return str(row.get("uuid") or "")
+    return ""
+
+
+def acted_since_feedback(path: Path) -> bool:
+    """True when the model ran a tool after the last Stop-hook feedback row (or no such row is in the tail)."""
+    walked = 0
+    for row in _tail_rows(path):
+        walked += 1
+        if walked > MAX_ROWS:
+            return True
+        kind = row.get("type")
+        if kind == "assistant" and any(isinstance(b, dict) and b.get("type") == "tool_use" for b in _blocks(row)):
+            return True
+        if kind == "user":
+            content = (row.get("message") or {}).get("content")
+            text = content if isinstance(content, str) else " ".join(
+                str(b.get("text") or "") for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
+            if "Stop hook" in text[:900]:
+                return False
+    return True
+
+
 # ---------------------------------------------------------------- state / log
 
 
@@ -414,9 +501,42 @@ def judge(text: str, cfg: dict) -> tuple[str, str | None]:
     return "allow", "no_pending_marker"
 
 
+def _issue_gaps(doc: dict) -> None:
+    """The turn ends: the 「還沒解決的」 bullets of the final reply become routine orders for this conversation's seat
+    (curator_orders.issue_gaps; operator 2026-11-17). Silent, fail open, no model call, not for subagent stops."""
+    try:
+        if doc.get("agent_id") or doc.get("isSidechain"):
+            return
+        path = _safe_transcript_path(doc)
+        if path is None:
+            return
+        text, _ = closing_text(path)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import curator_orders
+        items = curator_orders.gap_items(text)
+        if not items:
+            return
+        cwd = _origin_cwd(path) or str(doc.get("cwd") or "")
+        if not cwd.strip():
+            return
+        seat = curator_orders.seat_of(cwd)
+        if seat in ("", "unknown"):
+            return
+        curator_orders.issue_gaps(seat, items, text, session_id=str(doc.get("session_id") or ""))
+    except Exception:  # noqa: BLE001 - fail open: gap orders never change the hook's decision
+        pass
+
+
 def evaluate(doc: dict, cfg: dict | None = None) -> dict | None:
     """Return the hook payload to print, or None for silence (= let the turn end)."""
     cfg = cfg or _config()
+    payload = _decide(doc, cfg)
+    if payload is None and cfg.get("enabled", True) and doc.get("hook_event_name") == "Stop":
+        _issue_gaps(doc)
+    return payload
+
+
+def _decide(doc: dict, cfg: dict) -> dict | None:
     if not cfg.get("enabled", True):
         return None
     if doc.get("hook_event_name") != "Stop":
@@ -427,13 +547,19 @@ def evaluate(doc: dict, cfg: dict | None = None) -> dict | None:
         return None
     text, turn_uuid = closing_text(path)
     verdict, matched = judge(text, cfg)
-    decided = bool(OPERATOR_DECISION.search(text[-TAIL_CHARS:]))
+    routing = routing_question(text)
+    decided = bool(OPERATOR_DECISION.search(text[-TAIL_CHARS:])) and not routing
     pinned = [] if decided else _pinned_unshipped(path)
     seat, orders = ("", []) if decided or pinned else _open_orders(doc, path)
     # An unwatched capture is checked even after 「需要你決定」: a decision line does not watch a recording.
     capture = None if pinned or orders else _unattended_capture(text, session_id)
+    waiting = None if decided or pinned or routing else waiting_on_seat(text, _origin_cwd(path) or str(doc.get("cwd") or ""))
     if pinned:
         verdict, matched = "block", "pinned_unshipped:" + ",".join(pinned)
+    elif routing:
+        verdict, matched = "block", "routing_question:" + routing
+    elif waiting:
+        verdict, matched = "block", "waiting_on_seat:" + waiting
     elif orders:
         verdict, matched = "block", f"curator_orders:{seat}#" + ",".join(str(o.get("n")) for o in orders)
     elif capture:
@@ -453,25 +579,59 @@ def evaluate(doc: dict, cfg: dict | None = None) -> dict | None:
         return None
 
     state = _load_state(session_id)
+    ignored = list(state.get("ignored") or [])
+    standing = str(matched).startswith(STANDING_REASONS)
+    if (doc.get("stop_hook_active") and str(state.get("last_matched") or "").startswith(STANDING_REASONS)
+            and not acted_since_feedback(path)):
+        # The model read this block and answered with text alone: the same block again only re-reads the context
+        # (2026-11-22: 24 of 29 pinned-file blocks in the curator chat in two days drew no tool call). Not repeated in
+        # this session; a different reason (another file, another order) still blocks.
+        if state["last_matched"] not in ignored:
+            ignored.append(state["last_matched"])
+    if standing and matched in ignored:
+        entry.update({"verdict": "allow", "matched": f"ignored_repeat:{matched}"})
+        state["ignored"] = ignored[-20:]
+        _save_state(session_id, state)
+        _log(entry)
+        return None
     if state.get("turn") != turn_uuid:
         state = {"turn": turn_uuid, "blocks": 0, "session_blocks": int(state.get("session_blocks") or 0)}
+    state["ignored"] = ignored[-20:]
+    state["last_matched"] = matched
     per_turn = int(cfg.get("max_blocks_per_turn") or 0)
     per_session = int(cfg.get("max_blocks_per_session") or 0)
-    if state.get("blocks", 0) >= per_turn or state.get("session_blocks", 0) >= per_session:
+    # The hook is invoked twice per Stop where settings register it twice; both counted, so one Stop spent the whole
+    # per-prompt budget and the next reason (routing, waiting) was never delivered (108 same-second double blocks
+    # 2026-11-22..29; ai_photo 11-27 21:33:59 read 1/2 and 2/2 in one second). The same reply is one push.
+    row_id = closing_row_id(path)
+    same_stop = bool(row_id) and state.get("last_row") == row_id and int(state.get("blocks", 0)) > 0
+    state["last_row"] = row_id
+    if same_stop:
+        _save_state(session_id, state)
+        entry.update({"matched": f"same_stop:{matched}", "blocks": state.get("blocks"),
+                      "session_blocks": state.get("session_blocks")})
+        _log(entry)
+    elif state.get("blocks", 0) >= per_turn or state.get("session_blocks", 0) >= per_session:
         entry.update({"verdict": "allow", "matched": f"budget_exhausted:{matched}",
                       "blocks": state.get("blocks"), "session_blocks": state.get("session_blocks")})
         _log(entry)
         return None
-    state["blocks"] = int(state.get("blocks", 0)) + 1
-    state["session_blocks"] = int(state.get("session_blocks", 0)) + 1
-    state["last"] = entry["ts"]
-    _save_state(session_id, state)
-    entry.update({"blocks": state["blocks"], "session_blocks": state["session_blocks"]})
-    _log(entry)
+    else:
+        state["blocks"] = int(state.get("blocks", 0)) + 1
+        state["session_blocks"] = int(state.get("session_blocks", 0)) + 1
+        state["last"] = entry["ts"]
+        _save_state(session_id, state)
+        entry.update({"blocks": state["blocks"], "session_blocks": state["session_blocks"]})
+        _log(entry)
     if pinned:
         import pinned_drift
         reason = REASON_PINNED.format(paths=", ".join(pinned), command=pinned_drift.ship_command(pinned),
                                       n=state["blocks"], cap=per_turn)
+    elif routing:
+        reason = REASON_ROUTING.format(line=routing, n=state["blocks"], cap=per_turn)
+    elif waiting:
+        reason = REASON_WAITING.format(line=waiting, yinyang=Path(__file__).resolve().parent / "f1s_yinyang.py",
+                                       n=state["blocks"], cap=per_turn)
     elif orders:
         import curator_orders
         reason = REASON_ORDERS.format(orders=", ".join(f"#{o.get('n')} {o.get('title')}" for o in orders), seat=seat,
