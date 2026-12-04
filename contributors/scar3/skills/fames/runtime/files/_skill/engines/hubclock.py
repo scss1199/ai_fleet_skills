@@ -731,7 +731,10 @@ def dispatch(job):
         # _stderr_tail(); with DEVNULL the 2026-10-16 rider audit could not root-cause a single rc 1.
         err = _open_stderr(jid)
         kw = dict(creationflags=flags, startupinfo=si, stdout=err or subprocess.DEVNULL,
-                  stderr=subprocess.STDOUT if err else subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+                  stderr=subprocess.STDOUT if err else subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                  # A HubClock started from a chat would sign every rider's commit with that chat (git_smart reads
+                  # CLAUDE_CODE_SESSION_ID / CLAUDECODE): e1733a1d said Session f3b8842d, no chat ran it (2026-12-01).
+                  env={k: v for k, v in os.environ.items() if not k.upper().startswith("CLAUDE")})
         try:
             if use_shell or argv is None:
                 proc = subprocess.Popen(cmd, shell=True, **kw)

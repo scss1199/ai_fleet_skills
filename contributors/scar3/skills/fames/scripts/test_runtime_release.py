@@ -226,6 +226,32 @@ def test_managed_file_reset_to_clean_git_head_is_replaced_again(lab):
     assert release.apply(target, package)['state'] == 'UNKNOWN_LOCAL_CHANGES'
 
 
+def test_commit_newer_than_the_bundle_is_not_overwritten_by_it(lab):
+    """2026-12-01: def5766d (f1s_window) and e0718329 (hubclock) were committed outside a ship; the next install
+    put the bundle's older copy back because the fix was clean at HEAD."""
+    _, source, package, target = lab
+    put(target, PATH_A, (source / PATH_A).read_bytes())
+    git(target, 'init', '-q')
+    git(target, 'add', '--', PATH_A)
+    git(target, 'commit', '-q', '-m', 'bundle version')
+    build(lab)
+    assert release.apply(target, package)['ok']
+    put(target, PATH_A, b'fix = 2\n')
+    git(target, 'add', '--', PATH_A)
+    git(target, 'commit', '-q', '-m', 'fix outside a ship')
+    put(source, PATH_B, b'theorem other : True := by trivial\n')     # another file moves, PATH_A's bundle copy is old
+    build(lab)
+    result = release.apply(target, package)
+    assert result['ok'], result
+    assert (target / PATH_A).read_bytes() == b'fix = 2\n'
+    assert (target / PATH_B).read_bytes() == (source / PATH_B).read_bytes()
+    assert {r['path']: r['baseline_kind'] for r in result['files']}[PATH_A] == 'kept_newer_git_HEAD'
+    put(source, PATH_A, b'fix = 3\n')                                # a really new release still installs
+    build(lab)
+    assert release.apply(target, package)['ok']
+    assert (target / PATH_A).read_bytes() == b'fix = 3\n'
+
+
 def test_rollback_and_same_generation_fork_fail_closed(lab):
     root, source, package, target = lab
     first = build(lab)
