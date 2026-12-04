@@ -2,12 +2,12 @@
   "conversations": {
     "schema": 1,
     "host": "scar3",
-    "generated": "2026-12-01T05:45:16+00:00",
+    "generated": "2026-12-04T03:02:02+00:00",
     "counts": {
-      "total": 64,
+      "total": 65,
       "desktop": 37,
-      "dispatched": 27,
-      "active_48h": 11
+      "dispatched": 28,
+      "active_48h": 0
     },
     "rows": [
       {
@@ -16,7 +16,16 @@
         "seat": "ai_scar3",
         "kind": "desktop",
         "first": "2026-11-28T10:38:17+00:00",
-        "last": "2026-12-01T04:41:44+00:00",
+        "last": "2026-12-01T15:37:13+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "29bad5ac",
+        "title": "",
+        "seat": "ai_karaoke",
+        "kind": "dispatched",
+        "first": "2026-12-01T09:28:04+00:00",
+        "last": "2026-12-01T09:30:26+00:00",
         "state": "idle"
       },
       {
@@ -458,15 +467,6 @@
         "kind": "desktop",
         "first": "2026-10-10T12:16:54+00:00",
         "last": "2026-11-21T10:37:15+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "fe96b74a",
-        "title": "",
-        "seat": "ai_darkhero",
-        "kind": "dispatched",
-        "first": "2026-11-18T15:28:14+00:00",
-        "last": "2026-11-18T15:28:20+00:00",
         "state": "idle"
       }
     ]
