@@ -31,6 +31,20 @@ import json
 import os
 import re
 import sys
+
+if __name__ == "__main__":  # hook_deadline: answer before the harness timeout (operator 2026-11-28)
+    try:
+        import importlib.util as _hd_u
+        _hd = sys.modules.get("hook_deadline")
+        if _hd is None:
+            _hd_s = _hd_u.spec_from_file_location("hook_deadline", "C:/ai_workspace/_skill/engines/hook_deadline.py")
+            _hd = _hd_u.module_from_spec(_hd_s)
+            sys.modules["hook_deadline"] = _hd
+            _hd_s.loader.exec_module(_hd)
+        _hd.arm(7.0)
+    except Exception:
+        pass
+
 import time
 from pathlib import Path
 
