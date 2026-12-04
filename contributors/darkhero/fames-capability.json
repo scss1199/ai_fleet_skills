@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "package_sha": "f6c842745f551eca0e69e5db6c90e5926bda954d1d3e5f715ab6a1258e726efe",
+  "package_sha": "828eb9edfce46bd63074e25f442d6d1f3363b37880c0c4807e963f8c4c80371d",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-04T15:40:03.129201+00:00",
+  "observed_at": "2026-12-04T19:33:08.843095+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,40 +353,9 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "OBSERVED_PARTIAL_POPULATION",
-    "native_events": [
-      {
-        "agent": "ai_ut",
-        "surface": "claude",
-        "observed_at": "2026-12-04T21:36:57+08:00",
-        "receipt_sha256": "efec1422bec6c29e504b4b0c9185c4adbf2a5ea7382e4f0a4892b8fce7541ecf"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-12-04T22:51:56+08:00",
-        "receipt_sha256": "844a70c697463e0b6e8f9f6161fb50e8c12c05d4c5a49152143460caf12929bc"
-      },
-      {
-        "agent": "ai_wallpaper",
-        "surface": "claude",
-        "observed_at": "2026-12-04T22:07:15+08:00",
-        "receipt_sha256": "ac998d17785296e632d68cf8c16109d00da2c1960aedae3f844a63f116cda5d5"
-      },
-      {
-        "agent": "ai_heartlink",
-        "surface": "claude",
-        "observed_at": "2026-12-04T21:06:48+08:00",
-        "receipt_sha256": "01e2861862ca79ca51debbc734109a62bfac7f2f7c53d6daab79b4520c91f8a7"
-      },
-      {
-        "agent": "ai_wallpaper",
-        "surface": "claude",
-        "observed_at": "2026-12-04T20:08:09+08:00",
-        "receipt_sha256": "96c085728318a46f9b8ec4d404bd706fb1953b649165925409a43df0af6aa494"
-      }
-    ],
-    "runtime_release_sha256": "654cfce9153e1588c543a90ad0145be5daf1e1c612009b90846124015d99e840"
+    "native_state": "UNKNOWN",
+    "native_events": [],
+    "runtime_release_sha256": "fb49929772867cc515c49071b0bf94ca4796137582efa00eae4ea0717214809f"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
