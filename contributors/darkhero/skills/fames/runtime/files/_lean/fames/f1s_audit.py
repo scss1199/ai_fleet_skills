@@ -2046,6 +2046,12 @@ ELEMENTS = [
     {"id": "EVO-subtitle-always-on-20261205", "element": "ai_theater reverse-learn memory always-on-no-confirmation (ledger 03476a0df04f, f1s-harvest 2.517): subtitle conversion always on when nothing outranks it; no confirmation steps; load/progress claims need a live reading", "verdict": "REFINE",
      "requires": None, "detail": "the no-ask and evidence-or-UNKNOWN halves were already T1 (禁止問 operator, proof) and ztm-verify-before-done rule 4; mtm-subtitle-two-phase had no always-on line, so it now names when the pipeline runs (no higher-priority load: A770-busy or load_grant denial), forbids confirm steps, and binds lane/progress claims to a reading this turn (ai_theater/runtime/subtitle_cpu_lanes.json exists, checked 2026-12-05) else UNKNOWN; does not raise any load beyond load_grant",
      "check_text": ("skill_subtitle", "Always on, no confirmation steps (ai_theater operator 2026-10-12/10-23)")},
+    {"id": "EVO-speckit-spec-first-covered-20261205", "element": "ai_darkhero reverse-learn article SpecKit five-step spec-first flow (ledger af4eb84bff74, f1s-harvest 1.974, card a637e10c6af82b90)", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: the card (467 chars, an IG promo) carries no step beyond what F1S already runs: f1s-intake section 1 binds do / not-do / limits / acceptance before any work, section 3 grill-with-docs answers vagueness from files and code first and lets the user be asked once only for user-owned decisions, and pfkt_work_graph / f1s_parallel plan orders the tasks. SpecKit's clarify step that questions the user repeatedly would contradict T1 禁止問 operator and F1SCore.grill_me_reask_inadmissible, so it is not adopted",
+     "check_text": ("skill_intake", "## 3 自己追問自己（grill-with-docs）")},
+    {"id": "EVO-agent-payments-noise-20261205", "element": "ai_darkhero reverse-learn article 'Teaching agents to pay — Anna Spysz, Stripe' (ledger df383a4023a6, f1s-harvest 1.959, card dcc24a53bb5c4f84)", "verdict": "INFO",
+     "requires": None, "detail": "rejected as noise for F1S, no text added: the talk is a vendor pitch for agent checkout protocols (UCP) and spend limits; no cwd lets an agent transact, and letting one would loosen the existing line that agents never touch payment data (browser-login-handoff) and the T1 授權 / 金鑰 red lines. Nothing in it is a rule that answers the same in every cwd",
+     "check_text": ("skill_login", "不碰付款資料")},
 ]
 def sha(path: Path) -> str:
     try:
