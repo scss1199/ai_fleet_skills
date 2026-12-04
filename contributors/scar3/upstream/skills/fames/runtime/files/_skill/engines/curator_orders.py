@@ -771,11 +771,16 @@ STATION_LINE_S = 24 * 3600
 
 
 def station_line(seat: str, now: float | None = None) -> str:
-    """One line for the seat's conversations: the orders a lean station did for them in the last day (f1s_live sends a
-    routine order there when the conversation is too large to wake). The hook shows an unchanged line once."""
+    """One line for the seat's conversations: the orders a lean station did for them in the last day (f1s_live sends any
+    unowned open order there when the conversation is too large to wake), plus a pointer (order number + file path) to
+    every open order a station gave back STATION_FAIL_MAX times. The hook shows an unchanged line once."""
     now = time.time() if now is None else now
     done = []
+    back = []
     for o in load(seat)["orders"]:
+        # a station gave this open order back STATION_FAIL_MAX times: no chat was woken, this line is the pointer
+        if o.get("status") == "open" and int((o.get("station_failures") or {}).get("count") or 0) >= STATION_FAIL_MAX:
+            back.append(f"#{o.get('n')} {o.get('title')} ({str((o.get('station_failures') or {}).get('reason') or '')[:100]})")
         ans = o.get("answer") or {}
         if not str(ans.get("session") or "").startswith(STATION_SESSION):
             continue
@@ -785,14 +790,18 @@ def station_line(seat: str, now: float | None = None) -> str:
             continue
         if now - at <= STATION_LINE_S:
             done.append(f"#{o.get('n')} {o.get('title')} ({o.get('status')}): {str(ans.get('reason') or '')[:160]}")
-    return ("STATION DONE — 精簡站已代本 cwd 做完（不必重做；有疑問再看證據）: " + "; ".join(done)) if done else ""
+    line = ("STATION DONE — 精簡站已代本 cwd 做完（不必重做；有疑問再看證據）: " + "; ".join(done)) if done else ""
+    if back:
+        line = "\n".join(t for t in (line, f"STATION HANDED BACK — 精簡站做不了，由你接手（沒有喚醒對話）: {'; '.join(back)}; "
+                                           f"order file {_path(seat)}") if t)
+    return line
 
 
-def injection(seat: str, session_id: str = "") -> str:
+def injection(seat: str, session_id: str = "", prompt: str = "") -> str:
     if out_of_scope(session_id):
         return ""
     return "\n".join(t for t in (once_per_context(seat, session_id, _injection(seat, session_id)), station_line(seat),
-                                 anger_line(seat, session_id) or thrash_line(seat, session_id) or stale_window_line(seat, session_id) or handoff_line(seat, session_id),
+                                 anger_line(seat, session_id) or thrash_line(seat, session_id) or stale_window_line(seat, session_id) or handoff_line(seat, session_id, prompt=prompt),
                                  model_lane_line(seat, session_id), spawn_line(seat)) if t)
 
 
@@ -866,13 +875,10 @@ def once_per_context(seat: str, session_id: str, block: str, now: float | None =
 
 
 def spawn_line(seat: str) -> str:
-    """operator 2026-11-27: queued child sessions (f1s_spawn.py) start on the next operator-typed turn, never as a
-    card. "" when none wait or anything fails (fail-open)."""
-    try:
-        import f1s_spawn
-        return f1s_spawn.line(seat)
-    except Exception:
-        return ""
+    """Always "" (operator 2026-12-04: one conversation per cwd, no resident child chats). It used to inject the SPAWN
+    QUEUE line (f1s_spawn.py) that told a chat to start queued child sessions on its next typed turn; the queue file and
+    `f1s_spawn.py line` stay, nothing tells a chat to act on them."""
+    return ""
 
 
 def model_lane_line(seat: str, session_id: str = "", transcript=None) -> str:
@@ -1464,8 +1470,24 @@ def stale_window_line(seat: str, session_id: str = "", path: str | None = None, 
         return ""
 
 
+MACHINE_PROMPT_TAGS = ("<task-notification", "<side-sessions-event", "<ci-monitor-event", "<cross-session-message",
+                       "Another Claude session sent a message")
+MACHINE_NOTE = re.compile(r'The session ".{0,160}" you started \(local_[\w-]+\) (?:finished|ended) a turn', re.S)
+
+
+def machine_prompt(prompt: str) -> bool:
+    """A turn nobody typed: a child's message, a task notification, or the app's note that a session you started ended a turn."""
+    head = (prompt or "").lstrip()[:600]
+    head = re.sub(r"^<system-reminder>\s*", "", head)
+    return head.startswith(MACHINE_PROMPT_TAGS) or bool(MACHINE_NOTE.match(head))
+
+
+MACHINE_FAT_HINT = (" This prompt was not typed by the operator: answer it in one step, record the child's result path, do not "
+                    "execute follow-up work in this chat, and batch further child results until the operator's next prompt or hand the follow-up to a lean station/subagent.")
+
+
 def handoff_line(seat: str, session_id: str = "", context: int | None = None, over: int | None = None,
-                 rollover: int | None = None) -> str:
+                 rollover: int | None = None, prompt: str = "") -> str:
     """operator 2026-11-14: the ai_darkhero main chat spent 17.4M in two days, 692 calls at 160K each, most of them tool calls.
     Once this conversation holds more than `live_wake.handoff_over_k` (K tokens, default 150, 0 = off) every prompt says so
     with the two existing ways out: a lean station for the execution, or AGC park and a new chat. Advisory, never blocks;
@@ -1506,7 +1528,7 @@ def handoff_line(seat: str, session_id: str = "", context: int | None = None, ov
     return (f"FAT CHAT {context // 1000}K > {over // 1000}K: every tool call here re-reads {context // 1000}K. Hand execution to a lean "
             f"station (about 30K, one result row back): `python _skill/engines/f1s_station.py run --cwd {cwd} --tools Read,Grep,Glob,Bash,Edit,Write "
             f"--prompt-file <brief>`; or park (`python _skill/engines/goal_compact.py park {seat}`) and go on in a new chat. "
-            "Keep decisions and the reply here.")
+            "Keep decisions and the reply here." + (MACHINE_FAT_HINT if machine_prompt(prompt) else ""))
 
 
 DELIVER_RECENT_S = 3 * 86400
@@ -1521,46 +1543,27 @@ def _handoff_over() -> int:
 
 
 def delivery_line(seat: str, over: int | None = None, now: float | None = None, sizes: dict | None = None) -> str:
-    """Where a new order's prompt goes, decided from the seat's own transcripts at no model cost. 2026-11-16: jci_taipei's
-    `wake` was four orders the curator sent (send_message) into its 180-197K main chat, 143 calls at that size; the rule
-    "send it to the seat's main conversation" picked the most expensive chat the seat had. Each chat the seat used in the
-    last three days is listed with what its next call re-reads: one under `live_wake.handoff_over_k` may take the message,
-    and when every one is over it (or none exists) the prompt starts a new chat in that cwd. `sizes` = {session id: tokens}
-    for tests; 0 = unknown (just compacted) and is not offered."""
+    """Where a new order's prompt goes: nowhere, it is a file (2026-12-04). 2026-11-16 jci_taipei's `wake` was four orders
+    the curator sent (send_message) into its 180-197K main chat, 143 calls at that size; the earlier version of this line
+    picked a chat under `live_wake.handoff_over_k` or told the curator to start a new one. Both were a turn in a chat;
+    now the line says the order is filed and a station tries it first. "" when `handoff_over_k` is 0."""
     over = _handoff_over() if over is None else over
     if not over:
         return ""
-    now = time.time() if now is None else now
-    if sizes is None:
-        sizes = {}
-        try:
-            import glob as _glob
-            from pathlib import Path as _Path
-            import f1s_live
-            for path in _glob.glob(os.path.join(CLAUDE_PROJECTS, "C--ai-workspace-" + seat.replace("_", "-"), "*.jsonl")):
-                if now - os.path.getmtime(path) > DELIVER_RECENT_S:
-                    continue
-                with open(path, "rb") as fh:                 # a headless station's transcript: nothing can message it
-                    if b'"sdk-cli"' in fh.read(65536):
-                        continue
-                sizes[os.path.basename(path)[:-6]] = f1s_live.context_tokens(_Path(path), settled=True)
-        except Exception:
-            return ""
-    cwd = os.path.join(HUB, seat).replace(os.sep, "/")
-    lean = sorted((tokens, sid) for sid, tokens in sizes.items() if 0 < tokens <= over)
-    fat = sorted(((tokens, sid) for sid, tokens in sizes.items() if tokens > over), reverse=True)
-    new_chat = (f"start a new chat in {cwd} with this order's full prompt (start_session user_asked, fresh, use_worktree false; "
-                "detach it), then `deliver --session <its id>`")
-    if lean:
-        text = "DELIVER — send_message only to a chat under the line: " + ", ".join(f"{sid[:8]} {t // 1000}K" for t, sid in lean[:4])
-        if fat:
-            text += "; never to " + ", ".join(f"{sid[:8]} {t // 1000}K" for t, sid in fat[:4]) + f" (over {over // 1000}K: every call re-reads it)"
-        return text + f"; or {new_chat}."
-    if fat:
-        return ("DELIVER — NEW CHAT: every chat " + seat + " used in three days is over " + f"{over // 1000}K ("
-                + ", ".join(f"{sid[:8]} {t // 1000}K" for t, sid in fat[:4]) + "); do not send_message there, each tool call would "
-                f"re-read all of it. {new_chat[0].upper() + new_chat[1:]}. The seat's hooks also show the order at its next prompt.")
-    return f"DELIVER — NEW CHAT: {seat} has no chat of known size in three days; {new_chat}."
+    # operator 2026-12-04 (D1): an order is a file; nothing is sent. Cross-session send_message turns were 23% of the
+    # fleet's spend in the 9 h after a quota reset (the message body 0.16% of it: each message opens a turn in a chat that
+    # already holds ~137K). `sizes`/`now` stay in the signature for callers; the transcripts are no longer scanned.
+    return (f"DELIVER — FILE ONLY: the order is the file {_path(seat)}; do not send_message it and do not start a chat for it. "
+            f"f1s_live gives it to a lean station first at any chat size, and anything the "
+            "station hands back shows as one line at the seat's next typed prompt. Only a freeze order wakes a chat.")
+
+
+def _station_over_k() -> int:
+    try:
+        import f1s_live
+        return f1s_live.station_over_tokens() // 1000
+    except Exception:  # noqa: BLE001
+        return 80
 
 
 def _injection(seat: str, session_id: str = "") -> str:
@@ -1748,13 +1751,13 @@ def _unclaimed_orders() -> str:
                 stale.append(f"{seat}#{o['n']} owner {owner_of(o)[:8]}")
     lines = [x for x in [_station_login_dead()] if x]
     if rows:
-        lines.append(f"UNCLAIMED ORDERS — {len(rows)} open with no conversation: {'; '.join(rows[:6])}. Send each into that seat's main chat only when that chat holds under 80K context "
-                     "(send_message; larger or no open chat: f1s_station.py run in that cwd with the order text in the prompt, the station "
-                     "cannot read outside its cwd), or measure and close them yourself. Never a session card that waits for a click.")
+        lines.append(f"UNCLAIMED ORDERS — {len(rows)} open with no conversation: {'; '.join(rows[:6])}. An order is a file, not a message: give each to a lean station "
+                     "(`f1s_station.py order --seat <seat> --cwd <hub>/<seat> --n <n>`), or measure and close them yourself. "
+                     "Never send_message it, never start a chat for it, never a session card that waits for a click.")
     if stale:
         lines.append(f"STALE CLAIMS — {len(stale)} open order(s) whose owning conversation wrote nothing for "
                      f"{STALE_OWNER_AFTER_S // 3600}h+: {'; '.join(stale[:6])}. list_sessions first (host_gone is not dead); "
-                     "if the owner is not running, curator_orders.py claim <seat> <n> --release, then send the order into a live chat of that seat.")
+                     "if the owner is not running, curator_orders.py claim <seat> <n> --release; the order then shows at that seat's next prompt (no send_message).")
     return "\n".join(lines)
 
 

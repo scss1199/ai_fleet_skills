@@ -36,6 +36,8 @@ Read [references/concept-map.md](references/concept-map.md) only when changing f
 
 Two habits, mechanised by `_skill/engines/session-consolidate.py`:
 
+**operator 2026-12-04 supersedes this fan-out text and child-conversation paragraph above:** one conversation per cwd, no resident child chats; independent units run as this conversation's Agent subagents or as `f1s_station.py` stations; an order is a file and nothing is sent with `send_message`; the SPAWN QUEUE line is no longer injected.
+
 1. **Fan-out.** When intake yields two or more independent, separately verifiable problems — or a Claude Code
    home-page style suggestion such as 「繼續 `<branch>` 上進行中的工作：查看未提交的變更…」 — open one session per
    item in the same turn and let it start at once (operator 2026-11-13 「不要問"新增工作階段" 直接開子對話開始任務」:

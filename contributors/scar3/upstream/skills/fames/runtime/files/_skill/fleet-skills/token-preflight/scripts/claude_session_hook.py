@@ -5,6 +5,20 @@ import json
 import os
 import re
 import sys
+
+if __name__ == "__main__":  # hook_deadline: answer before the harness timeout (operator 2026-11-28)
+    try:
+        import importlib.util as _hd_u
+        _hd = sys.modules.get("hook_deadline")
+        if _hd is None:
+            _hd_s = _hd_u.spec_from_file_location("hook_deadline", "C:/ai_workspace/_skill/engines/hook_deadline.py")
+            _hd = _hd_u.module_from_spec(_hd_s)
+            sys.modules["hook_deadline"] = _hd
+            _hd_s.loader.exec_module(_hd)
+        _hd.arm(7.0)
+    except Exception:
+        pass
+
 from datetime import datetime, timezone
 from pathlib import Path
 HUB=Path(os.environ.get("AI_WORKSPACE") or Path(__file__).resolve().parents[4])
@@ -895,7 +909,7 @@ def _proof_recurrence(cwd: str) -> str:
         return ""
 
 
-def _curator_orders(agent: str, session_id: str = "") -> str:
+def _curator_orders(agent: str, session_id: str = "", prompt: str = "") -> str:
     """T1 f1s-governs (operator 2026-10-24): this seat's open correction orders from the curator, or for the curator
     the answered orders waiting for review (_skill/engines/curator_orders.py). An order another conversation owns
     renders as one read-only line for this one. "" when none. Never raises."""
@@ -906,6 +920,10 @@ def _curator_orders(agent: str, session_id: str = "") -> str:
             return ""
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        try:
+            return str(module.injection(agent, session_id, prompt) or "")
+        except TypeError:
+            pass
         try:
             return str(module.injection(agent, session_id) or "")
         except TypeError:  # an older engine without the owner argument
@@ -1022,6 +1040,8 @@ def _proof_carry(session_id: str) -> str:
 
 def main():
     doc=_read_hook_input(sys.stdin)
+    if str(doc.get("hook_event_name") or "")=="UserPromptSubmit" and "hook_deadline" in sys.modules:
+        sys.modules["hook_deadline"].extend(16.0)  # harness timeout 20 s
     if str(doc.get("hook_event_name") or "")=="PostToolUse":
         return _midturn(doc)
     cwd=str(doc.get("cwd") or os.getcwd())
@@ -1143,7 +1163,7 @@ def main():
         if revive:
             context=(context+"\n"+revive).strip()
     # The curator's orders go first, above this seat's own plan: they outrank its decisions (T1 f1s-governs).
-    orders=_curator_orders(agent, session_id)
+    orders=_curator_orders(agent, session_id, prompt if event == "UserPromptSubmit" else "")
     if orders:
         context=(orders+"\n"+context).strip()
     context=_slim_context(context, event=event, hard_lines_state=t1_state)
