@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-01T06:00:23",
+  "at": "2026-12-04T11:02:02",
   "hub": "C:\\ai_workspace",
-  "seconds": 143.9,
+  "seconds": 167.1,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-01",
+        "newest_file": "2026-12-04",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-11-30",
+        "newest_file": "2026-12-04",
         "activity": "ACTIVE"
       },
       {
@@ -55,14 +55,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 1,
+        "dirty": 2,
         "unpushed": 0,
         "last_commit": "2026-11-30",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-01",
+        "newest_file": "2026-12-04",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-01",
+        "newest_file": "2026-12-04",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -94,7 +94,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-01",
+        "newest_file": "2026-12-04",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -125,7 +125,7 @@
     "producers": [
       {
         "dir": "_registry",
-        "entries": 426,
+        "entries": 427,
         "retention_named": 251,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
@@ -169,7 +169,7 @@
       },
       {
         "file": "_skill/engines/rlz_chain.py",
-        "line": 584,
+        "line": 592,
         "kind": "migrated_bak_loop",
         "text": "多出來的 worktree {n('worktrees')} 個（其中 {n('worktrees_safe')} 個已併入主線、沒有未提交修改、超過 7 天；另有 {n('worktrees_orphan')} 個 git 已不認的殘留資料夾）；未追蹤檔案 {n('untrac"
       },
@@ -208,7 +208,7 @@
             "spec": "v24.15.0",
             "status": "vulnerable",
             "fixed": "v24.22.3",
-            "latest": "v24.22.3"
+            "latest": "v24.23.0"
           }
         ],
         "python": [
@@ -278,7 +278,7 @@
               "PYSEC-2026-3553",
               "PYSEC-2026-3554"
             ],
-            "latest": "50.0.2"
+            "latest": "51.0.0"
           },
           {
             "package": "diffusers",
@@ -342,7 +342,7 @@
               "GHSA-3gf9-wv65-gwh9",
               "GHSA-48cq-79qq-6f7x"
             ],
-            "latest": "6.32.0"
+            "latest": "6.33.0"
           },
           {
             "package": "h2",
@@ -369,7 +369,7 @@
               "GHSA-65pc-fj4g-8rjx",
               "PYSEC-2026-215"
             ],
-            "latest": "3.20"
+            "latest": "3.21"
           },
           {
             "package": "jupyter_server",
@@ -399,7 +399,7 @@
               "GHSA-h5v5-8746-g7mm",
               "GHSA-mqcg-5x36-vfcg"
             ],
-            "latest": "4.6.6"
+            "latest": "4.6.7"
           },
           {
             "package": "mistune",
@@ -536,7 +536,7 @@
             "vulns": [
               "GHSA-4xgf-cpjx-pc3j"
             ],
-            "latest": "2.16.3"
+            "latest": "2.16.4"
           },
           {
             "package": "pygments",
@@ -657,7 +657,7 @@
               "GHSA-j934-xhv5-fg8f",
               "GHSA-mmhr-3c5m-f64f"
             ],
-            "latest": "4.1.3"
+            "latest": "4.1.4"
           },
           {
             "package": "starlette",
@@ -699,7 +699,7 @@
               "GHSA-chx6-46f5-w4vp",
               "GHSA-cx3h-4qpv-8hc9"
             ],
-            "latest": "6.6.1"
+            "latest": "6.6.2"
           },
           {
             "package": "transformers",
@@ -714,7 +714,7 @@
               "PYSEC-2026-2288",
               "PYSEC-2026-2289"
             ],
-            "latest": "5.24.1"
+            "latest": "5.26.0"
           },
           {
             "package": "urllib3",
@@ -752,19 +752,23 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 3,
-    "planned_bytes": 1821078,
+    "planned": 5,
+    "planned_bytes": 2041249,
     "by_class": {
       "cache_dir": {
-        "count": 3,
-        "bytes": 1821078
+        "count": 4,
+        "bytes": 2041042
+      },
+      "orphan_inbox": {
+        "count": 1,
+        "bytes": 207
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 3,
+    "moved": 5,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -775,7 +779,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22216936179,
+  "delete_bytes": 22219402284,
   "summary": {
     "seats": 7,
     "violations": 3,
@@ -792,8 +796,8 @@
     "runtime_cves": 1,
     "claude_cli_drift": [],
     "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 3,
-    "planned_bytes": 1821078,
+    "moved": 5,
+    "planned_bytes": 2041249,
     "applied": true
   }
 }
