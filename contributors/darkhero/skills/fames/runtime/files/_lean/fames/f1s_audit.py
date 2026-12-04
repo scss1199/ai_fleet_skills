@@ -2036,6 +2036,16 @@ ELEMENTS = [
     {"id": "EVO-event-source-survivorship-20261204", "element": "ai_trader proposal: before any event study, count delisted codes in the event source vs the panel base rate (v86 MOPS t35sc09 1/915 vs 13 %)", "verdict": "REFINE",
      "requires": None, "detail": "adopted into the hub KB backtesting 5-bias line (operating-directive-taiwan.md), which already named survivorship without a test; the added text is the mechanical test (delisted count in source vs panel base rate, reject far-below, use a point-in-time feed). Evidence read 2026-12-04: ai_trader memory study-verdicts-index.md v86 line. The seat's own study harness lives in ai_trader, outside the hub, so it is not edited here",
      "check_text": ("kb_directive_tw", "count delisted codes in the event source vs the panel's delisted base")},
+    # f1s-evolve 2026-12-05
+    {"id": "EVO-outbound-tone-covered-20261205", "element": "ai_career reverse-learn memory outbound-tone-entj-facts (ledger acddba537dc3, f1s-harvest 2.464): outbound messages short, facts only, no flattery / self-deprecation / boasting", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: f1s-intake section 4 already carries the same operator words from ai_career (2026-11-13 「不用討好 不用示弱 不用誇示 只講事實 簡短」) as the fleet tone rule, plus the outbound-to-external-party list rule; the ENTJ label and the recruiter thread are seat-local and stay in the ai_career memory",
+     "check_text": ("skill_intake", "語氣只講事實：不討好")},
+    {"id": "EVO-render-cpu-real-footage-covered-20261205", "element": "ai_demo reverse-learn memory render-assets-cpu-real-footage (ledger 7cd086621888, f1s-harvest 2.501): missing visual = authorised real footage + CPU Ken Burns, else text card; no A770 t2i, no pending frames", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: chapter-compose SKILL.md already states the same order (authorised real photo/footage + CPU ffmpeg Ken Burns -> plain text design card), no A770 text-to-image unless the operator names it, and --allow-pending is review-only, citing the same curator decision of 2026-11-06",
+     "check_text": ("skill_compose", "never ship a frame reading pending/待生成")},
+    {"id": "EVO-subtitle-always-on-20261205", "element": "ai_theater reverse-learn memory always-on-no-confirmation (ledger 03476a0df04f, f1s-harvest 2.517): subtitle conversion always on when nothing outranks it; no confirmation steps; load/progress claims need a live reading", "verdict": "REFINE",
+     "requires": None, "detail": "the no-ask and evidence-or-UNKNOWN halves were already T1 (禁止問 operator, proof) and ztm-verify-before-done rule 4; mtm-subtitle-two-phase had no always-on line, so it now names when the pipeline runs (no higher-priority load: A770-busy or load_grant denial), forbids confirm steps, and binds lane/progress claims to a reading this turn (ai_theater/runtime/subtitle_cpu_lanes.json exists, checked 2026-12-05) else UNKNOWN; does not raise any load beyond load_grant",
+     "check_text": ("skill_subtitle", "Always on, no confirmation steps (ai_theater operator 2026-10-12/10-23)")},
 ]
 def sha(path: Path) -> str:
     try:
