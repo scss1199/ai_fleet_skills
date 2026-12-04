@@ -368,7 +368,7 @@ def order(seat: str, n: int, cwd: str, model: str = MODEL, sleep=time.sleep) -> 
     if co.owner_of(row) != sid or row.get("status") != "open":
         return {"seat": seat, "n": n, "skipped": "claimed by another station or conversation"}
     out = {"seat": seat, "n": n, "status": "released"}
-    why = "child raised"
+    why, never_ran = "child raised", False
     try:
         res = run(cwd, ORDER.format(seat=seat, n=n, title=row.get("title") or "", do=co.order_text(row)), tools=EDIT_TOOLS,
                   model=model, station="order")
@@ -385,11 +385,18 @@ def order(seat: str, n: int, cwd: str, model: str = MODEL, sleep=time.sleep) -> 
             done = co.answer(seat, n, evidence=evidence, cwd=cwd, session=sid, note=f"[lean station] {out['note']}")
             out["status"] = done.get("status")
         else:
+            # a child that errored before any model turn (no cost, no context) says nothing about the order. Measured
+            # 2026-12-02..04: with the plan's weekly limit hit, 232 station runs died in 2 s at cost 0 and 22 open orders
+            # reached the two-failure cap, which hands them back to the seat's large conversation.
+            never_ran = bool(res.get("error")) and not res.get("cost_usd") and not res.get("peak")
             why = ("child error" if res.get("error") else f"status {ans.get('status')!r}" if ans.get("status") != "done"
                    else "no existing evidence file") + (f": {out['note']}" if out["note"] else "")
     finally:
         if out["status"] == "released":
-            _record_failure(co, seat, n, why)
+            if never_ran:
+                out["never_ran"] = True
+            else:
+                _record_failure(co, seat, n, why)
             try:
                 co.claim(seat, n, release=True, cwd=cwd, session=sid)
             except (ValueError, PermissionError, KeyError):
