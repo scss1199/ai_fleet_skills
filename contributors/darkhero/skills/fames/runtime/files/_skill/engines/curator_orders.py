@@ -1717,14 +1717,20 @@ def _unclaimed_orders() -> str:
                 age = time.time() - time.mktime(time.strptime(o.get("issued_at", ""), "%Y-%m-%dT%H:%M:%S"))
             except (TypeError, ValueError):
                 continue
+            # a lean station takes a routine/station order (station_unheard / f1s_live.station_route): sending it into a
+            # main chat was the 310K-per-turn waste measured 2026-12-04, so the curator is not told to
+            lean = ((o.get("routine") is True or o.get("station") is True) and not o.get("reopened_at")
+                    and int((o.get("station_failures") or {}).get("count") or 0) < STATION_FAIL_MAX)
+            if not owner_of(o) and age > UNCLAIMED_AFTER_S and lean:
+                continue
             if not owner_of(o) and age > UNCLAIMED_AFTER_S:
                 rows.append(f"{seat}#{o['n']} {o['title']}")
             elif owner_of(o) and _claim_silent_s(o) > STALE_OWNER_AFTER_S:
                 stale.append(f"{seat}#{o['n']} owner {owner_of(o)[:8]}")
     lines = []
     if rows:
-        lines.append(f"UNCLAIMED ORDERS — {len(rows)} open with no conversation: {'; '.join(rows[:6])}. Send each into that seat's main chat "
-                     "(send_message; no open chat: f1s_station.py run in that cwd with the order text in the prompt, the station "
+        lines.append(f"UNCLAIMED ORDERS — {len(rows)} open with no conversation: {'; '.join(rows[:6])}. Send each into that seat's main chat only when that chat holds under 80K context "
+                     "(send_message; larger or no open chat: f1s_station.py run in that cwd with the order text in the prompt, the station "
                      "cannot read outside its cwd), or measure and close them yourself. Never a session card that waits for a click.")
     if stale:
         lines.append(f"STALE CLAIMS — {len(stale)} open order(s) whose owning conversation wrote nothing for "

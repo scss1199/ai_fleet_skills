@@ -105,6 +105,8 @@ TEXT = {
     "dispatch.other_seat_edit": "editing another seat's files: send that seat an order (curator_orders.py issue + send_message), or a SUBMIT if you are not the curator",
     "dispatch.nested_seat_session": "a session for another seat now nests under this chat: detach_session it now; next time deliver the order to that seat's main chat (curator_orders.py deliver + send_message) and let it start its own sessions",
     "dispatch.routine_to_fat_chat": "a routine result sent by send_message into a chat that re-reads 150K+ per call: it wakes that chat for a note nobody must decide on. File it instead: python %AI_WORKSPACE%/_skill/engines/inbox.py send <seat> <you> --kind note '<result + evidence path>' (read at its next turn, 0 wakes); send_message stays for orders, questions, blockers and anything that needs a decision",
+    "triage.model_architecture_ro": "design model architecture: conduct backtesting validation to ensure adjustments have clear advantages",
+    "triage.data_sync_consistency": "data synchronization: immediately audit execution status of other team members to ensure task consistency",
 }
 LINT = ("F821", "F823")     # undefined name, local read before assignment: code that runs until that line and then dies
 LINT_BYTES = 400_000
