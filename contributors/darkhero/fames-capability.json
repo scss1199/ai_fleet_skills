@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-05T01:40:04.580392+00:00",
+  "observed_at": "2026-12-05T02:40:03.256775+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,6 +356,12 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "ai_ut",
+        "surface": "claude",
+        "observed_at": "2026-12-05T10:17:41+08:00",
+        "receipt_sha256": "3f35f70111757cecc1cd291998f963c1ea2a1a87655959edb3ca3683260455f9"
+      },
+      {
         "agent": "jci_taipei",
         "surface": "claude",
         "observed_at": "2026-12-05T08:08:05+08:00",
@@ -372,6 +378,12 @@
         "surface": "claude",
         "observed_at": "2026-12-05T07:37:42+08:00",
         "receipt_sha256": "1cacab20a11429f902f2f32fa6fc44122864450943585abe4826e723e14d13cc"
+      },
+      {
+        "agent": "ai_eatery",
+        "surface": "claude",
+        "observed_at": "2026-12-05T09:47:30+08:00",
+        "receipt_sha256": "557b69199dfbb6b34df5e2f5467be30a0182d3e0813274e1dbbdcb3cd4650097"
       }
     ],
     "runtime_release_sha256": "f67870faea523875c5b76e60fdf786430ba5958cc5cf19ef5634ad0d37facd3b"
