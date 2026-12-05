@@ -57,7 +57,7 @@ CAP = 50_000                 # the operator's station size
 READ_TOOLS = "Read,Grep,Glob,Bash"
 EDIT_TOOLS = "Read,Grep,Glob,Bash,Edit,Write"
 # headless -p runs answer every permission prompt with a denial, so the shell commands a station may need are allowed up front
-READ_ALLOW = "Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(ls*),Bash(dir*),Bash(cat *),Bash(head *),Bash(wc *)"
+READ_ALLOW = "Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(ls*),Bash(dir*),Bash(cat *),Bash(head *),Bash(wc *),Bash(python C:/ai_workspace/_skill/engines/f1s_squeeze.py*)"
 EDIT_ALLOW = READ_ALLOW + ",Bash(python *),Bash(python3 *),Bash(cd *),Bash(py *),Bash(node *),Bash(npm test*),Bash(npm run*),Bash(pytest*)"
 MODEL = "sonnet"
 # a station is a bounded job with a clear brief, so its child runs at low effort (claude -p --effort). 2026-11-13 A/B, same INSPECT
@@ -69,6 +69,8 @@ CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 GUARD = ("Rules: stay inside this directory; never read or touch any .env, .pfx, env/ or _secrets; never git commit, push, "
          "stash, reset or switch branches; write only the files the step names; no new .md or .json unless the step says so; "
          "run shell commands one at a time as plain commands (a compound command with |, ;, && or a redirect is denied here); "
+         "for verbose git diff/log, or grep output run it as `python C:/ai_workspace/_skill/engines/f1s_squeeze.py -- <cmd>` "
+         "(it keeps every changed or failing line and counts what it dropped); "
          "answer in Traditional Chinese, conclusion first.")
 
 
