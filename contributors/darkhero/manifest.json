@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-05T15:30:24Z",
-  "manifest_sha": "f21638ccd21b0ce6",
+  "generated_at": "2026-12-05T20:04:25Z",
+  "manifest_sha": "de3440810288e41f",
   "required": [
     "fames",
     "independent-review",
@@ -774,12 +774,12 @@
     },
     {
       "name": "ztm-verify-before-done",
-      "sha": "701ceb8c2c368c28",
+      "sha": "b10b8cc75e076e3d",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "28a22e37698081522ef50a22650ad1fa0df541495cac07f70fcf14057b834f63",
+      "package_sha": "1fc0bf2e13db388d529783c90497be3d4f54ff35ba9890e2645383e2ee126219",
       "files": {
-        "SKILL.md": "701ceb8c2c368c2878c434d32ab1ef18d1e394960ce3d50234809cbad0c81aa0"
+        "SKILL.md": "b10b8cc75e076e3d67eef14464157f4f4195c786b314495f5ea72913be05713f"
       }
     },
     {
