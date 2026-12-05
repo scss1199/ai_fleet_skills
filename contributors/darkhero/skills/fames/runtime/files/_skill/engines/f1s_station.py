@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -118,7 +119,7 @@ def _weight(u: dict) -> float:
 
 def run(cwd: str, prompt: str, *, tools: str = READ_TOOLS, model: str = MODEL, station: str = "run", timeout: float = TIMEOUT,
         verifier: str | None = None, settings: str = "project", allow: str | None = None, effort: str = EFFORT,
-        env_extra: dict | None = None) -> dict:
+        env_extra: dict | None = None, may_edit: list | None = None) -> dict:
     """One station: spawn the lean child, wait, measure, append to the ledger. Returns the ledger row (+ `text`).
     env_extra: variables set on THIS child only (A/B of a CLI experiment such as CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1);
     never os.environ or settings.json. The ledger records the keys so on/off runs compare by `env`."""
@@ -128,6 +129,7 @@ def run(cwd: str, prompt: str, *, tools: str = READ_TOOLS, model: str = MODEL, s
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")}
     env["F1S_STATION"] = station
     env.update({str(k): str(v) for k, v in (env_extra or {}).items()})
+    locked = _verifier_files(cwd, verifier, may_edit) if verifier else {}
     t0 = time.time()
     try:
         proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd, env=env,
@@ -156,14 +158,46 @@ def run(cwd: str, prompt: str, *, tools: str = READ_TOOLS, model: str = MODEL, s
         u = doc.get("usage") or {}
         row["calls"], row["peak"], row["spend"] = None, waste.size(u) if u else None, _weight(u) if u else None
     row["under_cap"] = bool(row["peak"] and row["peak"] <= CAP)
+    served = doc.get("modelUsage")
+    if isinstance(served, dict) and served:   # article row f39edf6e1f: the model that answered, not only the one asked for
+        row["served"] = sorted(served)
+    if doc.get("stop_reason"):
+        row["stop_reason"] = doc.get("stop_reason")
     if verifier:
         row["verifier"], row["verified"] = verifier, verify(cwd, verifier)
+        changed = sorted(f for f, h in locked.items() if _sha(os.path.join(cwd, f)) != h)
+        if changed:   # article rows 96e74c30ce / 9558737de5: a child that edits its own acceptance test has not passed it
+            row["verifier_tampered"], row["verified"] = changed, False
     if row["error"]:
         row["stderr"] = (err or "")[-300:]
         row["why"] = str(text or "")[:200]   # the CLI's own words (2026-12-04: a logged-out CLI looked like 22 order failures)
     with open(LEDGER, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     return {**row, "text": text}
+
+
+def _sha(path: str) -> str:
+    try:
+        with open(path, "rb") as fh:
+            return hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        return ""
+
+
+def _verifier_files(cwd: str, command: str, may_edit: list | None = None) -> dict:
+    """The files a verifier command names that already exist, with their hash before the child runs. The child may
+    change the code under test, never the test that judges it; files the step itself lists (may_edit) are its to edit,
+    and a test that does not exist yet is the child's to write."""
+    free = {os.path.normcase(os.path.normpath(str(f))) for f in (may_edit or [])}
+    out = {}
+    for tok in re.split(r"[\s\"']+", command or ""):
+        tok = tok.split("::")[0]
+        if not tok or tok.startswith("-") or os.path.normcase(os.path.normpath(tok)) in free:
+            continue
+        full = os.path.join(cwd, tok)
+        if os.path.isfile(full):
+            out[tok] = _sha(full)
+    return out
 
 
 def verify(cwd: str, command: str, timeout: float = 300) -> bool:
@@ -224,7 +258,7 @@ def pipeline(cwd: str, max_steps: int = 4, dry: bool = False, model: str = MODEL
             out["steps"].append({**s, "status": "dry"})
             continue
         prompt = FINISH.format(do=s["do"], files=", ".join(s.get("files") or []), why=s.get("why") or "", verifier=s["verifier"])
-        r = run(cwd, prompt, tools=EDIT_TOOLS, model=model, station="finish", verifier=s["verifier"])
+        r = run(cwd, prompt, tools=EDIT_TOOLS, model=model, station="finish", verifier=s["verifier"], may_edit=s.get("files"))
         out["steps"].append({**s, "status": "verified" if r.get("verified") else "failed", "calls": r.get("calls"), "peak": r.get("peak"),
                              "spend": r.get("spend"), "secs": r.get("secs"), "answer": (r.get("text") or "")[:300]})
     return out
@@ -290,7 +324,7 @@ def finish_steps(cwd: str, steps: list[dict], model: str = MODEL) -> list[dict]:
     out = []
     for s in steps:
         prompt = FINISH.format(do=s["do"], files=", ".join(s.get("files") or []), why=s.get("why") or "", verifier=s["verifier"])
-        r = run(cwd, prompt, tools=EDIT_TOOLS, model=model, station="finish", verifier=s["verifier"])
+        r = run(cwd, prompt, tools=EDIT_TOOLS, model=model, station="finish", verifier=s["verifier"], may_edit=s.get("files"))
         out.append({**s, "status": "verified" if r.get("verified") else "failed", "calls": r.get("calls"), "peak": r.get("peak"),
                     "spend": r.get("spend"), "secs": r.get("secs"), "answer": (r.get("text") or "")[:300]})
     return out
