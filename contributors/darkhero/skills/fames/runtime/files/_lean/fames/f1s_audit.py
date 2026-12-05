@@ -2052,6 +2052,15 @@ ELEMENTS = [
     {"id": "EVO-agent-payments-noise-20261205", "element": "ai_darkhero reverse-learn article 'Teaching agents to pay — Anna Spysz, Stripe' (ledger df383a4023a6, f1s-harvest 1.959, card dcc24a53bb5c4f84)", "verdict": "INFO",
      "requires": None, "detail": "rejected as noise for F1S, no text added: the talk is a vendor pitch for agent checkout protocols (UCP) and spend limits; no cwd lets an agent transact, and letting one would loosen the existing line that agents never touch payment data (browser-login-handoff) and the T1 授權 / 金鑰 red lines. Nothing in it is a rule that answers the same in every cwd",
      "check_text": ("skill_login", "不碰付款資料")},
+    {"id": "EVO-ship-remeasure-reach-20261206", "element": "ai_darkhero reverse-learn correction 5523554940c3 (ledger bfc32f619655, f1s-harvest 3.93): after a subagent finishes, commit, re-measure the saving, and confirm every cwd (running or idle) and every device got the change", "verdict": "REFINE",
+     "requires": None, "detail": "parts existed apart (f1s_fanout for live cwds, mtm-fleet-skill-github follower probe for devices, f1s_waste for spend); no rule tied them into one done condition, so ztm-verify-before-done now requires commit + same-method re-measure (else saving UNKNOWN) + reach per live cwd / idle cwd / device, each unread place written UNKNOWN instead of 'all synced'",
+     "check_text": ("skill_verify", "F1S／引擎改動的「完成」三件都要有證據")},
+    {"id": "EVO-send-message-pointer-covered-20261206", "element": "ai_darkhero reverse-learn correction bd5d5165be8f (ledger 24feec34d9ba, f1s-harvest 4.161): send_message costs tokens; an order is a file, pass only its path", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: the hot_directive already carries the operator's 12-04 rule that orders are files, not messages (no send_message, no chat opened for an order, the station f1s_station.py order takes it, and what it cannot do appears as a one-line pointer in the next typed prompt), which is the pointer mechanism the correction asks for; the commit-and-re-measure half is the same rule as EVO-ship-remeasure-reach-20261206",
+     "check_text": ("hot_directive", "令是檔案不傳訊（12-04）：不 send_message")},
+    {"id": "EVO-subtitle-always-on-dup-20261206", "element": "ai_theater reverse-learn memory always-on-no-confirmation (ledger 03476a0df04f) proposed again", "verdict": "INFO",
+     "requires": None, "detail": "duplicate, no text added: integrated on 2026-12-05 as EVO-subtitle-always-on-20261205 (mtm-subtitle-two-phase 'Always on, no confirmation steps'); the harvest re-proposed the same ledger id",
+     "check_text": ("skill_subtitle", "Always on, no confirmation steps (ai_theater operator 2026-10-12/10-23)")},
 ]
 def sha(path: Path) -> str:
     try:
