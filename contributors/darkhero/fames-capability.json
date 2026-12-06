@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-06T15:09:03.665634+00:00",
+  "observed_at": "2026-12-06T15:42:01.678762+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -364,8 +364,8 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-06T22:57:31+08:00",
-        "receipt_sha256": "86b496974377cac86fe647a6d5467238486dac2f2f4113b7a69c3da58b3fe9fd"
+        "observed_at": "2026-12-06T23:36:59+08:00",
+        "receipt_sha256": "b44043c7136885163741dc5b1f81254965911d5abee38d401a69eaa398cebee7"
       },
       {
         "agent": "ai_trader",
@@ -374,16 +374,28 @@
         "receipt_sha256": "cf9bc40763d00fac972cb805486239c8d68ecb05ed376c0b526ed6f25aac84c8"
       },
       {
-        "agent": "sdnext_a770",
+        "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-06T23:08:51+08:00",
-        "receipt_sha256": "1545fc1f7497e100a984b0e0e01271d1357621b3429365916962e7fe90dfcd1b"
+        "observed_at": "2026-12-06T23:30:37+08:00",
+        "receipt_sha256": "089236666a946f3d21b5228d1621d8ac80292193762615bf78ef0af369b5f727"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-06T23:41:31+08:00",
+        "receipt_sha256": "69498d63f42111d73537879e519172642c9b40e7f679bf98f6e5a18c977914d2"
       },
       {
         "agent": "ai_darkhero",
         "surface": "claude",
         "observed_at": "2026-12-06T22:56:32+08:00",
-        "receipt_sha256": "af7066a482de8c0ddb571c393bc6614dc26934c7ba1086a2d0c6b8cc7caaecd5"
+        "receipt_sha256": "e7e90c2cba4d4fc324124a2734dd7c3b712d0077210a4e6c6ebed0faaa96b6cd"
+      },
+      {
+        "agent": "jci_taipei",
+        "surface": "claude",
+        "observed_at": "2026-12-06T23:22:03+08:00",
+        "receipt_sha256": "ca47f6937d3e2857dc94e1274bbf689813d2455b092cdcbdc3048e1d1a166c1f"
       }
     ],
     "runtime_release_sha256": "000c4cb668dbe08fb81372eb23aad442b5d9805df8882f7738bdf5f9af989070"
