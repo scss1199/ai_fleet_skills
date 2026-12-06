@@ -444,8 +444,27 @@ def est_duration(job: dict) -> float:
 def eligible_from(job: dict) -> float:
     """When a queued job may next start by its own earliest-start (not_before and, when set, the next `earliest`)."""
     base = float(job.get("not_before") or 0) or float(job.get("ended") or job.get("added") or 0)
+    if job.get("unseen_retry"):
+        return base                                        # an interrupted run is owed now, not at the next `earliest`
     e = _minutes(job.get("earliest")) if job.get("earliest") else None
     return _next_at(base, e) if e is not None else base
+
+
+def reap_outcome(job: dict, rc, now: float) -> dict:
+    """The ledger change for a job whose process is gone. An exit nobody saw (the daemon that started it was replaced
+    and the process tree is gone) is not a completed run: the job is owed one run now, with no run time recorded.
+    A second unseen exit in a row is taken as done, so a daemon that keeps restarting cannot loop a job."""
+    if rc == UNSEEN and not job.get("unseen_retry"):
+        return {"state": "queued", "rc": rc, "last_rc": rc, "ended": now, "pid": None, "forced": False,
+                "not_before": now, "unseen_retry": True}
+    done = {"state": "done" if rc in (0, UNSEEN) else "failed", "rc": rc, "ended": now, "pid": None, "forced": False,
+            "unseen_retry": False}
+    if job.get("started"):                                 # the mean of the last 3 run times is the deadline's run time
+        dur = round(max(0.0, now - float(job["started"])), 1)
+        done["durs"] = ([x for x in job.get("durs") or [] if isinstance(x, (int, float))] + [dur])[-3:]
+    if job.get("repeat_h"):
+        done.update(state="queued", not_before=now + float(job["repeat_h"]) * 3600, last_rc=rc)
+    return done
 
 
 def force_at(job: dict) -> float | None:
@@ -935,16 +954,11 @@ def run() -> int:
             if rc is None:
                 continue
             procs.pop(key, None)
-            # a job that outlived the daemon which started it ends unseen: its exit code is unknown, not a failure
-            done = {"state": "done" if rc in (0, UNSEEN) else "failed", "rc": rc, "ended": now, "pid": None, "forced": False}
-            if job.get("started"):                     # M6: every run is recorded; the mean of the last 3 is the deadline's run time
-                dur = round(max(0.0, now - float(job["started"])), 1)
-                done["durs"] = ([x for x in job.get("durs") or [] if isinstance(x, (int, float))] + [dur])[-3:]
-                pend["runs"].append([key, round(float(job["started"])), round(now), dur, job.get("cls") or "light",
+            if job.get("started"):                             # M6: every run is recorded
+                pend["runs"].append([key, round(float(job["started"])), round(now),
+                                     round(max(0.0, now - float(job["started"])), 1), job.get("cls") or "light",
                                      job.get("start_cur"), bool(job.get("forced")), rc if isinstance(rc, int) else None])
-            if job.get("repeat_h"):
-                done.update(state="queued", not_before=now + float(job["repeat_h"]) * 3600, last_rc=rc)
-            changes[key] = done
+            changes[key] = reap_outcome(job, rc, now)
         live = {k: {**j, **changes.get(k, {})} for k, j in jobs.items()}
         rises = measured_rises()
         live = {k: {**j, "step_w": effective_step(float(j.get("step_w") or DEFAULT_STEP_W), rises.get(k))} for k, j in live.items()}
