@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "dark-hero-z790",
-  "at": "2026-12-06T03:47:06",
+  "at": "2026-12-06T23:57:02",
   "hub": "C:\\ai_workspace",
-  "seconds": 127.9,
+  "seconds": 231.9,
   "check": {
     "seats": [
       {
@@ -37,7 +37,7 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 4,
+        "dirty": 3,
         "unpushed": 0,
         "last_commit": "2026-12-04",
         "worktrees": 1,
@@ -52,12 +52,12 @@
         "seat": "ai_darkhero",
         "missing": [],
         "findings": [
-          "dirty_files:124"
+          "dirty_files:128"
         ],
         "repo": "own",
-        "dirty": 124,
+        "dirty": 128,
         "unpushed": 0,
-        "last_commit": "2026-12-04",
+        "last_commit": "2026-12-06",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -147,7 +147,7 @@
         "repo": "own",
         "dirty": 54,
         "unpushed": 0,
-        "last_commit": "2026-12-04",
+        "last_commit": "2026-12-06",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -233,9 +233,9 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 5,
+        "dirty": 3,
         "unpushed": 0,
-        "last_commit": "2026-12-04",
+        "last_commit": "2026-12-06",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -285,7 +285,7 @@
         "repo": "own",
         "dirty": 5,
         "unpushed": 0,
-        "last_commit": "2026-12-05",
+        "last_commit": "2026-12-06",
         "worktrees": 2,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -349,7 +349,7 @@
         "repo": "own",
         "dirty": 8,
         "unpushed": 0,
-        "last_commit": "2026-12-04",
+        "last_commit": "2026-12-06",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -375,7 +375,7 @@
         "repo": "own",
         "dirty": 8,
         "unpushed": 0,
-        "last_commit": "2026-12-05",
+        "last_commit": "2026-12-06",
         "worktrees": 3,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -421,13 +421,13 @@
       },
       {
         "dir": "ai_darkhero/_registry/kyloren-knowledge-social/consolidate/cards",
-        "entries": 2462,
+        "entries": 2498,
         "retention_named": 0,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
       {
         "dir": "ai_darkhero/_registry/kyloren-knowledge-social/artifacts",
-        "entries": 1287,
+        "entries": 1309,
         "retention_named": 0,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
@@ -682,9 +682,9 @@
     "memory_index_oversize": [
       {
         "seat": "ai_darkhero",
-        "bytes": 18333,
+        "bytes": 17803,
         "cap": 12288,
-        "files": 189
+        "files": 190
       },
       {
         "seat": "ai_nuwa",
@@ -883,7 +883,7 @@
               "GHSA-5jq2-8x83-x246",
               "GHSA-62m5-6wh8-28x7"
             ],
-            "latest": "7.2.0"
+            "latest": "7.3.0"
           },
           {
             "package": "setuptools",
@@ -1045,15 +1045,24 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 0,
-    "planned_bytes": 0,
-    "by_class": {},
+    "planned": 2,
+    "planned_bytes": 53708,
+    "by_class": {
+      "cache_dir": {
+        "count": 1,
+        "bytes": 53696
+      },
+      "stale": {
+        "count": 1,
+        "bytes": 12
+      }
+    },
     "skipped": {
       "git_tracked": 487,
       "protected": 0
     },
-    "moved": 0,
-    "engine": null,
+    "moved": 2,
+    "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
   "seat_budget": {
@@ -1063,7 +1072,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 12571241634,
+  "delete_bytes": 17311575667,
   "summary": {
     "seats": 26,
     "violations": 10,
@@ -1082,8 +1091,8 @@
       "2.1.325 behind 12: npm i -g @anthropic-ai/claude-code@latest"
     ],
     "seat_budget": "applied seats=22 deny+0 pins->sonnet 0",
-    "moved": 0,
-    "planned_bytes": 0,
+    "moved": 2,
+    "planned_bytes": 53708,
     "applied": true
   }
 }
