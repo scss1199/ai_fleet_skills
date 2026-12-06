@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-06T09:24:03.393829+00:00",
+  "observed_at": "2026-12-06T09:54:04.038571+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -398,10 +398,10 @@
         "receipt_sha256": "3d73570d6d0f5659fb06579f0e6bc475200d0a329f5edd0a7f938fd952689b61"
       },
       {
-        "agent": "sdnext_a770",
+        "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-06T16:31:24+08:00",
-        "receipt_sha256": "531ff6ba03a0ae3ac471dde3d20b043e7a0e546fc07c877f54e45170a07bcc7c"
+        "observed_at": "2026-12-06T17:40:17+08:00",
+        "receipt_sha256": "5df85c5e006a40bf6f125c4a2bc053a6ddb00f2f6f09c447694d4f1d5b909369"
       },
       {
         "agent": "ai_darkhero",
@@ -412,8 +412,8 @@
       {
         "agent": "jci_taipei",
         "surface": "claude",
-        "observed_at": "2026-12-06T17:08:17+08:00",
-        "receipt_sha256": "576c03398e7b41d7df1dfdb38b2c764e24d4e12f739611c32e7ac54eba1bdf77"
+        "observed_at": "2026-12-06T17:45:45+08:00",
+        "receipt_sha256": "4398e0dcd7682d9bc9fd5aed179459431b7006b4e39f8769228031524339c8d7"
       }
     ],
     "runtime_release_sha256": "b19e852baa1c8507246869af92b071a7cd3d48cbe24dd513e5d3168584f07c05"
