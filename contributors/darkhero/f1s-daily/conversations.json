@@ -2,14 +2,32 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-06T00:07:02+00:00",
+    "generated": "2026-12-06T06:11:02+00:00",
     "counts": {
-      "total": 3443,
+      "total": 3444,
       "desktop": 616,
-      "dispatched": 2827,
-      "active_48h": 203
+      "dispatched": 2828,
+      "active_48h": 122
     },
     "rows": [
+      {
+        "id": "af7eca94",
+        "title": "",
+        "seat": "ai_darkhero",
+        "kind": "desktop",
+        "first": "2026-12-04T07:27:48+00:00",
+        "last": "2026-12-06T04:19:00+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "01a3eece",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "dispatched",
+        "first": "2026-12-06T00:34:47+00:00",
+        "last": "2026-12-06T00:39:04+00:00",
+        "state": "idle"
+      },
       {
         "id": "f0b5eae4",
         "title": "",
@@ -17,7 +35,7 @@
         "kind": "dispatched",
         "first": "2026-12-06T00:05:02+00:00",
         "last": "2026-12-06T00:06:00+00:00",
-        "state": "running"
+        "state": "idle"
       },
       {
         "id": "b57dee3a",
@@ -188,15 +206,6 @@
         "kind": "dispatched",
         "first": "2026-12-05T16:33:36+00:00",
         "last": "2026-12-05T16:48:15+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "af7eca94",
-        "title": "",
-        "seat": "ai_darkhero",
-        "kind": "desktop",
-        "first": "2026-12-04T07:27:48+00:00",
-        "last": "2026-12-05T15:31:33+00:00",
         "state": "idle"
       },
       {
@@ -539,15 +548,6 @@
         "kind": "dispatched",
         "first": "2026-12-04T21:55:16+00:00",
         "last": "2026-12-04T21:55:51+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "d046811c",
-        "title": "",
-        "seat": "ai_darkhero",
-        "kind": "dispatched",
-        "first": "2026-12-04T20:48:05+00:00",
-        "last": "2026-12-04T20:50:28+00:00",
         "state": "idle"
       }
     ]
