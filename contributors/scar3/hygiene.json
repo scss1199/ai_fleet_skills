@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-04T11:02:02",
+  "at": "2026-12-07T15:54:04",
   "hub": "C:\\ai_workspace",
-  "seconds": 167.1,
+  "seconds": 188.4,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-04",
+        "newest_file": "2026-12-07",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-12-04",
+        "newest_file": "2026-12-07",
         "activity": "ACTIVE"
       },
       {
@@ -62,7 +62,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-04",
+        "newest_file": "2026-12-07",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-04",
+        "newest_file": "2026-12-07",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -94,7 +94,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-04",
+        "newest_file": "2026-12-07",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -139,7 +139,7 @@
     "retention_antipatterns": [
       {
         "file": "_skill/engines/claude-proof-hook.py",
-        "line": 707,
+        "line": 721,
         "kind": "migrated_bak_loop",
         "text": "(\"migrated-bak\", re.compile(r\"MIGRATED-bak\"), re.compile(r\"(?i)rename|replace|move|copy|with_name|with_suffix|\\+\\s*['\\\"]|f['\\\"]\"),"
       },
@@ -278,7 +278,7 @@
               "PYSEC-2026-3553",
               "PYSEC-2026-3554"
             ],
-            "latest": "51.0.0"
+            "latest": "51.0.1"
           },
           {
             "package": "diffusers",
@@ -296,14 +296,16 @@
             "package": "filelock",
             "version": "3.20.0",
             "vulns": [
+              "GHSA-22wc-j8c9-7gxg",
+              "GHSA-386w-3w6q-9c53",
+              "GHSA-57mc-wxv7-332q",
+              "GHSA-5qxg-3g64-7g62",
               "GHSA-69hj-f68j-2879",
-              "GHSA-8mx5-7m5m-r77g",
-              "GHSA-qmgc-5h2g-mvrw",
-              "GHSA-w853-jp5j-5j7f",
-              "PYSEC-2026-1374",
-              "PYSEC-2026-1375"
+              "GHSA-6hxh-7x44-pwfg",
+              "GHSA-6w8w-m5rc-xhvp",
+              "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.3.2"
+            "latest": "4.3.3"
           },
           {
             "package": "fsspec",
@@ -461,7 +463,7 @@
               "PYSEC-2026-2682",
               "PYSEC-2026-4112"
             ],
-            "latest": "7.6.5"
+            "latest": "7.6.6"
           },
           {
             "package": "onnx",
@@ -583,7 +585,7 @@
               "GHSA-5849-834g-hvw5",
               "GHSA-5hx5-vpf9-5wcv"
             ],
-            "latest": "7.2.0"
+            "latest": "7.3.0"
           },
           {
             "package": "python-multipart",
@@ -619,7 +621,7 @@
               "GHSA-qr6x-7v33-6qmg",
               "PYSEC-2026-2274"
             ],
-            "latest": "2.0.88"
+            "latest": "2.0.89"
           },
           {
             "package": "requests",
@@ -744,7 +746,7 @@
               "GHSA-8rjx-v5ww-45pp",
               "GHSA-94p9-xgh2-xp45"
             ],
-            "latest": "21.15.14"
+            "latest": "21.16.0"
           }
         ]
       }
@@ -752,12 +754,16 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 5,
-    "planned_bytes": 2041249,
+    "planned": 10,
+    "planned_bytes": 4366539,
     "by_class": {
       "cache_dir": {
-        "count": 4,
-        "bytes": 2041042
+        "count": 7,
+        "bytes": 4249182
+      },
+      "expired_state": {
+        "count": 2,
+        "bytes": 117150
       },
       "orphan_inbox": {
         "count": 1,
@@ -768,7 +774,7 @@
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 5,
+    "moved": 10,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -779,7 +785,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22219402284,
+  "delete_bytes": 22224126385,
   "summary": {
     "seats": 7,
     "violations": 3,
@@ -796,8 +802,8 @@
     "runtime_cves": 1,
     "claude_cli_drift": [],
     "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 5,
-    "planned_bytes": 2041249,
+    "moved": 10,
+    "planned_bytes": 4366539,
     "applied": true
   }
 }
