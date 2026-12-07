@@ -1168,7 +1168,8 @@ def close_unit(seat: str, plan_id: str, unit_id: str, evidence: str, *, session:
     unit.update(lane_used=lane, status="accepted" if accepted else unit.get("status"), verified=True, accepted=accepted,
                 brief=None, evidence={"path": str(p.resolve()), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()},
                 result=head, verify_note="evidence file bound", facts=fact_map, child=child,
-                author=author or (child or {}).get("session"), verifier=verifier, verified_sha=verified_sha)
+                author=author or (child or {}).get("session"), verifier=verifier, verified_sha=verified_sha,
+                shape=unit.get("verifier") if isinstance(unit.get("verifier"), dict) else unit.get("shape"))
     # this unit's own files are now its accepted state: re-baseline them so a later sibling touching them shows
     if plan.get("snapshot") is not None and unit.get("files"):
         plan["snapshot"].update(_snapshot([unit], plan.get("base")))
@@ -1227,6 +1228,72 @@ def contradictions(units: list[dict]) -> list[dict]:
             for k, vals in sorted(seen.items()) if len(vals) > 1]
 
 
+_PLACEHOLDER_RE = re.compile(r"(?:n/?a|none|null|nil|todo|tbd|placeholder|lorem ipsum.*|\.{2,}|-+|\?+|\[?(?:no|empty) (?:output|content|result)s?\]?)",
+                             re.IGNORECASE)
+_REFUSAL_RE = re.compile(r"(?:i(?:'m| am)? (?:sorry|unable)|sorry\b|i (?:can(?:no|')t|won't|am not able)|as an ai\b|i'm not able)",
+                         re.IGNORECASE)
+
+
+def _norm_val(v) -> str:
+    return " ".join(str(v).split()).casefold()
+
+
+def reduce_lanes(work: list[dict]) -> dict:
+    """Zero-model reducer between worker output and the main conversation: every accepted unit's output is
+    read once; unusable output is dropped with a reason per lane id (never silently), facts that differ after
+    normalisation (trim, collapse spaces, casefold) between kept units are listed as contradictions, and one
+    count line says what went in and what is passed on."""
+    dropped, kept, pending = [], [], 0
+    for u in work:
+        if not u.get("accepted"):
+            pending += 1
+            continue
+        lane = u.get("lane_used") or u.get("lane")
+        ev = (u.get("evidence") or {}).get("path") if isinstance(u.get("evidence"), dict) else None
+        reason = detail = None
+        text = ""
+        if ev and Path(ev).is_dir():
+            kept.append(u)  # a folder of results is evidence too: there is no single text to judge
+            continue
+        if ev:
+            try:
+                with open(ev, encoding="utf-8-sig", errors="replace") as fh:
+                    text = fh.read(200_000)  # the checks below need the head only
+            except OSError as exc:
+                reason, detail = "evidence_unreadable", f"{ev}: {type(exc).__name__}"
+        else:
+            text = u.get("result") if isinstance(u.get("result"), str) else ""
+        if reason is None:
+            body = text.strip()
+            shape = u.get("verifier") if isinstance(u.get("verifier"), dict) else u.get("shape")
+            if not body:
+                reason, detail = "empty", "no output"
+            elif len(body) <= 200 and (_PLACEHOLDER_RE.fullmatch(body) or _REFUSAL_RE.match(body)):
+                reason, detail = "refusal_or_placeholder", body[:60]
+            elif isinstance(shape, dict) and shape.get("kind") in ("json_schema", "regex", "contains"):
+                ok, note = verify_output(shape, text, u.get("prompt") or "")
+                if not ok:
+                    reason, detail = "wrong_shape", f"{shape['kind']}: {note}"[:160]
+        if reason:
+            dropped.append({"unit": u["id"], "lane": lane, "reason": reason, "detail": detail})
+        else:
+            kept.append(u)
+    seen: dict[str, dict[str, dict]] = {}
+    for u in kept:
+        for k, v in (u.get("facts") or {}).items():
+            seen.setdefault(k, {}).setdefault(_norm_val(v), {"value": v, "units": []})["units"].append(u["id"])
+    contra = [{"key": k, "values": sorted(vals.values(), key=lambda x: x["value"])}
+              for k, vals in sorted(seen.items()) if len(vals) > 1]
+    by_reason: dict[str, int] = {}
+    for d in dropped:
+        by_reason[d["reason"]] = by_reason.get(d["reason"], 0) + 1
+    line = (f"reduce: in={len(work)} pending={pending} dropped={len(dropped)}"
+            + (" (" + ", ".join(f"{k}={n}" for k, n in sorted(by_reason.items())) + ")" if by_reason else "")
+            + f" contradictions={len(contra)} passed={len(kept)}")
+    return {"in": len(work), "pending": pending, "dropped": dropped, "dropped_by_reason": by_reason,
+            "contradictions": contra, "passed": [u["id"] for u in kept], "line": line}
+
+
 def _head_sha(cwd: str | None) -> str:
     try:
         r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=cwd or None, capture_output=True, text=True, timeout=20,
@@ -1281,6 +1348,9 @@ def merge_view(seat: str, plan_id: str, verify: str | None = None) -> dict:
     if contra:
         reasons.append("contradictions: " + "; ".join(
             f"{x['key']}: " + " vs ".join(f"{y['value']!r} ({','.join(y['units'])})" for y in x["values"]) for x in contra))
+    red = reduce_lanes(work)
+    if red["dropped"]:
+        reasons.append("reducer dropped: " + "; ".join(f"{d['unit']} ({d['reason']}: {d['detail']})" for d in red["dropped"]))
     verify_note = None
     if verify:
         reasons += [f"verifier rejected: {x}" for x in _verifier_problems(work, plan.get("base"))]
@@ -1298,6 +1368,7 @@ def merge_view(seat: str, plan_id: str, verify: str | None = None) -> dict:
                        "facts": u.get("facts") or {}, "evidence": (u.get("evidence") or {}).get("path"),
                        "result_head": (u.get("result") or "")[:160]} for u in plan["units"]],
             "contradictions": contra, "ownership_violations": violations, "verify": verify_note,
+            "reduce": red, "reduce_line": red["line"],
             "merge_complete": bool(c.merge_complete(flags)),
             "claude_tokens": int(c.claude_tokens(attempt_lanes)), "attempt_lanes": attempt_lanes,
             "child_spend": sum(int(ch.get("spend") or 0) for ch in children), "children": len(children),
@@ -1437,7 +1508,9 @@ def cmd_close(a) -> int:
 def cmd_merge(a) -> int:
     view = merge_view(_check_name("seat", a.seat), a.plan, verify=a.verify)
     _print(view)
-    return 0 if view["verdict"] == "MERGED" or not a.strict else 1
+    if a.strict and (view["verdict"] != "MERGED" or view["reduce"]["contradictions"]):
+        return 1
+    return 0
 
 
 def cmd_allocate(a) -> int:
