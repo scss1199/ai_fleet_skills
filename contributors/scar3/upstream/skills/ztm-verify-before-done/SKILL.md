@@ -164,6 +164,11 @@ python %AI_WORKSPACE%\_skill\engines\accountability_enforce.py query --agent <se
   （operator 2026-11-22 ai_darkhero c9aed4645593，youtu.be/VDoQ6KWK2qs：強化學習會找獎勵漏洞，就讓它去找）。
 - 生成者不得是自己產出的唯一裁判（程式審查段已成規則）：同一個 agent 既做事又替自己打分，分數會向可規避處漂移。
 - 「進度」只算使用者看得到的真實成果，不是通過了多少自家檢查；report／alert／驗證腳本的數量不是進度（本段已有）。
+- F1S／引擎改動的「完成」三件都要有證據（operator 2026-12 ai_darkhero bfc32f619655「子代理跑完後直接 commit 然後重新量測省多少…各cwd無論有無正在跑 以及不同裝置是否都能得到這個改動」）：
+  ①子代理交回後直接 commit（由 tick／git_smart 出貨，不留工作副本）；②用改動前的同一量法重量一次，寫前後數字
+  （例 `f1s_waste.py status`），沒重量＝省多少 UNKNOWN；③送達：live cwd 看 `f1s_fanout.py status` 的回覆列，閒置 cwd
+  看它下次開場讀到的是共用 hook／技能的新版（同一檔，不是各自複本），別台裝置照 mtm-fleet-skill-github「驗收」讀從機回報的
+  fames 版本；任一處讀不到就寫該處 UNKNOWN，不寫「全部已同步」。
 - 未經外部查核的基準分數是指標不是事實（F1S ④）：自評「金牌／全綠」在外部裁判看過前只是待證，寫法對照
   lean-math-prover 的「AI and formal mathematics」段（自評 vs 外部評分是不同證據類別）。
 - 「對得上」不是證據：要驗一個模型／規則／分析準不準，題目在看答案前就凍結成「規則→預測」，並與對照組
