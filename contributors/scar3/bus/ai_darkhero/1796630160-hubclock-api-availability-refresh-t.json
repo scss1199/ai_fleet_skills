@@ -1,0 +1,8 @@
+{
+  "id": "1796630160-hubclock-api-availability-refresh-t",
+  "from": "hubclock-api-availability-refresh",
+  "at": "2026-12-07 15:56:00",
+  "text": "HubClock DRIVE handoff: rider `api-availability-refresh` failed 3 runs in a row (last rc 2, finished 2026-12-07T15:56:00; 3 of 16 runs failed in the results file). Fix it or retire it. Until one run succeeds it fires on every 4th boundary only. Last output: usage: api_registry.py [-h] {sync,list,doctor,resolve,txt} ... api_registry.py: error: unrecognized arguments: --all-seats",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
