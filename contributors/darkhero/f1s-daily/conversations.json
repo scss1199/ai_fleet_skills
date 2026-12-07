@@ -2,21 +2,84 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-07T12:10:02+00:00",
+    "generated": "2026-12-07T18:00:02+00:00",
     "counts": {
-      "total": 3483,
+      "total": 3488,
       "desktop": 621,
-      "dispatched": 2862,
-      "active_48h": 70
+      "dispatched": 2867,
+      "active_48h": 71
     },
     "rows": [
+      {
+        "id": "14783f12",
+        "title": "",
+        "seat": "ai_zonghe",
+        "kind": "dispatched",
+        "first": "2026-12-07T17:38:36+00:00",
+        "last": "2026-12-07T17:53:16+00:00",
+        "state": "running"
+      },
+      {
+        "id": "81b86724",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "dispatched",
+        "first": "2026-12-07T17:18:28+00:00",
+        "last": "2026-12-07T17:18:41+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "af7eca94",
+        "title": "",
+        "seat": "ai_darkhero",
+        "kind": "desktop",
+        "first": "2026-12-04T07:27:48+00:00",
+        "last": "2026-12-07T17:18:32+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "4282a671",
+        "title": "",
+        "seat": "ai_zonghe",
+        "kind": "dispatched",
+        "first": "2026-12-07T16:39:38+00:00",
+        "last": "2026-12-07T16:51:50+00:00",
+        "state": "idle"
+      },
       {
         "id": "985e468d",
         "title": "",
         "seat": "ai_darkhero",
         "kind": "desktop",
         "first": "2026-12-06T14:53:54+00:00",
-        "last": "2026-12-07T10:48:31+00:00",
+        "last": "2026-12-07T16:41:42+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "266b01f7",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "dispatched",
+        "first": "2026-12-07T16:04:12+00:00",
+        "last": "2026-12-07T16:04:23+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "39155fae",
+        "title": "",
+        "seat": "jci_taipei",
+        "kind": "desktop",
+        "first": "2026-12-05T23:19:11+00:00",
+        "last": "2026-12-07T14:25:22+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "2ef40ef6",
+        "title": "",
+        "seat": "ai_metadata",
+        "kind": "dispatched",
+        "first": "2026-12-07T13:38:28+00:00",
+        "last": "2026-12-07T13:38:45+00:00",
         "state": "idle"
       },
       {
@@ -26,15 +89,6 @@
         "kind": "dispatched",
         "first": "2026-12-07T10:13:17+00:00",
         "last": "2026-12-07T10:17:06+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "af7eca94",
-        "title": "",
-        "seat": "ai_darkhero",
-        "kind": "desktop",
-        "first": "2026-12-04T07:27:48+00:00",
-        "last": "2026-12-07T10:14:24+00:00",
         "state": "idle"
       },
       {
@@ -125,15 +179,6 @@
         "kind": "desktop",
         "first": "2026-11-27T10:25:55+00:00",
         "last": "2026-12-07T08:21:55+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "39155fae",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "desktop",
-        "first": "2026-12-05T23:19:11+00:00",
-        "last": "2026-12-07T08:17:37+00:00",
         "state": "idle"
       },
       {
@@ -503,51 +548,6 @@
         "kind": "dispatched",
         "first": "2026-12-06T00:05:02+00:00",
         "last": "2026-12-06T00:06:00+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "003bbddb",
-        "title": "",
-        "seat": "ai_eatery",
-        "kind": "dispatched",
-        "first": "2026-12-05T22:03:19+00:00",
-        "last": "2026-12-05T22:03:30+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "b57c4c52",
-        "title": "",
-        "seat": "ai_eatery",
-        "kind": "dispatched",
-        "first": "2026-12-05T22:03:09+00:00",
-        "last": "2026-12-05T22:03:18+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "12e5f9ff",
-        "title": "",
-        "seat": "ai_demo",
-        "kind": "dispatched",
-        "first": "2026-12-05T22:03:00+00:00",
-        "last": "2026-12-05T22:03:08+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "765f8a1f",
-        "title": "",
-        "seat": "ai_demo",
-        "kind": "dispatched",
-        "first": "2026-12-05T22:02:50+00:00",
-        "last": "2026-12-05T22:02:58+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "a8535f80",
-        "title": "",
-        "seat": "ai_darkhero",
-        "kind": "dispatched",
-        "first": "2026-12-05T22:02:20+00:00",
-        "last": "2026-12-05T22:02:37+00:00",
         "state": "idle"
       }
     ]
