@@ -132,3 +132,12 @@ The sync verify checks that this skill still resolves on every surface, which is
 - 瀏覽器一律在 `python.exe` + CREATE_NO_WINDOW 的子程序裡跑，`--disable-gpu`；不要在 pythonw 下直接啟動 Playwright（node driver 會閃 console）。（閃窗探針：`zt-foreground-guard.py`）
 - 主題分流：`article_relay.social_seat` 把量化／交易內容交 ai_trader，其他交 ai_darkhero。
 - session 失效時看 ledger meta 的 `source_error`、`channel_errors`；更新 cookie 走 ai_metadata 的 `cm cookies-import`。
+
+## Drive kyloren_inbox 丟檔：依子資料夾分座位（operator 2026-12-06）
+
+操作者從手機丟進 Drive `kyloren_inbox` 的檔案由 `ai_darkhero/line/kyloren_drop_absorb.py` 收（curate-tick 每 15 分，0 模型呼叫）：
+
+- 放根目錄＝給 ai_darkhero 當 knowledge（轉文字、存 `drop/`、逐字稿回 kyloren_outbox）。
+- 放 `kyloren_inbox/<座位名>/…`＝只複製到 `<座位>/_inbox/from_kyloren/<子路徑>`：不進 knowledge、不自動轉文字、不上傳；用途由該座位決定，更深一層資料夾只是標籤。該資料夾自帶 `.gitignore`，不會被自動 commit／push。
+- 第一層不是座位資料夾＝退回 ai_darkhero，ledger 該列帶 `flag`。
+- 座位要看自己收到什麼：列 `<座位>/_inbox/from_kyloren/`；分流紀錄在 `ai_darkhero/_registry/kyloren-knowledge/drop/ledger.jsonl`（`seat` 欄）。
