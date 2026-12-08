@@ -1,8 +1,0 @@
-{
-  "id": "1796047262-loop-engine-t",
-  "from": "loop-engine",
-  "at": "2026-11-30 22:01:02",
-  "text": "[loop escalate] fleet inbox Σ=123, 16 agents have unacked coaches. Curator: inbox-hygiene run + fleet-inbox-sweep + rollup stale directives.",
-  "kind": "task",
-  "relayed_from": "scar3"
-}

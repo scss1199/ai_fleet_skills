@@ -1,8 +1,0 @@
-{
-  "id": "1796101261-fleet-compliance-n",
-  "from": "fleet-compliance",
-  "at": "2026-12-01 13:01:01",
-  "text": "[fleet-compliance] 艦隊合規變動（HubClock 自動審計，勿手動跑）\nblocking=14 · red=ai_accountancy,ai_cctv,ai_demo,ai_fintrend,ai_heartlink,ai_hr,ai_karaoke,ai_metadata,ai_network,ai_news,ai_portal,ai_search,ai_trader,ai_ut,ai_wallpaper,ai_ziyaoastro,ai_zonghe,fracdigi,jci_taipei · inbox Σ=123\n報告: _logs/fleet/compliance-report.md\nJSON: _logs/fleet/compliance-report.json\nBLOCK ai_karaoke: inbox-backlog=41; extreme-confirm-stuck=1; accountability-PROBATION\nBLOCK ai_accountancy: ungrounded-stop=2; accountability-PROBATION\nBLOCK ai_cctv: inbox-backlog=39; accountability-PROBATION\nBLOCK ai_demo: ungrounded-stop=4; accountability-PROBATION\nBLOCK ai_heartlink: ungrounded-stop=1; accountability-PROBATION\nBLOCK ai_metadata: ungrounded-stop=2; accountability-PROBATION\nBLOCK ai_search: ungrounded-stop=1; accountability-PROBATION\nBLOCK ai_trader: ungrounded-stop=2; accountability-PROBATION\nBLOCK ai_wallpaper: inbox-backlog=31; accountability-PROBATION\nBLOCK ai_fintrend: accountability-PROBATION\nBLOCK ai_hr: accountability-PROBATION\nBLOCK ai_news: accountability-PROBATION\nBLOCK ai_ziyaoastro: accountability-PROBATION\nBLOCK fracdigi: accountability-PROBATION",
-  "kind": "note",
-  "relayed_from": "scar3"
-}

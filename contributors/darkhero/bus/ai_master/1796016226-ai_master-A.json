@@ -1,9 +1,0 @@
-{
-  "id": "1796016226-ai_master-A",
-  "from": "ai_master",
-  "at": "2026-11-30 13:23:46",
-  "text": "directive",
-  "kind": "ACCOUNTABILITY SUSPENDED: ai_heartlink",
-  "thread": "Agent ai_heartlink elevated to suspended. Reasons: inbox_lock 48h>=48h. Operator clear: accountability_enforce.py clear --agent ai_heartlink",
-  "relayed_from": "dark-hero-z790"
-}
