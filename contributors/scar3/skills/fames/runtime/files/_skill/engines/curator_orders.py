@@ -1516,7 +1516,13 @@ def machine_prompt(prompt: str) -> bool:
     """A turn nobody typed: a child's message, a task notification, or the app's note that a session you started ended a turn."""
     head = (prompt or "").lstrip()[:600]
     head = re.sub(r"^<system-reminder>\s*", "", head)
-    return head.startswith(MACHINE_PROMPT_TAGS) or bool(MACHINE_NOTE.match(head))
+    if not (head.startswith(MACHINE_PROMPT_TAGS) or MACHINE_NOTE.match(head)):
+        return False
+    # 2026-12-08: the app puts a queued child note in front of the operator's own words. Anything left outside the
+    # reminder blocks was typed, so the turn is the operator's (it was told "do not execute follow-up work" before).
+    rest = re.sub(r"<system-reminder>.*?</system-reminder>", "", prompt or "", flags=re.S)
+    rest = re.sub(r"<system-reminder>.*\Z", "", rest, flags=re.S).strip()   # a block cut off before its closing tag
+    return not rest or rest.startswith(MACHINE_PROMPT_TAGS) or bool(MACHINE_NOTE.match(rest))
 
 
 MACHINE_FAT_HINT = (" This prompt was not typed by the operator: answer it in one step, record the child's result path, do not "

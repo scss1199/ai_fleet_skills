@@ -316,6 +316,23 @@ def _transcript_cwd(transcript_path: str) -> str:
     return ""
 
 
+def _without_status_sections(text: str) -> str:
+    """The daily file minus its DAILY_STATUS_HEADS sections (heading to the next `## `). Pure."""
+    out, skip = [], False
+    for line in text.split("\n"):
+        if line.startswith("## "):
+            skip = line.startswith(DAILY_STATUS_HEADS)
+        if not skip:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _status_only(text: str) -> bool:
+    """True when every non-empty line is a status line: nothing in it is an order, a rule or a changed instruction."""
+    lines = [l.strip() for l in (text or "").split("\n") if l.strip()]
+    return bool(lines) and all(l.startswith(STATUS_LINE_PREFIXES + (COST_HEAD,)) for l in lines)
+
+
 def _charter_refresh(surface_id: str, session_id: str, cwd: str, *, at_start: bool, transcript_path: str = "",
                      max_chars: int = 8000) -> str:
     """Return what changed in this conversation's instruction files since it last received them.
@@ -342,7 +359,10 @@ def _charter_refresh(surface_id: str, session_id: str, cwd: str, *, at_start: bo
         anchor = cwd if at_start else str(last_doc.get("cwd") or _transcript_cwd(transcript_path) or cwd)
         last = last_doc.get("files") if not at_start else None
         files = _instruction_files(surface_id, anchor, transcript_path)
+        daily = str(HUB.joinpath(*DAILY_LIVE).resolve())
         texts = {str(p): p.read_text(encoding="utf-8", errors="replace") for p in files}
+        if daily in texts:
+            texts[daily] = _without_status_sections(texts[daily])
         current = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in texts.items()}
         root = CHARTER_DELIVERY
         blobs = root / "blobs"
@@ -478,6 +498,14 @@ DRIFT_LINE_PREFIXES=("TOKEN WATCH ","F1S NIGHT","ARTICLE RELAY ","F1S COST ")
 STATUS_LINE_PREFIXES+=("CURATOR REVIEW ","F1S LEVERAGE ","F1S RECORD ","F1S COST ")
 # The three cost lines said the same thing three ways; _slim_context merges them into one F1S COST line whose parts are
 # compared one by one (a part already held this conversation is dropped, digits blanked).
+# operator 2026-12-08 「把閒置喚醒時重複注入的狀態列砍掉」: one ai_darkhero prompt carried RLZ CHAIN and MODEL LANE word for
+# word after SessionStart had, plus F1S WATCH / F1S LADDER / FREE POOL CANDIDATES said again and FAT CHAT re-sent because
+# 172K became 173K. These are status lines too; the ones whose digits drift compare with digits blanked.
+STATUS_LINE_PREFIXES+=("F1S WATCH ","RLZ CHAIN ","MODEL LANE ","F1S LADDER ","FREE POOL CANDIDATES ")
+DRIFT_LINE_PREFIXES+=("F1S WATCH ","RLZ CHAIN ","FAT CHAT ","ROLL OVER ","F1S LADDER ")
+# The part of the daily file that is a clock, not an instruction: its timestamps change every few minutes, and each
+# change reached every open conversation as an INSTRUCTIONS UPDATED diff (and counted as a reason to wake an idle one).
+DAILY_STATUS_HEADS=("## 跨機對話狀態",)
 COST_LINE_PREFIXES=("TOKEN WATCH ","F1S LEVERAGE ","F1S RECORD ")
 COST_HEAD="F1S COST — "
 COST_SEP=" ‖ "
@@ -558,7 +586,7 @@ def _budget_context(text: str, budget: int = CONTEXT_BUDGET) -> str:
 
 
 def _contract_dedup(surface_id: str, session_id: str, text: str, *, agent_id: str="", reset: bool=False,
-                    compact: bool=False) -> str:
+                    compact: bool=False, quiet_status: bool=False) -> str:
     """Drop the contract lines this conversation already holds verbatim, and record the rest as held.
 
     2026-10-26 (audit-session-tax.py, 7 days of ai_darkhero conversations): the first prompt repeated the FAMES CORE
@@ -603,6 +631,10 @@ def _contract_dedup(surface_id: str, session_id: str, text: str, *, agent_id: st
                     continue
                 held.add(digest)
             kept.append(line)
+        if quiet_status and _status_only("\n".join(kept)):
+            # An idle wake whose whole news is status lines is not worth a turn. Nothing is recorded as held, so the
+            # next prompt still carries them once.
+            return ""
         path.parent.mkdir(parents=True,exist_ok=True)
         stage=path.with_name(path.name+f".{os.getpid()}.tmp")
         stage.write_text(json.dumps({"lines":sorted(held),"at":datetime.now(timezone.utc).isoformat()}),encoding="utf-8")
@@ -757,7 +789,7 @@ def live_update(doc, *, event: str="PostToolUse", watch_seat: str | None=None) -
         if update:
             parts.append(update)
     return _contract_dedup(surface_id,session_id,_slim_context("\n".join(p for p in parts if p).strip(),event=event),
-                           agent_id=agent_id)
+                           agent_id=agent_id, quiet_status=event == "IdleWake")
 
 
 MAP_STREAK=8
