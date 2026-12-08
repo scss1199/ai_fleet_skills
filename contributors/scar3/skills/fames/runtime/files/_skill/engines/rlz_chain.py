@@ -89,6 +89,7 @@ REVIVE_S = 6 * 3600
 # seat's own "nothing left" does not end the loop by itself - it gets exactly one more round per rs_lines baseline,
 # read by a subagent that did not write the scan; only if that round also gains nothing is the seat terminal.
 SECOND_READER_S = 6 * 3600
+MAX_DEFERS = 3   # a seat's "not yet" answer is re-issued this many times per step before it counts as final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # own dir, not AI_WORKSPACE (tests point that at tmp)
 
@@ -711,6 +712,8 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
     fs = f1s_state(seat)
     d["steps"][seat]["f1s_at_issue"] = {"weightM": fs["weightM"], "top": fs["top"], "pool": fs["pool"]}
     d["steps"][seat]["residue_at_issue"] = residue(seat)
+    if prev.get("defers") and prev.get("baseline") == base:   # the "not yet" count belongs to the baseline
+        d["steps"][seat]["defers"] = prev["defers"]
     if banned:
         d["steps"][seat]["not_sessions"] = banned
     if pool:
@@ -850,8 +853,16 @@ def _revive(d: dict, seat: str, step: dict, log: list, dry: bool, now: float) ->
             step["status"] = "retry"
         log.append(f"{seat}#{step.get('n')} {why.split(' (')[0]} {REVIVE_S // 3600} h ago -> re-issue")
         return
+    # "not yet" is a deferral, not a "nothing left": the round was never read, so it is owed again (bounded).
+    if (why.lower().startswith("not yet") and now - _epoch(step.get("at")) > REVIVE_S
+            and step.get("defers", 0) < MAX_DEFERS):
+        if not dry:
+            step["defers"] = step.get("defers", 0) + 1
+            step["status"] = "retry"
+        log.append(f"{seat}#{step.get('n')} deferred (\"not yet\") {REVIVE_S // 3600} h ago -> re-issue")
+        return
     base = step.get("baseline")
-    spent = (d.get("second_reader") or {}).get(seat)
+    spent =(d.get("second_reader") or {}).get(seat)
     if (_own_answer(step) and now - _epoch(step.get("at")) > SECOND_READER_S
             and not (spent and spent.get("base") == base)):
         if not dry:

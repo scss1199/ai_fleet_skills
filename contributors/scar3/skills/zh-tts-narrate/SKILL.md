@@ -77,6 +77,10 @@ built from a 7 s reference sentence plus its transcript, and `synth.py`. What th
   inline pinyin hints gave no measurable gain.
 - CPU only (`device_map="cpu"`) costs about 35 s of compute per second of audio, so a 32 s paragraph is ~19 min:
   run it in the background under load_grant, one paragraph per run, and score each wav by ASR before the next.
+- Packaged since 2026-11-30 as ai_zonghe skill `voice-clone-narrate` (`ai_zonghe/skills/voice-clone-narrate/`):
+  `voice_clone.py enroll --ref-audio --ref-text --out x.pt` once, then `voice_clone.py say --voice x.pt --text-file`
+  with the tuned defaults above built in (it warns on digits: write numbers out in words). Call that script
+  instead of writing another synth wrapper; first run downloads 3.1 GB of CC-BY-NC weights.
 - Clone only the consenting speaker. A reference cut from a two-person call keeps that speaker's turns only; the
   other party's voice is never cloned or copied into the project, and the reference audio stays gitignored.
 

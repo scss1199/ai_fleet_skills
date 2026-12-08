@@ -18,6 +18,7 @@ a finding at its 1st, 5th and 20th occurrence, one line at a time; every occurre
   wake      a background run for a seconds-long command; a chat woken 4+ times in a row by machines
   closing   wrap_up with buttons; a chat left idle with no closing line (sweep, which f1s_control.tick repeats every 3 days)
   code      an edit that leaves a .py or .json file unloadable (compiler, ruff undefined names, JSON parser): said at every one
+  security  a decoy string (HONEYTOKEN_DECOYS, fake by construction) in a tool call's input or output: something read a place it should not
   dispatch  editing another seat's files instead of ordering that seat; a session for another seat left nested under this chat
 
     python f1s_audit.py status [--seat S] [--days 7]   counts per seat and rule, from the store
@@ -105,9 +106,11 @@ TEXT = {
     "dispatch.other_seat_edit": "editing another seat's files: send that seat an order (curator_orders.py issue + send_message), or a SUBMIT if you are not the curator",
     "dispatch.nested_seat_session": "a session for another seat now nests under this chat: detach_session it now; next time deliver the order to that seat's main chat (curator_orders.py deliver + send_message) and let it start its own sessions",
     "dispatch.routine_to_fat_chat": "a routine result sent by send_message into a chat that re-reads 150K+ per call: it wakes that chat for a note nobody must decide on. File it instead: python %AI_WORKSPACE%/_skill/engines/inbox.py send <seat> <you> --kind note '<result + evidence path>' (read at its next turn, 0 wakes); send_message stays for orders, questions, blockers and anything that needs a decision",
+    "security.honeytoken": "a decoy string (HONEYTOKEN-F1S-...) appeared in this step: something read or copied a place it must not; stop, find which call touched it, and do not repeat it. Hint only, nothing is blocked",
     "triage.model_architecture_ro": "design model architecture: conduct backtesting validation to ensure adjustments have clear advantages",
     "triage.data_sync_consistency": "data synchronization: immediately audit execution status of other team members to ensure task consistency",
 }
+HONEYTOKEN_DECOYS = ("HONEYTOKEN-F1S-7c1e90aa-DECOY", "HONEYTOKEN-F1S-sk-decoy-3d52b8f4")   # fake; no file holds them, so any sighting is a stray read
 LINT = ("F821", "F823")     # undefined name, local read before assignment: code that runs until that line and then dies
 LINT_BYTES = 400_000
 SILENT = {"code.broken", "usage.cold_write", "closing.left_open", "free.read_streak"}      # counted, never said: nothing to do about it at this step
@@ -295,11 +298,13 @@ def test_weakened(path: str, old: str, new: str) -> bool:
     return len(TEST_CHECK.findall(new)) < len(TEST_CHECK.findall(old))
 
 
-def check(tool: str, inp: dict, response_chars: int, rows: list[dict], seat: str, tool_id: str | None = None, hub: Path = HUB) -> list[str]:
+def check(tool: str, inp: dict, response_chars: int, rows: list[dict], seat: str, tool_id: str | None = None, hub: Path = HUB, response_text: str = "") -> list[str]:
     """Rule names this step breaks, most useful first. Pure apart from one os.path check on Agent calls, so a sweep replays what a live chat saw."""
     found = []
     inp = inp if isinstance(inp, dict) else {}
     cmd = str(inp.get("command") or "") if tool in SHELL else ""
+    if any(d in response_text or d in json.dumps(inp, ensure_ascii=False, default=str) for d in HONEYTOKEN_DECOYS):
+        found.append("security.honeytoken")
     if tool in AGENT:
         if str(inp.get("model") or "").lower() in ("opus", "fable"):
             found.append("model.subagent_opus")
@@ -555,7 +560,8 @@ def step(doc: dict, seat: str, extra: tuple = ()) -> str:
         if doc.get("tool_name") in EDIT:    # the hook gets the whole file back from an edit; the model does not
             chars = 0
         tool, inp = str(doc.get("tool_name") or ""), doc.get("tool_input") or {}
-        rules = list(extra) + check(tool, inp, chars, rows, seat, doc.get("tool_use_id"))
+        text = response if isinstance(response, str) else json.dumps(response, ensure_ascii=False, default=str) if response else ""
+        rules = list(extra) + check(tool, inp, chars, rows, seat, doc.get("tool_use_id"), response_text=text)
         edited = str((doc.get("tool_input") or {}).get("file_path") or "") if doc.get("tool_name") in EDIT else ""
         fault = code_fault(edited) if edited else ""
         if fault:
