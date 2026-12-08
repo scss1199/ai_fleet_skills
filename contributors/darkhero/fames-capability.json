@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "package_sha": "16a14c71cc99e36124c5ddccb97f83d2c9d8a2c8b1485283f580090f178dc352",
+  "package_sha": "e073ac8c7ac8465d548c758762da07892c866d7361051fa94b2e2100da925203",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-08T15:12:07.023394+00:00",
+  "observed_at": "2026-12-08T16:04:28.833906+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,46 +353,9 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "OBSERVED_PARTIAL_POPULATION",
-    "native_events": [
-      {
-        "agent": "ai_zonghe",
-        "surface": "claude",
-        "observed_at": "2026-12-08T15:13:12+08:00",
-        "receipt_sha256": "4914cbdd0f007bf84cbe6ad28a0fd53cc806cbcd3f584b9fdf6ff75e6a8b9669"
-      },
-      {
-        "agent": "ai_zonghe",
-        "surface": "claude",
-        "observed_at": "2026-12-08T20:43:02+08:00",
-        "receipt_sha256": "cdc070b9ac9a3b3155219598904e04df0c4b8375f5db73858f960059440a8a15"
-      },
-      {
-        "agent": "ai_zonghe",
-        "surface": "claude",
-        "observed_at": "2026-12-08T22:13:16+08:00",
-        "receipt_sha256": "4717080a3398782f959f8a7adaa5f5525b49637549ce4d249acd5fa47abd5d9e"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-12-08T15:00:42+08:00",
-        "receipt_sha256": "a006c4da7895d39d6612acd947c64dab014dffcdcfc3ef583c3c5630615945ec"
-      },
-      {
-        "agent": "jci_taipei",
-        "surface": "claude",
-        "observed_at": "2026-12-08T18:23:23+08:00",
-        "receipt_sha256": "a7ceadfefa3af5754b758f2415506a13d83643125f9f28c9ac0d48ce77686a70"
-      },
-      {
-        "agent": "ai_zonghe",
-        "surface": "claude",
-        "observed_at": "2026-12-08T16:43:17+08:00",
-        "receipt_sha256": "eac7c26ebc09c170873a27f64cf6f5650f416f8151842b15664ff2cab533a4e4"
-      }
-    ],
-    "runtime_release_sha256": "7f90652d3fb8be145d24a7d1964128602e40f50305d1794e252699d3409207cb"
+    "native_state": "UNKNOWN",
+    "native_events": [],
+    "runtime_release_sha256": "98600f426817791ca71346bb301956cfcb99f3ed922849257062a8b495a81beb"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
