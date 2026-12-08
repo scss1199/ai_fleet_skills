@@ -1505,6 +1505,15 @@ def task_notification(row: dict) -> dict | None:
             "is_error": is_error, "task_notification": True}
 
 
+def _hook_context(row: dict) -> str:
+    """Text a hook injected into the conversation (transcript attachment row), "" for any other row."""
+    att = row.get("attachment") if row.get("type") == "attachment" else None
+    if not isinstance(att, dict) or att.get("type") != "hook_additional_context":
+        return ""
+    content = att.get("content")
+    return "\n".join(str(c) for c in content) if isinstance(content, list) else str(content or "")
+
+
 def _fact_blocks(row: dict) -> list:
     """Blocks of a row as `facts` should see them: task-notification rows become one tool_result block."""
     synthetic = task_notification(row)
@@ -1536,7 +1545,7 @@ def current_turn_ex(path: Path) -> tuple[list[dict], dict | None, bool, str, lis
             if _is_human_prompt(row):
                 prompt = row
                 continue
-            if row.get("type") in {"assistant", "user"}:
+            if row.get("type") in {"assistant", "user"} or _hook_context(row):
                 rows.append(row)
             continue
         if row.get("type") == "assistant":
@@ -1679,6 +1688,13 @@ def facts(rows: list[dict], prompt: dict | None, history: str = "") -> dict:
         haystack.append(f["prompt_text"])
     for row in rows:
         kind = row.get("type")
+        context = _hook_context(row)
+        if context:
+            # 2026-12-08: a number an F1S hook put into this turn (a status line) is a measurement the reply may quote
+            if size < MAX_HAYSTACK:
+                haystack.append(context)
+                size += len(context)
+            continue
         for b in _fact_blocks(row):
             if not isinstance(b, dict):
                 continue
