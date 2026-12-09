@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-08T21:12:08.836528+00:00",
+  "observed_at": "2026-12-09T03:12:07.109397+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -350,11 +350,23 @@
     "C:\\ai_workspace\\_skill\\fleet-skills\\fames\\references\\cases.json"
   ],
   "execution_adoption": {
-    "runtime_state": "PASS",
+    "runtime_state": "UNKNOWN",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
+      {
+        "agent": "ai_trader",
+        "surface": "claude",
+        "observed_at": "2026-12-09T08:44:58+08:00",
+        "receipt_sha256": "7a3d80f3aa46e53fc1d9bfb144cda506f9f9f651e2135d33a0234efa55e7f986"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-09T05:45:53+08:00",
+        "receipt_sha256": "ad1f6205d049471639e426a280bad4dbac1e0716a958798502fbe3b1b87affb4"
+      },
       {
         "agent": "jci_taipei",
         "surface": "claude",
@@ -362,10 +374,22 @@
         "receipt_sha256": "1904867d219f6868134871c2bea586b449bdaa492629288fa55c6a63bd2b7467"
       },
       {
+        "agent": "ai_zonghe",
+        "surface": "claude",
+        "observed_at": "2026-12-09T09:43:20+08:00",
+        "receipt_sha256": "799ba6b06195e14739b13e7b5365f04529ad96694e327eac06ce5f725e0c1295"
+      },
+      {
         "agent": "ai_darkhero",
         "surface": "claude",
         "observed_at": "2026-12-09T03:45:22+08:00",
         "receipt_sha256": "c1327f48c222d05cbcc17dbe16a6bb9538a5534be08bd1b0bb04a7cfb5bb5315"
+      },
+      {
+        "agent": "ai_trader",
+        "surface": "claude",
+        "observed_at": "2026-12-09T07:14:42+08:00",
+        "receipt_sha256": "f2d68fa9db2d2039537b08990d97d6be362f3b09d2391b815152bd3bb76e7da2"
       },
       {
         "agent": "jci_taipei",
