@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-10T21:35:54.471269+00:00",
+  "observed_at": "2026-12-10T22:12:09.070055+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,8 +353,21 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "UNKNOWN",
-    "native_events": [],
+    "native_state": "OBSERVED_PARTIAL_POPULATION",
+    "native_events": [
+      {
+        "agent": "ai_nuwa",
+        "surface": "claude",
+        "observed_at": "2026-12-11T06:04:20+08:00",
+        "receipt_sha256": "fdd7466be67e75502fffe930ce964018b88ce21752ff51ccdb27457457744a94"
+      },
+      {
+        "agent": "sdnext_a770",
+        "surface": "claude",
+        "observed_at": "2026-12-11T05:41:25+08:00",
+        "receipt_sha256": "1917489d6e7f1ef18f84a14144a278548a9775b535f59458b42d356282a4594d"
+      }
+    ],
     "runtime_release_sha256": "29898030154816721a76ddcfd1f0a13f49b45d7d3cb2e24ce451bae704417200"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
