@@ -1049,6 +1049,9 @@ ELEMENTS = [
     {"id": "EVO-win-rate-by-exit-mechanism", "element": "ai_trader proposal 2026-10-31 (memory fx-exit-policy-v37-20261030): FX demo ledger 52 closes - window-end flatten 20/20 losses, take-profit 29/29 wins, stop-loss 3; v37 96 exit-policy x entry-threshold family NOT_QUALIFIED (family p 1.0, walk-forward -136.7 USD) but the pre-registered P2 cell raised out-of-sample win rate 56.5->78.0% and cut flattens 50->8% while net stayed negative (-45.8->-42.4 USD); the post-hoc better flatten sibling (-11.2) was not wired", "verdict": "REFINE",
      "requires": None, "detail": "generalizable part added as a new ztm-verify-before-done section 勝率先拆出場機制再歸因: group closes by exit mechanism before attributing a win rate to a signal, report win rate / flatten rate / net / t on one line or UNKNOWN, exit policies pre-register as a family and the post-hoc better sibling is recorded not wired, resolve-type policies settle on D+1 deals; the seat-specific wiring (runner flags, magic 20261105, Monday run) stays in the seat memory; evidence ai_trader 2f2140f3d, runtime/research/fx_exit_policy/report-20261030T234347.json",
      "check_text": ("skill_verify", "勝率單獨不算進步")},
+    {"id": "EVO-session-window-control-hour", "element": "ai_trader proposal 2026-12-10 (memory fx-combos-v38-20261031, ledger e82b3669a180): v38 432-config factorial (8 entry families x 9 session windows x 3 exits x 2 holds) NOT_QUALIFIED on EURUSD and replicated on GBPUSD/AUDUSD/USDJPY; every open hour lost more than the 10:00 UTC control hour, first-hour h1 vs h2 win% within 0.3 pt", "verdict": "REFINE",
+     "requires": None, "detail": "win-rate-is-exit-mechanism part already absorbed as EVO-win-rate-by-exit-mechanism; new generalizable part appended as item (4) of the ztm-verify-before-done 勝率先拆出場機制 section: a session-window claim runs against a non-window control hour in the same grid and is replicated in another market before wiring; seat wiring (prerange runner flags, magic 20261106/20261107, nyopen lead) stays in the seat memory",
+     "check_text": ("skill_verify", "非該時段的對照時段同格跑")},
     {"id": "EVO-eigen-structure-not-size", "element": "ai_trader proposal 2026-10-31 (memory correlation-eigen-and-free-feeds-20261030): 9,330-instrument correlation matrix eigen run - lambda1 29.6% of variance, 60 eigenvalues above the Marchenko-Pastur edge 14.56, half-sample |cos| 0.78 / 0.32 / <=0.33 for k=1 / 3 / >=5, smallest eigenvalue -155 (pairwise-common-day matrix not PSD); five free sentiment feeds surveyed, none earned matrix weight; the owner's 'eigensolver paper' is their 2019 NTU Krylov thesis", "verdict": "REFINE",
      "requires": None, "detail": "the feed-weight part (solid-n, circular-shift surrogate, incremental R^2) was already absorbed 2026-10-30 as EVO-scan-correlation-three-gates; new generalizable part appended to the ztm-verify-before-done 大表的極值格子 section: eigenvalue size is not structure (count above the MP edge + half-sample eigenvector |cos|), PSD repair before eigenvector weights, measure symmetry before choosing Lanczos vs Arnoldi; rejected as seat-specific: the thesis identity, the 35-feed HTTP survey and which five feeds are free (stay in the seat memory and runtime/research/sentiment_feeds/platform_survey.json, per the pool skill's record-tried-sources rule); evidence ai_trader d85dd5bbf, runtime/research/correlation_matrix/eigen/summary.json",
      "check_text": ("skill_verify", "本徵值大不等於可預測")},
@@ -2104,6 +2107,13 @@ ELEMENTS = [
     {"id": "EVO-textgrain-watermark-rejected-20261207", "element": "ai_darkhero article autopilot row ed08bb5724 (YouTube NcDOv7Xia1c): enable a TextGrain text watermark via API for some models", "verdict": "INFO",
      "requires": None, "detail": "rejected, no text added: no fleet output needs a statistical provenance watermark, the feature is a vendor API setting with no free-runtime path, and the pass test (a statistical signal in output) cannot be checked locally",
      "check_text": ("rules_blueprint", "free-runtime")},
+    # f1s-evolve 2026-12-10 (f1s-harvest bfeb6cb3bf09 ai_trader, f99962f39c5a jci_taipei).
+    {"id": "EVO-wire-results-into-lanes-20261210", "element": "ai_trader memory feedback-wire-results-into-lanes-20261210 (f1s-harvest ledger bfeb6cb3bf09, score 2.349)", "verdict": "REFINE",
+     "requires": None, "detail": "NOT_QUALIFIED-is-information and no-real-money-no-excuse were already in ztm-verify-before-done; adds the missing feedback edge: a passing study (or best near-miss beating the running rule) is wired into the sim/demo lane in the same turn without asking, live arming stays the operator's, and a lane still running a NOT_QUALIFIED rule is the first fix; Fable-subagent marker detail stays seat memory",
+     "check_text": ("skill_verify", "研究結果要接回正在跑的線")},
+    {"id": "EVO-relay-no-desktop-takeover-20261210", "element": "jci_taipei reverse-learn correction 95ab1aac7ddc (ledger f99962f39c5a, f1s-harvest 2.194): 你這個垃圾功能只是在浪費我前景操作", "verdict": "REFINE",
+     "requires": None, "detail": "transcript b57dee3a 2026-12-08: the chat asked computer-use control of LINE.exe to relay a sign-up notice and the operator refused; the UIA bullet already limited writes to operator-named apps, this adds the relay case: background route (line-oa-send with a known id) or one paste-ready message, never a foreground takeover",
+     "check_text": ("skill_runtime", "替 operator 傳話不等於可以接管他的桌面 App")},
     {"id": "EVO-ui-language-zh-rejected-20261207", "element": "ai_darkhero article autopilot row 6b1460f72c (YouTube bqWI7oP6zbk): switch an app's Language menu to Traditional Chinese", "verdict": "INFO",
      "requires": None, "detail": "rejected, no text added: a per-account UI preference in a vendor app, not a hub behaviour; replies are already Traditional Chinese by T1 語言, and changing the operator's account settings is not a tick's call",
      "check_text": ("rules_blueprint", "回覆一律繁體中文")},    # f1s-evolve 2026-12-07 (f1s-harvest d6724dc4a2cd ai_zonghe, 98bc71c325eb jci_taipei).
@@ -2139,6 +2149,34 @@ ELEMENTS = [
     {"id": "EVO-model-by-task-covered-20261208", "element": "ai_darkhero article autopilot row f7d1c91c8e (YouTube iTsQQqAEKcI): choose the model by the job instead of the most expensive one everywhere", "verdict": "INFO",
      "requires": None, "detail": "covered, no text added: T1 free-runtime already fixes the tiers (free models at run time, paid models only for architecture upgrades; check f1s-mesh.py tiers), pool_tiers.py orders the free pool and apply_seat_budget.py puts subagents on Sonnet; the row's pass test is a company revenue anecdote and its self-built datacentre half needs hardware and spend outside the hub",
      "check_text": ("pool_tiers_engine", "who gets the free pool, in the operator's order")},
+    {"id": "EVO-ai-systems-constraints-covered-20261209", "element": "ai_darkhero reverse-learn ledger a43c92811e5b (latent.space 'The Case for AI Systems Engineering'): find the one binding constraint (intelligence / efficiency / context / throughput) before tuning, and feed agents their own efficiency logs", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: f1s_waste.py already names the one largest class of avoidable spend per cwd and cause from transcripts at 0 model calls and injects it as the TOKEN WATCH line (the agent sees its own efficiency log), f1s_control.py judges each change by the re-measured number, and f1s_io.py tabulates per-cwd input versus output; the article's four-constraint taxonomy adds no check the hub lacks",
+     "check_text": ("waste_engine", "the one largest class of avoidable spend")},
+    {"id": "EVO-ai-vuln-patch-outage-rejected-20261209", "element": "ai_darkhero reverse-learn ledger 3b465483dd2b (YouTube edHMap1RFmw, Nicole Perlroth): AI-found vulnerabilities force rushed patches that crash systems; individuals should back up important data and add verification factors", "verdict": "INFO",
+     "requires": None, "detail": "rejected as noise for F1S: consumer security advice with no hub mechanism to change; the hub already keeps data recoverable (git is the backup for tracked files, retired files move to _delete and permanent delete is the operator's), credentials stay in the vault behind auth_check.py, and account 2FA is the operator's own action outside the hub",
+     "check_text": ("rules_blueprint", "永久刪除一律 operator 親手執行")},
+    {"id": "EVO-study-verdicts-index-covered-20261210", "element": "ai_trader reverse-learn ledger fa8040bb5fb9 (memory study-verdicts-index): one line per registered study grouped by verdict; grep it before proposing or re-testing a rule", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: mtm-mto-first already carries this exact rule, reverse-learned from the same ai_trader note on 2026-11-15 (one study per line grouped candidate/rejected, numbers from the engine, grep the index before proposing or re-testing); the re-harvest is the note's later edits, not a new lesson",
+     "check_text": ("skill_mto", "研究判決索引")},
+    {"id": "EVO-jci-people-table-rejected-20261210", "element": "jci_taipei reverse-learn ledger 3b92400f0a08 (memory jci-people-table): location, fields and rebuild of people/people.json and term_rosters.json plus the STT lexicon hooks", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific: a data map of one seat's member table (paths, fields, misheard names, deceased flags); no fleet procedure or runtime trap beyond what the seat's own memory already holds; no text added",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
+    {"id": "EVO-jci-naming-correction-rejected-20261210", "element": "jci_taipei reverse-learn ledger f47af6c94573 (operator correction 5c83aa4dfe68): stop fussing over numbers, check layout and wording against the 小藍本; 台北青商 is the shortest form, 台北市國際青年商會 the full name", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-specific: an editorial style rule for one organisation's documents (its canonical name forms and style book); the general part (follow the user's words, do not substitute) is already f1s-intake rule ① and adds nothing; stays with jci_taipei; no text added",
+     "check_text": ("skill_reverse", "generalize（附一句繁中規則）／seat-specific／noise")},
+    # f1s-evolve 2026-12-11: three re-sent harvest proposals, all already in the skills; no text added.
+    {"id": "EVO-shared-resource-speed-covered-20261211", "element": "ai_network reverse-learn ledger 8e8883423c3e (memory cpe-speed-readings-are-shared) re-proposed 2026-12-11", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: adopted 2026-11-23 (EVO-shared-resource-speed-20261123) into ztm-verify-before-done, which says a speed number on a shared resource names who else was using it and busy-hour throughput is no verdict; the source note is unchanged since, the dated band note stays in ai_network's memory",
+     "check_text": ("skill_verify", "共用資源上的速度")},
+    {"id": "EVO-study-verdicts-index-covered-20261211", "element": "ai_trader reverse-learn ledger fa8040bb5fb9 (memory study-verdicts-index) re-proposed 2026-12-11", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: fourth send of the same ledger id (adopted 2026-11-16, duplicates 11-21 and 12-10); mtm-mto-first already says one study per line grouped by verdict and grep the index before proposing or re-testing; the note's new rows (v87-v89, lane audit) are seat data, not a new rule",
+     "check_text": ("skill_mto", "研究判決索引")},
+    {"id": "EVO-wire-results-into-lanes-covered-20261211", "element": "ai_trader reverse-learn ledger bfeb6cb3bf09 (memory feedback-wire-results-into-lanes-20261210) re-proposed 2026-12-11", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: adopted 2026-12-10 (EVO-wire-results-into-lanes-20261210) into ztm-verify-before-done (passing study or best near-miss wired into the sim/demo lane the same turn, live arming stays the operator's, a lane running a NOT_QUALIFIED rule is the first fix); the Fable-subagent marker stays seat memory",
+     "check_text": ("skill_verify", "研究結果要接回正在跑的線")},
+    {"id": "EVO-audit-store-zero-filled-20261211", "element": "ai_heartlink: _registry/f1s-audit.json 93062 bytes all NUL (mtime 2026-12-11 02:00), f1s_audit.py status raises JSONDecodeError at _load", "verdict": "REFINE",
+     "requires": None, "detail": "verified 2026-12-11 (93062 of 93062 bytes NUL): _skill/engines/f1s_audit.py _load treats a store that is empty after stripping NUL and whitespace as an empty store, so the next count rewrites it; half a document still raises and a held file still loses only its own count; test_a_zero_filled_store_is_an_empty_store_and_the_next_count_rewrites_it; windows-runtime-pitfalls NUL bullet gains the whole-file case",
+     "check_text": ("skill_runtime", "整檔覆寫的狀態檔整個變 NUL 時")},
 ]
 def sha(path: Path) -> str:
     try:
@@ -2228,7 +2266,8 @@ def binding_scan(roots=None, hub: Path = HUB) -> dict:
     files = []
     for root in roots if roots is not None else BINDING_ROOTS:
         for path in sorted(Path(root).rglob("*.lean")):
-            if BINDING_SKIP & set(path.relative_to(root).parts) or path.name.endswith(".hollow-probe.lean"):
+            # f1s_formalize's <id>.challenge.lean is the vetted statement (`:= by sorry`, sha-pinned by the ledger), not a proof
+            if BINDING_SKIP & set(path.relative_to(root).parts) or path.name.endswith((".hollow-probe.lean", ".challenge.lean")):
                 continue
             try:
                 text = path.read_text(encoding="utf-8-sig", errors="replace")

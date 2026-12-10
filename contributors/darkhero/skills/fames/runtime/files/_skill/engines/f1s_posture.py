@@ -81,9 +81,12 @@ SLEEP_LANES = 4                # default lane ceiling lane_budget() gives an ela
 MAX_LANES = 8                  # one registration may ask for this many parallel lanes
 NAP_IDLE_S = 30.0              # input newer than this while the file still says nap = awake (load_posture.NAP_IDLE_S)
 DEFAULT_STEP_W = 40.0
-SHED_W = 240.0
-A770_HOLD = 20.0
-A770_SHED = 50.0
+# 2026-12-11 operator lifted the power-loss limits (losses traced to the wall outlet): SHED_W 240 -> 480 W (load_grant
+# budget 490 W minus 10, the old relation), and a busy A770 no longer holds or sheds the CPU fill (utilisation never
+# reaches 101 or 102 %; set 20 / 50 to restore the old hold). An unknown A770 reading still means no new load.
+SHED_W = 480.0
+A770_HOLD = 101.0
+A770_SHED = 102.0
 UNSEEN = "exit not observed"
 USAGE_S = 60.0                 # how often the daemon charges every process's CPU seconds and RSS to its cwd
 USAGE_DAYS = 3

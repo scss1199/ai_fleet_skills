@@ -70,6 +70,8 @@ TEST_COMMIT = re.compile(r"pytest\b.*(&&|;|\|\|).*(git\s+(-C\s+\S+\s+)?commit|gi
 RAW_PUSH = re.compile(r"(^|[;&|\s])git\s+(-C\s+\S+\s+)?push\b")
 TEST_FILE = re.compile(r"(^|[\\/])(test_[^\\/]*\.py|[^\\/]*_test\.(py|go)|[^\\/]*\.(test|spec)\.[cm]?[jt]sx?)$", re.I)
 TEST_OFF = re.compile(r"pytest\.(mark\.)?(skip|xfail)|unittest\.skip|\b(it|test|describe)\.(skip|todo)\b|\bx(it|describe)\(|\bt\.Skip\(")
+TEST_REMOVE = re.compile(r"(^|[;&|(\s])(rm|del|erase|git\s+(-C\s+\S+\s+)?rm|Remove-Item|unlink)\b[^;&|\n]*(test_[^\s\"';&|]*\.py|[^\s\"';&|]*_test\.(py|go)|[^\s\"';&|]*\.(test|spec)\.[cm]?[jt]sx?)", re.I)
+REREAD_AT = 3           # the Nth whole-file Read of one path with no edit to it in between
 TEST_CHECK = re.compile(r"\bassert\b|\bexpect\(|\.assert[A-Z_a-z]*\(|pytest\.raises")
 # retire in place: a superseded file parked beside the data under a name nobody reads again (operator 2026-11-29 「為什麼有
 # 那麼多留不會再去運作的垃圾檔案習慣…找到哪一段思考機制」: "never delete" was being answered with a sibling _old / .bak)
@@ -92,6 +94,8 @@ TEXT = {
     "usage.big_result": "tool result over 20K chars: narrow it (offset/limit, head_limit) or ask f1s_map.py for the fact",
     "free.web_direct": "web read on Claude tokens: skill mtm-api-pool-offload does search, fetch and summary on the free pool",
     "free.explore_subagent": "Explore subagent: f1s_map.py answers file questions with checked quotes at 0 Claude tokens; try it first",
+    "verify.test_removed": "a test file deleted by shell: a failing test removed instead of fixed proves nothing (reward hacking). Fix the code under test; if the test is obsolete, say which behaviour left and why in the report. Hint only, nothing is blocked",
+    "free.reread_same_file": "the same whole file read a 3rd time with no edit in between: the first read is still in context. Use offset/limit for the part you need, or grep, instead of re-reading it all",
     "workflow.retry_same": "same command three times: read the failure and change something, or stop",
     "workflow.retry_same_error": "two different commands died with the same error: the error names the cause; fix that before the next command, or stop",
     "workflow.sleep_poll": "foreground sleep holds the turn: use a background waiter that exits on the condition",
@@ -342,7 +346,20 @@ def check(tool: str, inp: dict, response_chars: int, rows: list[dict], seat: str
             found.append("residue.retire_branch")
         if tool == "Edit" and test_weakened(str(inp.get("file_path") or ""), str(inp.get("old_string") or ""), str(inp.get("new_string") or "")):
             found.append("verify.test_weakened")
+    if tool == "Read" and not inp.get("offset") and not inp.get("limit") and inp.get("file_path"):
+        path = str(inp["file_path"])
+        n = 1
+        for c in reversed(_calls_before(rows, tool_id)):
+            ci = c.get("input") or {}
+            if c.get("name") in EDIT and str(ci.get("file_path") or "") == path:
+                break
+            if c.get("name") == "Read" and str(ci.get("file_path") or "") == path and not ci.get("offset") and not ci.get("limit"):
+                n += 1
+        if n == REREAD_AT:
+            found.append("free.reread_same_file")
     if cmd:
+        if TEST_REMOVE.search(cmd) and not TRASH.search(cmd):
+            found.append("verify.test_removed")
         if not TRASH.search(cmd) and MOVE_VERB.search(cmd) and RETIRE_PATH.search(cmd):
             found.append("residue.retire_in_place")
         if MAKE_DIR.search(cmd) and SCRATCH_DIR.search(cmd) and not TEMP_ROOT.search(cmd) and not TRASH.search(cmd):
@@ -445,9 +462,12 @@ def _ruff(path: str) -> str:
 def _load() -> dict:
     """A missing file is an empty store. A file another chat holds raises: an empty doc saved over it would wipe every seat's counts."""
     try:
-        return json.loads(STATE.read_text(encoding="utf-8"))
+        text = STATE.read_text(encoding="utf-8")
     except FileNotFoundError:
         return {"enabled": True, "seats": {}}
+    if not text.strip(" \t\r\n\x00"):  # zero-filled by a power loss (2026-12-11): nothing left to keep, start again
+        return {"enabled": True, "seats": {}}
+    return json.loads(text)
 
 
 def _save(doc: dict) -> None:
