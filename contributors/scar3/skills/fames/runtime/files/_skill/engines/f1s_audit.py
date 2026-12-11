@@ -70,6 +70,8 @@ TEST_COMMIT = re.compile(r"pytest\b.*(&&|;|\|\|).*(git\s+(-C\s+\S+\s+)?commit|gi
 RAW_PUSH = re.compile(r"(^|[;&|\s])git\s+(-C\s+\S+\s+)?push\b")
 TEST_FILE = re.compile(r"(^|[\\/])(test_[^\\/]*\.py|[^\\/]*_test\.(py|go)|[^\\/]*\.(test|spec)\.[cm]?[jt]sx?)$", re.I)
 TEST_OFF = re.compile(r"pytest\.(mark\.)?(skip|xfail)|unittest\.skip|\b(it|test|describe)\.(skip|todo)\b|\bx(it|describe)\(|\bt\.Skip\(")
+TEST_REMOVE = re.compile(r"(^|[;&|(\s])(rm|del|erase|git\s+(-C\s+\S+\s+)?rm|Remove-Item|unlink)\b[^;&|\n]*(test_[^\s\"';&|]*\.py|[^\s\"';&|]*_test\.(py|go)|[^\s\"';&|]*\.(test|spec)\.[cm]?[jt]sx?)", re.I)
+REREAD_AT = 3           # the Nth whole-file Read of one path with no edit to it in between
 TEST_CHECK = re.compile(r"\bassert\b|\bexpect\(|\.assert[A-Z_a-z]*\(|pytest\.raises")
 # retire in place: a superseded file parked beside the data under a name nobody reads again (operator 2026-11-29 「為什麼有
 # 那麼多留不會再去運作的垃圾檔案習慣…找到哪一段思考機制」: "never delete" was being answered with a sibling _old / .bak)
@@ -88,9 +90,12 @@ TEXT = {
     "model.subagent_opus": "subagent on Opus or Fable: judgment only; carrying out a clear brief runs on Sonnet",
     "model.seat_budget_missing": "this seat has no Sonnet subagent default: python %AI_WORKSPACE%\\_skill\\engines\\apply_seat_budget.py",
     "usage.context_over_limit": "context above 300K: every call re-reads it; park at the next milestone and open a new chat (goal_compact.py park)",
+    "usage.fat_run": "5 execution calls in a row in a chat over the FAT CHAT line, each re-reading all of it: hand the rest of this work to the Agent tool with a brief (files, what done looks like) - independent pieces as several Agent calls in one message, so they run in parallel and only their reports come back here. Keep decisions and the reply here",
     "usage.big_result": "tool result over 20K chars: narrow it (offset/limit, head_limit) or ask f1s_map.py for the fact",
     "free.web_direct": "web read on Claude tokens: skill mtm-api-pool-offload does search, fetch and summary on the free pool",
     "free.explore_subagent": "Explore subagent: f1s_map.py answers file questions with checked quotes at 0 Claude tokens; try it first",
+    "verify.test_removed": "a test file deleted by shell: a failing test removed instead of fixed proves nothing (reward hacking). Fix the code under test; if the test is obsolete, say which behaviour left and why in the report. Hint only, nothing is blocked",
+    "free.reread_same_file": "the same whole file read a 3rd time with no edit in between: the first read is still in context. Use offset/limit for the part you need, or grep, instead of re-reading it all",
     "workflow.retry_same": "same command three times: read the failure and change something, or stop",
     "workflow.retry_same_error": "two different commands died with the same error: the error names the cause; fix that before the next command, or stop",
     "workflow.sleep_poll": "foreground sleep holds the turn: use a background waiter that exits on the condition",
@@ -110,6 +115,12 @@ TEXT = {
     "triage.model_architecture_ro": "design model architecture: conduct backtesting validation to ensure adjustments have clear advantages",
     "triage.data_sync_consistency": "data synchronization: immediately audit execution status of other team members to ensure task consistency",
 }
+# operator 2026-12-08: 3 days outside ai_darkhero, tool calls made above the FAT CHAT line: Bash 1054, browser 621, Agent 17.
+# Every FAT_RUN-th execution call in a row there (no Agent call between) is named; edits and bookkeeping calls do not count.
+FAT_RUN = 5
+FAT_FLOOR = 100_000         # under this no FAT CHAT line can apply, so the setting is not even read
+FAT_EXEC = SHELL + ("Read", "Grep", "Glob")
+FAT_BROWSER = re.compile(r"^mcp__(Claude_Browser|claude-in-chrome|computer-use)__")
 HONEYTOKEN_DECOYS = ("HONEYTOKEN-F1S-7c1e90aa-DECOY", "HONEYTOKEN-F1S-sk-decoy-3d52b8f4")   # fake; no file holds them, so any sighting is a stray read
 LINT = ("F821", "F823")     # undefined name, local read before assignment: code that runs until that line and then dies
 LINT_BYTES = 400_000
@@ -335,7 +346,20 @@ def check(tool: str, inp: dict, response_chars: int, rows: list[dict], seat: str
             found.append("residue.retire_branch")
         if tool == "Edit" and test_weakened(str(inp.get("file_path") or ""), str(inp.get("old_string") or ""), str(inp.get("new_string") or "")):
             found.append("verify.test_weakened")
+    if tool == "Read" and not inp.get("offset") and not inp.get("limit") and inp.get("file_path"):
+        path = str(inp["file_path"])
+        n = 1
+        for c in reversed(_calls_before(rows, tool_id)):
+            ci = c.get("input") or {}
+            if c.get("name") in EDIT and str(ci.get("file_path") or "") == path:
+                break
+            if c.get("name") == "Read" and str(ci.get("file_path") or "") == path and not ci.get("offset") and not ci.get("limit"):
+                n += 1
+        if n == REREAD_AT:
+            found.append("free.reread_same_file")
     if cmd:
+        if TEST_REMOVE.search(cmd) and not TRASH.search(cmd):
+            found.append("verify.test_removed")
         if not TRASH.search(cmd) and MOVE_VERB.search(cmd) and RETIRE_PATH.search(cmd):
             found.append("residue.retire_in_place")
         if MAKE_DIR.search(cmd) and SCRATCH_DIR.search(cmd) and not TEMP_ROOT.search(cmd) and not TRASH.search(cmd):
@@ -366,6 +390,15 @@ def check(tool: str, inp: dict, response_chars: int, rows: list[dict], seat: str
     if _wake_run(rows, tool_id):
         found.append("wake.machine_run")
     usage = _last_usage(rows)
+    if (tool in FAT_EXEC or FAT_BROWSER.match(tool)) and size(usage) > FAT_FLOOR and size(usage) > fat_line():
+        run = 1
+        for c in reversed(_calls_before(rows, tool_id)):
+            name = str(c.get("name") or "")
+            if name in AGENT:
+                break
+            run += name in FAT_EXEC or bool(FAT_BROWSER.match(name))
+        if run % FAT_RUN == 0:
+            found.append("usage.fat_run")
     if size(usage) > CONTEXT_CAP:
         found.append("usage.context_over_limit")
     if (usage.get("cache_creation_input_tokens") or 0) >= COLD_WRITE:
@@ -429,9 +462,12 @@ def _ruff(path: str) -> str:
 def _load() -> dict:
     """A missing file is an empty store. A file another chat holds raises: an empty doc saved over it would wipe every seat's counts."""
     try:
-        return json.loads(STATE.read_text(encoding="utf-8"))
+        text = STATE.read_text(encoding="utf-8")
     except FileNotFoundError:
         return {"enabled": True, "seats": {}}
+    if not text.strip(" \t\r\n\x00"):  # zero-filled by a power loss (2026-12-11): nothing left to keep, start again
+        return {"enabled": True, "seats": {}}
+    return json.loads(text)
 
 
 def _save(doc: dict) -> None:
@@ -562,6 +598,8 @@ def step(doc: dict, seat: str, extra: tuple = ()) -> str:
         tool, inp = str(doc.get("tool_name") or ""), doc.get("tool_input") or {}
         text = response if isinstance(response, str) else json.dumps(response, ensure_ascii=False, default=str) if response else ""
         rules = list(extra) + check(tool, inp, chars, rows, seat, doc.get("tool_use_id"), response_text=text)
+        if doc.get("agent_id"):             # a subagent's steps are the delegation, whatever the transcript tail it was given says
+            rules = [r for r in rules if r != "usage.fat_run"]
         edited = str((doc.get("tool_input") or {}).get("file_path") or "") if doc.get("tool_name") in EDIT else ""
         fault = code_fault(edited) if edited else ""
         if fault:

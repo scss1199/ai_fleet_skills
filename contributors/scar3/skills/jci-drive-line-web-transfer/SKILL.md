@@ -39,6 +39,7 @@ parent_skill: browser-login-handoff
 | Drive → 網站顯示 | GAS GET `website-drive-list&folderId=<id>`、`website-workspace`、`website-committees`、`website-events`；網站重建 `python ztm.py website` | 公開 GET |
 | 網站 → Drive（名冊／registry） | Vercel 呼叫 GAS `website_registry_save`（`GAS_WEBAPP_URL` + `GAS_WRITE_SECRET`，技能 `jci-ztm-deploy`） | GAS secret |
 | Drive 整理（搬／改名／共用／trash） | `_line/gas_client.py` 的 `post({"op": "drive_move_files", "secret": vault_secret(), "files": [{"id":…, "destFolderId":…}]})`；`drive_rename_files` 用 `files:[{id,name}]`；`drive_share_files`／`drive_unshare_files` 用 `shares:[{id,email,role}]`；`drive_trash_files` 用 `ids:[…]` | GAS secret |
+| scss1199 擁有的檔 → 擁有權（與空間）轉給 jcitaipei1957，id 不變 | `python _line/drive_owner_sweep.py`（先看數量），確認後加 `--apply`；jcitaipei1957 還看不到的檔用 `--apply --ids <id,…>`。clasp 上傳的新檔仍歸 scss1199，上傳一批後重跑 | GAS secret（op `drive_offer_owner`）+ jcitaipei1957 vault token |
 
 資料夾 id 的 SSOT 是 `jci_taipei_70/meetings_folders.json`，不要手抄 id。
 

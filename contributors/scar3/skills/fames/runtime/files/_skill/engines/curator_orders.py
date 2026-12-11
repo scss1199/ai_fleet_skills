@@ -1568,7 +1568,8 @@ def handoff_line(seat: str, session_id: str = "", context: int | None = None, ov
         return (f"ROLL OVER {context // 1000}K > {rollover // 1000}K: this conversation holds {context // 1000}K; do not do this prompt's work here. "
                 + _rollover_steps(seat, session_id))
     cwd = os.path.join(HUB, seat).replace(os.sep, "/")
-    return (f"FAT CHAT {context // 1000}K > {over // 1000}K: every tool call here re-reads {context // 1000}K. Hand execution to a lean "
+    return (f"FAT CHAT {context // 1000}K > {over // 1000}K: every tool call here re-reads {context // 1000}K. Hand execution to the Agent tool (independent pieces = several Agent "
+            f"calls in one message; only their reports come back) or to a lean "
             f"station (about 30K, one result row back): `python _skill/engines/f1s_station.py run --cwd {cwd} --tools Read,Grep,Glob,Bash,Edit,Write "
             f"--prompt-file <brief>`; or park (`python _skill/engines/goal_compact.py park {seat}`) and go on in a new chat. "
             "Keep decisions and the reply here." + (MACHINE_FAT_HINT if machine_prompt(prompt) else ""))

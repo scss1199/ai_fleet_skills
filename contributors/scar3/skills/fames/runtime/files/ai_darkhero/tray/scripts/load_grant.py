@@ -56,7 +56,10 @@ MAX_RUN_DEFAULT_S = 7200.0
 LOG = os.path.join(TRAY, "logs", "load_grant.log")
 WINDOW_S = 60
 STABLE_SPREAD_W = 30.0
-BUDGET_W = 250.0
+# 250 -> 490 W (operator 2026-12-11 「確實是插座的問題 現在應該是可以解除電流的限制 同時去推動A770做任務」): after the
+# outlet move a stepped CPU test reached 244.9 W package with no loss; 490 W = full CPU (PL2 ~253 W) + full A770 (230 W).
+# Steadiness window, step limit, spacing, repulsion and the A770 record window are measurement and stay as they were.
+BUDGET_W = 490.0
 MAX_STEP_W = 40.0
 # load posture (operator 2026-11-10, tray/load_posture.py): while the sleep overlay is up a job may step 60 W at a
 # time (budget, steadiness window and spacing unchanged); nap and awake keep MAX_STEP_W.

@@ -72,7 +72,7 @@ FINAL = ("accepted", "skipped", "finished")
 ROLE_REFUSAL = re.compile(r"禁止改程式|不(得|准|能|可)(改|寫)程式|無權寫|不接 ?RLZ|有權寫程式的對話|陰的任務|review[- ]only|"
                           r"not allowed to (write|change|edit) code|may not (write|edit) code", re.I)
 POOL = ["ai_theater", "ai_nuwa", "ai_metadata", "ai_photo", "sdnext_a770"]
-POOL_ADMIT_W = 210.0      # load_grant BUDGET_W 250 minus one 40 W step
+POOL_ADMIT_W = 450.0      # load_grant BUDGET_W 490 minus one 40 W step (210 / 250 until the 2026-12-11 lift)
 # Level repulsion (spacing.py; operator 2026-11-27 EP11): pool starts were Poisson-clumped - 4 orders in the
 # same second at 19:09:05 - so at most one new round starts per REPEL_S across the pool, wider than
 # load_grant's 120 s observe window, so each start's load is seen before the next is admitted.
@@ -274,16 +274,18 @@ def point5(seat: str, shas: list[str]) -> list[str]:
         return ["point5: no rust/bin exe"]
     import hashlib
     last = shas[-1]
+    # A seat folder nested in a bigger repo (the hub): ls-tree/grep/diff-tree print cwd-relative paths, so `show` needs the
+    # "./" form (else it reads from the repo root) and diff-tree needs --relative. Both are no-ops for a seat that owns its repo.
     names = [n for n in _gitb(seat, "ls-tree", "-r", "--name-only", last, "--", "rust/bin").decode("utf-8", "replace").splitlines()
              if n.lower().endswith(".exe")]
-    sums = _gitb(seat, "show", f"{last}:rust/bin/SHA256SUMS").decode("utf-8", "replace")
+    sums = _gitb(seat, "show", f"{last}:./rust/bin/SHA256SUMS").decode("utf-8", "replace")
     want = {p[1]: p[0].lower() for p in (ln.split() for ln in sums.splitlines()) if len(p) >= 2}
     touched = set()
     for s in shas:
-        touched |= set(_gitb(seat, "diff-tree", "--no-commit-id", "--name-only", "-r", s, "--", "rust/bin")
+        touched |= set(_gitb(seat, "diff-tree", "--relative", "--no-commit-id", "--name-only", "-r", s, "--", "rust/bin")
                        .decode("utf-8", "replace").splitlines())
     good = [n for n in names if n in touched and want.get(n.rsplit("/", 1)[-1])
-            == hashlib.sha256(_gitb(seat, "show", f"{last}:{n}")).hexdigest()]
+            == hashlib.sha256(_gitb(seat, "show", f"{last}:./{n}")).hexdigest()]
     if not good:
         return ["point5: no rust/bin exe (tracked, in SHA256SUMS with matching hash, changed by this round)"]
     stems = [re.escape(n.rsplit("/", 1)[-1][:-4]) for n in good]
@@ -293,7 +295,7 @@ def point5(seat: str, shas: list[str]) -> list[str]:
         base = path.rsplit("/", 1)[-1]
         if base.startswith("test_") or base.endswith("_test.py") or base == "conftest.py" or path.startswith("rust/bin/"):
             continue
-        if rx.search(_gitb(seat, "show", f"{last}:{path}").decode("utf-8", "replace")):
+        if rx.search(_gitb(seat, "show", f"{last}:./{path}").decode("utf-8", "replace")):
             return []
     return ["point5: no shim caller (no production .py carrying the rlz_bin shim and naming the exe)"]
 
