@@ -2185,6 +2185,13 @@ ELEMENTS = [
     {"id": "EVO-pre-research-gate-dirnames-20261211", "element": "ai_trader 2026-12-11: before proposing or re-running a study grep the verdict index AND the runtime/research/<study> directory names, for every research seat", "verdict": "REFINE",
      "requires": None, "detail": "adopted as one clause: mtm-mto-first already said grep the study-verdict index (EVO-study-verdicts-index-20261116) and that indexes drift from disk (53 of 74 verdict folders unlisted on 2026-11-22); the new text adds the result-directory names to the same grep and says a rejected study re-run under a new name is not a new study. No new engine: the gate is the skill step, a hard block was not added",
      "check_text": ("skill_mto", "也 grep 研究結果資料夾的名稱")},
+    # f1s-evolve 2026-12-11: two article-technique rows (f1s_apply autopilot).
+    {"id": "EVO-hf-transformers-asr-covered-20261211", "element": "f1s_apply row 978e6816e9 (huggingface.co/blog/rumble-2-flash): load a speech-to-text model with Hugging Face Transformers", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: speech-to-text already runs locally on CPU through faster-whisper (_skill/engines/distill-media.py --engine local, acquire.py WhisperModel device=cpu int8) and mtm-api-pool-offload routes every seat to it; a second ASR stack with no measured transcript or CPU-second gain is not added, and the post's model was not measured here",
+     "check_text": ("skill_pool", "本機 faster-whisper（`distill-media.py --engine local --lang ja`）")},
+    {"id": "EVO-hypothesis-log-20261211", "element": "f1s_apply row 5dba53b60c (slowchronicle.com llm-assisted-reverse-engineering): log hypothesis, experiment and result (pass/fail) as CSV rows while debugging", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as one clause in the bug-fixing section of ztm-verify-before-done, which already said one falsifiable hypothesis at a time and stop after two failed fixes: once a second hypothesis is refuted, keep a CSV in %TEMP% (hypothesis, experiment, result pass/fail), read it before the next hypothesis, never re-test a failed row; the table is scratch and stays out of the folders. No engine and no hard block added",
+     "check_text": ("skill_verify", "第二個假設也被推翻後開假設紀錄表")},
 ]
 def sha(path: Path) -> str:
     try:
