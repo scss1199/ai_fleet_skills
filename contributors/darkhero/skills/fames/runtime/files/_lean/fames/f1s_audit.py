@@ -2192,6 +2192,16 @@ ELEMENTS = [
     {"id": "EVO-hypothesis-log-20261211", "element": "f1s_apply row 5dba53b60c (slowchronicle.com llm-assisted-reverse-engineering): log hypothesis, experiment and result (pass/fail) as CSV rows while debugging", "verdict": "REFINE",
      "requires": None, "detail": "adopted as one clause in the bug-fixing section of ztm-verify-before-done, which already said one falsifiable hypothesis at a time and stop after two failed fixes: once a second hypothesis is refuted, keep a CSV in %TEMP% (hypothesis, experiment, result pass/fail), read it before the next hypothesis, never re-test a failed row; the table is scratch and stays out of the folders. No engine and no hard block added",
      "check_text": ("skill_verify", "第二個假設也被推翻後開假設紀錄表")},
+    # f1s-evolve 2026-12-12: three harvest proposals (ledger d10a5215a476 / fa8040bb5fb9 / 3d67ebe50e93)
+    {"id": "EVO-prereset-quota-tests-20261212", "element": "ai_darkhero correction 4800321adfe7 (ledger d10a5215a476): every cwd should spend its quota refining and testing; unspent quota before the reset is wasted", "verdict": "REFINE",
+     "requires": None, "detail": "adopted into the existing pre-reset sweep, no new engine or rider: f1s_io.py order_text told each cwd only to slim, so a cwd that finished slimming left the rest of the window unspent; step 5 now sends the remainder to tests for the most-used untested files (f1s_reuse.py names them) and the answer note reports tests added. Bound by test_f1s_io.test_the_order_spends_leftover_quota_on_tests_and_an_accuracy_sample. Whether cwds spend more of the window is unmeasured until the next sweep answers",
+     "check_text": ("f1s_io", "5. 精簡做完還有額度就拿去做測試與準確度驗證，不留到重置")},
+    {"id": "EVO-prereset-accuracy-sample-20261212", "element": "ai_ziyaoastro correction fe7ea6ffb2bc (ledger 3d67ebe50e93): nothing was scheduled to spend the pre-reset balance and the free quota on verifying the site's accuracy", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as the second half of the same step 5: sample the cwd's output against an independent source, record right/wrong counts, send verifiable text comparison to the free pool, and never bend a test to a wrong row. The schedule is the sweep that already rides f1s_control.tick (last 24 h before the reset, once per window); no new rider, which would need operator authorization",
+     "check_text": ("f1s_io", "再拿本 cwd 的產出對一份獨立來源抽樣核對")},
+    {"id": "EVO-study-verdicts-index-covered-20261212", "element": "ai_trader reverse-learn ledger fa8040bb5fb9 (memory study-verdicts-index) re-proposed 2026-12-12", "verdict": "INFO",
+     "requires": None, "detail": "duplicate, no text added: adopted 2026-11-16 (EVO-study-verdicts-index-20261116) and extended 2026-12-11 (EVO-pre-research-gate-dirnames-20261211) in mtm-mto-first; the memory file read today adds a closed-family digest that only restates its own rows",
+     "check_text": ("skill_method", "提案或重測一條規則前先 grep 這份索引")},
 ]
 def sha(path: Path) -> str:
     try:
