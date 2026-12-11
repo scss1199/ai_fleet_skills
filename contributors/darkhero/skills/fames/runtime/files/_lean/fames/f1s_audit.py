@@ -144,6 +144,7 @@ TEXTS = {
     "session_harness": HUB / "_harness" / "runtime" / "fames_session_harness.py",
     "rogue_sweep": HUB / "_skill" / "engines" / "fleet-rogue-scheduler-sweep.py",
     "agc_lib": HUB / "_skill" / "engines" / "agc_lib.py",
+    "trader_health_tick": HUB / "_skill" / "engines" / "trader-health-tick.py",
 }
 
 # The architecture scan.  `requires` names the Lean theorem that must be PROVED for the verdict to stand;
@@ -2177,6 +2178,13 @@ ELEMENTS = [
     {"id": "EVO-audit-store-zero-filled-20261211", "element": "ai_heartlink: _registry/f1s-audit.json 93062 bytes all NUL (mtime 2026-12-11 02:00), f1s_audit.py status raises JSONDecodeError at _load", "verdict": "REFINE",
      "requires": None, "detail": "verified 2026-12-11 (93062 of 93062 bytes NUL): _skill/engines/f1s_audit.py _load treats a store that is empty after stripping NUL and whitespace as an empty store, so the next count rewrites it; half a document still raises and a held file still loses only its own count; test_a_zero_filled_store_is_an_empty_store_and_the_next_count_rewrites_it; windows-runtime-pitfalls NUL bullet gains the whole-file case",
      "check_text": ("skill_runtime", "整檔覆寫的狀態檔整個變 NUL 時")},
+    # f1s-evolve 2026-12-11: two ai_trader proposals.
+    {"id": "EVO-trader-log-trim-in-place-20261211", "element": "ai_trader 2026-12-11: trader-health-tick.py run_inprocess renamed logs over 50 MB to *.log.<date>.old, and the residue scan counted each as a retired copy", "verdict": "REFINE",
+     "requires": None, "detail": "adopted: run_inprocess now calls _trim_log, which keeps the last LOG_KEEP (5 MB) of the log under its own name, cut at a line start, so no rotated copy is born; on Windows the file is opened with no sharing, so a log another process holds is skipped as the refused rename was; tests test_big_log_is_trimmed_in_place_and_no_old_copy_is_born and test_a_log_another_handle_holds_is_left_alone",
+     "check_text": ("trader_health_tick", "_trim_log(e.path, LOG_KEEP)")},
+    {"id": "EVO-pre-research-gate-dirnames-20261211", "element": "ai_trader 2026-12-11: before proposing or re-running a study grep the verdict index AND the runtime/research/<study> directory names, for every research seat", "verdict": "REFINE",
+     "requires": None, "detail": "adopted as one clause: mtm-mto-first already said grep the study-verdict index (EVO-study-verdicts-index-20261116) and that indexes drift from disk (53 of 74 verdict folders unlisted on 2026-11-22); the new text adds the result-directory names to the same grep and says a rejected study re-run under a new name is not a new study. No new engine: the gate is the skill step, a hard block was not added",
+     "check_text": ("skill_mto", "也 grep 研究結果資料夾的名稱")},
 ]
 def sha(path: Path) -> str:
     try:

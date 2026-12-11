@@ -53,7 +53,7 @@ parent_skill: aex-agent-evolution
   同理——寫入端與讀取端同一個變更出貨（讀取端要 strip NUL、數撕裂列而不 raise），並附一個斷電測試（注入 NUL 段與
   半列），寫入端每列 fsync；只有寫沒有人讀的日誌不算證據（ai_trader fx_lane 339 列沒人讀、沒 fsync，b2cdd1160 補
   `read_ledger()`＋測試）；一條研究線得出 verdict 後，
-  同一個變更就把它的腳本移出樹（收據留 commit hash），並在座位的研究判決索引補一行（一研究一行、依 candidate／rejected 分組，數字以引擎為準）——提案或重測一條規則前先 grep 這份索引（反向學習自 ai_trader study-verdicts-index 2026-11-15）；推給使用者的通知（LINE 等）只在有新事實時發（有成交或有新
+  同一個變更就把它的腳本移出樹（收據留 commit hash），並在座位的研究判決索引補一行（一研究一行、依 candidate／rejected 分組，數字以引擎為準）——提案或重測一條規則前先 grep 這份索引，也 grep 研究結果資料夾的名稱（例 `runtime/research/<study>`；索引會漏列、換個名字重測同一條被否決的研究不算新研究，每個研究座位都適用）（反向學習自 ai_trader study-verdicts-index 2026-11-15）；推給使用者的通知（LINE 等）只在有新事實時發（有成交或有新
   verdict），「0 筆／UNKNOWN」這種日報是噪音、要壓掉並記原因。座位的低效要從它自己的日誌與 rider 結果量出來，hub
   的通用效率工具給不出座位層級的缺陷；結構性閒置（沒人用的盤中機器）列出來交使用者決定，不自行退場
   （反向學習自 ai_trader workflow-audit-20261020）。
