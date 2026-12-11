@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-10T23:25:42Z",
-  "manifest_sha": "f68397b8e2a47be4",
+  "generated_at": "2026-12-11T06:17:20Z",
+  "manifest_sha": "775cb8a49c19be74",
   "required": [
     "fames",
     "independent-review",
@@ -585,12 +585,12 @@
     },
     {
       "name": "social-read",
-      "sha": "1da74c2a51b2e206",
+      "sha": "346489b4b3f3433f",
       "required": false,
       "lane": null,
-      "package_sha": "dab8114cf71069a349e29ac4043be9d66b51ae03c2b38ca798e957abca8b48f3",
+      "package_sha": "ddc4296784bc8452b6c74471471553d274525b5d7cf33fcad16177aa06c15682",
       "files": {
-        "SKILL.md": "1da74c2a51b2e2068beb7686f31c225e9830e0fa276aaa67e280bca4df1a0884"
+        "SKILL.md": "346489b4b3f3433f9817ef6f883a2d0b47817df55eb328491017e74ebe5932ee"
       }
     },
     {
@@ -839,8 +839,8 @@
     ],
     "ok": 4,
     "total": 18,
-    "omniroute": "up",
+    "omniroute": "down",
     "package_sha": "35ec64049c147a29e6e6e856b717cb90e52e37858cf5a154c243c8c68fa1df5b",
-    "observed_at": "2026-12-11T06:01:05Z"
+    "observed_at": "2026-12-11T06:17:22Z"
   }
 }
