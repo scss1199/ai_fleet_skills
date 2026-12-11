@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "package_sha": "8b0bc56f7fc1049b7e8c6cbccc594d2e816bf7ec8f85f745f8ac4f791e814d07",
+  "package_sha": "417c4f839ee2efc662a9601cc40f0daec35244f3423d1fd51e824c203d0a8c09",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-11T13:42:07.478595+00:00",
+  "observed_at": "2026-12-11T14:42:57.717701+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,88 +353,9 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "OBSERVED_PARTIAL_POPULATION",
-    "native_events": [
-      {
-        "agent": "ai_network",
-        "surface": "claude",
-        "observed_at": "2026-12-11T16:35:58+08:00",
-        "receipt_sha256": "250346a63491b13f3ec5422fa66fa9770c0a57e930c3f876784c1aa3879fe1e0"
-      },
-      {
-        "agent": "ai_nuwa",
-        "surface": "claude",
-        "observed_at": "2026-12-11T17:16:31+08:00",
-        "receipt_sha256": "5d99473814aa8f155d8699cf15b0262b19617184722f3beaad78675f242241ec"
-      },
-      {
-        "agent": "sdnext_a770",
-        "surface": "claude",
-        "observed_at": "2026-12-11T20:43:06+08:00",
-        "receipt_sha256": "eee38543df85534dfce75cf14fb0e63c571955377fdcc0d0f2793655c33916ef"
-      },
-      {
-        "agent": "ai_metadata",
-        "surface": "claude",
-        "observed_at": "2026-12-11T20:13:03+08:00",
-        "receipt_sha256": "9d27280faf41aa37bc71473810ffc28ff767c4ab547fbb6fd620d742a1f8384a"
-      },
-      {
-        "agent": "ai_nuwa",
-        "surface": "claude",
-        "observed_at": "2026-12-11T21:14:16+08:00",
-        "receipt_sha256": "acf8227e12f101772eea0cc0724654bd887839610f557134540975731e9357f1"
-      },
-      {
-        "agent": "jci_taipei",
-        "surface": "claude",
-        "observed_at": "2026-12-11T18:13:07+08:00",
-        "receipt_sha256": "9119fb92de42b3a2afd50a2763811c97cde944e009187d802d63dd39fa467b9b"
-      },
-      {
-        "agent": "ai_sale",
-        "surface": "claude",
-        "observed_at": "2026-12-11T18:42:59+08:00",
-        "receipt_sha256": "738d427bd5248b8a9c300471960ba35ed78e17a57f9b9a70f2df7fa187e3fef5"
-      },
-      {
-        "agent": "ai_theater",
-        "surface": "claude",
-        "observed_at": "2026-12-11T17:44:24+08:00",
-        "receipt_sha256": "d1e4e4984c75cac8be6d71cae89e10049242bd2cf8a05460b8c5b839e17adcd6"
-      },
-      {
-        "agent": "ai_ziyaoastro",
-        "surface": "claude",
-        "observed_at": "2026-12-11T19:13:22+08:00",
-        "receipt_sha256": "b3d77f1d9663c7246092b112a675089ef7f7978d774de6838669e03eada0228b"
-      },
-      {
-        "agent": "ai_photo",
-        "surface": "claude",
-        "observed_at": "2026-12-11T19:43:19+08:00",
-        "receipt_sha256": "e1c47c7cad0547c61c75b2e25218d5498a8b2ee22d3e45efece3f21caab15f2b"
-      },
-      {
-        "agent": "jci_taipei",
-        "surface": "claude",
-        "observed_at": "2026-12-11T19:20:30+08:00",
-        "receipt_sha256": "f18426318f44a15f7df8decbef4c36c1a395e1048e8d2010c638dff299cfebc0"
-      },
-      {
-        "agent": "sdnext_a770",
-        "surface": "claude",
-        "observed_at": "2026-12-11T16:50:31+08:00",
-        "receipt_sha256": "2de443e29f012038524f2e3ae232b8bcdc7bada9c4cbea4e27e4cb7a75d054d9"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-12-11T21:08:07+08:00",
-        "receipt_sha256": "7b03b7119d879b73e9b513371990faa57ca629ff80226da84afc048ba985583f"
-      }
-    ],
-    "runtime_release_sha256": "62d2260d00c5983beda1549f598a00bbee2af0d9cfa10ed371a7c44a57113e8a"
+    "native_state": "UNKNOWN",
+    "native_events": [],
+    "runtime_release_sha256": "d7d710d8812387791f319d89690ad3bc7b5d8428120f4e9e85d2cb96c68acb0f"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
