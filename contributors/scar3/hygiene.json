@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-08T13:27:39",
+  "at": "2026-12-11T23:06:12",
   "hub": "C:\\ai_workspace",
-  "seconds": 172.4,
+  "seconds": 238.8,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-08",
+        "newest_file": "2026-12-11",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-12-07",
+        "newest_file": "2026-12-11",
         "activity": "ACTIVE"
       },
       {
@@ -62,7 +62,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-08",
+        "newest_file": "2026-12-11",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-08",
+        "newest_file": "2026-12-11",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -94,7 +94,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-08",
+        "newest_file": "2026-12-11",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -169,7 +169,7 @@
       },
       {
         "file": "_skill/engines/rlz_chain.py",
-        "line": 592,
+        "line": 595,
         "kind": "migrated_bak_loop",
         "text": "多出來的 worktree {n('worktrees')} 個（其中 {n('worktrees_safe')} 個已併入主線、沒有未提交修改、超過 7 天；另有 {n('worktrees_orphan')} 個 git 已不認的殘留資料夾）；未追蹤檔案 {n('untrac"
       },
@@ -207,8 +207,8 @@
             "source": "node --version",
             "spec": "v24.15.0",
             "status": "vulnerable",
-            "fixed": "v24.22.3",
-            "latest": "v24.23.0"
+            "fixed": "v24.24.0",
+            "latest": "v24.24.0"
           }
         ],
         "python": [
@@ -305,7 +305,7 @@
               "GHSA-6w8w-m5rc-xhvp",
               "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.3.3"
+            "latest": "4.5.0"
           },
           {
             "package": "fsspec",
@@ -371,7 +371,7 @@
               "GHSA-65pc-fj4g-8rjx",
               "PYSEC-2026-215"
             ],
-            "latest": "3.21"
+            "latest": "3.22"
           },
           {
             "package": "jupyter_server",
@@ -386,7 +386,7 @@
               "PYSEC-2026-2187",
               "PYSEC-2026-2532"
             ],
-            "latest": "2.21.1"
+            "latest": "2.21.2"
           },
           {
             "package": "jupyterlab",
@@ -450,7 +450,7 @@
               "PYSEC-2026-2229",
               "PYSEC-2026-2230"
             ],
-            "latest": "7.17.2"
+            "latest": "7.18.0"
           },
           {
             "package": "notebook",
@@ -484,7 +484,10 @@
             "package": "orjson",
             "version": "3.11.5",
             "vulns": [
-              "GHSA-hx9q-6w63-j58v"
+              "GHSA-hx9q-6w63-j58v",
+              "PYSEC-2026-4403",
+              "PYSEC-2026-4405",
+              "PYSEC-2026-4406"
             ],
             "latest": "3.13.0"
           },
@@ -519,7 +522,7 @@
               "GHSA-qwm4-qh6w-59xr",
               "PYSEC-2026-3721"
             ],
-            "latest": "26.3"
+            "latest": "26.3.1"
           },
           {
             "package": "protobuf",
@@ -530,7 +533,7 @@
               "PYSEC-2026-1805",
               "PYSEC-2026-1806"
             ],
-            "latest": "7.36.2"
+            "latest": "7.37.0"
           },
           {
             "package": "pydantic-settings",
@@ -570,7 +573,7 @@
             "vulns": [
               "GHSA-22qq-2fwx-7p67"
             ],
-            "latest": "4.1.5"
+            "latest": "4.2.0"
           },
           {
             "package": "pypdf",
@@ -585,7 +588,7 @@
               "GHSA-5849-834g-hvw5",
               "GHSA-5hx5-vpf9-5wcv"
             ],
-            "latest": "7.3.0"
+            "latest": "7.3.1"
           },
           {
             "package": "python-multipart",
@@ -621,7 +624,7 @@
               "GHSA-qr6x-7v33-6qmg",
               "PYSEC-2026-2274"
             ],
-            "latest": "2.0.89"
+            "latest": "2.0.91"
           },
           {
             "package": "requests",
@@ -746,7 +749,7 @@
               "GHSA-8rjx-v5ww-45pp",
               "GHSA-94p9-xgh2-xp45"
             ],
-            "latest": "21.16.0"
+            "latest": "21.17.3"
           }
         ]
       }
@@ -754,19 +757,27 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 1,
-    "planned_bytes": 247,
+    "planned": 7,
+    "planned_bytes": 1222045,
     "by_class": {
+      "cache_dir": {
+        "count": 2,
+        "bytes": 1214052
+      },
       "expired_state": {
+        "count": 4,
+        "bytes": 7786
+      },
+      "orphan_inbox": {
         "count": 1,
-        "bytes": 247
+        "bytes": 207
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 1,
+    "moved": 7,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -777,7 +788,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22224363384,
+  "delete_bytes": 22225657677,
   "summary": {
     "seats": 7,
     "violations": 3,
@@ -794,8 +805,8 @@
     "runtime_cves": 1,
     "claude_cli_drift": [],
     "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 1,
-    "planned_bytes": 247,
+    "moved": 7,
+    "planned_bytes": 1222045,
     "applied": true
   }
 }
