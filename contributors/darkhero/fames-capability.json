@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-11T06:12:03.771298+00:00",
+  "observed_at": "2026-12-11T06:42:06.870318+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -364,6 +364,12 @@
       {
         "agent": "ai_trader",
         "surface": "claude",
+        "observed_at": "2026-12-11T14:13:29+08:00",
+        "receipt_sha256": "68dd26cb98e82ca6eb22bf144cf0f6ff58ca7910f1b0770510ec92c5c6278df4"
+      },
+      {
+        "agent": "ai_trader",
+        "surface": "claude",
         "observed_at": "2026-12-11T07:57:03+08:00",
         "receipt_sha256": "78a222bcc053bfd6c4b11f6e812431aaa3ed8c5740d63b1f9b59bafa85b7fbfd"
       },
@@ -392,10 +398,10 @@
         "receipt_sha256": "b546f6f6cb39db7bd82fb8a98c62a9f1d43913272fa1672bcdd4226299d32c2d"
       },
       {
-        "agent": "jci_taipei",
+        "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-11T14:02:12+08:00",
-        "receipt_sha256": "0d80e5073120ced1ddfb3bb8bb677838ca327a3b3cf38b0061cf961817f79219"
+        "observed_at": "2026-12-11T14:39:43+08:00",
+        "receipt_sha256": "24986eecc55f62045996c46fd7bc9dc99989112dac43bf1b57563de1dbe57381"
       }
     ],
     "runtime_release_sha256": "655f20a96cb9b6765ef666ae2c72b123857e6808209d0f8d3cf45985f5a53663"
