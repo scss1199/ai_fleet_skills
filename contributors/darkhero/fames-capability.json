@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-11T16:42:07.896898+00:00",
+  "observed_at": "2026-12-11T17:12:14.322290+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,6 +356,12 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "ai_heartlink",
+        "surface": "claude",
+        "observed_at": "2026-12-12T00:45:55+08:00",
+        "receipt_sha256": "029ced9d01eaa53bed6e751de2cabfab0059704da0c39c7671f28bc33abc3881"
+      },
+      {
         "agent": "sdnext_a770",
         "surface": "claude",
         "observed_at": "2026-12-11T23:13:01+08:00",
@@ -382,8 +388,8 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-12T00:37:09+08:00",
-        "receipt_sha256": "31d065a9e26b025961f7b783e19af42e4b06f9e56b4dafda414c277b6d4249cf"
+        "observed_at": "2026-12-12T00:53:14+08:00",
+        "receipt_sha256": "ada20d7e9c391b30d8153a1c22bd0bc33853b3c6e071cea7af6a9165aeffe2f3"
       }
     ],
     "runtime_release_sha256": "d7d710d8812387791f319d89690ad3bc7b5d8428120f4e9e85d2cb96c68acb0f"
