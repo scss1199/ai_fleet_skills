@@ -7,7 +7,7 @@
     "ai_scar3",
     "ai_wallpaper"
   ],
-  "sha": "44458f26731e5063",
+  "sha": "f65f688425ea610a",
   "memories": [
     {
       "seat": "ai_scar3",
@@ -24,6 +24,14 @@
       "summary": "\"Operator wants every step run to completion and blockers self-healed; stopping at \\\"first failure\\\" or asking them to redo a step triggered strong anger (2026-10-13)\"",
       "text": "---\nname: feedback-run-everything-no-stopping\ndescription: \"Operator wants every step run to completion and blockers self-healed; stopping at \\\"first failure\\\" or asking them to redo a step triggered strong anger (2026-10-13)\"\nmetadata:\n  node_type: memory\n  type: feedback\n  originSessionId: 2edf44a9-2135-4ab7-8da0-d40bf4d62676\n  modified: 2026-10-12T16:26:33.934Z\n---\n\nOn 2026-10-13 a pasted checklist said \"stop at the first failure\". Step 1 (`claude auth status`) failed, I stopped and asked the operator to redo the login. The operator's reaction: 「你他媽是不會自己全部跑完?」 then 「不會自己弄嗎? 技能寫那麼清楚」.\n\n**Why:** On this hub the operator's standing rule is 禁止問 operator / run-until-no-next-step. A literal \"stop at first failure\" in a pasted script is outranked by their expectation that the agent runs all remaining steps, then fixes the blocker itself using the hub engines, and reports once.\n\n**How to apply:** When a step fails, (1) still run every step that does not depend on it, (2) read the engine's own remedy text / registry docs and execute it, (3) only stop for a true operator-only click (OAuth consent) and even then set everything up so their part is one click. See [[scar3-claude-cli-oauth-relogin]] for the login procedure that worked.\n",
       "path": "C:\\Users\\scss1\\.claude\\projects\\C--ai-workspace-ai-scar3\\memory\\feedback-run-everything-no-stopping.md"
+    },
+    {
+      "seat": "ai_scar3",
+      "name": "feedback-scar3-main-conversation-dispatch-mode",
+      "type": "",
+      "summary": "\"This conversation is scar3's main conversation (titled \\\"scar3\\\"); work the way ai_darkhero does - receive tasks, dispatch them downward in parallel, collect results\"",
+      "text": "---\nname: feedback-scar3-main-conversation-dispatch-mode\ndescription: \"This conversation is scar3's main conversation (titled \\\"scar3\\\"); work the way ai_darkhero does - receive tasks, dispatch them downward in parallel, collect results\"\nmetadata:\n  node_type: memory\n  type: feedback\n  originSessionId: 6a3c6a25-b36e-4613-8f86-980b8a7b5e32\n  modified: 2026-12-11T23:06:44.698Z\n---\n\nOperator, 2026-12-12, in the ai_scar3 main conversation: 「你這個是scar3上面的主對話 我改名叫 scar3 然後你依照ai_darkhero的模式分派並接收任務平行往下傳遞去處理」.\n\n**Why:** the operator wants scar3 run like darkhero's curator seat: one main conversation that takes in tasks and fans them out, not one that does everything serially itself.\n\n**How to apply (my reading):** tasks arrive from the operator, the inbox and `curator_orders.py list <cwd>` (ai_wallpaper, ai_karaoke, ai_cctv, ai_scar3). Split them per cwd and hand each to an Agent subagent in the same wave (writer and verifier are different subagents, no sub-conversation windows), keep judgment and merging here, rerun any number a subagent reports before repeating it, then report upward per [[feedback-report-to-darkhero-every-milestone]]. See also [[feedback-run-everything-no-stopping]].\n",
+      "path": "C:\\Users\\scss1\\.claude\\projects\\C--ai-workspace-ai-scar3\\memory\\feedback-scar3-main-conversation-dispatch-mode.md"
     },
     {
       "seat": "ai_scar3",
