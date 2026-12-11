@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-11T12:42:06.085584+00:00",
+  "observed_at": "2026-12-11T13:12:06.985598+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -368,6 +368,12 @@
         "receipt_sha256": "5d99473814aa8f155d8699cf15b0262b19617184722f3beaad78675f242241ec"
       },
       {
+        "agent": "sdnext_a770",
+        "surface": "claude",
+        "observed_at": "2026-12-11T20:43:06+08:00",
+        "receipt_sha256": "eee38543df85534dfce75cf14fb0e63c571955377fdcc0d0f2793655c33916ef"
+      },
+      {
         "agent": "ai_metadata",
         "surface": "claude",
         "observed_at": "2026-12-11T20:13:03+08:00",
@@ -418,8 +424,8 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-11T20:15:31+08:00",
-        "receipt_sha256": "55c7572f639ce2b3835400ed61ab93e9ae638a72940ea6e1ecf75c4fc641e5ff"
+        "observed_at": "2026-12-11T21:08:07+08:00",
+        "receipt_sha256": "7b03b7119d879b73e9b513371990faa57ca629ff80226da84afc048ba985583f"
       }
     ],
     "runtime_release_sha256": "62d2260d00c5983beda1549f598a00bbee2af0d9cfa10ed371a7c44a57113e8a"
