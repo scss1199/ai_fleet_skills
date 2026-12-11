@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "dark-hero-z790",
-  "at": "2026-12-11T01:52:59",
+  "at": "2026-12-11T22:12:07",
   "hub": "C:\\ai_workspace",
-  "seconds": 115.0,
+  "seconds": 256.3,
   "check": {
     "seats": [
       {
@@ -52,10 +52,10 @@
         "seat": "ai_darkhero",
         "missing": [],
         "findings": [
-          "dirty_files:184"
+          "dirty_files:195"
         ],
         "repo": "own",
-        "dirty": 184,
+        "dirty": 195,
         "unpushed": 0,
         "last_commit": "2026-12-11",
         "worktrees": 0,
@@ -107,7 +107,7 @@
           "tracked_junction_files:1"
         ],
         "repo": "own",
-        "dirty": 14,
+        "dirty": 13,
         "unpushed": 0,
         "last_commit": "2026-12-11",
         "worktrees": 0,
@@ -143,11 +143,9 @@
       {
         "seat": "ai_metadata",
         "missing": [],
-        "findings": [
-          "dirty_files:55"
-        ],
+        "findings": [],
         "repo": "own",
-        "dirty": 55,
+        "dirty": 43,
         "unpushed": 0,
         "last_commit": "2026-12-11",
         "worktrees": 0,
@@ -165,7 +163,7 @@
         "repo": "own",
         "dirty": 6,
         "unpushed": 0,
-        "last_commit": "2026-12-04",
+        "last_commit": "2026-12-11",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -197,9 +195,9 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 2,
+        "dirty": 10,
         "unpushed": 0,
-        "last_commit": "2026-12-04",
+        "last_commit": "2026-12-11",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -233,11 +231,13 @@
       {
         "seat": "ai_sale",
         "missing": [],
-        "findings": [],
+        "findings": [
+          "unpushed_commits:1"
+        ],
         "repo": "own",
-        "dirty": 4,
-        "unpushed": 0,
-        "last_commit": "2026-12-06",
+        "dirty": 3,
+        "unpushed": 1,
+        "last_commit": "2026-12-11",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -283,35 +283,25 @@
       {
         "seat": "ai_trader",
         "missing": [],
-        "findings": [
-          "worktrees:3",
-          "stale_agent_worktree:1"
-        ],
+        "findings": [],
         "repo": "own",
-        "dirty": 6,
+        "dirty": 7,
         "unpushed": 0,
         "last_commit": "2026-12-11",
-        "worktrees": 3,
+        "worktrees": 2,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
         "newest_file": "2026-12-11",
         "activity": "ACTIVE",
-        "stale_agent_worktrees": [
-          {
-            "path": "C:\\ai_workspace\\ai_trader\\.claude\\worktrees\\gracious-swanson-fe6ee5",
-            "age_d": 11,
-            "bytes": 13029671,
-            "recipe": "move C:\\ai_workspace\\ai_trader\\.claude\\worktrees\\gracious-swanson-fe6ee5 to _delete/<date>-worktrees, then git -C C:\\ai_workspace\\ai_trader worktree prune"
-          }
-        ]
+        "stale_agent_worktrees": []
       },
       {
         "seat": "ai_ut",
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 10,
+        "dirty": 6,
         "unpushed": 0,
         "last_commit": "2026-12-11",
         "worktrees": 0,
@@ -343,7 +333,7 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 4,
+        "dirty": 5,
         "unpushed": 0,
         "last_commit": "2026-12-11",
         "worktrees": 2,
@@ -359,7 +349,7 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 12,
+        "dirty": 14,
         "unpushed": 0,
         "last_commit": "2026-12-11",
         "worktrees": 0,
@@ -410,13 +400,13 @@
       "IDLE": 1,
       "DORMANT": 1
     },
-    "violations": 12,
+    "violations": 10,
     "claude_cli_drift": [
       {
         "cli": "2.1.325",
-        "app": "2.1.341",
+        "app": "2.1.345",
         "npm": "2.1.341",
-        "behind": 16,
+        "behind": 20,
         "limit": 10,
         "path": "C:\\Users\\sc\\AppData\\Roaming\\npm\\claude.CMD",
         "fix": "npm i -g @anthropic-ai/claude-code@latest"
@@ -431,13 +421,13 @@
       },
       {
         "dir": "ai_darkhero/_registry/kyloren-knowledge-social/consolidate/cards",
-        "entries": 2590,
+        "entries": 2594,
         "retention_named": 0,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
       {
         "dir": "ai_darkhero/_registry/kyloren-knowledge-social/artifacts",
-        "entries": 1351,
+        "entries": 1353,
         "retention_named": 0,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
@@ -542,6 +532,13 @@
       },
       {
         "seat": "ai_darkhero",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\power-loss-outlet-conclusion-20261211.md",
+        "stale": [
+          "sdnext_a770/bridge_generate"
+        ]
+      },
+      {
+        "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\ptt-macshop-sale.md",
         "stale": [
           "tests/test_ptt_post.py"
@@ -608,9 +605,9 @@
     "memory_index_oversize": [
       {
         "seat": "ai_darkhero",
-        "bytes": 18581,
+        "bytes": 18748,
         "cap": 12288,
-        "files": 195
+        "files": 196
       },
       {
         "seat": "ai_nuwa",
@@ -713,7 +710,7 @@
               "GHSA-6hxh-7x44-pwfg",
               "GHSA-6w8w-m5rc-xhvp"
             ],
-            "latest": "4.4.2"
+            "latest": "4.5.0"
           },
           {
             "package": "gradio",
@@ -780,6 +777,17 @@
               "GHSA-mf5v-w3w3-f6cg"
             ],
             "latest": "1.46.1"
+          },
+          {
+            "package": "orjson",
+            "version": "3.12.0",
+            "vulns": [
+              "PYSEC-2026-4403",
+              "PYSEC-2026-4404",
+              "PYSEC-2026-4405",
+              "PYSEC-2026-4406"
+            ],
+            "latest": "3.13.0"
           },
           {
             "package": "pypdf",
@@ -910,7 +918,7 @@
               "GHSA-6w8w-m5rc-xhvp",
               "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.4.2"
+            "latest": "4.5.0"
           },
           {
             "package": "setuptools",
@@ -956,23 +964,23 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 10,
-    "planned_bytes": 73681,
+    "planned": 3,
+    "planned_bytes": 9838,
     "by_class": {
-      "cache_dir": {
-        "count": 9,
-        "bytes": 73622
-      },
       "temp": {
         "count": 1,
-        "bytes": 59
+        "bytes": 434
+      },
+      "cache_dir": {
+        "count": 2,
+        "bytes": 9404
       }
     },
     "skipped": {
-      "git_tracked": 487,
+      "git_tracked": 488,
       "protected": 0
     },
-    "moved": 10,
+    "moved": 3,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -983,10 +991,10 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 27341526654,
+  "delete_bytes": 27410563428,
   "summary": {
     "seats": 26,
-    "violations": 12,
+    "violations": 10,
     "activity": {
       "ACTIVE": 24,
       "IDLE": 1,
@@ -995,15 +1003,15 @@
     "scheduled_task_findings": 0,
     "producer_leaks": 4,
     "retention_antipatterns": 9,
-    "stale_memories": 14,
+    "stale_memories": 15,
     "memory_index_oversize": 3,
     "runtime_cves": 6,
     "claude_cli_drift": [
-      "2.1.325 behind 16: npm i -g @anthropic-ai/claude-code@latest"
+      "2.1.325 behind 20: npm i -g @anthropic-ai/claude-code@latest"
     ],
     "seat_budget": "applied seats=22 deny+0 pins->sonnet 0",
-    "moved": 10,
-    "planned_bytes": 73681,
+    "moved": 3,
+    "planned_bytes": 9838,
     "applied": true
   }
 }
