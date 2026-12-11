@@ -2,12 +2,12 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-10T18:03:26+00:00",
+    "generated": "2026-12-11T00:00:02+00:00",
     "counts": {
-      "total": 3755,
+      "total": 3789,
       "desktop": 635,
-      "dispatched": 3120,
-      "active_48h": 264
+      "dispatched": 3154,
+      "active_48h": 293
     },
     "rows": [
       {
@@ -16,8 +16,341 @@
         "seat": "ai_darkhero",
         "kind": "desktop",
         "first": "2026-12-04T07:27:48+00:00",
-        "last": "2026-12-10T18:01:12+00:00",
+        "last": "2026-12-11T00:00:13+00:00",
         "state": "running"
+      },
+      {
+        "id": "f3628271",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "desktop",
+        "first": "2026-12-07T07:27:32+00:00",
+        "last": "2026-12-11T00:00:06+00:00",
+        "state": "running"
+      },
+      {
+        "id": "fe27f1a8",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:59:53+00:00",
+        "last": "2026-12-10T23:59:59+00:00",
+        "state": "running"
+      },
+      {
+        "id": "6dfc6f15",
+        "title": "",
+        "seat": "ai_search",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:59:35+00:00",
+        "last": "2026-12-10T23:59:47+00:00",
+        "state": "running"
+      },
+      {
+        "id": "1cfe3ccf",
+        "title": "",
+        "seat": "ai_hgame",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:59:25+00:00",
+        "last": "2026-12-10T23:59:32+00:00",
+        "state": "running"
+      },
+      {
+        "id": "753540d7",
+        "title": "",
+        "seat": "ai_career",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:59:16+00:00",
+        "last": "2026-12-10T23:59:22+00:00",
+        "state": "running"
+      },
+      {
+        "id": "39155fae",
+        "title": "",
+        "seat": "jci_taipei",
+        "kind": "desktop",
+        "first": "2026-12-05T23:19:11+00:00",
+        "last": "2026-12-10T23:56:34+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "eb1ed0a9",
+        "title": "",
+        "seat": "ai_nuwa",
+        "kind": "desktop",
+        "first": "2026-11-30T23:23:35+00:00",
+        "last": "2026-12-10T23:56:27+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "e6010887",
+        "title": "",
+        "seat": "ai_eatery",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:50:19+00:00",
+        "last": "2026-12-10T23:51:47+00:00",
+        "state": "running"
+      },
+      {
+        "id": "d95767e2",
+        "title": "",
+        "seat": "ai_wallpaper",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:47:42+00:00",
+        "last": "2026-12-10T23:47:45+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "54e5b1fb",
+        "title": "",
+        "seat": "ai_ziyaoastro",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:32:15+00:00",
+        "last": "2026-12-10T23:44:09+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "84b78201",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:26:01+00:00",
+        "last": "2026-12-10T23:26:08+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "30901da9",
+        "title": "",
+        "seat": "ai_metadata",
+        "kind": "dispatched",
+        "first": "2026-12-10T23:26:01+00:00",
+        "last": "2026-12-10T23:26:06+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "abc47c1b",
+        "title": "",
+        "seat": "jci_taipei",
+        "kind": "dispatched",
+        "first": "2026-12-10T22:46:16+00:00",
+        "last": "2026-12-10T23:00:12+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "5fc0d450",
+        "title": "",
+        "seat": "ai_theater",
+        "kind": "dispatched",
+        "first": "2026-12-10T22:18:28+00:00",
+        "last": "2026-12-10T22:32:14+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "a8d3f2d6",
+        "title": "",
+        "seat": "ai_nuwa",
+        "kind": "dispatched",
+        "first": "2026-12-10T22:04:19+00:00",
+        "last": "2026-12-10T22:14:02+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "66fbab7a",
+        "title": "",
+        "seat": "sdnext_a770",
+        "kind": "dispatched",
+        "first": "2026-12-10T21:41:24+00:00",
+        "last": "2026-12-10T21:54:39+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "84d21025",
+        "title": "",
+        "seat": "ai_ut",
+        "kind": "dispatched",
+        "first": "2026-12-10T21:48:23+00:00",
+        "last": "2026-12-10T21:48:36+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "0f6a6158",
+        "title": "",
+        "seat": "sdnext_a770",
+        "kind": "dispatched",
+        "first": "2026-12-10T21:36:42+00:00",
+        "last": "2026-12-10T21:36:57+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "83c04437",
+        "title": "",
+        "seat": "hub",
+        "kind": "dispatched",
+        "first": "2026-12-10T21:36:42+00:00",
+        "last": "2026-12-10T21:36:53+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "268e5f84",
+        "title": "",
+        "seat": "ai_darkhero",
+        "kind": "dispatched",
+        "first": "2026-12-10T21:08:16+00:00",
+        "last": "2026-12-10T21:10:36+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "973af114",
+        "title": "",
+        "seat": "ai_hgame",
+        "kind": "dispatched",
+        "first": "2026-12-10T21:03:23+00:00",
+        "last": "2026-12-10T21:03:29+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "6cbd799d",
+        "title": "",
+        "seat": "ai_metadata",
+        "kind": "dispatched",
+        "first": "2026-12-10T20:50:19+00:00",
+        "last": "2026-12-10T21:01:59+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "be21af0f",
+        "title": "",
+        "seat": "ai_ut",
+        "kind": "dispatched",
+        "first": "2026-12-10T20:33:22+00:00",
+        "last": "2026-12-10T20:33:36+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "5c86e018",
+        "title": "",
+        "seat": "ai_heartlink",
+        "kind": "dispatched",
+        "first": "2026-12-10T20:18:46+00:00",
+        "last": "2026-12-10T20:22:26+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "c50305ef",
+        "title": "",
+        "seat": "ai_search",
+        "kind": "dispatched",
+        "first": "2026-12-10T20:18:22+00:00",
+        "last": "2026-12-10T20:18:27+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "8b738c6c",
+        "title": "",
+        "seat": "ai_career",
+        "kind": "dispatched",
+        "first": "2026-12-10T19:44:41+00:00",
+        "last": "2026-12-10T19:45:09+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "a6a7c3ad",
+        "title": "",
+        "seat": "ai_photo",
+        "kind": "dispatched",
+        "first": "2026-12-10T19:19:20+00:00",
+        "last": "2026-12-10T19:29:03+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "ecee5764",
+        "title": "",
+        "seat": "ai_eatery",
+        "kind": "dispatched",
+        "first": "2026-12-10T19:28:45+00:00",
+        "last": "2026-12-10T19:28:49+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "a32e08ba",
+        "title": "",
+        "seat": "ai_sale",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:57:32+00:00",
+        "last": "2026-12-10T19:03:14+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "f6c8a2a1",
+        "title": "",
+        "seat": "ai_hgame",
+        "kind": "dispatched",
+        "first": "2026-12-10T19:03:00+00:00",
+        "last": "2026-12-10T19:03:08+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "0d2a5482",
+        "title": "",
+        "seat": "ai_eatery",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:53:36+00:00",
+        "last": "2026-12-10T18:53:41+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "2950e566",
+        "title": "",
+        "seat": "ai_heartlink",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:53:36+00:00",
+        "last": "2026-12-10T18:53:41+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "d743c35d",
+        "title": "",
+        "seat": "ai_ut",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:33:21+00:00",
+        "last": "2026-12-10T18:33:28+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "89e804ee",
+        "title": "",
+        "seat": "ai_darkhero",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:30:09+00:00",
+        "last": "2026-12-10T18:31:50+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "6051a6a6",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:22:27+00:00",
+        "last": "2026-12-10T18:26:44+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "8628cdaa",
+        "title": "",
+        "seat": "ai_wallpaper",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:17:44+00:00",
+        "last": "2026-12-10T18:20:48+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "f30f1a20",
+        "title": "",
+        "seat": "ai_search",
+        "kind": "dispatched",
+        "first": "2026-12-10T18:16:18+00:00",
+        "last": "2026-12-10T18:16:25+00:00",
+        "state": "idle"
       },
       {
         "id": "90dede75",
@@ -26,7 +359,7 @@
         "kind": "dispatched",
         "first": "2026-12-10T18:01:10+00:00",
         "last": "2026-12-10T18:01:10+00:00",
-        "state": "running"
+        "state": "idle"
       },
       {
         "id": "56eb30d5",
@@ -38,22 +371,13 @@
         "state": "idle"
       },
       {
-        "id": "39155fae",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "desktop",
-        "first": "2026-12-05T23:19:11+00:00",
-        "last": "2026-12-10T18:01:07+00:00",
-        "state": "running"
-      },
-      {
         "id": "cf068cd2",
         "title": "",
         "seat": "tektronix",
         "kind": "desktop",
         "first": "2026-12-09T17:08:42+00:00",
         "last": "2026-12-10T17:57:29+00:00",
-        "state": "running"
+        "state": "idle"
       },
       {
         "id": "b5180877",
@@ -164,15 +488,6 @@
         "state": "idle"
       },
       {
-        "id": "f3628271",
-        "title": "",
-        "seat": "ai_trader",
-        "kind": "desktop",
-        "first": "2026-12-07T07:27:32+00:00",
-        "last": "2026-12-10T17:28:55+00:00",
-        "state": "idle"
-      },
-      {
         "id": "5d86cf62",
         "title": "",
         "seat": "ai_nuwa",
@@ -197,15 +512,6 @@
         "kind": "dispatched",
         "first": "2026-12-10T17:26:04+00:00",
         "last": "2026-12-10T17:26:50+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "eb1ed0a9",
-        "title": "",
-        "seat": "ai_nuwa",
-        "kind": "desktop",
-        "first": "2026-11-30T23:23:35+00:00",
-        "last": "2026-12-10T17:26:36+00:00",
         "state": "idle"
       },
       {
@@ -242,312 +548,6 @@
         "kind": "desktop",
         "first": "2026-12-04T03:54:35+00:00",
         "last": "2026-12-10T17:26:06+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "8df63f38",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "desktop",
-        "first": "2026-11-27T10:25:55+00:00",
-        "last": "2026-12-10T17:26:05+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "922644c7",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "desktop",
-        "first": "2026-12-10T03:21:12+00:00",
-        "last": "2026-12-10T17:26:05+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "b57dee3a",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "desktop",
-        "first": "2026-12-05T23:29:47+00:00",
-        "last": "2026-12-10T17:26:04+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "891973c8",
-        "title": "",
-        "seat": "ai_ziyaoastro",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:25:24+00:00",
-        "last": "2026-12-10T17:26:03+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "406bf1e7",
-        "title": "",
-        "seat": "sdnext_a770",
-        "kind": "desktop",
-        "first": "2026-12-06T08:31:15+00:00",
-        "last": "2026-12-10T17:26:00+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "353fef51",
-        "title": "",
-        "seat": "sdnext_a770",
-        "kind": "desktop",
-        "first": "2026-11-28T08:27:48+00:00",
-        "last": "2026-12-10T17:25:57+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "427c8dd3",
-        "title": "",
-        "seat": "ai_metadata",
-        "kind": "desktop",
-        "first": "2026-11-19T02:13:28+00:00",
-        "last": "2026-12-10T17:25:46+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "77889e59",
-        "title": "",
-        "seat": "ai_career",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:24:58+00:00",
-        "last": "2026-12-10T17:25:42+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "d84fb030",
-        "title": "",
-        "seat": "ai_zonghe",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:25:21+00:00",
-        "last": "2026-12-10T17:25:29+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "b823b7de",
-        "title": "",
-        "seat": "ai_demo",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:24:52+00:00",
-        "last": "2026-12-10T17:25:22+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "87f74fda",
-        "title": "",
-        "seat": "ai_demo",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:25:12+00:00",
-        "last": "2026-12-10T17:25:19+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "a65fd67b",
-        "title": "",
-        "seat": "ai_career",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:24:46+00:00",
-        "last": "2026-12-10T17:25:07+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "8d35fc98",
-        "title": "",
-        "seat": "ai_zonghe",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:24:53+00:00",
-        "last": "2026-12-10T17:25:00+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "e28d33f3",
-        "title": "",
-        "seat": "ai_career",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:24:26+00:00",
-        "last": "2026-12-10T17:24:56+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "f6478a0f",
-        "title": "",
-        "seat": "ai_photo",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:24:17+00:00",
-        "last": "2026-12-10T17:24:50+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "e6a92cd8",
-        "title": "",
-        "seat": "ai_zonghe",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:24:08+00:00",
-        "last": "2026-12-10T17:24:24+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "1e01c962",
-        "title": "",
-        "seat": "ai_network",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:23:44+00:00",
-        "last": "2026-12-10T17:24:16+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "b0f58735",
-        "title": "",
-        "seat": "ai_trader",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:23:44+00:00",
-        "last": "2026-12-10T17:24:07+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "f21ca22f",
-        "title": "",
-        "seat": "ai_nuwa",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:23:04+00:00",
-        "last": "2026-12-10T17:23:43+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "cf27c71d",
-        "title": "",
-        "seat": "ai_ziyaoastro",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:23:12+00:00",
-        "last": "2026-12-10T17:23:42+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "ea983cb7",
-        "title": "",
-        "seat": "ai_demo",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:22:40+00:00",
-        "last": "2026-12-10T17:23:10+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "7793ce8a",
-        "title": "",
-        "seat": "ai_photo",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:22:26+00:00",
-        "last": "2026-12-10T17:23:03+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "a3e24a8b",
-        "title": "",
-        "seat": "ai_ziyaoastro",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:22:13+00:00",
-        "last": "2026-12-10T17:22:38+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "1840b66f",
-        "title": "",
-        "seat": "ai_trader",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:21:51+00:00",
-        "last": "2026-12-10T17:22:24+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "ebd6520d",
-        "title": "",
-        "seat": "ai_nuwa",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:21:25+00:00",
-        "last": "2026-12-10T17:22:12+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "2beaf869",
-        "title": "",
-        "seat": "ai_metadata",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:21:10+00:00",
-        "last": "2026-12-10T17:21:49+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "8a9deb89",
-        "title": "",
-        "seat": "ai_network",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:21:01+00:00",
-        "last": "2026-12-10T17:21:23+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "5c2176ca",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "desktop",
-        "first": "2026-11-28T13:15:41+00:00",
-        "last": "2026-12-10T17:21:22+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "c17029c0",
-        "title": "",
-        "seat": "ai_demo",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:21:08+00:00",
-        "last": "2026-12-10T17:21:17+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "a7218493",
-        "title": "",
-        "seat": "ai_metadata",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:20:32+00:00",
-        "last": "2026-12-10T17:21:08+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "46851e5b",
-        "title": "",
-        "seat": "ai_theater",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:20:10+00:00",
-        "last": "2026-12-10T17:20:59+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "a642a7de",
-        "title": "",
-        "seat": "ai_theater",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:19:40+00:00",
-        "last": "2026-12-10T17:20:25+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "d09b0ae6",
-        "title": "",
-        "seat": "ai_wallpaper",
-        "kind": "dispatched",
-        "first": "2026-12-10T17:19:40+00:00",
-        "last": "2026-12-10T17:20:08+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "0ba5832d",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "desktop",
-        "first": "2026-12-08T02:21:31+00:00",
-        "last": "2026-12-10T17:20:00+00:00",
         "state": "idle"
       }
     ]
