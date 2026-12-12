@@ -45,7 +45,7 @@ MACHINES = {
 }
 RANK = {"haiku": 0, "sonnet": 1, "opus": 2, "fable": 3}
 RULE = ("每 cwd 一個主對話（名＝seat 去掉 ai_，Fable，統整與決定）→ 需要自己脈絡的獨立任務才開子對話（Opus）→ "
-        "子對話可再開孫對話（Sonnet，不再往下開）；子／孫完成並回報後立即封存。機械令仍先交精簡站、短平行用 Agent 子代理（較省）。"
+        "子對話可再開孫對話（Sonnet，不再往下開）；子／孫完成並回報後，內容與下一步先吸收進主對話的 stash 再封存。機械令仍先交精簡站、短平行用 Agent 子代理（較省）。"
         "狀態：f1s_tiers.py status")
 MERGED = re.compile(r"^［?\[?已併入")
 
@@ -189,20 +189,28 @@ def _unfinished(rec: dict) -> str:
 
 
 def status(recs: dict | None = None, due: dict | None = None, seat: str = "", now: float | None = None) -> list[dict]:
+    """One row per open chat. `absorbed`: when the seat's main took it in ('' = not since its last activity); with a
+    named main nothing is archivable before that (operator 2026-12-12 「全部吸收後把其他封存」)."""
+    import goal_compact as gc
     recs, due, now = records() if recs is None else recs, _due() if due is None else due, now or time.time()
-    rows = []
+    rows, named, have = [], main_chats(recs), {}
     for h, r in recs.items():
         s = _seat(r)
         if r.get("isArchived") or not s or (seat and s != seat):
             continue
         tier, running = tier_of(h, recs), bool(r.get("turnOpenAt"))
         d, merged = due.get(h), bool(MERGED.search(str(r.get("title") or "")))
+        if s not in have:
+            have[s] = gc.absorbed(s) if s in named else {}
+        mark = have[s].get(h) if tier != "main" else None
+        taken = gc.is_absorbed(mark, (r.get("lastActivityAt") or 0) / 1000)
         rows.append({
             "seat": s, "tier": tier, "host_id": h, "title": r.get("title") or "", "model": r.get("model") or "",
             "parent": (r.get("spawnedFrom") or {}).get("sessionId") or "", "running": running,
             "idle_h": round(max(0.0, now - (r.get("lastActivityAt") or 0) / 1000) / 3600, 1), "unfinished": _unfinished(r),
             "fix_model": "" if model_ok(tier, r.get("model") or "") else model_for(tier),
-            "archive": tier != "main" and not running and bool(merged or (d and not d.get("bg_action")))})
+            "absorbed": time.strftime("%m-%d %H:%M", time.localtime(mark[0])) if taken else "",
+            "archive": tier != "main" and not running and (taken or s not in named) and bool(merged or (d and not d.get("bg_action")))})
     order = list(TIERS)
     return sorted(rows, key=lambda x: (x["seat"] != CURATOR, x["seat"], order.index(x["tier"]), x["idle_h"]))
 
@@ -214,15 +222,17 @@ def render(rows: list[dict]) -> str:
         if mine[0]["tier"] != "main":
             out.append("%s：沒有名為「%s」的主對話" % (s, main_title(s)))
         for r in mine:
-            flags = (["→ 應改 " + r["fix_model"]] if r["fix_model"] else []) + (["→ 立即封存"] if r["archive"] else [])
+            flags = (["→ 應改 " + r["fix_model"]] if r["fix_model"] else []) + (
+                [] if r["tier"] == "main" else ["已吸收"] if r["absorbed"] else ["未吸收"]) + (["→ 可封存"] if r["archive"] else [])
             out.append("%s%s [%s %s] %s %s%s%s" % (
                 {"main": "", "child": "  ├ ", "grandchild": "  │  └ "}[r["tier"]], r["title"], r["tier"],
                 family(r["model"]) or "?", "執行中" if r["running"] else "閒置 %.1fh" % r["idle_h"], r["host_id"][:14],
                 (" " + " ".join(flags)) if flags else "", (" ｜" + r["unfinished"][:90]) if r["unfinished"] else ""))
     n = lambda f: sum(1 for r in rows if f(r))
-    out.append("合計 %d 個 cwd：主 %d、子 %d、孫 %d；模型不符 %d；可立即封存 %d" % (
+    out.append("合計 %d 個 cwd：主 %d、子 %d、孫 %d；模型不符 %d；未吸收 %d；可封存 %d" % (
         len(seats), n(lambda r: r["tier"] == "main"), n(lambda r: r["tier"] == "child"),
-        n(lambda r: r["tier"] == "grandchild"), n(lambda r: r["fix_model"]), n(lambda r: r["archive"])))
+        n(lambda r: r["tier"] == "grandchild"), n(lambda r: r["fix_model"]),
+        n(lambda r: r["tier"] != "main" and not r["absorbed"]), n(lambda r: r["archive"])))
     return "\n".join(out)
 
 
