@@ -16,8 +16,8 @@ phone_presence calls phone_back() on the BACK transition while the posture is 's
 (black pixels, panels on) and released again when the posture reaches awake, so the operator's own nap choice
 survives. Accepted uncovered case (operator): a phone left charging overnight keeps the box in nap, not sleep.
 
-The hard rails are untouched by any posture: load_guard's 250 W CPU / 280 W combined ladder, load_grant's
-250 W budget and 30 W steadiness window, and the A770-busy hold on every lane.
+The hard rails are untouched by any posture: load_guard's 260 W CPU / 520 W combined ladder, load_grant's
+490 W budget and 30 W steadiness window (limits lifted 2026-12-11; the A770-busy lane hold is off by default).
 
 CITE: sleep_mode.py · nap_mode.py · remote_detect.py · phone_presence.py · scripts/load_guard.py ·
       scripts/load_grant.py · tests/test_load_posture.py

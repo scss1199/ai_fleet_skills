@@ -72,7 +72,7 @@ FINAL = ("accepted", "skipped", "finished")
 ROLE_REFUSAL = re.compile(r"禁止改程式|不(得|准|能|可)(改|寫)程式|無權寫|不接 ?RLZ|有權寫程式的對話|陰的任務|review[- ]only|"
                           r"not allowed to (write|change|edit) code|may not (write|edit) code", re.I)
 POOL = ["ai_theater", "ai_nuwa", "ai_metadata", "ai_photo", "sdnext_a770"]
-POOL_ADMIT_W = 210.0      # load_grant BUDGET_W 250 minus one 40 W step
+POOL_ADMIT_W = 450.0      # load_grant BUDGET_W 490 minus one 40 W step (210 / 250 until the 2026-12-11 lift)
 # Level repulsion (spacing.py; operator 2026-11-27 EP11): pool starts were Poisson-clumped - 4 orders in the
 # same second at 19:09:05 - so at most one new round starts per REPEL_S across the pool, wider than
 # load_grant's 120 s observe window, so each start's load is seen before the next is admitted.
@@ -89,6 +89,7 @@ REVIVE_S = 6 * 3600
 # seat's own "nothing left" does not end the loop by itself - it gets exactly one more round per rs_lines baseline,
 # read by a subagent that did not write the scan; only if that round also gains nothing is the seat terminal.
 SECOND_READER_S = 6 * 3600
+MAX_DEFERS = 3   # a seat's "not yet" answer is re-issued this many times per step before it counts as final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # own dir, not AI_WORKSPACE (tests point that at tmp)
 
@@ -152,7 +153,15 @@ def load() -> dict:
 
 
 def admit() -> tuple[bool, str]:
-    """Headroom for one more RLZ lane: recent CPU+A770 package power from load_grant's sensor read."""
+    """Headroom for one more RLZ lane: the plan's weekly pace first, then recent CPU+A770 package power from
+    load_grant's sensor read."""
+    try:
+        import f1s_model_lane  # noqa: PLC0415
+        ahead, why = f1s_model_lane.pace()
+    except Exception:  # noqa: BLE001 - an unreadable pace never stops the relay
+        ahead, why = False, ""
+    if ahead:
+        return False, why + ": no new RLZ round until the pace is back under linear"
     try:
         sys.path.insert(0, str(HUB / "ai_darkhero" / "tray" / "scripts"))
         import load_grant  # noqa: PLC0415
@@ -265,16 +274,18 @@ def point5(seat: str, shas: list[str]) -> list[str]:
         return ["point5: no rust/bin exe"]
     import hashlib
     last = shas[-1]
+    # A seat folder nested in a bigger repo (the hub): ls-tree/grep/diff-tree print cwd-relative paths, so `show` needs the
+    # "./" form (else it reads from the repo root) and diff-tree needs --relative. Both are no-ops for a seat that owns its repo.
     names = [n for n in _gitb(seat, "ls-tree", "-r", "--name-only", last, "--", "rust/bin").decode("utf-8", "replace").splitlines()
              if n.lower().endswith(".exe")]
-    sums = _gitb(seat, "show", f"{last}:rust/bin/SHA256SUMS").decode("utf-8", "replace")
+    sums = _gitb(seat, "show", f"{last}:./rust/bin/SHA256SUMS").decode("utf-8", "replace")
     want = {p[1]: p[0].lower() for p in (ln.split() for ln in sums.splitlines()) if len(p) >= 2}
     touched = set()
     for s in shas:
-        touched |= set(_gitb(seat, "diff-tree", "--no-commit-id", "--name-only", "-r", s, "--", "rust/bin")
+        touched |= set(_gitb(seat, "diff-tree", "--relative", "--no-commit-id", "--name-only", "-r", s, "--", "rust/bin")
                        .decode("utf-8", "replace").splitlines())
     good = [n for n in names if n in touched and want.get(n.rsplit("/", 1)[-1])
-            == hashlib.sha256(_gitb(seat, "show", f"{last}:{n}")).hexdigest()]
+            == hashlib.sha256(_gitb(seat, "show", f"{last}:./{n}")).hexdigest()]
     if not good:
         return ["point5: no rust/bin exe (tracked, in SHA256SUMS with matching hash, changed by this round)"]
     stems = [re.escape(n.rsplit("/", 1)[-1][:-4]) for n in good]
@@ -284,7 +295,7 @@ def point5(seat: str, shas: list[str]) -> list[str]:
         base = path.rsplit("/", 1)[-1]
         if base.startswith("test_") or base.endswith("_test.py") or base == "conftest.py" or path.startswith("rust/bin/"):
             continue
-        if rx.search(_gitb(seat, "show", f"{last}:{path}").decode("utf-8", "replace")):
+        if rx.search(_gitb(seat, "show", f"{last}:./{path}").decode("utf-8", "replace")):
             return []
     return ["point5: no shim caller (no production .py carrying the rlz_bin shim and naming the exe)"]
 
@@ -691,7 +702,7 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
             log.append(f"{seat}#{o['n']} superseded")
     try:
         o = co.issue(seat, TITLE, prompt(seat, nxt, base, note, rnd, pool, second), cwd=CURATOR_CWD,
-                     not_sessions=banned)
+                     not_sessions=banned, station=True)
     except Exception as exc:  # noqa: BLE001 - an unknown seat must not stop the relay
         d["steps"][seat] = {"status": "skipped", "reason": f"issue failed: {exc}", "at": _now()}
         log.append(f"{seat} skipped: {exc}")
@@ -703,6 +714,8 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
     fs = f1s_state(seat)
     d["steps"][seat]["f1s_at_issue"] = {"weightM": fs["weightM"], "top": fs["top"], "pool": fs["pool"]}
     d["steps"][seat]["residue_at_issue"] = residue(seat)
+    if prev.get("defers") and prev.get("baseline") == base:   # the "not yet" count belongs to the baseline
+        d["steps"][seat]["defers"] = prev["defers"]
     if banned:
         d["steps"][seat]["not_sessions"] = banned
     if pool:
@@ -842,8 +855,16 @@ def _revive(d: dict, seat: str, step: dict, log: list, dry: bool, now: float) ->
             step["status"] = "retry"
         log.append(f"{seat}#{step.get('n')} {why.split(' (')[0]} {REVIVE_S // 3600} h ago -> re-issue")
         return
+    # "not yet" is a deferral, not a "nothing left": the round was never read, so it is owed again (bounded).
+    if (why.lower().startswith("not yet") and now - _epoch(step.get("at")) > REVIVE_S
+            and step.get("defers", 0) < MAX_DEFERS):
+        if not dry:
+            step["defers"] = step.get("defers", 0) + 1
+            step["status"] = "retry"
+        log.append(f"{seat}#{step.get('n')} deferred (\"not yet\") {REVIVE_S // 3600} h ago -> re-issue")
+        return
     base = step.get("baseline")
-    spent = (d.get("second_reader") or {}).get(seat)
+    spent =(d.get("second_reader") or {}).get(seat)
     if (_own_answer(step) and now - _epoch(step.get("at")) > SECOND_READER_S
             and not (spent and spent.get("base") == base)):
         if not dry:
@@ -1208,7 +1229,7 @@ def _residue_tick(d: dict, log: list, dry: bool, now: float) -> None:
         if str(o.get("title", "")) == RESIDUE_TITLE:
             co.close(seat, o["n"], cwd=CURATOR_CWD, note="superseded by rlz_chain residue")
     try:
-        o = co.issue(seat, RESIDUE_TITLE, residue_prompt(seat, r, score, forced=is_forced), cwd=CURATOR_CWD)
+        o = co.issue(seat, RESIDUE_TITLE, residue_prompt(seat, r, score, forced=is_forced), cwd=CURATOR_CWD, station=True)
     except Exception as exc:  # noqa: BLE001
         lane[seat] = {"status": "stuck", "reason": f"issue failed: {exc}", "at": _now()}
         log.append(f"residue {seat} issue failed: {exc}")

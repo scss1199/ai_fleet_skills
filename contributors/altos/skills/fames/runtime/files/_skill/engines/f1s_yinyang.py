@@ -4,11 +4,10 @@ Why (measured 2026-11-22, ai_darkhero): the 11-20 trial ran yin and yang as two 
 session_message; that day session_message turns re-read 79.7M of context and the pair saved 0 net.
 The cost was two Opus chats judging by long messages, not the idea.  So:
 
-  yang = the cwd's one resident execution chat (L2).  It changes things and commits.
-  yin  = since operator 2026-11-23 a second resident chat on the lowest model that wakes only per yang
-         commit and runs `round` here; the verdict is this engine's (R1-R5), never the chat's, and the
-         message back to yang is the sha + one verdict line.  Without a yin chat yang calls `round` itself.
-         ai_trader pilot trader-yin (transcript e8e49f5d): 2 Sonnet calls, 0.136M weighted tokens.
+  yang = the cwd's one conversation (operator 2026-12-04: one per cwd, no resident child chats; the old "L2").  It
+         changes things and commits.
+  yin  = this engine's `tick` alone (git_smart runs it after each commit, no chat): the verdict is R1-R5 below, never a
+         chat's.  The 2026-11-23 resident yin chat is gone; a result is a ledger row and an order file, not a message.
 
 Precommitted rules (nobody re-argues them per round):
   R1 verifier exit != 0                          -> REJECT

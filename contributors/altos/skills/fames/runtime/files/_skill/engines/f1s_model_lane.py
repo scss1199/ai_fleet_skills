@@ -90,6 +90,30 @@ def _pct(doc: dict, key: str, now: float) -> float | None:
     return 0.0 if w.get("resets") and now >= float(w["resets"]) else float(w.get("pct") or 0)
 
 
+WEEK_S = 7 * 86400
+PACE_MARGIN_PCT = 10.0
+
+
+def pace(path: Path = STATE, now: float | None = None, margin: float = PACE_MARGIN_PCT) -> tuple[bool, str]:
+    """(ahead, why): the weekly all-models window is used faster than linear by more than `margin` points.
+    Measured 2026-12-04: the plan hit its weekly limit while rlz_chain kept issuing rounds (264 orders in 7 days,
+    132.6M of 298M Opus-relative wake tokens); nothing tied machine-issued work to the quota. Unknown or a reading
+    older than STALE_S is not ahead (fail-open): the next get_usage record decides."""
+    now = time.time() if now is None else now
+    doc = _load(path)
+    w = (doc.get("windows") or {}).get("all") or {}
+    try:
+        at, resets, pct = float(doc.get("at") or 0), float(w.get("resets") or 0), float(w.get("pct") or 0)
+    except (TypeError, ValueError):
+        return False, "plan pace unknown"
+    if not resets or now - at > STALE_S or now >= resets:
+        return False, "plan pace unknown"
+    linear = max(0.0, min(1.0, 1 - (resets - now) / WEEK_S)) * 100
+    if pct >= THRESHOLD_PCT or pct > linear + margin:
+        return True, f"plan week {pct:.0f}% used vs {linear:.0f}% linear"
+    return False, f"plan week {pct:.0f}% used vs {linear:.0f}% linear"
+
+
 def _limit_hit(transcript: Path | None, tail: int = 256 * 1024) -> bool:
     """The last user-side message carries the app's limit notice (after the last assistant reply of a new model, no)."""
     if not transcript:

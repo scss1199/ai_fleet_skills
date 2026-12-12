@@ -68,6 +68,7 @@ STALE_S = 30.0
 TICK_S = 3.0
 SAMPLE_S = 30.0
 FLUSH_S = 60.0                 # an idle daemon saves the ledger at most this often (2026-11-30: a save per tick wrote 3.3 GB/day)
+RUNS_KEEP = 300                # run rows [key, start, end, seconds, class, posture, forced, rc] kept for the measurement
 SAMPLES_KEEP = 2880            # 24 h of 30 s samples
 TARGET_CPU = 85.0
 MAX_JOBS = 8
@@ -80,9 +81,12 @@ SLEEP_LANES = 4                # default lane ceiling lane_budget() gives an ela
 MAX_LANES = 8                  # one registration may ask for this many parallel lanes
 NAP_IDLE_S = 30.0              # input newer than this while the file still says nap = awake (load_posture.NAP_IDLE_S)
 DEFAULT_STEP_W = 40.0
-SHED_W = 240.0
-A770_HOLD = 20.0
-A770_SHED = 50.0
+# 2026-12-11 operator lifted the power-loss limits (losses traced to the wall outlet): SHED_W 240 -> 480 W (load_grant
+# budget 490 W minus 10, the old relation), and a busy A770 no longer holds or sheds the CPU fill (utilisation never
+# reaches 101 or 102 %; set 20 / 50 to restore the old hold). An unknown A770 reading still means no new load.
+SHED_W = 480.0
+A770_HOLD = 101.0
+A770_SHED = 102.0
 UNSEEN = "exit not observed"
 USAGE_S = 60.0                 # how often the daemon charges every process's CPU seconds and RSS to its cwd
 USAGE_DAYS = 3
@@ -158,7 +162,7 @@ def load() -> dict:
         except (OSError, ValueError):
             pass
     doc.setdefault("schema", "f1s-posture/1")
-    for key, empty in (("jobs", {}), ("samples", []), ("yields", []), ("daemon", {})):
+    for key, empty in (("jobs", {}), ("samples", []), ("yields", []), ("daemon", {}), ("runs", [])):
         doc.setdefault(key, empty)
     return doc
 
@@ -296,19 +300,22 @@ def power_w() -> float | None:
 
 # ------------------------------------------------------------------ queue
 def add(seat: str, job_id: str, cmd: list[str], step_w: float = DEFAULT_STEP_W, repeat_h: float = 0.0, cwd: str | None = None,
-        now: float | None = None, lanes: int = 1) -> dict:
+        now: float | None = None, lanes: int = 1, cls: str | None = None, earliest: str | None = None,
+        deadline: str | None = None, dur_s: float | None = None) -> dict:
     """Register one job, or `lanes` parallel lanes of it (keys <seat>.<id>.L1..Ln).  Every lane is its own queue
     entry, so sleep runs as many as the CPU target and the grant allow and nap runs NAP_MAX_JOBS; each lane reads
     F1S_LANE / F1S_LANES to take its share of the work (item index % F1S_LANES == F1S_LANE - 1)."""
     lanes = max(1, min(int(lanes), MAX_LANES))
     if lanes > 1:
-        out = [_add_one(seat, f"{job_id}.L{i}", cmd, step_w, repeat_h, cwd, now, lane=(i, lanes)) for i in range(1, lanes + 1)]
+        out = [_add_one(seat, f"{job_id}.L{i}", cmd, step_w, repeat_h, cwd, now, lane=(i, lanes), cls=cls, earliest=earliest,
+                        deadline=deadline, dur_s=dur_s) for i in range(1, lanes + 1)]
         return {"keys": [o["key"] for o in out], "lanes": lanes, "kept": [o["key"] for o in out if o.get("kept")]}
-    return _add_one(seat, job_id, cmd, step_w, repeat_h, cwd, now)
+    return _add_one(seat, job_id, cmd, step_w, repeat_h, cwd, now, cls=cls, earliest=earliest, deadline=deadline, dur_s=dur_s)
 
 
 def _add_one(seat: str, job_id: str, cmd: list[str], step_w: float, repeat_h: float, cwd: str | None, now: float | None,
-             lane: tuple | None = None) -> dict:
+             lane: tuple | None = None, cls: str | None = None, earliest: str | None = None, deadline: str | None = None,
+             dur_s: float | None = None) -> dict:
     if not cmd:
         raise ValueError("a job needs a command after --")
     if not job_id or any(c not in ID_OK for c in job_id) or any(c not in ID_OK for c in seat):
@@ -318,6 +325,14 @@ def _add_one(seat: str, job_id: str, cmd: list[str], step_w: float, repeat_h: fl
            "repeat_h": float(repeat_h), "state": "queued", "added": now or _now(), "not_before": 0.0, "runs": 0}
     if lane:
         job.update(lane=int(lane[0]), lanes=int(lane[1]))
+    if cls is not None and cls not in ("heavy", "light"):
+        raise ValueError("class: heavy or light")
+    for name, val in (("earliest", earliest), ("deadline", deadline)):
+        if val is not None and _minutes(val) is None:
+            raise ValueError(f"{name}: HH:MM")
+    for name, val in (("cls", cls), ("earliest", earliest), ("deadline", deadline), ("dur_s", None if dur_s is None else float(dur_s))):
+        if val is not None:                       # absent = unchanged (an old entry keeps what it had)
+            job[name] = val
 
     def fn(doc):
         old = doc["jobs"].get(key)
@@ -386,8 +401,135 @@ def measured_rises(path: str | None = None) -> dict:
         return {}
 
 
+# ------------------------------------------------------------------ classes, windows, deadlines (2026-12-06 M6)
+# operator 2026-12-06: the daily heavy jobs wait for the box to be really free instead of a fixed clock time, and the sleep
+# queue spreads over the day.  A queue entry may carry cls "heavy" | "light" (no cls = light = the behaviour before this),
+# earliest "HH:MM" (daily earliest start), deadline "HH:MM" (daily latest finish) and dur_s (declared run time; the
+# daemon replaces it with the mean of the last 3 measured runs).  A queued job whose latest start (deadline minus run
+# time) has come runs anyway, in any posture, still behind the A770 / power guards and load_grant: nothing is skipped
+# because the operator stayed home.  Heavy jobs are released only in HEAVY_WINDOWS; at most heavy_k() of them at once.
+HEAVY_EVENING = (19, 22)       # sleep posture, every day
+HEAVY_WEEKDAY = (8, 18)        # sleep posture, Mon-Fri (operator 2026-12-06: away unless connected remotely; posture still decides)
+HEAVY_NIGHT = (23, 7)          # nap hours: sleep or the nap tier
+HEAVY_MAX = 3
+DEFAULT_DUR_S = 300.0
+
+
+def _minutes(text) -> int | None:
+    try:
+        h, m = str(text).strip().split(":")
+        h, m = int(h), int(m)
+        return h * 60 + m if 0 <= h < 24 and 0 <= m < 60 else None
+    except (ValueError, AttributeError):
+        return None
+
+
+def _next_at(base: float, minute: int) -> float:
+    """First local wall-clock time of day `minute` (minutes after midnight) at or after epoch `base`."""
+    import datetime as dt
+    try:
+        d = dt.datetime.fromtimestamp(base)
+        t = d.replace(hour=minute // 60, minute=minute % 60, second=0, microsecond=0)
+        if t < d:
+            t += dt.timedelta(days=1)
+        return t.timestamp()
+    except (OSError, OverflowError, ValueError):      # an epoch the platform cannot show: no window, never a daemon crash
+        return base
+
+
+def est_duration(job: dict) -> float:
+    durs = [float(x) for x in job.get("durs") or [] if isinstance(x, (int, float))]
+    if durs:
+        return sum(durs[-3:]) / len(durs[-3:])
+    return float(job.get("dur_s") or DEFAULT_DUR_S)
+
+
+def eligible_from(job: dict) -> float:
+    """When a queued job may next start by its own earliest-start (not_before and, when set, the next `earliest`)."""
+    base = float(job.get("not_before") or 0) or float(job.get("ended") or job.get("added") or 0)
+    if job.get("unseen_retry"):
+        return base                                        # an interrupted run is owed now, not at the next `earliest`
+    e = _minutes(job.get("earliest")) if job.get("earliest") else None
+    return _next_at(base, e) if e is not None else base
+
+
+def reap_outcome(job: dict, rc, now: float) -> dict:
+    """The ledger change for a job whose process is gone. An exit nobody saw (the daemon that started it was replaced
+    and the process tree is gone) is not a completed run: the job is owed one run now, with no run time recorded.
+    A second unseen exit in a row is taken as done, so a daemon that keeps restarting cannot loop a job."""
+    if rc == UNSEEN and not job.get("unseen_retry"):
+        return {"state": "queued", "rc": rc, "last_rc": rc, "ended": now, "pid": None, "forced": False,
+                "not_before": now, "unseen_retry": True}
+    done = {"state": "done" if rc in (0, UNSEEN) else "failed", "rc": rc, "ended": now, "pid": None, "forced": False,
+            "unseen_retry": False}
+    if job.get("started"):                                 # the mean of the last 3 run times is the deadline's run time
+        dur = round(max(0.0, now - float(job["started"])), 1)
+        done["durs"] = ([x for x in job.get("durs") or [] if isinstance(x, (int, float))] + [dur])[-3:]
+    if job.get("repeat_h"):
+        done.update(state="queued", not_before=now + float(job["repeat_h"]) * 3600, last_rc=rc)
+    return done
+
+
+def force_at(job: dict) -> float | None:
+    """The time a queued job runs anyway: its next deadline minus its run time, never before it is eligible."""
+    d = _minutes(job.get("deadline")) if job.get("deadline") else None
+    if d is None:
+        return None
+    el = eligible_from(job)
+    return max(el, _next_at(el, d) - est_duration(job))
+
+
+def heavy_window(cur: str, now: float, nap_ready: bool = True) -> bool:
+    """True while heavy work may be released: sleep 19-22, sleep Mon-Fri 08-18, sleep or nap tier 23-07."""
+    lt = time.localtime(now)
+    h = lt.tm_hour
+    if cur == "sleep":
+        return (HEAVY_EVENING[0] <= h < HEAVY_EVENING[1] or h >= HEAVY_NIGHT[0] or h < HEAVY_NIGHT[1]
+                or (lt.tm_wday < 5 and HEAVY_WEEKDAY[0] <= h < HEAVY_WEEKDAY[1]))
+    return cur == "nap" and nap_ready and (h >= HEAVY_NIGHT[0] or h < HEAVY_NIGHT[1])
+
+
+def heavy_k(watts: float | None, step_w: float, cur: str) -> int:
+    """How many heavy jobs may run at once: the package-power rule the plan already uses (SHED_W minus now, in steps of the
+    job's own step), 1..HEAVY_MAX, and one in the nap tier.  Every start still takes its own load_grant."""
+    if watts is None:
+        return 1
+    room = int((SHED_W - float(watts)) // max(float(step_w), 1.0))
+    return max(1, min(HEAVY_MAX, room, 1 if cur == "nap" else HEAVY_MAX))
+
+
 def plan(cur: str, cpu: float, a770: float | None, watts: float | None, jobs: dict, now: float, on: bool = True,
          since: float = 0.0, step_limit: float = 0.0) -> dict:
+    """What one tick does: _plan_core (posture, windows, classes) plus the deadline fallback.  A queued job past its latest
+    start (force_at) starts in any posture, a forced job already running is not suspended by awake / nap, and a forced
+    one set aside by a guard resumes; the A770 hold / shed, the power shed, an unknown reading, the kill switch and
+    load_grant (the daemon asks before every start) still hold it.  Returns also "forced": [keys]."""
+    out = _plan_core(cur, cpu, a770, watts, jobs, now, on, since, step_limit)
+    out["forced"] = []
+    if not on or a770 is None or watts is None or a770 >= A770_HOLD or watts >= SHED_W:
+        return out
+    # a forced job is not set aside by awake / nap-hold / over-cap (the guards above already returned for A770 and power)
+    out["suspend"] = [k for k in out["suspend"] if not jobs[k].get("forced")]
+    running = [k for k, j in jobs.items() if j.get("state") == "running"]
+    if len(running) >= MAX_JOBS:
+        return out
+    fits = lambda k: not step_limit or float(jobs[k].get("step_w") or DEFAULT_STEP_W) <= step_limit   # noqa: E731
+    back = sorted((k for k, j in jobs.items() if j.get("state") == "suspended" and j.get("forced") and fits(k)),
+                  key=lambda k: jobs[k].get("started", 0))
+    due = sorted((k for k, j in jobs.items() if j.get("state") == "queued" and float(j.get("not_before") or 0) <= now
+                  and fits(k) and (force_at(j) is not None and now >= force_at(j))), key=lambda k: force_at(jobs[k]))
+    pick = back[:1] or due[:1]
+    if pick and not (cur == "sleep" and cpu >= TARGET_CPU and not back):
+        k = pick[0]
+        was_set_aside = jobs[k].get("state") == "suspended"
+        out["resume"], out["start"] = ([k], []) if was_set_aside else ([], [k])
+        out["forced"] = [k]
+        out["why"] = f"deadline: {k} runs now ({cur})"
+    return out
+
+
+def _plan_core(cur: str, cpu: float, a770: float | None, watts: float | None, jobs: dict, now: float, on: bool = True,
+               since: float = 0.0, step_limit: float = 0.0) -> dict:
     """What one tick does.  Returns {"suspend": [keys], "resume": [keys], "start": [keys], "why": str}; at most one
     resume or start per tick (each is a load step the grant must see settle).  `since` = when the posture began
     (posture_since); nap fills only once it has held NAP_HOLD_S (0.0 = unknown = never)."""
@@ -405,6 +547,23 @@ def plan(cur: str, cpu: float, a770: float | None, watts: float | None, jobs: di
     out = {"suspend": [], "resume": [], "start": [], "why": ""}
     cap = MAX_JOBS if cur == "sleep" else NAP_MAX_JOBS
     nap_ready = cur == "nap" and since > 0 and now - since >= NAP_HOLD_S
+    # classes (M6): a job with no cls / earliest is light and untouched; a heavy one waits for its window and at most
+    # heavy_k() run at once; an `earliest` holds any class until its time of day.
+    gated = 0
+    if any(jobs[k].get("cls") == "heavy" or jobs[k].get("earliest") for k in queued):
+        n_heavy = sum(1 for k, j in jobs.items() if j.get("cls") == "heavy" and j.get("state") == "running")
+        win = heavy_window(cur, now, nap_ready)
+        keep = []
+        for k in queued:
+            j = jobs[k]
+            if j.get("earliest") and now < eligible_from(j):
+                gated += 1
+            elif j.get("cls") == "heavy" and not (win and n_heavy < heavy_k(watts, float(j.get("step_w") or DEFAULT_STEP_W), cur)):
+                gated += 1
+            else:
+                keep.append(k)
+        queued = sorted(keep, key=lambda k: (force_at(jobs[k]) if force_at(jobs[k]) is not None else float("inf"), jobs[k].get("added", 0)))
+        queued = sorted(queued, key=lambda k: 0 if (force_at(jobs[k]) is not None and now >= force_at(jobs[k])) else 1)
     if not on:
         out.update(suspend=running, why="disabled")
     elif cur == "nap" and not nap_ready:
@@ -430,13 +589,31 @@ def plan(cur: str, cpu: float, a770: float | None, watts: float | None, jobs: di
     elif queued:
         out.update(start=queued[:1], why=f"{cur}: fill")
     else:
-        out["why"] = f"{waiting} job(s) over the {step_limit:.0f} W step of {cur}: they wait for sleep" if waiting else "queue empty"
+        if gated:
+            out["why"] = f"{gated} job(s) wait for their window ({cur})"
+        elif waiting:
+            out["why"] = f"{waiting} job(s) over the {step_limit:.0f} W step of {cur}: they wait for sleep"
+        else:
+            out["why"] = "queue empty"
     return out
 
 
 def why_key(why: str) -> str:
     """A tick's reason with its numbers folded, so the samples tally by cause (\"CPU N% at target\")."""
     return re.sub(r"\d+(\.\d+)?", "N", why or "")[:60]
+
+
+def runs_summary(doc: dict, now: float | None = None) -> dict:
+    """Last 24 h of recorded queue runs: count and CPU-valley spread by class and local hour, how many ran by their
+    deadline fallback.  The next measurement compares this and each posture's empty_min with the 2026-12-06 baseline."""
+    now = now or _now()
+    rows = [r for r in doc.get("runs") or [] if len(r) >= 8 and now - float(r[2]) <= 86400]
+    by_hour: dict = {}
+    for r in rows:
+        h = f"{time.localtime(float(r[1])).tm_hour:02d}"
+        by_hour.setdefault(h, {"heavy": 0, "light": 0})[r[4] if r[4] in ("heavy", "light") else "light"] += 1
+    return {"n": len(rows), "heavy": sum(1 for r in rows if r[4] == "heavy"), "forced": sum(1 for r in rows if r[6]),
+            "failed": sum(1 for r in rows if r[7] not in (0, None)), "by_start_hour": dict(sorted(by_hour.items()))}
 
 
 def verify(doc: dict | None = None) -> dict:
@@ -457,14 +634,103 @@ def verify(doc: dict | None = None) -> dict:
     out = {cur: {"minutes": round(b["n"] * SAMPLE_S / 60), "cpu_mean": round(b["cpu"] / b["n"], 1),
                  "w_mean": round(b["w"] / b["w_n"], 1) if b["w_n"] else None, "w_max": round(b["w_max"], 1) if b["w_n"] else None,
                  "jobs_mean": round(b["running"] / b["n"], 2),
-                 **({"held_by": dict(sorted(b["why"].items(), key=lambda kv: -kv[1])[:4])} if b["why"] else {})}
+                 **({"held_by": dict(sorted(b["why"].items(), key=lambda kv: -kv[1])[:4]),
+                     "empty_min": round(sum(n for w, n in b["why"].items() if w.startswith("queue empty")) * SAMPLE_S / 60)} if b["why"] else {})}
            for cur, b in by.items()}
     ys = [y["seconds"] for y in doc["yields"] if y["seconds"] is not None]
     states: dict = {}
     for j in doc["jobs"].values():
         states[j.get("state", "?")] = states.get(j.get("state", "?"), 0) + 1
-    return {"posture": out, "yields": len(doc["yields"]), "yield_max_s": max(ys) if ys else None,
+    return {"posture": out, "runs_24h": runs_summary(doc), "yields": len(doc["yields"]), "yield_max_s": max(ys) if ys else None,
             "yield_last_s": doc["yields"][-1]["seconds"] if doc["yields"] else None, "jobs": states}
+
+
+# ------------------------------------------------------------------ 24 h plan (dry run)
+def assumed_posture(t: float, remote: list | None = None) -> str:
+    """The posture the 24 h plan assumes (ESTIMATE from the 2026-12-05/06 samples: sleep 08:00-16:30 and 19:00-22:45, nap
+    23:00-07:00, awake otherwise; Mon-Fri the away window 08-18 is all sleep).  `remote` = [(from_min, to_min)] awake."""
+    lt = time.localtime(t)
+    m = lt.tm_hour * 60 + lt.tm_min
+    for a, b in remote or []:
+        if a <= m < b:
+            return "awake"
+    if lt.tm_wday < 5 and 480 <= m < 1080:
+        return "sleep"
+    if 480 <= m < 990 or 1140 <= m < 1365:
+        return "sleep"
+    return "nap" if (m >= 1380 or m < 420) else "awake"
+
+
+def simulate(jobs: dict, now: float, hours: float = 24.0, remote: list | None = None, step_s: int = 60,
+             cpu: float = 20.0, watts: float = 150.0) -> list:
+    """Run plan() on a copy of `jobs` minute by minute under assumed_posture; each start takes est_duration() seconds
+    (a suspended job pauses).  Returns [(epoch, key, cls, kind, posture)], kind = fill | resume | deadline.  Pure."""
+    jobs = {k: dict(v) for k, v in jobs.items()}
+    left = {k: est_duration(j) for k, j in jobs.items()}
+    since: dict = {}
+    events, last = [], None
+    t = now
+    while t < now + hours * 3600:
+        cur = assumed_posture(t, remote)
+        if cur != last:
+            since[cur], last = t, cur
+        for k, j in jobs.items():                          # progress of the previous minute
+            if j.get("state") == "running":
+                left[k] -= step_s
+                if left[k] <= 0:
+                    rep_h = float(j.get("repeat_h") or 0)
+                    j.update(state="queued" if rep_h else "done", ended=t, forced=False, not_before=t + rep_h * 3600,
+                             durs=([x for x in j.get("durs") or []])[-2:] + [est_duration(j)])
+                    left[k] = est_duration(j)
+        p = plan(cur, cpu, 0.0, watts, jobs, t, since=since.get(cur, t), step_limit=0.0)
+        for k in p["suspend"]:
+            jobs[k]["state"] = "suspended"
+        for k in p["resume"] + p["start"]:
+            kind = "deadline" if k in p["forced"] else ("resume" if k in p["resume"] else "fill")
+            jobs[k].update(state="running", started=t, forced=k in p["forced"])
+            if k in p["start"]:
+                events.append((t, k, jobs[k].get("cls") or "light", kind, cur))
+        t += step_s
+    return events
+
+
+def simulate_text(hours: float = 24.0, also: list | None = None, remote: list | None = None, now: float | None = None) -> list:
+    now = now or _now()
+    doc = load()
+    jobs = {k: dict(j) for k, j in doc["jobs"].items() if j.get("state") in ("queued", "suspended", "running")}
+    for spec in also or []:
+        key, _, rest = spec.partition(":")
+        parts = _split_also(rest)
+        jobs[key] = {"seat": key.split(".")[0], "cmd": ["(planned)"], "state": "queued", "added": now, "not_before": now,
+                     "step_w": parts["step_w"], "repeat_h": parts["repeat_h"],
+                     **{n: parts[n] for n in ("cls", "earliest", "deadline", "dur_s") if parts[n]}}
+    remote_w = []
+    for r in remote or []:
+        a, b = r.split("-")
+        remote_w.append((_minutes(a), _minutes(b)))
+    ev = simulate(jobs, now, hours, remote_w)
+    lines = [f"plan from {time.strftime('%a %Y-%m-%d %H:%M', time.localtime(now))} for {hours:g} h; posture ASSUMED (sleep 08:00-16:30 + 19:00-22:45, Mon-Fri sleep 08-18, nap 23-07), "
+             f"run time = measured mean of last 3 or declared, queued={sum(1 for j in jobs.values() if j.get('state') == 'queued')}"]
+    for t, key, cls, kind, cur in ev:
+        j = jobs[key]
+        lines.append(f"{time.strftime('%a %H:%M', time.localtime(t))}  {cur:5} {cls:5} {kind:8} {key}  (~{est_duration(j) / 60:.0f} min)")
+    lines.append(f"{len(ev)} start(s); never started in this window: " + (", ".join(sorted(k for k, j in jobs.items() if j.get('state') == 'queued' and k not in {e[1] for e in ev})) or "none"))
+    return lines
+
+
+def _split_also(rest: str) -> dict:
+    # layout: cls:earliest:deadline:dur_s:repeat_h[:step_w]; HH:MM contains a colon, so re-join by position
+    toks = rest.split(":")
+    cls = toks[0] if toks and toks[0] in ("heavy", "light") else ""
+    toks = toks[1:] if toks else []
+    def hm(i):
+        return (f"{toks[i]}:{toks[i + 1]}", i + 2) if len(toks) > i + 1 and toks[i] else ("", i + 1)
+    earliest, i = hm(0)
+    deadline, i = hm(i)
+    dur = float(toks[i]) if len(toks) > i and toks[i] else 0.0
+    rep_h = float(toks[i + 1]) if len(toks) > i + 1 and toks[i + 1] else 0.0
+    step = float(toks[i + 2]) if len(toks) > i + 2 and toks[i + 2] else DEFAULT_STEP_W
+    return {"cls": cls, "earliest": earliest, "deadline": deadline, "dur_s": dur, "repeat_h": rep_h, "step_w": step}
 
 
 # ------------------------------------------------------------------ usage by cwd
@@ -655,7 +921,7 @@ def run() -> int:
     usage_box: dict = {}
     last_usage = 0.0
     last_save = 0.0
-    pend: dict = {"changes": {}, "yields": [], "samples": [], "used": []}   # not yet in the ledger (flushed every FLUSH_S)
+    pend: dict = {"changes": {}, "yields": [], "samples": [], "used": [], "runs": []}   # not yet in the ledger (flushed every FLUSH_S)
 
     def usage_loop():                                          # a walk takes seconds: it never sits inside a tick
         cache: dict = {}
@@ -691,11 +957,11 @@ def run() -> int:
             if rc is None:
                 continue
             procs.pop(key, None)
-            # a job that outlived the daemon which started it ends unseen: its exit code is unknown, not a failure
-            done = {"state": "done" if rc in (0, UNSEEN) else "failed", "rc": rc, "ended": now, "pid": None}
-            if job.get("repeat_h"):
-                done.update(state="queued", not_before=now + float(job["repeat_h"]) * 3600, last_rc=rc)
-            changes[key] = done
+            if job.get("started"):                             # M6: every run is recorded
+                pend["runs"].append([key, round(float(job["started"])), round(now),
+                                     round(max(0.0, now - float(job["started"])), 1), job.get("cls") or "light",
+                                     job.get("start_cur"), bool(job.get("forced")), rc if isinstance(rc, int) else None])
+            changes[key] = reap_outcome(job, rc, now)
         live = {k: {**j, **changes.get(k, {})} for k, j in jobs.items()}
         rises = measured_rises()
         live = {k: {**j, "step_w": effective_step(float(j.get("step_w") or DEFAULT_STEP_W), rises.get(k))} for k, j in live.items()}
@@ -716,6 +982,8 @@ def run() -> int:
             if key in step["resume"]:
                 _signal(job, False)
                 changes.setdefault(key, {}).update(state="running")
+                if key in step.get("forced", []):
+                    changes[key]["forced"] = True
             else:
                 try:
                     started = _start(key, job)
@@ -724,7 +992,8 @@ def run() -> int:
                     continue
                 procs[key] = started["proc"]
                 changes.setdefault(key, {}).update(state="running", pid=started["pid"], ct=started["ct"], started=now,
-                                                   runs=int(job.get("runs") or 0) + 1)
+                                                   runs=int(job.get("runs") or 0) + 1, start_cur=cur,
+                                                   forced=key in step.get("forced", []))
         yielded = None
         if step["suspend"] and cur != "sleep":
             since = posture_since()
@@ -775,11 +1044,13 @@ def run() -> int:
                 d["samples"] = (d["samples"] + p["samples"])[-SAMPLES_KEEP:]
             for u in p["used"]:
                 usage_fold(d.setdefault("usage", {}), *u)
+            if p["runs"]:
+                d["runs"] = ((d.get("runs") or []) + p["runs"])[-RUNS_KEEP:]
             d["daemon"].update(beat=now, why=why, posture=cur)
         update(write)
         touch_beat(now)
         last_save = now
-        pend = {"changes": {}, "yields": [], "samples": [], "used": []}
+        pend = {"changes": {}, "yields": [], "samples": [], "used": [], "runs": []}
 
 
 def daemon_alive(doc: dict | None = None, now: float | None = None) -> bool:
@@ -865,6 +1136,10 @@ def main(argv=None) -> int:
     a.add_argument("--repeat-h", type=float, default=0.0)
     a.add_argument("--cwd")
     a.add_argument("--lanes", type=int, default=1)
+    a.add_argument("--class", dest="cls", choices=["heavy", "light"], help="heavy: released only 19-22 / weekday 08-18 / nap hours, at most heavy_k at once")
+    a.add_argument("--earliest", help="HH:MM daily earliest start")
+    a.add_argument("--deadline", help="HH:MM daily latest finish: not started by deadline minus run time = runs anyway")
+    a.add_argument("--dur-s", type=float, help="declared run time (seconds) until the daemon has measured 3 runs")
     a.add_argument("command", nargs=argparse.REMAINDER)
     r = sub.add_parser("remove")
     r.add_argument("key")
@@ -873,12 +1148,18 @@ def main(argv=None) -> int:
     b.add_argument("--cap", type=int, default=SLEEP_LANES)
     for name in ("list", "status", "ensure", "orders", "run"):
         sub.add_parser(name)
+    pl = sub.add_parser("plan", help="what would start when in the next 24 h, given the queue and an assumed posture schedule (writes nothing)")
+    pl.add_argument("--hours", type=float, default=24.0)
+    pl.add_argument("--also", action="append", default=[], metavar="seat.id:cls:earliest:deadline:dur_s:repeat_h[:step_w]",
+                    help="a queue entry that is not registered yet (empty fields allowed), simulated only")
+    pl.add_argument("--remote", action="append", default=[], metavar="HH:MM-HH:MM", help="posture awake in this window (a remote return)")
     u = sub.add_parser("usage", help="CPU hours, machine share and peak RSS per cwd, per posture")
     u.add_argument("--day")
     args = ap.parse_args(argv)
     if args.cmd == "add":
         cmd = args.command[1:] if args.command[:1] == ["--"] else args.command
-        print(json.dumps(add(args.seat, args.id, cmd, args.step, args.repeat_h, args.cwd, lanes=args.lanes), ensure_ascii=False))
+        print(json.dumps(add(args.seat, args.id, cmd, args.step, args.repeat_h, args.cwd, lanes=args.lanes, cls=args.cls,
+                                      earliest=args.earliest, deadline=args.deadline, dur_s=args.dur_s), ensure_ascii=False))
     elif args.cmd == "remove":
         print(json.dumps({"removed": remove(args.key)}))
     elif args.cmd == "list":
@@ -889,6 +1170,9 @@ def main(argv=None) -> int:
         doc = load()
         print(json.dumps({"posture": posture(), "daemon": {**doc["daemon"], "alive": daemon_alive(doc)}, "verify": verify(doc),
                           "yields": doc["yields"][-5:]}, ensure_ascii=False, indent=1))
+    elif args.cmd == "plan":
+        for line in simulate_text(hours=args.hours, also=args.also, remote=args.remote):
+            print(line)
     elif args.cmd == "usage":
         print(json.dumps(usage_table(day=args.day), ensure_ascii=False, indent=1))
     elif args.cmd == "budget":
