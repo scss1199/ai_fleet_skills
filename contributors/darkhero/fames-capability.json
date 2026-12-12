@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-12T23:13:06.623661+00:00",
+  "observed_at": "2026-12-12T23:43:07.335648+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -362,10 +362,16 @@
         "receipt_sha256": "ab1a5699bdf5223d43d511870b5f4bb89de57e137878a5d6540a0558ced84d59"
       },
       {
+        "agent": "sdnext_a770",
+        "surface": "claude",
+        "observed_at": "2026-12-13T07:41:49+08:00",
+        "receipt_sha256": "be2f916e4d7c80c7c960b4705a457c221430867ef7179e9e6af43361ce0305ac"
+      },
+      {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-13T07:07:50+08:00",
-        "receipt_sha256": "eb60796c877fb8eddd822a21c12aeb7b1530e36ed0efe290633a8186f973850d"
+        "observed_at": "2026-12-13T07:23:25+08:00",
+        "receipt_sha256": "0badd45f05456512391e5ccd779c82f0d4f2f36a1862c0eeed9aeabdce67ceba"
       },
       {
         "agent": "ai_darkhero",
@@ -384,6 +390,12 @@
         "surface": "claude",
         "observed_at": "2026-12-13T06:14:54+08:00",
         "receipt_sha256": "8c92a83c53b7fd6cc78216c1621dba1312db604c2678af0db2202ab4c15259b6"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T07:18:22+08:00",
+        "receipt_sha256": "91621fdb3c9ecd5bd7df3c49f6c2bf85ad3f857a0b72ae21b19ccd1accc0fc4a"
       },
       {
         "agent": "jci_taipei",
@@ -412,8 +424,8 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-13T07:10:50+08:00",
-        "receipt_sha256": "aa8e8883a6e280f378c88a55156e27255a54a9240eccf8d8f3b3bc282e662983"
+        "observed_at": "2026-12-13T07:20:25+08:00",
+        "receipt_sha256": "2ec44263f695f4754bb4090794b0f1ec771b8e1354d95402246c339acf168ba4"
       },
       {
         "agent": "ai_sale",
