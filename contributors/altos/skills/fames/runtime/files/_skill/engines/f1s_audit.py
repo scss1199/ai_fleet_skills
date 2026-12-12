@@ -87,6 +87,7 @@ RETIRE_LITERAL = re.compile(r"[\"'][^\"'\n]{0,40}(?:(?:^|(?<=[\"'\\/]))" + RETIR
 QUICK = re.compile(r"^\s*(cd\s+\S+\s*(&&|;)\s*)*(git\s|ls\b|cat\b|wc\b|grep\b|rg\b|python\s+-m\s+py_compile\b)")
 
 TEXT = {
+    "habit.worktree": "git worktree: the fleet does not use worktrees (T1 no-worktree, operator 2026-12-13); work in this checkout: no isolation worktree on Agent, use_worktree false on a session start, no git worktree add; parallel units split by file (f1s_parallel.py plan)",
     "model.subagent_opus": "subagent on Opus or Fable: judgment only; carrying out a clear brief runs on Sonnet",
     "model.seat_budget_missing": "this seat has no Sonnet subagent default: python %AI_WORKSPACE%\\_skill\\engines\\apply_seat_budget.py",
     "usage.context_over_limit": "context above 300K: every call re-reads it; park at the next milestone and open a new chat (goal_compact.py park)",
@@ -124,6 +125,21 @@ FAT_BROWSER = re.compile(r"^mcp__(Claude_Browser|claude-in-chrome|computer-use)_
 HONEYTOKEN_DECOYS = ("HONEYTOKEN-F1S-7c1e90aa-DECOY", "HONEYTOKEN-F1S-sk-decoy-3d52b8f4")   # fake; no file holds them, so any sighting is a stray read
 LINT = ("F821", "F823")     # undefined name, local read before assignment: code that runs until that line and then dies
 LINT_BYTES = 400_000
+# operator 2026-12-13 「那統一不要用工作樹紀錄成f1s習慣並推廣」: named at the step that would create one, in every cwd.
+WORKTREE_CMD = re.compile(r"\bgit\b[^|;&\n]*\bworktree\s+add\b")
+SESSION_START = re.compile(r"(start_session|hand_off_to_session)$")
+
+
+def makes_worktree(tool: str, inp: dict, cmd: str) -> bool:
+    if tool in AGENT:
+        return str(inp.get("isolation") or "").lower() == "worktree"
+    if tool == "EnterWorktree":
+        return True
+    if SESSION_START.search(tool):
+        return inp.get("use_worktree") is True
+    return bool(cmd and WORKTREE_CMD.search(cmd))
+
+
 SILENT = {"code.broken", "usage.cold_write", "closing.left_open", "free.read_streak"}      # counted, never said: nothing to do about it at this step
 
 # route: paid work a free route covers, told with the command for THIS call (operator 2026-11-16 「把免費池和技能推廣到其他cwd」).
@@ -316,6 +332,8 @@ def check(tool: str, inp: dict, response_chars: int, rows: list[dict], seat: str
     cmd = str(inp.get("command") or "") if tool in SHELL else ""
     if any(d in response_text or d in json.dumps(inp, ensure_ascii=False, default=str) for d in HONEYTOKEN_DECOYS):
         found.append("security.honeytoken")
+    if makes_worktree(tool, inp, cmd):
+        found.append("habit.worktree")
     if tool in AGENT:
         if str(inp.get("model") or "").lower() in ("opus", "fable"):
             found.append("model.subagent_opus")

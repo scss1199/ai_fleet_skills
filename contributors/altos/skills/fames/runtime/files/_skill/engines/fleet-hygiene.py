@@ -1138,7 +1138,20 @@ def publish(hub: Path, host: str, doc: dict) -> dict:
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
     pub["conversations"] = conversations_fallback(hub)
+    pub["usage"] = usage_fallback()
     return pub
+
+
+def usage_fallback() -> dict:
+    """A follower without the f1s-daily rider (altos) still publishes its weekly token record on this converge
+    path; f1s_usage.publish throttles itself to hourly. Fail-open."""
+    try:
+        usage = _module("f1s_usage.py")
+        if usage is None:
+            return {"ok": False, "error": "f1s_usage.py missing or broken on this host"}
+        return usage.publish()
+    except Exception as exc:  # noqa: BLE001 - never fails the hygiene report
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
 
 
 def conversations_fallback(hub: Path) -> dict:
