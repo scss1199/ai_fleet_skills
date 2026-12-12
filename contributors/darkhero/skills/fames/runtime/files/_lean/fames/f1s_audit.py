@@ -2208,6 +2208,12 @@ ELEMENTS = [
     {"id": "EVO-study-verdicts-index-covered-20261212", "element": "ai_trader reverse-learn ledger fa8040bb5fb9 (memory study-verdicts-index) re-proposed 2026-12-12", "verdict": "INFO",
      "requires": None, "detail": "duplicate, no text added: adopted 2026-11-16 (EVO-study-verdicts-index-20261116) and extended 2026-12-11 (EVO-pre-research-gate-dirnames-20261211) in mtm-mto-first; the memory file read today adds a closed-family digest that only restates its own rows",
      "check_text": ("skill_method", "提案或重測一條規則前先 grep 這份索引")},
+    {"id": "EVO-decision-group-five-roles-covered-20261212", "element": "ai_darkhero article row bd63370134 (IG Dg1FOmCkUiW): a five-role agent decision group (scan, research, plan, risk, dissent)", "verdict": "INFO",
+     "requires": None, "detail": "COVERED, no text added and no decision_group.py: the opposing voice already runs on the free pool in _debate.py (prosecution/defense/judge, each pinned to a different provider) and converge.py (proposer/critic/judge), f1s_selfloop.py covers the multi-lens questioning, and f1s-intake section 3 already decided one counter-frame call instead of a multi-agent council (EVO-counter-frame-recommendation-20261109)",
+     "check_text": ("skill_intake", "一次呼叫、不開多代理議會")},
+    {"id": "EVO-self-interview-writing-scope-covered-20261212", "element": "ai_darkhero article row 71bd1de502 (Threads DgqpsBvGyPh): have the AI interview itself to keep a piece of writing on scope", "verdict": "INFO",
+     "requires": None, "detail": "COVERED, no text added: f1s-intake section 1 binds the scope (do / not-do / limits / acceptance) from the user's own words and section 3 is the self-interview (grill-with-docs, then f1s_selfloop.py run --intent for open questions); the drafted first step edits ai_career's CHARTER.md, which is that seat's file and not a hub change",
+     "check_text": ("skill_intake", "## 3 自己追問自己（grill-with-docs）")},
 ]
 def sha(path: Path) -> str:
     try:
