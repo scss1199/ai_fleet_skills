@@ -178,6 +178,8 @@ def _body(agent: str, rel_path: str) -> str:
     # Obedience does not restate 禁止問 operator / 自己跑 / 週期工作 / PFKT work graph / 零前景 / the SSOT line:
     # T1, at the top of the charter, states each of them with the same commands and paths
     # (guarded by _skill/tests/test_standing_rules_delivery.py).
+    # 2026-12-13: the 平行 and 路由 lines left too: T1 pfkt-work-graph / no-worktree / 禁止問 operator carry them, and with
+    # no-worktree added 13 seats were over the cap again (the cut lost `## Paths`).
     return f"""<!-- DERIVED — regenerate: python %AI_WORKSPACE%\\_skill\\engines\\cursor_bootstrap_pack.py -->
 
 # {agent} — Cursor bootstrap (≤{MAX_BYTES}B)
@@ -185,7 +187,7 @@ def _body(agent: str, rel_path: str) -> str:
 > Identity + mandate load only when **cwd = `{seat}`**. Hub root `C:\\ai_workspace` silently makes you this machine's curator seat (`_registry/machine.json`; default `{HUB_CURATOR}`).
 > **THIS file is the seat charter.** `CLAUDE.md` starts with `@AGENTS.md`, so every engine reads the same bytes.
 
-## Standing rules (portal rules tab = this source)
+## Standing rules
 
 {rules}
 
@@ -204,9 +206,7 @@ FAMES 是預設契約，不是一次叫全部（T1 `f1s`）：FP、MTM 每個任
 ## Obedience (operator 2026-06-24 — 違反=P=0)
 
 **MTM/MTO**：任務前 `prework.py`+`ztm-task-router.py` · Skill `mtm-mto-first` · 禁 TRN Read/Shell 迴圈 · `f1s_waste.py status --seat {agent}`  
-**AGC**：長 session 讀 `_registry/agc-compact/{agent}.md` 勿重讀 chat · Skill `agc-auto-goal-compact` · `agc-should-compact.py --agent {agent}`  
-**平行**：獨立 ZTM 葉 → Multitask/Task 同 wave 全開；禁止無 merge 就宣稱完成  
-路由：`python %AI_WORKSPACE%\\_skill\\engines\\ztm-task-router.py "<keywords>"`
+**AGC**：長 session 讀 `_registry/agc-compact/{agent}.md` 勿重讀 chat · Skill `agc-auto-goal-compact` · `agc-should-compact.py --agent {agent}`
 
 {_dual_agent_fleet(agent)}
 ## Paths

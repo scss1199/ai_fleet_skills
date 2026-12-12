@@ -191,7 +191,7 @@
         },
         {
           "id": "no-worktree",
-          "rule": "【operator 2026-12-13】全艦不用 git 工作樹：子代理不設 isolation:worktree、開對話 use_worktree:false、不跑 git worktree add／EnterWorktree；平行工作在同一份 checkout 分檔不重疊（f1s_parallel）。既有工作樹由各 cwd 自己清（搬 _delete，分支保留）。例外僅引擎內部用完即移除的暫時 checkout。",
+          "rule": "【operator 2026-12-13】全艦不用 git 工作樹（isolation:worktree／use_worktree／git worktree add 都不用）；平行在同一 checkout 分檔，既有的各 cwd 自清搬 _delete。",
           "source": [
             "operator 2026-12-13 「那統一不要用工作樹紀錄成f1s習慣並推廣」"
           ]
