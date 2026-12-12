@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-12T06:42:07.800064+00:00",
+  "observed_at": "2026-12-12T07:42:09.035495+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,10 +356,28 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "jci_taipei",
+        "surface": "claude",
+        "observed_at": "2026-12-12T15:36:14+08:00",
+        "receipt_sha256": "00030ec879f71cb51a42b78004279c945eba47e14788983dc22b284e17b060e5"
+      },
+      {
         "agent": "ai_sale",
         "surface": "claude",
         "observed_at": "2026-12-12T14:27:58+08:00",
         "receipt_sha256": "7e09dbd3e0d87069e5a613a297d11bfb49b07ec129a6cc36605a054f0bb933ea"
+      },
+      {
+        "agent": "ai_nuwa",
+        "surface": "claude",
+        "observed_at": "2026-12-12T15:12:55+08:00",
+        "receipt_sha256": "0881f1e1f9ffe0d66fe996710035507be1d9ccf65efa838535aa10638d8d83a4"
+      },
+      {
+        "agent": "ai_photo",
+        "surface": "claude",
+        "observed_at": "2026-12-12T14:44:28+08:00",
+        "receipt_sha256": "39064c65a76668acda40be5606c07fe8588b43e21c197852ac57bc2fe216464e"
       }
     ],
     "runtime_release_sha256": "afb45b3c7282578f50e9f5d844055412d9c7d117a7364eb3a0e06b6abeee29b1"
