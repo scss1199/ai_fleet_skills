@@ -40,7 +40,9 @@ except ImportError:  # pragma: no cover - a bare checkout
 OUT = Path(REGISTRY) / "f1s-usage"
 OWN, FLEET = OUT / "own.json", OUT / "fleet.json"
 PROJECTS = Path.home() / ".claude" / "projects"
-MACHINES = ("darkhero", "scar3", "sethchou", "altos")       # band order after the biggest; see order()
+MACHINES = ("darkhero", "scar3", "sethchou", "altos")       # machines that report
+CELL_ORDER = ("darkhero", "sethchou", "scar3", "altos")     # fixed band order (operator 2026-12-12)
+SEP = " || "
 DAYS = 7
 FRESH_S = 24 * 3600                 # a record older than this is not "this week so far" for the band
 REUSE_S = 50 * 60                   # publish() and tick() recompute at most hourly
@@ -202,7 +204,9 @@ def aggregate(records: dict, now: float | None = None, fresh_s: int = FRESH_S) -
         r["share"] = round(r["tokens"] / total, 4) if r["tokens"] is not None and total else None
     out = {"schema": 1, "at": _iso(now), "days": DAYS, "total": total, "fresh": sum(r["tokens"] is not None for r in rows.values()),
            "hosts": rows}
-    out["line"] = render_line(out)                  # the band (f1s-progress-band) shows this text as is
+    out["plan"] = plan_usage(now)                   # {pct, resets} from the model-lane record, None when missing or past its reset
+    out["cells"] = build_cells(out, now)            # the band (f1s-progress-band) draws these; `line` is the same text for other readers
+    out["line"] = SEP.join(out["cells"])
     return out
 
 
@@ -217,22 +221,44 @@ def _age(s) -> str:
 
 
 def order(agg: dict) -> list[str]:
-    """Biggest first, the unknown ones last in the fixed machine order."""
+    """Biggest first, the unknown ones last in the fixed machine order (the status table)."""
     rows = agg["hosts"]
     return sorted(MACHINES, key=lambda m: (rows[m]["tokens"] is None, -(rows[m]["tokens"] or 0), MACHINES.index(m)))
 
 
-def render_line(agg: dict | None) -> str:
+def plan_usage(now: float | None = None) -> dict | None:
+    """The plan's weekly all-models window as f1s_model_lane.py record stored it (no network); None when missing or past its reset."""
+    try:
+        import f1s_model_lane as lane  # noqa: PLC0415
+        w = ((_load(Path(lane.STATE), {}).get("windows") or {}).get("all")) or {}
+        pct, resets = float(w["pct"]), float(w["resets"])
+    except Exception:  # noqa: BLE001 - fail open: the cell says ?
+        return None
+    return {"pct": pct, "resets": resets} if resets > (time.time() if now is None else now) else None
+
+
+def countdown(seconds: float) -> str:
+    s = max(0, int(seconds))
+    return f"{s // 86400}d{s % 86400 // 3600}h"
+
+
+def build_cells(agg: dict, now: float | None = None) -> list[str]:
+    now = time.time() if now is None else now
+    plan = agg.get("plan")
+    if plan and float(plan.get("resets") or 0) > now:
+        cells = [f"週用量 {plan['pct']:.0f}% ({countdown(plan['resets'] - now)})"]
+    else:
+        cells = ["週用量 ? (?)"]
+    for m in CELL_ORDER:
+        r = agg["hosts"][m]
+        cells.append(f"{m} {r['share']:.0%} ({_human(r['tokens'])})" if r["tokens"] is not None else f"{m} ?")
+    return cells
+
+
+def render_line(agg: dict | None, now: float | None = None) -> str:
     if not agg or not agg.get("hosts"):
         return ""
-    parts = []
-    for m in order(agg):
-        r = agg["hosts"][m]
-        if r["tokens"] is not None:
-            parts.append(f"{m} {r['share']:.0%} {_human(r['tokens'])}")
-        else:
-            parts.append(f"{m} ?" + (_age(r["age_s"]) if r["age_s"] is not None else ""))
-    return f"週用量 {agg['days']}d " + " · ".join(parts)
+    return SEP.join(build_cells(agg, now))
 
 
 def line() -> str:

@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "date": "2026-12-12",
- "generated": "2026-12-12T02:29:05+00:00",
+ "generated": "2026-12-12T04:01:00+00:00",
  "host": "ai_altos",
  "sessions": 66,
- "running": 0,
+ "running": 1,
  "triage_source": "pending-pool",
  "matrix": {
   "hub": {
@@ -17,8 +17,8 @@
    "in_project_matrix": false
   },
   "ai_altos": {
-   "running": 0,
-   "archived": 43,
+   "running": 1,
+   "archived": 42,
    "corrections": 1,
    "recurring_errors": 7,
    "articles_read": 0,
@@ -118,9 +118,11 @@
    "decisions": []
   },
   "ai_altos": {
-   "running": 0,
-   "archived": 43,
-   "titles_running": [],
+   "running": 1,
+   "archived": 42,
+   "titles_running": [
+    "altos"
+   ],
    "errors": {
     "/usr/bin/bash: eval: line #: unexpected EOF while looking for matching ``'": 1,
     "<tool_use_error>Blocked: sleep # followed by: python -c \"": 1,
@@ -186,7 +188,9 @@
     "/usr/bin/bash: line #: cargo: command not found": 1,
     "{'pid': #, 'alive': True, 'last_tick': '#-#-#T#:#:#', 'last_tick_at': None, 'ts': None, 'status': None}": 1,
     "---NONRUST": 1,
-    "\"\"\"Regression: the omniroute-ensure rider must not trip HubClock's start_new_window lint, and the": 1
+    "\"\"\"Regression: the omniroute-ensure rider must not trip HubClock's start_new_window lint, and the": 1,
+    "#: # FAMES operator reference": 1,
+    "{\"at\": \"#-#-#T#:#:#\", \"id\": \"omniroute-ensure\", \"command\": \"C:\\\\Users\\\\USER\\\\AppData\\\\Local\\\\Programs\\\\Python\\": 1
    },
    "articles": [],
    "decisions": []
@@ -266,14 +270,23 @@
  "conversations": {
   "schema": 1,
   "host": "altos",
-  "generated": "2026-12-12T02:29:09+00:00",
+  "generated": "2026-12-12T04:01:02+00:00",
   "counts": {
    "total": 66,
    "desktop": 20,
    "dispatched": 46,
-   "active_48h": 0
+   "active_48h": 1
   },
   "rows": [
+   {
+    "id": "50a83996",
+    "title": "",
+    "seat": "ai_altos",
+    "kind": "desktop",
+    "first": "2026-12-01T04:37:12.510Z",
+    "last": "2026-12-12T04:00:07+00:00",
+    "state": "running"
+   },
    {
     "id": "000cee3c",
     "title": "",
@@ -406,15 +419,6 @@
     "seat": "scratch",
     "kind": "desktop",
     "first": "2026-11-21T11:34:50.656Z",
-    "last": "2026-12-05T02:28:26+00:00",
-    "state": "idle"
-   },
-   {
-    "id": "50a83996",
-    "title": "",
-    "seat": "ai_altos",
-    "kind": "desktop",
-    "first": "2026-12-01T04:37:12.510Z",
     "last": "2026-12-05T02:28:26+00:00",
     "state": "idle"
    },

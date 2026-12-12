@@ -4,7 +4,7 @@ Why (measured 2026-11-22, ai_darkhero): the 11-20 trial ran yin and yang as two 
 session_message; that day session_message turns re-read 79.7M of context and the pair saved 0 net.
 The cost was two Opus chats judging by long messages, not the idea.  So:
 
-  yang = the cwd's one conversation (operator 2026-12-04: one per cwd, no resident child chats; the old "L2").  It
+  yang = the cwd's main chat, or the child chat it gave the goal to (tiers: f1s_tiers.py, operator 2026-12-12).  It
          changes things and commits.
   yin  = this engine's `tick` alone (git_smart runs it after each commit, no chat): the verdict is R1-R5 below, never a
          chat's.  The 2026-11-23 resident yin chat is gone; a result is a ledger row and an order file, not a message.
@@ -46,7 +46,7 @@ usage:
 Self-driving (operator 2026-11-22 「不是應該你的架構自己推進?」): until then nothing called round, so every pair moved
 only when the operator pasted the next step.  Now git_smart.py starts `tick` after each commit: yin judges the
 committing seat's OPEN/REJECT pairs on that commit, and once none is in progress the next queued goal opens and is
-ordered to the seat's yang chat.  A next step goes into `queue`, never into a suggestion for the operator.
+ordered to the seat (an order file its main chat loads).  A next step goes into `queue`, never into a suggestion for the operator.
 
 Named pairs (2026-11-22): a seat holds one pair per NAME (default "main"), so the L1 curator's structural goal and the
 yang L2's own work goal are judged side by side instead of one `open` replacing the other.  Rows without a "pair"
