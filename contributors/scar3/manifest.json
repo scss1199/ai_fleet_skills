@@ -5,8 +5,8 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-12T07:02:22Z",
-  "manifest_sha": "f9e01e3c86173f56",
+  "generated_at": "2026-12-12T12:34:43Z",
+  "manifest_sha": "6817716860a0421b",
   "required": [
     "fames",
     "independent-review",
@@ -594,12 +594,12 @@
       "sha": "027f5cf3a38ed17b",
       "required": false,
       "lane": null,
-      "package_sha": "4829585971043fa625805a1f158ea610e9062799b6ebec94188c51c712190788",
+      "package_sha": "9e26db4b97b4b23982a5d4186cebee9663afd49ccb1eaec381310e5789ff3bc3",
       "files": {
         "SKILL.md": "854402f0f2f02d2256e06c2e776fac2aa67cce7f57777cdc603578c41c7258e9",
         "agents/openai.yaml": "3b3a5bb4f3fc5b43bd8242ef17dec4e8503111acc39ca46ef8c6019f83342002",
         "references/line-api-boundaries.md": "c5f8bb100756aa34dd2266601caf25bd16bcd339dbc96858602f000895e4d516",
-        "scripts/fetch_public_social.mjs": "21569d6a98596fa3ff36076a5da900066052fb1f11954ec5363202edd71017b9",
+        "scripts/fetch_public_social.mjs": "00181a1a3e0a2d2020990ff9fd6ae2a0a14e64b189aa75dd3b22d94323374e0a",
         "scripts/inspect_line_inbox.py": "460168215f3ecf231dbd202d87922dd1a234530deaf14937b7df23c0c6f10fa1",
         "scripts/test_inspect_line_inbox.py": "de695f9296a1d47af6721aa16b8aff95d6fb4642719db8a9ce771ec1d34f36e8"
       }
