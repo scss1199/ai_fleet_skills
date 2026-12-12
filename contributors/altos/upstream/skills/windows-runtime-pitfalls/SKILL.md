@@ -196,6 +196,8 @@ parent_skill: ztm-verify-before-done
   仍 `json.loads` 失敗的那列跳過（計數，不 raise）；寫入端 append 前先讀最後一個位元組，不是 `\n` 就先補一個換行，
   新列才不會黏在殘骸上。例外：設計釘住的 gate 檔讀取端不得默默改寬容，要另案提出。
   （ai_trader 2026-10-27：17,065 個 runtime 檔有 7 個帶 NUL 段，3 個 JSONL 有有效列黏在後面；commit 00d2d65f8）
+  整檔覆寫的狀態檔整個變 NUL 時（長度還在、內容全零），讀取端把「strip 後是空的」當成空儲存重新開始，半截 JSON 仍照舊 raise；
+  否則每個讀它的指令都死在 JSONDecodeError。（`_registry/f1s-audit.json` 2026-12-11 02:00，93062 bytes 全 NUL；`test_f1s_audit.py`）
 - **伺服器看不懂的參數會靜默退回預設值，不會報錯**：例如 TPEx `date=yyyy/mm` 不解析就回當月資料。新接的查詢要用
   兩個不同參數值比對回應確實不同；盤中檔的第一列也可能是前一日收盤（TWSE 5 秒檔 09:00:00 列），差異集中在第一個
   檢查點時先查這列。（ai_trader ipo-auction-source、v30）
@@ -310,6 +312,10 @@ parent_skill: ztm-verify-before-done
   SkillSpector。snapshot 含私人聊天內容：在 Python 裡就地篩出要的那段，不落地 raw 檔。LINE OA webhook 看不到既有聊天
   歷史（line-oa-ingest），要讀群組舊訊息走這條。（ai_darkhero 2026-11-07 probe：LINE.exe 聊天視窗 2.5 s、66 個
   statictext；IG @cooljerrett DfSGcB8AtYI，card 7a441716b4c2bf6d）
+- **替 operator 傳話不等於可以接管他的桌面 App**：要把訊息轉給某人時，不要求 computer-use 控制 LINE.exe 或任何
+  operator 正在用的前景 App 去打字送出。只走背景路線（line-oa-send 帶已知的 uid／群組 id）；沒有背景路線就在回覆裡
+  給一段可直接貼上的訊息，一次就停，不再要求控制。（jci_taipei 2026-12-08 「你這個垃圾功能只是在浪費我前景操作」：
+  為了轉一則報名通知給會友去開 LINE 桌面版，operator 拒絕控制）
 - **Claude Bash 工具會把命令文字裡的雙反斜線收成單反斜線，heredoc 的 'EOF' 引號不保護它**：用 heredoc 餵 Python 去 patch
   原始碼時，來源裡的 `\\x00` 落地成真正的 0x00（pytest `source code string cannot contain null bytes`、CreateProcess
   `embedded null character`），`\\.` 變成無效跳脫，正規表示式與路徑字串全走樣，而且同一寫法重修還是錯。做法：要透過

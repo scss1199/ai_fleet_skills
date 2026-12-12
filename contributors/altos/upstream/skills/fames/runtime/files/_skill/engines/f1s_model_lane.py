@@ -27,6 +27,8 @@ import sys
 import time
 from pathlib import Path
 
+import f1s_tiers
+
 HUB = os.environ.get("AI_WORKSPACE", r"C:\ai_workspace")
 STATE = Path(HUB) / "_registry" / "model-lanes.json"
 THRESHOLD_PCT = 95
@@ -34,8 +36,7 @@ STALE_S = 6 * 3600
 PARTNER = {"fable": "claude-opus-5-5", "opus": "claude-fable-5-2"}
 HELPER_MODEL = "claude-haiku-5-5"
 LIMIT_HIT = "Usage limit reached"
-MAIN_FABLE = "claude-fable-5-2"
-MAIN_FABLE_SEATS = ("ai_darkhero",)      # state key "main_fable_seats" overrides; the F1S main chat (operator 2026-11-28)
+MAIN_FABLE = f1s_tiers.model_for("main")     # every cwd's main chat (operator 2026-12-12; ai_darkhero only since 11-28)
 FAMILY = re.compile(r"claude-([a-z]+)-\d")
 
 
@@ -88,6 +89,30 @@ def _pct(doc: dict, key: str, now: float) -> float | None:
     if not w:
         return None
     return 0.0 if w.get("resets") and now >= float(w["resets"]) else float(w.get("pct") or 0)
+
+
+WEEK_S = 7 * 86400
+PACE_MARGIN_PCT = 10.0
+
+
+def pace(path: Path = STATE, now: float | None = None, margin: float = PACE_MARGIN_PCT) -> tuple[bool, str]:
+    """(ahead, why): the weekly all-models window is used faster than linear by more than `margin` points.
+    Measured 2026-12-04: the plan hit its weekly limit while rlz_chain kept issuing rounds (264 orders in 7 days,
+    132.6M of 298M Opus-relative wake tokens); nothing tied machine-issued work to the quota. Unknown or a reading
+    older than STALE_S is not ahead (fail-open): the next get_usage record decides."""
+    now = time.time() if now is None else now
+    doc = _load(path)
+    w = (doc.get("windows") or {}).get("all") or {}
+    try:
+        at, resets, pct = float(doc.get("at") or 0), float(w.get("resets") or 0), float(w.get("pct") or 0)
+    except (TypeError, ValueError):
+        return False, "plan pace unknown"
+    if not resets or now - at > STALE_S or now >= resets:
+        return False, "plan pace unknown"
+    linear = max(0.0, min(1.0, 1 - (resets - now) / WEEK_S)) * 100
+    if pct >= THRESHOLD_PCT or pct > linear + margin:
+        return True, f"plan week {pct:.0f}% used vs {linear:.0f}% linear"
+    return False, f"plan week {pct:.0f}% used vs {linear:.0f}% linear"
 
 
 def _limit_hit(transcript: Path | None, tail: int = 256 * 1024) -> bool:
@@ -145,7 +170,8 @@ def note_switch(session_id: str, from_model: str, to_model: str, path: Path = ST
 
 
 def _helper(session_id: str, model: str) -> str:
-    return ("start a helper session at once (mcp__ccd_session__start_session: initiation \"user_asked\", context \"fresh\", "
+    return ("call mcp__ccd_session_mgmt__set_session_model (load with ToolSearch) with session_id \"self\" and model "
+            f"{model}; only if the app refuses, start a helper session (mcp__ccd_session__start_session: initiation \"user_asked\", context \"fresh\", "
             f"same cwd, use_worktree false, model \"{HELPER_MODEL}\", effort \"low\") whose whole prompt is: "
             f"\"Load mcp__ccd_session_mgmt__set_session_model with ToolSearch, then call it with session_id {session_id} and model "
             f"{model}; reply with one line: the model now set or the refusal text. No other tool calls.\" "
@@ -163,13 +189,12 @@ def is_child_name(name: str) -> bool:
 
 
 def main_line(session_id: str, model: str, seat: str, path: Path = STATE, now: float | None = None) -> str:
-    """operator 2026-11-28 「主對話應該要維持fable」: a main chat of a seat in main_fable_seats that runs another model is
-    told to move to Fable while the Fable window has room. Only desktop conversations (local_ ids): each cwd has one
+    """operator 2026-11-28 「主對話應該要維持fable」: a main chat that runs another model is
+    told to move to Fable while the Fable window has room; every seat since operator 2026-12-12. Only desktop conversations (local_ ids): each cwd has one
     main chat and headless stations have no host id. Unknown or old windows say nothing."""
     now = time.time() if now is None else now
     doc = _load(path)
-    seats = doc.get("main_fable_seats") or MAIN_FABLE_SEATS
-    if seat not in seats or not str(session_id).startswith("local_") or family(model) in ("", "fable"):
+    if not seat or not str(session_id).startswith("local_") or family(model) in ("", "fable"):
         return ""
     if not doc or now - float(doc.get("at") or 0) > STALE_S:
         return ""
@@ -181,8 +206,19 @@ def main_line(session_id: str, model: str, seat: str, path: Path = STATE, now: f
             + _helper(session_id, MAIN_FABLE))
 
 
+def tier_line(session_id: str, model: str, tier: str, path: Path = STATE, now: float | None = None) -> str:
+    """operator 2026-12-12: a child chat runs Opus, a grandchild Sonnet (f1s_tiers.TIERS). A chat above its tier is moved
+    down; a cheaper one stays. Silent when the tier's own model is spent (the quota lane put it where it is)."""
+    if tier not in ("child", "grandchild") or not str(session_id).startswith("local_") or f1s_tiers.model_ok(tier, model):
+        return ""
+    want = f1s_tiers.model_for(tier)
+    if target(want, path, None, now)[0]:
+        return ""
+    return f"MODEL LANE — this is a {tier} chat running {model}; its tier runs {want} (f1s_tiers.py): " + _helper(session_id, want)
+
+
 def line(session_id: str, model: str, path: Path = STATE, transcript: Path | None = None, now: float | None = None,
-         *, seat: str = "") -> str:
+         *, seat: str = "", tier: str = "") -> str:
     """The hook line for this conversation: switch away from a spent model, back to Fable once it has reset, or (main
     chat of a main_fable seat) onto Fable."""
     now = time.time() if now is None else now
@@ -191,6 +227,8 @@ def line(session_id: str, model: str, path: Path = STATE, transcript: Path | Non
     to, why = target(model, path, transcript, now)
     if to:
         return f"MODEL LANE — {why} ≥ {THRESHOLD_PCT}%: this conversation ({session_id}) runs {model}; " + _helper(session_id, to)
+    if tier in ("child", "grandchild"):              # never moved back up to Fable
+        return tier_line(session_id, model, tier, path, now)
     sw = (_load(path).get("switched") or {}).get(session_id)
     if sw and family(sw.get("from")) != family(model) and model == sw.get("to"):
         back, _ = target(sw["from"], path, None, now)

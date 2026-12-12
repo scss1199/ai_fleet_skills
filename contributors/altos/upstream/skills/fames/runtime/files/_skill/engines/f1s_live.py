@@ -211,6 +211,7 @@ def cold_deferrable(titles: dict | None, known, idle_s: float) -> bool:
     return bool(new) and all(DEFER_RE.search(titles[k] or "") for k in new)
 
 
+STATION_FAIL_MAX = 2    # same number as curator_orders.STATION_FAIL_MAX: after it the conversation is woken
 STATION_OVER_K = 80     # a conversation holding more context than this is not woken for a routine order
 TAIL_BYTES = 262144
 
@@ -277,17 +278,22 @@ def _context_tokens_scan(transcript: Path, settled: bool = False) -> int:
 
 
 def station_route(index: dict | None, known, context: int) -> tuple[list[int], int] | None:
-    """(order numbers a lean station takes, orders held for the next prompt) when the conversation is over the size
-    limit and every row new since the last delivery is one of the seat's own machine-issued (routine) open orders that
-    no conversation owns.  A self-review needs the conversation's own history, so it is held, not sent.  None = wake as
-    before: under the limit, switched off, anything unknown, or a new row that is a real task, a review or a freeze."""
+    """(order numbers a lean station takes, orders held for the next prompt) at any conversation size (2026-12-04, was
+    only over station_over_k) when every row new since the last delivery is one of the seat's own open orders that no conversation owns
+    (operator 2026-12-04: an order is a file, a station tries it first, whatever kind it is).  Held, not sent: a
+    self-review or ledger order (needs the conversation's own history), a reopened order, and an order a station already
+    gave back STATION_FAIL_MAX times; the next prompt shows them, no wake.  None = wake as before:
+    switched off, anything unknown, a review row, an order a conversation owns, or a freeze."""
     limit = station_over_tokens()
-    if not limit or context < limit or index is None or known is None:
+    # operator 2026-12-04 「把 80K 以下的對話也改成先走精簡站」: the conversation's size no longer matters, `context` stays in
+    # the signature for callers; station_over_k 0 still switches the route off.
+    if not limit or index is None or known is None:
         return None
     new = [index[k] for k in set(index) - set(known)]
-    if not new or not all(o.get("routine") for o in new):
+    if not new or not all(o.get("open") and o.get("unowned") and not o.get("freeze") and isinstance(o.get("n"), int) for o in new):
         return None
-    held = [o for o in new if o.get("ledger") or "self-review" in (o.get("title") or "").lower()]
+    held = [o for o in new if o.get("ledger") or o.get("reopened") or o.get("capped")
+            or "self-review" in (o.get("title") or "").lower()]
     return sorted(o["n"] for o in new if o not in held), len(held)
 
 
@@ -308,7 +314,8 @@ def seat_tier(seat: str) -> str:
 
 
 def holds_apply(seat: str) -> bool:
-    """False for a T0 seat: the cold_deferrable and station_route holds do not apply, the conversation is woken."""
+    """False for a T0 seat: the cold_deferrable hold does not apply, the conversation is woken. station_route is not
+    tier-gated (2026-12-04): a station tries an order first for every seat."""
     return seat_tier(seat) != "T0"
 
 
@@ -656,6 +663,18 @@ def order_index(hook, seat: str) -> dict | None:
                         "routine": own and o.get("routine") is True and not (o.get("owner") or {}).get("session")
                         and not o.get("reopened_at") and isinstance(o.get("n"), int),
                         "ledger": bool(o.get("ledger")),
+                        # station_route inputs (2026-12-04): an own open order, whether a chat owns it, a freeze
+                        "open": own and status == "open", "freeze": bool(o.get("freeze")),
+                        "unowned": own and not (o.get("owner") or {}).get("session"),
+                        "reopened": bool(o.get("reopened_at")),
+                        "capped": int((o.get("station_failures") or {}).get("count") or 0) >= STATION_FAIL_MAX,
+                        # a machine-issued series order (rlz_chain) a lean station may take: routed like a routine one
+                        # while no chat owns it and the station has not failed it twice. Measured 2026-12-04 over 7
+                        # days: 264 RLZ orders carried neither flag, so the 80K gate never applied and they woke
+                        # conversations at 231K-310K Opus-relative tokens per turn (132.6M of 298M wake tokens).
+                        "station": own and o.get("station") is True and not (o.get("owner") or {}).get("session")
+                        and not o.get("reopened_at") and isinstance(o.get("n"), int)
+                        and int((o.get("station_failures") or {}).get("count") or 0) < STATION_FAIL_MAX,
                         "not_sessions": list(o.get("not_sessions") or []) if own else [],
                         # another chat holds it and nobody judged that chat silent (no wake_at): its row is not this
                         # chat's work. Measured 2026-11-29 over 3 days: 93 of 318 live wakes ended "#n is owned by
@@ -1251,10 +1270,10 @@ def wait(doc: dict, *, hook=None, poll_s: float = POLL_S, grace_s: float = GRACE
                     text = ""                              # another curator chat took this review
                 elif directive_only and not upgrade_wake():
                     text = ""                              # an upgrade alone: the next prompt carries it, no wake
-                elif (holds := holds_apply(sig_seat)) and base == state["base"] and cold_deferrable(titles, known, _now() - start):
+                elif holds_apply(sig_seat) and base == state["base"] and cold_deferrable(titles, known, _now() - start):
                     text = ""                              # cache gone, only self-review/prune: the next prompt carries it
                     state["cold_held"] = int(state.get("cold_held") or 0) + 1
-                elif holds and (route := station_route(index, known, context_tokens(transcript))) is not None:
+                elif (route := station_route(index, known, context_tokens(transcript))) is not None:
                     text = ""                              # too large to wake for a routine order: a lean station does it
                                                            # (also when an upgrade came with it: the next prompt carries that)
                     for n in route[0]:

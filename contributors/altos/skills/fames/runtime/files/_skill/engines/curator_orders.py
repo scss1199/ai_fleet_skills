@@ -472,7 +472,7 @@ ROLE_CANNOT = re.compile(
     r"|(?:陰|yin|審查者|reviewer|判決者)[^。\n]{0,24}禁止[^。\n]{0,6}(?:改|寫)"
     r"|有權寫程式的對話|(?:不|未)接 ?RLZ", re.IGNORECASE)
 ROLE_RULE = ("角色不是 --cannot 的理由，也不是問 operator 的理由（operator 2026-11-27「我創造陰陽架構就是要讓他們互相推動"
-             "不是浪費時間問問題等指示」）：每 cwd 只有一個主對話（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」、11-27 重申）：令由收到的對話自己 claim 自己做，要平行就在本對話開 Agent 子代理（進度顯示在輸入框上方的進度條），不 start_session、不另開陰／陽子對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由。")
+             "不是浪費時間問問題等指示」）：對話分三層（operator 2026-12-12，f1s_tiers.py）：主對話 Fable 統整、子對話 Opus、孫對話 Sonnet，子／孫完成即封存；令由收到的對話自己 claim 自己做，短平行用本對話的 Agent 子代理，需要自己脈絡的獨立任務才 start_session 開下一層子對話，不另開陰／陽常駐對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由。")
 
 
 def answer(seat: str, n: int, evidence=(), reason: str = "", cwd: str | None = None,
@@ -839,7 +839,7 @@ def injection(seat: str, session_id: str = "", prompt: str = "") -> str:
         return ""
     return "\n".join(t for t in (once_per_context(seat, session_id, _injection(seat, session_id)), station_line(seat, session_id=session_id),
                                  anger_line(seat, session_id) or thrash_line(seat, session_id) or stale_window_line(seat, session_id) or handoff_line(seat, session_id, prompt=prompt),
-                                 model_lane_line(seat, session_id), spawn_line(seat)) if t)
+                                 model_lane_line(seat, session_id), presence_line(session_id), spawn_line(seat)) if t)
 
 
 DELIVERED = os.path.join(HUB, "_registry", "fames-hot", "orders-delivered.json")
@@ -911,6 +911,20 @@ def once_per_context(seat: str, session_id: str, block: str, now: float | None =
     return block
 
 
+def presence_line(session_id: str) -> str:
+    """operator 2026-12-12: the Remote Control / transfer hints of f1s_presence for a main chat, and its throttled hidden
+    background tick (no rider). Reads local files only; "" on any error (fail-open)."""
+    try:
+        hosts = _projects_host_ids(session_id) if session_id else []
+        if not hosts:
+            return ""
+        import f1s_presence
+        f1s_presence.kick()
+        return f1s_presence.line(hosts[0])
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def spawn_line(seat: str) -> str:
     """Always "" (operator 2026-12-04: one conversation per cwd, no resident child chats). It used to inject the SPAWN
     QUEUE line (f1s_spawn.py) that told a chat to start queued child sessions on its next typed turn; the queue file and
@@ -944,9 +958,16 @@ def model_lane_line(seat: str, session_id: str = "", transcript=None) -> str:
                     if ml.family(model):
                         break
         hosts = [h for h in _projects_host_ids(session_id)] if session_id else []
-        main = seat if hosts and not ml.is_child_name(_session_name(session_id)) else ""
-        out = ml.line(hosts[0] if hosts else session_id, model, transcript=transcript, seat=main)
-        if main == curator():                          # child chats get neither the switch line nor the refresh prompt
+        try:                                           # main / child / grandchild (operator 2026-12-12): one definition
+            import f1s_tiers
+            tier = f1s_tiers.tier_of(hosts[0], f1s_tiers.Records()) if hosts else ""
+        except Exception:                              # noqa: BLE001 - no tier = judge by the title, as before
+            tier = ""
+        if not tier and hosts and not ml.is_child_name(_session_name(session_id)):
+            tier = "main"
+        main = seat if tier == "main" else ""
+        out = ml.line(hosts[0] if hosts else session_id, model, transcript=transcript, seat=seat, tier=tier)
+        if main == curator():                          # a child chat never gets the refresh prompt
             out = "\n".join(t for t in (out, ml.stale_prompt()) if t)
         return out
     except Exception:
@@ -1716,7 +1737,7 @@ def article_lane_line(lane: str | None = None) -> str:
     if lane:
         return f"ARTICLE LANE — article relay and technique rows belong to {lane} ({ARTICLE_LANE_TITLE}): send_message them there, do not work them here."
     return (f"ARTICLE LANE — no live {ARTICLE_LANE_TITLE} chat, and none is opened (operator 2026-11-26: no extra session "
-            "windows): run the waiting articles in this chat through an Agent subagent (Sonnet) that writes their notes "
+            "windows for articles): run the waiting articles in this chat through an Agent subagent (Sonnet) that writes their notes "
             "(f1s_vault.py) and closes the technique rows (f1s_apply.py list --seat ai_darkhero); its progress shows in the task list of this chat, never a side pane.")
 
 

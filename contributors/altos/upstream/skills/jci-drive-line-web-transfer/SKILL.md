@@ -39,6 +39,7 @@ parent_skill: browser-login-handoff
 | Drive → 網站顯示 | GAS GET `website-drive-list&folderId=<id>`、`website-workspace`、`website-committees`、`website-events`；網站重建 `python ztm.py website` | 公開 GET |
 | 網站 → Drive（名冊／registry） | Vercel 呼叫 GAS `website_registry_save`（`GAS_WEBAPP_URL` + `GAS_WRITE_SECRET`，技能 `jci-ztm-deploy`） | GAS secret |
 | Drive 整理（搬／改名／共用／trash） | `_line/gas_client.py` 的 `post({"op": "drive_move_files", "secret": vault_secret(), "files": [{"id":…, "destFolderId":…}]})`；`drive_rename_files` 用 `files:[{id,name}]`；`drive_share_files`／`drive_unshare_files` 用 `shares:[{id,email,role}]`；`drive_trash_files` 用 `ids:[…]` | GAS secret |
+| scss1199 擁有的檔 → 擁有權（與空間）轉給 jcitaipei1957，id 不變 | `python _line/drive_owner_sweep.py`（先看數量），確認後加 `--apply`；jcitaipei1957 還看不到的檔用 `--apply --ids <id,…>`。clasp 上傳的新檔仍歸 scss1199，上傳一批後重跑 | GAS secret（op `drive_offer_owner`）+ jcitaipei1957 vault token |
 
 資料夾 id 的 SSOT 是 `jci_taipei_70/meetings_folders.json`，不要手抄 id。
 
@@ -52,6 +53,8 @@ parent_skill: browser-login-handoff
 | LINE channel token | `line/.env`（只看 key 名） | Messaging API 取檔、推播 | 列歷史訊息；群組成員 ID（403，只拿得到人數與發過言的人） |
 | 會員名冊 sheet（GAS，2026-10-22 實測） | `_line/sync_members_to_sheet.py` 的 `push_via_gas(rows)`：op `merge_member_roster` + `overwrite_roles: True`；讀回 op `read_roster_tab` | 非空值覆寫 姓名／綽號／LINE／IG／Google SSO／職務（`RosterSheetMerge.gs` 的 `ROSTER_OVERWRITE_COLS`）；結束職務＝寫一段已結束的生效時段（例 `20260101-20260722`） | 空值不會清欄（只有 備註 可清）；Sheets API 不可用（Drive OAuth client 在 scss1199 看不到的專案），不要去開，也不准用瀏覽器直接改正式 sheet |
 | 網站的 Drive OAuth refresh token | `jci_taipei_website/.env.local` 的 `GOOGLE_DRIVE_*`（只看 key 名） | Drive API PATCH registry 夾（`access_bindings.json`、`sso_allowlist.json`）並讀回；讀寫這個憑證自己建立的檔 | 其他資料夾；別人建立的檔（逐檔授權：metadata 回 200、`export` 回 403，2026-11-28 `/trainee-stats` 實測）。網站要讀新的試算表：用這個憑證 multipart upload 把 CSV 轉成 Google Sheet 建在目標資料夾，再把新 id 寫進程式，不要只換成人工建立的表的 id |
+
+名冊欄位陷阱：`merge_member_roster` 會把表頭重設成 `RosterSheetMerge.gs` 的 `ROSTER_CANONICAL_HEADER`，不在其中的欄整欄清掉；要加新欄先改那個常數（push＋deploy GAS），再用 op `sheet_cells_write`（`overwrite: false`，1-based row/col）寫格。新表／分頁用 op `spreadsheet_create`、`sheet_tab_ensure`；`sheet_gid` 為 0 時要送字串 `"0"`，整數 0 會落回名冊 gid。
 
 clasp 權杖做不到的寫入 → 改走 GAS `drive_*`；兩者都不行才是登入問題（第 4 步）。
 宣稱某條寫入路徑「做不到」之前，先 grep 那個 handler 有沒有這個欄位／op（2026-10-22 沒讀

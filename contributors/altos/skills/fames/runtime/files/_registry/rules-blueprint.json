@@ -165,10 +165,12 @@
         },
         {
           "id": "close-when-done",
-          "rule": "【operator 2026-10-11／11-27】收尾且沒有下一步才關：最後寫「沒有下一步」並 archive_session(\"self\")；未驗證、未 commit／推、有待辦、背景工作或待決＝沒完成，自己或他人都不准關（判 session-consolidate.py）。",
+          "rule": "【operator 2026-10-11／12-12】對話三層：主（名＝seat 去 ai_，Fable，不關）→子 Opus→孫 Sonnet；子／孫無下一步就寫「沒有下一步」並 archive_session(\"self\")；未驗證、未推、有待辦、背景工作或待決＝不准關（f1s_tiers.py）。",
           "source": [
             "operator 2026-10-11 「對話任務完成就自己關閉」",
-            "operator 2026-11-27 「注意不要隨便關閉還沒完成的對話」"
+            "operator 2026-11-27 「注意不要隨便關閉還沒完成的對話」",
+            "operator 2026-12-12 「主對話負責統整各子對話的任務狀態並保持用fable 子對話就用 Opus…opus/Sonnet子對話完成後 就可以快速封存不吃token」",
+            "_skill/engines/f1s_tiers.py"
           ]
         },
         {
