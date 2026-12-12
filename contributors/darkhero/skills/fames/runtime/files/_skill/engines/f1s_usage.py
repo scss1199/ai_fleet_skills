@@ -11,7 +11,9 @@ transcript line itself.
   scar3/altos  each publishes contributors/<slug>/f1s-daily/usage.json on the ai_fleet_skills carrier (f1s_daily tick calls publish())
   sethchou   its own main chat writes Drive claude_sync/usage/sethchou.json (company laptop: no engines pushed there)
 
-A record older than FRESH_S is shown as `?` with its age, never as a number; the share is taken over fresh machines only.
+A record older than FRESH_S is shown as offline with its age and a machine with no record as not reporting, never as a number;
+the share is taken over fresh machines only. The weekly plan cells follow plan_usage(): the last official reading plus this
+machine's tokens since, so they move without a chat asking.
 
   python f1s_usage.py tick [--force]   collect here, read the others, write fleet.json (the HubClock rider)
   python f1s_usage.py status [--json]  the band line and the table
@@ -205,7 +207,7 @@ def aggregate(records: dict, now: float | None = None, fresh_s: int = FRESH_S) -
         r["share"] = round(r["tokens"] / total, 4) if r["tokens"] is not None and total else None
     out = {"schema": 1, "at": _iso(now), "days": DAYS, "total": total, "fresh": sum(r["tokens"] is not None for r in rows.values()),
            "hosts": rows}
-    out["plan"] = plan_usage(now)                   # {pct, resets} from the model-lane record, None when missing or past its reset
+    out["plan"] = plan_usage(now)                   # weekly windows: official reading + own tokens since (plan_usage)
     out["cells"] = build_cells(out, now)            # the band (f1s-progress-band) draws these; `line` is the same text for other readers
     out["line"] = SEP.join(out["cells"])
     return out
@@ -227,15 +229,65 @@ def order(agg: dict) -> list[str]:
     return sorted(MACHINES, key=lambda m: (rows[m]["tokens"] is None, -(rows[m]["tokens"] or 0), MACHINES.index(m)))
 
 
-def plan_usage(now: float | None = None) -> dict | None:
-    """The plan's weekly all-models window as f1s_model_lane.py record stored it (no network); None when missing or past its reset."""
+WEEK_S = 7 * 86400
+OFFICIAL_S = 15 * 60                # an official reading younger than this is shown without the ~ mark
+MIN_CAL_TOKENS = 1_000_000          # below this a window is too young to derive percent-per-token from
+
+
+def _window_tokens(since_ts: float, now: float) -> dict:
+    """This machine's weighted tokens from since_ts to now: {'all': n, 'fable': n}. A local transcript scan, zero model tokens."""
+    doc = collect(days=max(now - since_ts, 60.0) / 86400, now=now)
+    return {"all": float(doc["tokens"]), "fable": float((doc.get("by_model") or {}).get("fable") or 0)}
+
+
+def plan_usage(now: float | None = None, measure=None) -> dict | None:
+    """The plan's weekly windows, kept current between official readings.
+
+    An official reading (get_usage -> f1s_model_lane.py record) is the anchor. Between readings, and after the weekly
+    reset, the percentage follows this machine's own tokens at the percent-per-token rate the last reading gave, so the
+    band moves with the work instead of waiting for a chat to ask. est=True marks a value that is not the reading itself.
+    None only when no reading was ever stored."""
+    now = time.time() if now is None else now
+    measure = measure or _window_tokens
     try:
         import f1s_model_lane as lane  # noqa: PLC0415
-        w = ((_load(Path(lane.STATE), {}).get("windows") or {}).get("all")) or {}
-        pct, resets = float(w["pct"]), float(w["resets"])
-    except Exception:  # noqa: BLE001 - fail open: the cell says ?
+        doc = _load(Path(lane.STATE), {})
+        wins, rec_at = doc.get("windows") or {}, float(doc.get("at") or 0)
+    except Exception:  # noqa: BLE001
+        wins, rec_at = {}, 0.0
+    try:
+        stamps = _load(OUT / "stamps.json", {})
+        cal = stamps.get("plan_cal") or {}
+        a = wins.get("all") or {}
+        if a and rec_at and rec_at != cal.get("rec_at") and float(a.get("resets") or 0) > rec_at:
+            resets = float(a["resets"])
+            upto, since = measure(resets - WEEK_S, now), measure(rec_at, now)
+            pct, rate = {}, dict(cal.get("rate") or {})
+            for k in ("all", "fable"):
+                if k in wins:
+                    pct[k] = float(wins[k].get("pct") or 0)
+                    tok = upto[k] - since[k]
+                    if tok >= MIN_CAL_TOKENS and pct[k] > 0:
+                        rate[k] = pct[k] / tok
+            cal = {"rec_at": rec_at, "resets": resets, "pct": pct, "rate": rate}
+            stamps = _load(OUT / "stamps.json", {})
+            stamps["plan_cal"] = cal
+            _save(OUT / "stamps.json", stamps)
+        if not cal:
+            return None
+        resets, rolled = float(cal["resets"]), False
+        while resets <= now:
+            resets, rolled = resets + WEEK_S, True
+        used = measure(resets - WEEK_S if rolled else float(cal["rec_at"]), now)
+        out = {"resets": resets, "est": rolled or now - float(cal["rec_at"]) > OFFICIAL_S, "official_at": float(cal["rec_at"])}
+        for k in ("all", "fable"):
+            base, rate = (cal.get("pct") or {}).get(k), (cal.get("rate") or {}).get(k)
+            if base is None or (rolled and rate is None):
+                continue
+            out["pct" if k == "all" else k] = round(min(100.0, (0.0 if rolled else float(base)) + used[k] * float(rate or 0)), 1)
+        return out if "pct" in out else None
+    except Exception:  # noqa: BLE001 - fail open: the cell says the reading is missing
         return None
-    return {"pct": pct, "resets": resets} if resets > (time.time() if now is None else now) else None
 
 
 def countdown(seconds: float) -> str:
@@ -247,12 +299,20 @@ def build_cells(agg: dict, now: float | None = None) -> list[str]:
     now = time.time() if now is None else now
     plan = agg.get("plan")
     if plan and float(plan.get("resets") or 0) > now:
-        cells = [f"週用量 {plan['pct']:.0f}% ({countdown(plan['resets'] - now)})"]
+        mark = "~" if plan.get("est") else ""
+        cells = [f"週用量 {mark}{plan['pct']:.0f}% ({countdown(plan['resets'] - now)})"]
+        if plan.get("fable") is not None:
+            cells.append(f"Fable {mark}{plan['fable']:.0f}%")
     else:
-        cells = ["週用量 ? (?)"]
+        cells = ["週用量 未讀取"]
     for m in CELL_ORDER:
         r = agg["hosts"][m]
-        cells.append(f"{m} {r['share']:.0%} ({_human(r['tokens'])})" if r["tokens"] is not None else f"{m} ?")
+        if r["tokens"] is not None:
+            cells.append(f"{m} {r['share']:.0%} ({_human(r['tokens'])})")
+        elif r["state"] == "stale":
+            cells.append(f"{m} 離線 {_age(r['age_s'])}")
+        else:
+            cells.append(f"{m} 未回報")
     return cells
 
 
