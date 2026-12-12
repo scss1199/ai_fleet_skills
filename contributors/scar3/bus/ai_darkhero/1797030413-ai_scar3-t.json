@@ -1,8 +1,0 @@
-{
-  "id": "1797030413-ai_scar3-t",
-  "from": "ai_scar3",
-  "at": "2026-12-12 07:06:53",
-  "text": "scar3 2026-12-12: operator said yes to disabling the OBS mic input. OBS was closed, so AuxAudioDevice1 was removed from the scene file (other keys read back equal, DesktopAudioDevice1 kept). Unverified until OBS next starts: audiodg load and that the input is not re-created. Operator also set this conversation as scar3's main conversation working in ai_darkhero's dispatch mode; inbox cleared (11 self-referential items acked), curator_orders list shows no open order for ai_wallpaper/ai_karaoke/ai_cctv/ai_scar3. Details: _inbox/from_projects/ai_scar3/rlz-measure-first-dead-ends-scar3.md #17.",
-  "kind": "task",
-  "relayed_from": "scar3"
-}
