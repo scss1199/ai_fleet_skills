@@ -755,31 +755,68 @@ ARCHIVE_RC_HINT = ("If archive_session says live work and the target is idle (is
                    "for the operator's sidebar archive and say so in one line.")
 
 
+def _mains() -> dict:
+    try:
+        with open(SESSION_SCOPE, encoding="utf-8") as fh:
+            return json.load(fh).get("mains") or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def routed_elsewhere(seat: str, order: dict, session_id: str | None, mains: dict | None = None) -> bool:
+    """True when this unowned order belongs to another conversation of the cwd (operator 2026-12-05: one main chat per
+    cwd, sub-sessions get only their own work, no model tokens spent on dispatch). The table is session-consolidate.py
+    mains(): an order whose title or text matches a sub-session's title rule goes to that sub, anything else to the
+    main. No table, no session id, an owned order, or a conversation the table does not know = not routed (shown as
+    before), so a missing or stale table can only show an order more widely, never hide it from everybody."""
+    if not session_id or owner_of(order):
+        return False
+    m = (_mains() if mains is None else mains).get(seat) or {}
+    subs = [s for s in (m.get("subs") or []) if isinstance(s, dict)]
+    known = {m.get("session")} | {s.get("session") for s in subs}
+    if not m.get("session") or session_id not in known:
+        return False
+    text = f"{order.get('title') or ''}\n{order.get('do') or ''}"
+    targets = set()
+    for s in subs:
+        try:
+            if s.get("title") and re.search(s["title"], text):
+                targets.add(s.get("session"))
+        except re.error:
+            continue
+    return session_id not in (targets or {m["session"]})
+
+
 def open_orders(seat: str, session_id: str | None = None) -> list[dict]:
-    """The seat's open orders; with `session_id`, only those this conversation must answer (unowned or its own)."""
+    """The seat's open orders; with `session_id`, only those this conversation must answer (unowned or its own, and
+    not routed to another conversation of the cwd)."""
     if out_of_scope(session_id):
         return []
     orders = [o for o in load(seat)["orders"] if o.get("status") == "open"]
     if session_id is None:
         return orders
+    mains = _mains()
     # A gap order (issue_gaps) is station work: it never holds the conversation whose report produced it.
-    return [o for o in orders if not owned_by_other(o, session_id) and not o.get("gap")]
+    return [o for o in orders if not owned_by_other(o, session_id) and not o.get("gap")
+            and not routed_elsewhere(seat, o, session_id, mains)]
 
 
 STATION_SESSION = "station-"   # f1s_station.order answers under this id: the order was done outside every conversation
 STATION_LINE_S = 24 * 3600
 
 
-def station_line(seat: str, now: float | None = None) -> str:
+def station_line(seat: str, now: float | None = None, session_id: str = "") -> str:
     """One line for the seat's conversations: the orders a lean station did for them in the last day (f1s_live sends any
     unowned open order there when the conversation is too large to wake), plus a pointer (order number + file path) to
     every open order a station gave back STATION_FAIL_MAX times. The hook shows an unchanged line once."""
     now = time.time() if now is None else now
     done = []
     back = []
+    mains = _mains()
     for o in load(seat)["orders"]:
         # a station gave this open order back STATION_FAIL_MAX times: no chat was woken, this line is the pointer
-        if o.get("status") == "open" and int((o.get("station_failures") or {}).get("count") or 0) >= STATION_FAIL_MAX:
+        if (o.get("status") == "open" and int((o.get("station_failures") or {}).get("count") or 0) >= STATION_FAIL_MAX
+                and not routed_elsewhere(seat, o, session_id, mains)):
             back.append(f"#{o.get('n')} {o.get('title')} ({str((o.get('station_failures') or {}).get('reason') or '')[:100]})")
         ans = o.get("answer") or {}
         if not str(ans.get("session") or "").startswith(STATION_SESSION):
@@ -800,7 +837,7 @@ def station_line(seat: str, now: float | None = None) -> str:
 def injection(seat: str, session_id: str = "", prompt: str = "") -> str:
     if out_of_scope(session_id):
         return ""
-    return "\n".join(t for t in (once_per_context(seat, session_id, _injection(seat, session_id)), station_line(seat),
+    return "\n".join(t for t in (once_per_context(seat, session_id, _injection(seat, session_id)), station_line(seat, session_id=session_id),
                                  anger_line(seat, session_id) or thrash_line(seat, session_id) or stale_window_line(seat, session_id) or handoff_line(seat, session_id, prompt=prompt),
                                  model_lane_line(seat, session_id), spawn_line(seat)) if t)
 
@@ -1479,7 +1516,13 @@ def machine_prompt(prompt: str) -> bool:
     """A turn nobody typed: a child's message, a task notification, or the app's note that a session you started ended a turn."""
     head = (prompt or "").lstrip()[:600]
     head = re.sub(r"^<system-reminder>\s*", "", head)
-    return head.startswith(MACHINE_PROMPT_TAGS) or bool(MACHINE_NOTE.match(head))
+    if not (head.startswith(MACHINE_PROMPT_TAGS) or MACHINE_NOTE.match(head)):
+        return False
+    # 2026-12-08: the app puts a queued child note in front of the operator's own words. Anything left outside the
+    # reminder blocks was typed, so the turn is the operator's (it was told "do not execute follow-up work" before).
+    rest = re.sub(r"<system-reminder>.*?</system-reminder>", "", prompt or "", flags=re.S)
+    rest = re.sub(r"<system-reminder>.*\Z", "", rest, flags=re.S).strip()   # a block cut off before its closing tag
+    return not rest or rest.startswith(MACHINE_PROMPT_TAGS) or bool(MACHINE_NOTE.match(rest))
 
 
 MACHINE_FAT_HINT = (" This prompt was not typed by the operator: answer it in one step, record the child's result path, do not "
@@ -1525,7 +1568,8 @@ def handoff_line(seat: str, session_id: str = "", context: int | None = None, ov
         return (f"ROLL OVER {context // 1000}K > {rollover // 1000}K: this conversation holds {context // 1000}K; do not do this prompt's work here. "
                 + _rollover_steps(seat, session_id))
     cwd = os.path.join(HUB, seat).replace(os.sep, "/")
-    return (f"FAT CHAT {context // 1000}K > {over // 1000}K: every tool call here re-reads {context // 1000}K. Hand execution to a lean "
+    return (f"FAT CHAT {context // 1000}K > {over // 1000}K: every tool call here re-reads {context // 1000}K. Hand execution to the Agent tool (independent pieces = several Agent "
+            f"calls in one message; only their reports come back) or to a lean "
             f"station (about 30K, one result row back): `python _skill/engines/f1s_station.py run --cwd {cwd} --tools Read,Grep,Glob,Bash,Edit,Write "
             f"--prompt-file <brief>`; or park (`python _skill/engines/goal_compact.py park {seat}`) and go on in a new chat. "
             "Keep decisions and the reply here." + (MACHINE_FAT_HINT if machine_prompt(prompt) else ""))
@@ -1558,14 +1602,6 @@ def delivery_line(seat: str, over: int | None = None, now: float | None = None, 
             "station hands back shows as one line at the seat's next typed prompt. Only a freeze order wakes a chat.")
 
 
-def _station_over_k() -> int:
-    try:
-        import f1s_live
-        return f1s_live.station_over_tokens() // 1000
-    except Exception:  # noqa: BLE001
-        return 80
-
-
 def _injection(seat: str, session_id: str = "") -> str:
     """Context text for a session in `seat`: its open orders, or the curator's review queue. An order another
     conversation owns is one line (read it, do not answer it); the owner and unowned orders get the full text."""
@@ -1590,7 +1626,8 @@ def _injection(seat: str, session_id: str = "") -> str:
         return "\n".join(t for t in (f"CURATOR REVIEW — {len(queue)} answered order(s): {rows}. `curator_orders.py review` "
                                      f"prints each answer's evidence and note; then close <seat> <n> [<n> ...] or "
                                      f"reopen <seat> <n> --note TEXT.", techniques, unclaimed) if t)
-    orders = open_orders(seat)
+    mains = _mains()
+    orders = [o for o in open_orders(seat) if not routed_elsewhere(seat, o, session_id, mains)]
     kids = archive_due(session_id, own=True)
     if not orders:
         return kids
