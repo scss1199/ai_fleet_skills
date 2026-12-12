@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-12T21:58:08.483957+00:00",
+  "observed_at": "2026-12-12T22:41:12.622331+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,10 +356,46 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T06:18:39+08:00",
+        "receipt_sha256": "a74753fe02362e4eae8cc0144c7ca993123e721d5834b9b7c9ccc49c59968fda"
+      },
+      {
+        "agent": "ai_metadata",
+        "surface": "claude",
+        "observed_at": "2026-12-13T06:29:46+08:00",
+        "receipt_sha256": "3254e21a4a1e2c1b79195e28acea1ea9f81f7863535545bc5a3dfd0196f1943d"
+      },
+      {
+        "agent": "ai_trader",
+        "surface": "claude",
+        "observed_at": "2026-12-13T06:14:54+08:00",
+        "receipt_sha256": "8c92a83c53b7fd6cc78216c1621dba1312db604c2678af0db2202ab4c15259b6"
+      },
+      {
         "agent": "ai_theater",
         "surface": "claude",
         "observed_at": "2026-12-13T05:14:45+08:00",
         "receipt_sha256": "2b8658c19b01b9d9156625f5fc0aebbed7c5a6cfccae38c8217b6b6dbf3b43f7"
+      },
+      {
+        "agent": "ai_sale",
+        "surface": "claude",
+        "observed_at": "2026-12-13T06:14:30+08:00",
+        "receipt_sha256": "a7c2e249338573dfd0499d3a0e80baf71817099aefbdfe3efa20977ee2ed1e11"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T06:35:29+08:00",
+        "receipt_sha256": "38f44964e9a06c5969caff16fd4724cad4f2182f3b388a107df69a1cdf58316f"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T06:26:17+08:00",
+        "receipt_sha256": "8c7e92f458c8bd54201ae3cdc2d24a45f1938e02e3f83645fd0b05dc870f6946"
       }
     ],
     "runtime_release_sha256": "e16c092ca999f5b12fac2681dda39cfd55970bfa0334fff66b8a26b18eb61072"
