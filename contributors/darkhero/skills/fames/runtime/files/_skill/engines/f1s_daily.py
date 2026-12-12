@@ -478,6 +478,15 @@ def publish_conversations(state: dict, now: float) -> dict:
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
 
 
+def publish_usage(now: float) -> dict:
+    """This host's weekly token record to contributors/<slug>/f1s-daily/usage.json (f1s_usage.py, hourly at most). Fail-open."""
+    try:
+        import f1s_usage  # noqa: PLC0415
+        return f1s_usage.publish(now)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
+
+
 def fleet_conversations() -> list[dict]:
     """Every host's newest `conversations` block under contributors/*/f1s-daily/*.json on origin/main of the carrier."""
     try:
@@ -955,6 +964,7 @@ def tick(force_daily: bool = False, now: float | None = None) -> dict:
             result["daily"] = daily(state, now, opened)
             _write(STATE, state)
         result["conversations"] = publish_conversations(state, now)
+        result["usage"] = publish_usage(now)
         result["fleet_conversations"] = refresh_live_conversations(now, state)
         state.setdefault("ticks", []).append({k: result[k] for k in result if k != "at"} | {"at": result["at"]})
         state["ticks"] = state["ticks"][-20:]

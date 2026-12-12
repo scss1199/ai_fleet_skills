@@ -29,6 +29,8 @@ import time
 import uuid
 from pathlib import Path
 
+import f1s_tiers
+
 HERE = Path(__file__).resolve().parent
 HUB = Path(os.environ.get("AI_WORKSPACE") or HERE.parent.parent)
 QUEUE = HUB / "_registry" / "f1s-spawn-queue.jsonl"
@@ -77,8 +79,10 @@ def pending(seat: str, path: Path | None = None, now: float | None = None) -> li
 
 
 MAIN_ROLES = {"main", "l2"}
-INLINE_WHY = ("operator 2026-11-26/27: no child session windows; only a cwd with no chat gets its one main chat. "
-              "Do this work in the requesting chat with an Agent subagent (its progress shows in the task list of this chat, never a side pane).")
+INLINE_WHY = ("This queue only opens a cwd's one main chat. Short work: an Agent subagent in the requesting chat. An independent task "
+              "that needs its own context: the requesting chat itself calls start_session one tier down (operator 2026-12-12, "
+              "f1s_tiers.py: main -> %s, child -> %s, a grandchild opens nothing), archived once it has reported."
+              % (f1s_tiers.model_for("child"), f1s_tiers.model_for("grandchild")))
 
 
 def request(seat: str, role: str, title: str, prompt: str, model: str = "", live: bool = False,
