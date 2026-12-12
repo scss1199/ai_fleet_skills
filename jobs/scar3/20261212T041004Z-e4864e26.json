@@ -1,0 +1,11 @@
+{
+  "schema": "fleet-job/1",
+  "id": "20261212T041004Z-e4864e26",
+  "target_host": "scar3",
+  "kind": "probe",
+  "seat": null,
+  "prompt": null,
+  "from": "ai_darkhero",
+  "created_at": "2026-12-12T04:10:04+00:00",
+  "expires_at": "2026-12-14T04:10:04+00:00"
+}
