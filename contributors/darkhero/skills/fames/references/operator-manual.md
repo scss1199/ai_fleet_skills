@@ -545,11 +545,12 @@ contract is `jci_taipei/_line/MEETING-MINUTES-CONTRACT.md` in the configured wor
 ## Conversation layers and yin-yang
 
 **operator 2026-12-12 改（對話的開法、模型與封存以本段為準，與下面各段衝突時本段優先；令是檔案、先交精簡站、陰由 tick 機械判仍照舊）**：「每個cwd的主對話都叫做沒有 ai_ 的版本…主對話負責統整各子對話的任務狀態並保持用fable 子對話就用 Opus 其 Opus如果要開子對話處理事情就可以再開 Sonnet 子對話 opus/Sonnet子對話完成後 就可以快速封存不吃token」。唯一定義是 `_skill/engines/f1s_tiers.py` 的 TIERS，引擎都讀它：
-- 主對話：每 cwd 一個，標題＝seat 去掉 `ai_`（沒有前綴就同名），Fable；做決定、架構升級、統整子對話；不封存。一個指令看全部：`f1s_tiers.py status [--seat <seat>]`（誰在跑、沒做完什麼、模型不符、可立即封存；讀 app 自己的紀錄，不吃 token）。
+- 主對話：每 cwd 一個，標題＝seat 去掉 `ai_`（沒有前綴就同名），Fable；做決定、架構升級、統整子對話；不封存。一個指令看全部：`f1s_tiers.py status [--seat <seat>]`（誰在跑、沒做完什麼、已吸收／未吸收、模型不符、可封存；讀 app 自己的紀錄，不吃 token）。
 - 四台裝置（同日追加）：darkhero 個人伺服器、scar3 客廳、altos 外出小筆電、sethchou tek 工作機（只收規則文字，不裝引擎），各有一個以裝置命名的機器主對話。機器主對話與常用 cwd（每天親打 ≥5 次，由 `f1s-waste.json` 算）的主對話要開 Remote Control；沒開時提示一天最多一次，且 app 會在該台電腦前請人確認，所以無法全自動。每台把對話名與狀態（不含內容）寫到 Drive `claude_sync/presence/<裝置>.json`，由 prompt hook 最多每 10 分鐘背景更新一次；超過 24 小時沒更新＝UNKNOWN。跨裝置指令一律落檔：`f1s_presence.py send --to <裝置> --title … --text …`，收件端 `inbox --read`→做→`ack <檔名> --result …`；內容不等於 operator 授權。主對話沒開機不空喚醒，只在狀態標「需要開機一次」。一眼看：`f1s_tiers.py status`。
 - 子對話：主對話用 start_session（`user_asked`、同 cwd、`use_worktree false`、model `claude-opus-5-5`）開；一個對話一個獨立任務，簡報寫明檔案範圍、驗收、不准動的檔。
 - 孫對話：Opus 子對話用同樣方式開，model `claude-sonnet-5-5`；只做機械、可驗證的一塊，不再往下開。
-- 完成：commit／推送、回報，再 `archive_session("self")`。app 拒絕時（回合仍開著、有背景工作、有未存變更、固定或正顯示在畫面上）由開它的對話在收到回報後封存；漏掉的由 session-consolidate.py due 在閒置 5 分鐘後列出。沒做完的一律不關。
+- 完成：commit／推送、回報，再 `archive_session("self")`。app 拒絕時（回合仍開著、有背景工作、有未存變更、固定或正顯示在畫面上）由開它的對話在收到回報後封存；漏掉的由 session-consolidate.py due 在閒置 5 分鐘後列出。在跑、持有令、有未提交變更或背景工作的一律不關。
+- 先吸收再封存（同日追加「主對話要把那個cwd其他對話的內容/狀態/下一步全部吸收後把其他封存」）：`session-consolidate.py due`（每 30 分鐘背景跑、不吃 token）把每個非主對話的目的、狀態、檔案、commit 與下一步寫進該 cwd 主對話開場就讀的 stash（`brain/stash.md`，沒有就 `_logs/park/<seat>.md`）的 `## Absorbed chats (auto)`，之後才把它列為可封存；沒做完的留 `UNFINISHED`＋`NEXT`，由主對話接手，做完用 `goal_compact.py absorbed <seat> --done <host id>` 結案。要立刻做：`session-consolidate.py absorb --seat <seat>`。對話之後又有新活動就重新吸收，未吸收的不會被列出。
 - 選哪一種（由省到貴）：機械令→精簡站；平行短工作→本對話 Agent 子代理；需要自己脈絡、會跨多回合、或使用者要單獨看的獨立任務→子對話。改同一批檔案的工作不分給兩個對話。
 - app 限制：子對話的模型只能同級或更低；由別的對話訊息或自動事件觸發的回合不能 start_session，改用 Agent 子代理或精簡站，留到下一個親打回合再開。
 

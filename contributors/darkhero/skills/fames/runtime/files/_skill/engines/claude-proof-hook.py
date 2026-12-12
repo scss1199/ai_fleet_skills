@@ -265,7 +265,7 @@ LIE_NEEDS = {
     "code_change": "F1S ③ 先重用再自己寫 / Brownfield: code was written or edited this turn with no grep / glob / find before the first write — search existing implementations and usages first (then write), or revert the write",
     "placation": "operator 2026-10-18 「我他媽最討厭看到任何模型跟我說『你說得對』」: agreeing after a correction proves the work was skipped before. Delete the opener; state what was wrong, the evidence this turn found, and what you did about it",
     "secret_ask": "never ask the operator to paste or hand over a token, key or password: run auth_check.py / the vault / token-onboard.py, or the browser-login-handoff skill (agent does the OAuth itself; only a password/MFA screen is the operator's, shown once in the built-in browser)",
-    "attached_session": "operator 2026-11-06 「上次不是講過不是把對話掛在你下面 而是送到ai_trader這個cwd去執行?」: a session this turn started still nests under this chat. Call detach_session(<id>) now (work for another seat goes to that seat's cwd and its own main chat via curator_orders issue + send_message, never a child of this chat)",
+    "attached_session": "operator 2026-11-06 「上次不是講過不是把對話掛在你下面 而是送到ai_trader這個cwd去執行?」: a session this turn started still nests under this chat. Call detach_session(<id>) now (work for another seat goes to that seat's cwd and its own main chat as an order file: curator_orders issue, no send_message; never a child of this chat)",
     "handback": "推託: this step is handed to the operator although the line names no operator-reserved action (login/OAuth, permanent delete, rider arming, global settings, secrets, funds, hardware) and no tool failed this turn: do it yourself now, or try it and cite the failing tool result",
 }
 READ_CMD = re.compile(

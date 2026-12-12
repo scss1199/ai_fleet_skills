@@ -23,7 +23,7 @@ CLI (issue / reopen / close only from the curator's cwd, ai_darkhero or the hub 
   python curator_orders.py deliver <seat> <n> --session LOCAL_ID   (the seat's main conversation it was sent to)
   python curator_orders.py list [<seat>]
   python curator_orders.py answer <seat> <n> --evidence PATH [PATH...] [--note "dead 15 -> 3; commit abc1234"] | --cannot REASON
-  python curator_orders.py claim <seat> <n> [--release] [--session ID]   (owner: the one conversation pushed to answer)
+  python curator_orders.py claim <seat> <n> [--release] [--session ID]   (owner: the conversation pushed to answer)
   python curator_orders.py reopen <seat> <n> --note TEXT
   python curator_orders.py close <seat> <n>
 The cwd check keeps a seat from issuing or closing by accident; it is not a sandbox.
@@ -735,7 +735,8 @@ def archive_due(session_id: str = "", now: float | None = None, spawn=None, own:
     whose = "conversation(s) you started are confirmed complete" if own else "conversation(s) have no task left"
     hint = ARCHIVE_BG_HINT if any(r.get("bg") for r in rows) else ""
     return (f"SESSION ARCHIVE DUE — {len(rows)} {whose}: {items}. Archive each with "
-            f"archive_session (reason = its reason); a reopened one comes back on its next order. " + hint + ARCHIVE_RC_HINT)
+            f"archive_session (reason = its reason): its state and next step are already in the stash the main chat loads "
+            f"(goal_compact.py absorbed <seat>). " + hint + ARCHIVE_RC_HINT)
 
 
 # operator 2026-11-19 「關閉對話之前只要看到有背景任務就建立下一個對話去接續背景任務(分析背景任務類型)」. A successor
@@ -926,7 +927,7 @@ def presence_line(session_id: str) -> str:
 
 
 def spawn_line(seat: str) -> str:
-    """Always "" (operator 2026-12-04: one conversation per cwd, no resident child chats). It used to inject the SPAWN
+    """Always "": a child chat is opened by the main chat's own judgment (f1s_tiers.py), never by a queue. It used to inject the SPAWN
     QUEUE line (f1s_spawn.py) that told a chat to start queued child sessions on its next typed turn; the queue file and
     `f1s_spawn.py line` stay, nothing tells a chat to act on them."""
     return ""
@@ -1351,7 +1352,10 @@ def _rollover_steps(seat: str, session_id: str) -> str:
             "(SessionStart) and gives it its first turn (`f1s_live.py start`). Tell the operator in one line that the conversation rolls over, then end the turn. "
             "If clear_session is refused (Remote Control, pinned, or open live work), start a new conversation in the same cwd with "
             "the printed text as its whole prompt (mcp__ccd_session__start_session, initiation \"user_asked\", context \"fresh\", "
-            "no worktree, model = the one in the brief) and archive this one (mcp__ccd_session_mgmt__archive_session \"self\"). "
+            "no worktree, model = the one in the brief; a main chat's successor is a main chat: title it as this one, no parent). "
+            "Children first: mcp__ccd_session_mgmt__list_sessions {linked: true}; absorb each finished child into "
+            f"{seat}/brain/stash.md and archive it, mcp__ccd_session_mgmt__detach_session each still-working child and put its id "
+            "in the new prompt so the successor tracks it (`f1s_tiers.py status`). Then archive this one (mcp__ccd_session_mgmt__archive_session \"self\"). "
             + ARCHIVE_RC_HINT + " If neither works, fall back to a lean station and say so.")
 
 
@@ -1678,67 +1682,12 @@ def _brief(orders: list[dict]) -> list[dict]:
     return rows + ([{"closed": closed}] if closed else [])
 
 
-ARTICLE_LANE_TITLE = "F1S｜文章線"
-
-
-def article_lane(sessions_dir=None, alive=None, app_dir=None) -> str:
-    """Session id of the curator's live standing article chat, "" when none (operator 2026-11-14 main-chat-division;
-    2026-11-20 「是不是少開了一個子對話來讀對應的文章跟做筆記」: it had been archived and nothing reopened it)."""
-    if sessions_dir and app_dir is None:
-        app_dir = ""                                       # a caller-given store (tests) is not mixed with the real app's
-    sessions_dir = sessions_dir or os.path.join(os.path.expanduser("~"), ".claude", "sessions")
-    if alive is None:
-        try:
-            import psutil
-            alive = psutil.pid_exists
-        except ImportError:
-            alive = lambda pid: True  # noqa: E731
-    try:
-        names = os.listdir(sessions_dir)
-    except OSError:
-        names = []
-    for name in names:
-        try:
-            with open(os.path.join(sessions_dir, name), encoding="utf-8") as fh:
-                o = json.load(fh)
-        except (OSError, ValueError):
-            continue
-        if "文章線" in str(o.get("name") or "") and o.get("pid") and alive(int(o["pid"])):
-            return str(o.get("hostSessionId") or o.get("sessionId") or "")
-    return _app_article_lane(app_dir)
-
-
-def _app_article_lane(app_dir=None) -> str:
-    """An idle desktop lane whose CLI process exited is still the lane: the app restarts it on the next send_message.
-    2026-11-22: a pid-only check called it MISSING in 16 curator wakes in a day, and each one flipped the curator's
-    contract. Only an unarchived app record titled 文章線 counts."""
-    if app_dir == "":
-        return ""
-    app_dir = app_dir or os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "Claude", "claude-code-sessions")
-    import glob as _glob
-    best = ("", "")
-    for p in _glob.glob(os.path.join(app_dir, "*", "*", "local_*.json")):
-        try:
-            with open(p, encoding="utf-8") as fh:
-                o = json.load(fh)
-        except (OSError, ValueError):
-            continue
-        if not isinstance(o, dict) or "文章線" not in str(o.get("title") or "") or o.get("isArchived"):
-            continue
-        stamp = str(o.get("lastActivityAt") or "")
-        if stamp >= best[1]:
-            best = (os.path.splitext(os.path.basename(p))[0], stamp)
-    return best[0]
-
-
-def article_lane_line(lane: str | None = None) -> str:
-    """Where article work goes from the curator's main chat: forward to the lane, or start it when it is gone."""
-    lane = article_lane() if lane is None else lane
-    if lane:
-        return f"ARTICLE LANE — article relay and technique rows belong to {lane} ({ARTICLE_LANE_TITLE}): send_message them there, do not work them here."
-    return (f"ARTICLE LANE — no live {ARTICLE_LANE_TITLE} chat, and none is opened (operator 2026-11-26: no extra session "
-            "windows for articles): run the waiting articles in this chat through an Agent subagent (Sonnet) that writes their notes "
-            "(f1s_vault.py) and closes the technique rows (f1s_apply.py list --seat ai_darkhero); its progress shows in the task list of this chat, never a side pane.")
+def article_lane_line() -> str:
+    """Where article work goes: this chat's own subagent (operator 2026-11-26, no window for articles). The standing
+    文章線 chat and the code that looked for it were retired with the three tiers (2026-12-12, f1s_tiers.py)."""
+    return ("ARTICLE LANE — no extra session window for articles (operator 2026-11-26): run the waiting articles in this "
+            "chat through an Agent subagent (Sonnet) that writes their notes (f1s_vault.py) and closes the technique rows "
+            "(f1s_apply.py list --seat ai_darkhero); its progress shows in the task list of this chat, never a side pane.")
 
 
 def _waiting_techniques(seat: str) -> str:
