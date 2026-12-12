@@ -6,7 +6,7 @@
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
   "generated_at": "2026-12-12T05:04:27Z",
-  "manifest_sha": "4b15d5a9ba75c944",
+  "manifest_sha": "94be1c10bc7b3119",
   "required": [
     "fames",
     "independent-review",
@@ -837,9 +837,9 @@
     "providers_ok": [],
     "ok": null,
     "total": null,
-    "omniroute": "down",
+    "omniroute": "up",
     "package_sha": "82fbdae14f2221b8aae92f74bf863211adfebf7db1fb44ebbb080a44fc18460f",
-    "observed_at": "2026-12-12T05:04:29Z"
+    "observed_at": "2026-12-12T05:34:24Z"
   },
   "key_seal": {
     "state": "UNKNOWN"
