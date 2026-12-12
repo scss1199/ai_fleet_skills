@@ -1,0 +1,17 @@
+{
+  "usage": {
+    "schema": 1,
+    "host": "altos",
+    "at": "2026-12-12T17:47:15Z",
+    "days": 7,
+    "unit": "weighted_tokens_v2",
+    "tokens": 4175111,
+    "calls": 166,
+    "files": 7,
+    "by_model": {
+      "fable": 1754936,
+      "sonnet": 1374740,
+      "opus": 1045435
+    }
+  }
+}
