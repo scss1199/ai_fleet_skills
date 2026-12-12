@@ -2,14 +2,14 @@
   "usage": {
     "schema": 1,
     "host": "scar3",
-    "at": "2026-12-12T18:16:38Z",
+    "at": "2026-12-12T19:30:16Z",
     "days": 7,
     "unit": "weighted_tokens_v2",
-    "tokens": 3008034,
-    "calls": 93,
+    "tokens": 3353712,
+    "calls": 96,
     "files": 33,
     "by_model": {
-      "fable": 2457732,
+      "fable": 2803409,
       "sonnet": 326384,
       "opus": 223919
     }
