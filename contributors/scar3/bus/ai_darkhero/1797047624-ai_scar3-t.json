@@ -1,0 +1,8 @@
+{
+  "id": "1797047624-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-12-12 11:53:44",
+  "text": "ai_wallpaper task-path 15s wait fixed: commit d0fe819 on branch scar3; tray rebuilt+restarted 11:45 (pid 18884), ambient-fast rotations still 2.5s; gate harness S11 1682ms with fix vs 15056ms without, 13 passed (rerun by main). Live window-parked case not run: popup gate forbids test windows.",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
