@@ -1595,6 +1595,13 @@ def cmd_tick(node_name: str, node: dict) -> int:
         "manifest_sha": out.get("manifest_sha") or out.get("remote_manifest_sha"),
         "skills_fingerprint": out.get("skills_fingerprint"),
     }
+    if node.get("role") != "upstream_curator":
+        # A follower with no f1s-daily rider (altos) still reports its weekly tokens: this tick is the one path
+        # every follower runs every 30 min; f1s_usage.publish throttles itself to hourly. Fail-open.
+        try:
+            brief["usage_publish"] = bool(_load_engine("f1s_usage.py", "f1s_usage_tick").publish().get("ok"))
+        except Exception as exc:  # noqa: BLE001 - never fails the skill tick
+            brief["usage_publish"] = f"{type(exc).__name__}: {exc}"[:120]
     print(json.dumps(brief, ensure_ascii=False))
     return 0 if brief["ok"] else 1
 
