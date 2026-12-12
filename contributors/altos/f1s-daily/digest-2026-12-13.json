@@ -296,7 +296,7 @@
  "conversations": {
   "schema": 1,
   "host": "altos",
-  "generated": "2026-12-12T23:04:01+00:00",
+  "generated": "2026-12-12T23:34:01+00:00",
   "counts": {
    "total": 68,
    "desktop": 20,
@@ -310,7 +310,7 @@
     "seat": "ai_altos",
     "kind": "desktop",
     "first": "2026-12-01T04:37:12.510Z",
-    "last": "2026-12-12T23:03:20+00:00",
+    "last": "2026-12-12T23:10:10+00:00",
     "state": "running"
    },
    {
