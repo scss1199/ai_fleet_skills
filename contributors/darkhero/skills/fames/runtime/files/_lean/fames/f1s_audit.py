@@ -2214,6 +2214,9 @@ ELEMENTS = [
     {"id": "EVO-self-interview-writing-scope-covered-20261212", "element": "ai_darkhero article row 71bd1de502 (Threads DgqpsBvGyPh): have the AI interview itself to keep a piece of writing on scope", "verdict": "INFO",
      "requires": None, "detail": "COVERED, no text added: f1s-intake section 1 binds the scope (do / not-do / limits / acceptance) from the user's own words and section 3 is the self-interview (grill-with-docs, then f1s_selfloop.py run --intent for open questions); the drafted first step edits ai_career's CHARTER.md, which is that seat's file and not a hub change",
      "check_text": ("skill_intake", "## 3 自己追問自己（grill-with-docs）")},
+    {"id": "EVO-login-verified-by-log-20261213", "element": "ai_trader proposal 2026-12-13 (memory feedback-no-unseen-ui-steps-20261213): three rounds of MT5 Navigator click steps from memory while the saved account record was corrupted; operator replaced the chat", "verdict": "REFINE",
+     "requires": None, "detail": "browser-login-handoff section 2 gains one bullet extending 'the user saying signed in is not evidence' from web pages to desktop apps that cannot be screenshotted: read the app's own log for the authorization line before replying, answer a missing line with the evidence line plus a log monitor, and give no click-by-click steps for a screen not seen this turn (label any as from memory). Text only; no engine, since the app log format is per app",
+     "check_text": ("skill_login", "本回合沒看到的畫面不給逐步點擊指示")},
 ]
 def sha(path: Path) -> str:
     try:
