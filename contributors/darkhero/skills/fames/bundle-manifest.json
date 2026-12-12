@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "id": "FAMES",
-  "version": "1.45.497",
-  "skill_gen": "2026-12-13.1",
+  "version": "1.45.498",
+  "skill_gen": "2026-12-13.2",
   "execution_order": [
     "FP",
     "MTM",
@@ -24,7 +24,7 @@
   "source_git_commit": null,
   "files": {
     ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-    "SKILL.md": "9bcaa57aa73b001b0a302ca574b8ea0232f99fda8eb68dbe375afefefef59a67",
+    "SKILL.md": "93bbae14d9659f21339d9828340d652db13cbdec2711029ec0107106a3ae869f",
     "examples/anthropic_async_adapter.py": "bd7f7059e2b188eeaa2437c3c8c56948e679ffe0c063f1776bd0f482e13410d0",
     "references/autonomous-knowledge.md": "be6dd17eebb8082f3796bfbdf2016dde2fdb7cb7e5380dba0da2bea2bce18b79",
     "references/cases.json": "2ebbb062b8e58241dfd2a70ec423678c4c16e40303d436ffa6de6e5560f67a40",
@@ -35,7 +35,7 @@
     "references/minimal-context.md": "f5c24bd6cc37901d7e71187ef9d273a88676be4c1393faaedf1664ff794478da",
     "references/operator-manual.md": "5146e9f10583195fccb24ee511b33bbe7f76cd941ed31ddea5a5a8b65bb71d09",
     "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
-    "references/protocols/fames-protocol.json": "a800ed85c758ecc207e433b80841b2e98ed8e79657c5d9c3e2192035eb3fb028",
+    "references/protocols/fames-protocol.json": "b5f3675113d16779228212f854cbf27a59ae2688591652f03eae7eee6cd7d26f",
     "references/protocols/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -74,12 +74,12 @@
     "runtime/files/_lean/leanctl.py": "2309ca288eb731e4631bf7fe08928541aa8dc0f1148bc6d30543f9effeb1ac2a",
     "runtime/files/_registry/agent-surfaces.json": "b36cebd6b0f912587f117bc7df19c352496bbb6bcf7c9d3293b0940e951e8f60",
     "runtime/files/_registry/claude-remote-control.json": "44f271d7e0700238d5351698be0638cb1f798669d9f30c8aa3ad1c7d2fc2cfa2",
-    "runtime/files/_registry/fames-protocol.json": "a800ed85c758ecc207e433b80841b2e98ed8e79657c5d9c3e2192035eb3fb028",
+    "runtime/files/_registry/fames-protocol.json": "b5f3675113d16779228212f854cbf27a59ae2688591652f03eae7eee6cd7d26f",
     "runtime/files/_registry/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "runtime/files/_registry/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "runtime/files/_registry/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
     "runtime/files/_registry/proof.json": "e572013708aee0c27a1b985a14f9ccb52678cc84f9784e341b4322eae2ebc253",
-    "runtime/files/_registry/rules-blueprint.json": "8bd5a102de5bb47b50c6dd1fefb0189984e02a411d6a71a8d24cc5d07fd3e94f",
+    "runtime/files/_registry/rules-blueprint.json": "ea20ac61e4c5013149f7febc98cf6d2b3dd81ddc6cd197daea39b001ce7c3c10",
     "runtime/files/_registry/run-until-done.json": "92c48b151b6f2d75aa6c2502985ec06e839ca074003aec6ae34414141404a710",
     "runtime/files/_registry/scf-protocol.json": "6688d7370af1040b421dfcc715e7b730d4a74331b60bf316e3b527285be27906",
     "runtime/files/_registry/seal-protocol.json": "7de5562242692e0827a64bbc94f7a5a71fc418601558f51dc54371a11820b9a4",
@@ -109,7 +109,7 @@
     "runtime/files/_skill/engines/extreme_confirm.py": "6abb4423b24426e4ac9a8b4ad59218acac05bbb8376555ab50ee111c7fc8537b",
     "runtime/files/_skill/engines/f1s-transcript-audit.py": "6ccceada9cc7fd13ba16fe54785e7daccb79bf4c9ef99070d0ddc7f597237f96",
     "runtime/files/_skill/engines/f1s_apply.py": "aa55c2f851d6cbeb5a19916fa021a7b2e8119dbe579c220a817315f63d72695c",
-    "runtime/files/_skill/engines/f1s_audit.py": "2fbac4c9e3fb80897b81399ec6be87e4b22553394b47ca7a818ec42181bc0d61",
+    "runtime/files/_skill/engines/f1s_audit.py": "a0a8ad88935507e003c1094666a61aa14849b307cd68a8363cf7a025ad649af6",
     "runtime/files/_skill/engines/f1s_blast.py": "903cd591e3ed61c61ed13105eced904d8013cc99766f06e07761e46726892dba",
     "runtime/files/_skill/engines/f1s_control.py": "454f3c32d1b071e0a003f742c76b804248e82734c1fb7e64e33ca8ca8cbac051",
     "runtime/files/_skill/engines/f1s_daily.py": "61ba1af6137992cfc937eac3a9a7a19058a3faf8cd78eb1c76a46993b2d78114",
@@ -148,7 +148,7 @@
     "runtime/files/_skill/engines/key-health.py": "743a18d132d39c153b8d7cc8afa3ecaf4204906338422163972a75e80dccdefd",
     "runtime/files/_skill/engines/key-pool-tick.py": "c1cb93df92c3699af5a27d5f340909048feec465aee181f0998323f1fb39803a",
     "runtime/files/_skill/engines/lane_taxonomy.py": "e8cb50dd7a0ea47368196320ad4ce3e1ce90379beb757be0f3d38fe193d26888",
-    "runtime/files/_skill/engines/mtm-fleet-skill-github.py": "2e1d47418fa3a0053073aa51255ed7cec0a279aecf3e56bd42b7da7d8a600ab0",
+    "runtime/files/_skill/engines/mtm-fleet-skill-github.py": "afa5095d0772f8ace7dbf3d919896dce2502c738c2735b6377a36ff0e77198cb",
     "runtime/files/_skill/engines/omniroute-gateway.py": "e2fa63483534f1373b41cba47924ccb27f02463d992807650d098eb6fb2123dc",
     "runtime/files/_skill/engines/pinned_drift.py": "96d4a66025ee304fb00430866a63bbd97e537f6bcb39b491946480a1a04f0094",
     "runtime/files/_skill/engines/pool_tiers.py": "d0d5db515e2f86f5686c59bbc554f58352c827aefd67fc2081072eccc7b5ac28",
@@ -169,7 +169,7 @@
     "runtime/files/ai_darkhero/tray/load_posture.py": "fbfd0dc158f39480a94060ef36dfac37e004f042ad25696a00bec338b70193c7",
     "runtime/files/ai_darkhero/tray/scripts/load_grant.py": "3bcb916f2865534f8470781f2227621581e3a3ffa914cd4d6271bcfeccc62e59",
     "runtime/files/ai_darkhero/tray/shared_io.py": "4b59552f176a3778521480845f58843fe47b797f6d9d1eb48d6321415723ad15",
-    "runtime/manifest.json": "9116a01c681200fa5a9680d28ddb499e27c509c359d92222532c6f5a50297c4d",
+    "runtime/manifest.json": "d3240072ce917e4c39fa9d7cfbe1d17cdfb8ad39087c49dde4c89c7b4f1fb8de",
     "scripts/adaptive_response_controller.py": "07a19c6e0bda90f25800617a274d5f641709676d0d71cdfae8e17dec91e0d911",
     "scripts/claude_live_ab.py": "3aaa4276c505e1eceea33207c6c4baeb190b6319b737f081fd53fbc055834261",
     "scripts/claude_task_acceptance.py": "f467f0438b5480899d88a0e943e6a7172a717fdb47567a06df2385024c269f70",
@@ -184,5 +184,5 @@
     "scripts/test_work_efficiency.py": "e4250ba4c05f616c79cf97182507d1ff3585487c788546151a97b2dad74f0536",
     "scripts/work_efficiency.py": "42d41b64b8075280b1212625b46a25ab32bba35d27f5c019cf79dde02552022e"
   },
-  "package_sha": "43d10ab4ad6a8750ef1a43196b6bbde2274ba696db722f983b99d9eb056ebd9d"
+  "package_sha": "f35eec6579668ae0d31e07cf2eebf5b227745f9c099966b9d49411386a56dfa0"
 }

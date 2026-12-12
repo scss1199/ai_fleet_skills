@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-20",
+  "updated": "2026-12-13",
   "purpose": "The standing ruleset EVERY agent loads and obeys EVERY turn. Single machine-readable source; claude.html 'rules' tab renders this for humans.",
   "load_hint": "Agents: this file is small - read whole at session start / after compaction. Each rule carries its authority source; a curated source overrides your default behavior.",
   "authored_by": "ai_wallpaper compliance audit 2026-06-12, operator-directed; content = master/hub standing directives + global CLAUDE.md; 2026-06-13 master +automation(HubClock/auto-ship)+portal-authority",
@@ -187,6 +187,13 @@
           "rule": "【operator 2026-11-20】省 CPU/RAM/硬碟讀寫靠更高效演算法（增量、快取、事件驅動、批次），不得忽略需求；附同法量測前後數字與輸出不變測試。",
           "source": [
             "operator 2026-11-20 「依照f1s的邏輯去減少CPU/RAM或硬碟讀寫的不必要開銷 減少的方法是建立更高效的演算法而不是忽略需求(以此為f1s新的運作法則)」"
+          ]
+        },
+        {
+          "id": "no-worktree",
+          "rule": "【operator 2026-12-13】全艦不用 git 工作樹：子代理不設 isolation:worktree、開對話 use_worktree:false、不跑 git worktree add／EnterWorktree；平行工作在同一份 checkout 分檔不重疊（f1s_parallel）。既有工作樹由各 cwd 自己清（搬 _delete，分支保留）。例外僅引擎內部用完即移除的暫時 checkout。",
+          "source": [
+            "operator 2026-12-13 「那統一不要用工作樹紀錄成f1s習慣並推廣」"
           ]
         }
       ]
