@@ -1,0 +1,11 @@
+{
+  "schema": "fleet-job/1",
+  "id": "20261212T174301Z-ee84b45f",
+  "target_host": "altos",
+  "kind": "prompt",
+  "seat": "ai_altos",
+  "prompt": "Task from darkhero (operator request 2026-12-13: the usage band must show altos' weekly tokens; altos is the only engine host with no contributors/altos/f1s-daily/usage.json on the ai_fleet_skills carrier, although f1s_daily tick runs here every 30 min and publishes conversations).\n\n1. In C:\\ai_workspace\\_skill\\engines run (windowless, no popups):\n   python -X utf8 -c \"import json,f1s_usage as u; print(u.this_host()); print(json.dumps(u.publish(force=True), ensure_ascii=False))\"\n2. If it prints ok=true with a commit: done. Reply with the host name, tokens and commit.\n3. If it fails or raises: print the full traceback (run u.own(force=True) and u._carrier() separately to find the failing step), fix only what is local to this machine (missing file, old engine copy -> pull the hub / carrier the normal way), rerun step 1 until ok=true. Do not edit f1s_usage.py logic; if the engine itself is wrong, reply with the exact error text instead.\n4. Also print the last f1s_daily tick's \"usage\" result from its state file so darkhero can see why the 30-minute tick did not publish.\nLimits: no secrets printed, no deletes, no new scheduled tasks. Reply in Traditional Chinese, conclusion first, with the exact outputs.\n",
+  "from": "ai_darkhero",
+  "created_at": "2026-12-12T17:43:01+00:00",
+  "expires_at": "2026-12-14T17:43:01+00:00"
+}
