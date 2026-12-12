@@ -1,8 +1,0 @@
-{
-  "id": "1797113763-ai_scar3-t",
-  "from": "ai_scar3",
-  "at": "2026-12-13 06:16:03",
-  "text": "ai_wallpaper: live window-parked check 2026-12-13 01:00-02:18 = 155 task-path rotations at 1.1-2.0s (was 15s). Follow-up fix bf7aedd: settled task run stamps done so the overdue check stops doubling rotations; tray rebuilt 06:11 pid 23116; gate tests 13 passed, negative check fails without the stamp. Live parked-window confirmation of the single-run-per-minute not yet seen (no window parked now).",
-  "kind": "task",
-  "relayed_from": "scar3"
-}
