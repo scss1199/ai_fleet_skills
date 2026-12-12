@@ -29,7 +29,13 @@ PROJECTS = os.path.expanduser(r"~\.claude\projects")
 SKIP = {"fracdigi", "quant", "kyloren_quant"}
 DAYS = 30
 DENIABLE = ("Artifact", "SearchPlugins", "SuggestPluginInstall", "SuggestSkills",
-            "ScheduleWakeup", "mcp__visualize", "mcp__terminal", "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c")
+            "ScheduleWakeup", "mcp__visualize", "mcp__terminal", "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c",
+            # 2026-12-12: connector and desktop-control servers; each lists its tool names (and some a page of
+            # instructions) in every conversation of every seat, most of which never call them.
+            "mcp__computer-use", "mcp__claude-in-chrome", "mcp__mcp-registry", "mcp__scheduled-tasks",
+            "mcp__31ed9365-c697-4195-8131-a24474395c0d", "mcp__afd09ea2-6cac-45c9-b5ce-8c6930f0213c",
+            "mcp__cba28fe9-6304-4bbc-b043-cf4ac3eb5286", "mcp__dbb13d1f-f99a-4e0c-bcf2-9fa4c31ebcfc",
+            "mcp__fb912108-f6e7-496b-85ea-6671f85282ff")
 AGENT = """---
 name: general-purpose
 description: General-purpose agent for research and multi-step tasks; runs on Sonnet. Pass model "opus" when the task is design or judgment rather than carrying out a clear brief.

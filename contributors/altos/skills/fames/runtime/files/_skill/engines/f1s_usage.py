@@ -46,6 +46,7 @@ SEP = " || "
 DAYS = 7
 FRESH_S = 24 * 3600                 # a record older than this is not "this week so far" for the band
 REUSE_S = 50 * 60                   # publish() and tick() recompute at most hourly
+STALE_S = 10 * 60                   # refresh_if_stale(): the band's fleet.json is recomputed when older than this
 CARRIER_FILE = "usage.json"
 DRIVE_FILE = "usage/{host}.json"    # below claude_sync
 NO_WINDOW = 0x08000000
@@ -263,6 +264,33 @@ def render_line(agg: dict | None, now: float | None = None) -> str:
 
 def line() -> str:
     return render_line(_load(FLEET, None))
+
+
+def refresh_if_stale(now: float | None = None, stale_s: int = STALE_S, spawn=None) -> bool:
+    """Start one detached, windowless `tick --force` when fleet.json is older than stale_s; True when one was started.
+
+    Called by the Stop waiter (f1s_live.py wait), so the band follows the work without a rider: a turn ends, the numbers
+    are recomputed in the background (a local transcript scan, zero model tokens). Fail-open; never raises."""
+    try:
+        now = now or time.time()
+        try:
+            age = now - FLEET.stat().st_mtime
+        except OSError:
+            age = stale_s + 1
+        stamps = _load(OUT / "stamps.json", {})
+        if age < stale_s or now - float(stamps.get("refresh_started") or 0) < stale_s:
+            return False
+        stamps["refresh_started"] = now
+        _save(OUT / "stamps.json", stamps)
+        exe = os.path.join(os.path.dirname(sys.executable), "pythonw.exe") if os.name == "nt" else sys.executable
+        if not os.path.exists(exe):
+            exe = sys.executable
+        argv = [exe, str(Path(__file__).resolve()), "tick", "--force"]
+        (spawn or subprocess.Popen)(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    creationflags=NO_WINDOW | 0x00000008 if os.name == "nt" else 0, close_fds=True)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def presence_tick() -> str:

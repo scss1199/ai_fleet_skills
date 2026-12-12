@@ -1385,6 +1385,12 @@ def main(argv=None) -> int:
         raw = sys.stdin.buffer.read().decode("utf-8-sig", "replace") if sys.stdin else ""
         doc = json.loads(raw) if raw.strip() else {}
         doc = doc if isinstance(doc, dict) else {}
+        if a.cmd == "wait":
+            try:        # a turn just ended: the weekly-usage band recomputes in the background when over 10 min old
+                import f1s_usage  # noqa: PLC0415
+                f1s_usage.refresh_if_stale()
+            except Exception:  # noqa: BLE001
+                pass
         code, text = start(doc) if a.cmd == "start" else wait(doc)
     except Exception:
         return 0
