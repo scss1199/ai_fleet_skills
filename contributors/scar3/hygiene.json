@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-11T23:06:12",
+  "at": "2026-12-12T19:15:15",
   "hub": "C:\\ai_workspace",
-  "seconds": 238.8,
+  "seconds": 139.9,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-11",
+        "newest_file": "2026-12-12",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -55,14 +55,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 2,
+        "dirty": 3,
         "unpushed": 0,
         "last_commit": "2026-11-30",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-11",
+        "newest_file": "2026-12-12",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-11",
+        "newest_file": "2026-12-12",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -89,12 +89,12 @@
         "repo": "own",
         "dirty": 14,
         "unpushed": 0,
-        "last_commit": "2026-11-30",
+        "last_commit": "2026-12-12",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-11",
+        "newest_file": "2026-12-12",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -120,12 +120,21 @@
       "IDLE": 0,
       "DORMANT": 2
     },
-    "violations": 3,
-    "claude_cli_drift": [],
+    "violations": 4,
+    "claude_cli_drift": [
+      {
+        "cli": "2.1.332",
+        "npm": "2.1.346",
+        "behind": 14,
+        "limit": 10,
+        "path": "C:\\Users\\scss1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe\\claude.EXE",
+        "fix": "claude update"
+      }
+    ],
     "producers": [
       {
         "dir": "_registry",
-        "entries": 427,
+        "entries": 429,
         "retention_named": 251,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
@@ -305,7 +314,7 @@
               "GHSA-6w8w-m5rc-xhvp",
               "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.5.0"
+            "latest": "4.5.1"
           },
           {
             "package": "fsspec",
@@ -624,7 +633,7 @@
               "GHSA-qr6x-7v33-6qmg",
               "PYSEC-2026-2274"
             ],
-            "latest": "2.0.91"
+            "latest": "2.0.92"
           },
           {
             "package": "requests",
@@ -719,7 +728,7 @@
               "PYSEC-2026-2288",
               "PYSEC-2026-2289"
             ],
-            "latest": "5.27.0"
+            "latest": "5.27.1"
           },
           {
             "package": "urllib3",
@@ -749,7 +758,7 @@
               "GHSA-8rjx-v5ww-45pp",
               "GHSA-94p9-xgh2-xp45"
             ],
-            "latest": "21.17.3"
+            "latest": "21.17.4"
           }
         ]
       }
@@ -757,27 +766,19 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 7,
-    "planned_bytes": 1222045,
+    "planned": 2,
+    "planned_bytes": 1214052,
     "by_class": {
       "cache_dir": {
         "count": 2,
         "bytes": 1214052
-      },
-      "expired_state": {
-        "count": 4,
-        "bytes": 7786
-      },
-      "orphan_inbox": {
-        "count": 1,
-        "bytes": 207
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 7,
+    "moved": 2,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -785,13 +786,13 @@
     "ok": true,
     "applied": true,
     "seats": 3,
-    "deny_rows": 0,
+    "deny_rows": 26,
     "pins_moved": 0
   },
-  "delete_bytes": 22225657677,
+  "delete_bytes": 22227357659,
   "summary": {
     "seats": 7,
-    "violations": 3,
+    "violations": 4,
     "activity": {
       "ACTIVE": 5,
       "IDLE": 0,
@@ -803,10 +804,12 @@
     "stale_memories": 2,
     "memory_index_oversize": 0,
     "runtime_cves": 1,
-    "claude_cli_drift": [],
-    "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 7,
-    "planned_bytes": 1222045,
+    "claude_cli_drift": [
+      "2.1.332 behind 14: claude update"
+    ],
+    "seat_budget": "applied seats=3 deny+26 pins->sonnet 0",
+    "moved": 2,
+    "planned_bytes": 1214052,
     "applied": true
   }
 }
