@@ -72,7 +72,7 @@ FINAL = ("accepted", "skipped", "finished")
 ROLE_REFUSAL = re.compile(r"禁止改程式|不(得|准|能|可)(改|寫)程式|無權寫|不接 ?RLZ|有權寫程式的對話|陰的任務|review[- ]only|"
                           r"not allowed to (write|change|edit) code|may not (write|edit) code", re.I)
 POOL = ["ai_theater", "ai_nuwa", "ai_metadata", "ai_photo", "sdnext_a770"]
-POOL_ADMIT_W = 210.0      # load_grant BUDGET_W 250 minus one 40 W step
+POOL_ADMIT_W = 450.0      # load_grant BUDGET_W 490 minus one 40 W step (210 / 250 until the 2026-12-11 lift)
 # Level repulsion (spacing.py; operator 2026-11-27 EP11): pool starts were Poisson-clumped - 4 orders in the
 # same second at 19:09:05 - so at most one new round starts per REPEL_S across the pool, wider than
 # load_grant's 120 s observe window, so each start's load is seen before the next is admitted.
@@ -89,6 +89,7 @@ REVIVE_S = 6 * 3600
 # seat's own "nothing left" does not end the loop by itself - it gets exactly one more round per rs_lines baseline,
 # read by a subagent that did not write the scan; only if that round also gains nothing is the seat terminal.
 SECOND_READER_S = 6 * 3600
+MAX_DEFERS = 3   # a seat's "not yet" answer is re-issued this many times per step before it counts as final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # own dir, not AI_WORKSPACE (tests point that at tmp)
 
@@ -152,7 +153,15 @@ def load() -> dict:
 
 
 def admit() -> tuple[bool, str]:
-    """Headroom for one more RLZ lane: recent CPU+A770 package power from load_grant's sensor read."""
+    """Headroom for one more RLZ lane: the plan's weekly pace first, then recent CPU+A770 package power from
+    load_grant's sensor read."""
+    try:
+        import f1s_model_lane  # noqa: PLC0415
+        ahead, why = f1s_model_lane.pace()
+    except Exception:  # noqa: BLE001 - an unreadable pace never stops the relay
+        ahead, why = False, ""
+    if ahead:
+        return False, why + ": no new RLZ round until the pace is back under linear"
     try:
         sys.path.insert(0, str(HUB / "ai_darkhero" / "tray" / "scripts"))
         import load_grant  # noqa: PLC0415
@@ -265,16 +274,18 @@ def point5(seat: str, shas: list[str]) -> list[str]:
         return ["point5: no rust/bin exe"]
     import hashlib
     last = shas[-1]
+    # A seat folder nested in a bigger repo (the hub): ls-tree/grep/diff-tree print cwd-relative paths, so `show` needs the
+    # "./" form (else it reads from the repo root) and diff-tree needs --relative. Both are no-ops for a seat that owns its repo.
     names = [n for n in _gitb(seat, "ls-tree", "-r", "--name-only", last, "--", "rust/bin").decode("utf-8", "replace").splitlines()
              if n.lower().endswith(".exe")]
-    sums = _gitb(seat, "show", f"{last}:rust/bin/SHA256SUMS").decode("utf-8", "replace")
+    sums = _gitb(seat, "show", f"{last}:./rust/bin/SHA256SUMS").decode("utf-8", "replace")
     want = {p[1]: p[0].lower() for p in (ln.split() for ln in sums.splitlines()) if len(p) >= 2}
     touched = set()
     for s in shas:
-        touched |= set(_gitb(seat, "diff-tree", "--no-commit-id", "--name-only", "-r", s, "--", "rust/bin")
+        touched |= set(_gitb(seat, "diff-tree", "--relative", "--no-commit-id", "--name-only", "-r", s, "--", "rust/bin")
                        .decode("utf-8", "replace").splitlines())
     good = [n for n in names if n in touched and want.get(n.rsplit("/", 1)[-1])
-            == hashlib.sha256(_gitb(seat, "show", f"{last}:{n}")).hexdigest()]
+            == hashlib.sha256(_gitb(seat, "show", f"{last}:./{n}")).hexdigest()]
     if not good:
         return ["point5: no rust/bin exe (tracked, in SHA256SUMS with matching hash, changed by this round)"]
     stems = [re.escape(n.rsplit("/", 1)[-1][:-4]) for n in good]
@@ -284,7 +295,7 @@ def point5(seat: str, shas: list[str]) -> list[str]:
         base = path.rsplit("/", 1)[-1]
         if base.startswith("test_") or base.endswith("_test.py") or base == "conftest.py" or path.startswith("rust/bin/"):
             continue
-        if rx.search(_gitb(seat, "show", f"{last}:{path}").decode("utf-8", "replace")):
+        if rx.search(_gitb(seat, "show", f"{last}:./{path}").decode("utf-8", "replace")):
             return []
     return ["point5: no shim caller (no production .py carrying the rlz_bin shim and naming the exe)"]
 
@@ -631,7 +642,7 @@ Lean 驗收（2026-11-28 起，影片 4rdbey8wSGk）：這一輪改到的每個 
 5. 移植算數的條件：二進位檔要用 `python C:/ai_workspace/_skill/engines/rlz_bin.py build {seat} <crate>` 建出並追蹤在 rust/bin（含 SHA256SUMS），正式路徑要有呼叫者經 `rlz_bin.py shim` 印出的驗證 shim 執行它、失敗時退回 Python；answer 的 --note 要寫呼叫者 file:line。新 clone 與沒有 cargo 的機器（altos）必須能直接跑。
 6. 專案資料夾裡的 rust/**/target 是建置產物，不是成果：建置一律用 `rlz_bin.py build`（輸出進共用建置目錄，不進專案資料夾）；crate 自己的測試用 `python C:/ai_workspace/_skill/engines/rlz_bin.py cargo {seat} <crate> -- test`；寫死 `target/release` 的測試或呼叫者，改指向 rust/bin 裡追蹤的 exe（經 shim）；最後對該 crate 執行 `cargo clean`。answer 的 --note 寫 target MB 前 -> 後（量法：`python C:/ai_workspace/_skill/engines/rlz_bin.py status {seat}`）。
 
-全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不 start_session、不另開陰／陽子對話視窗（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」）。
+全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不另開陰／陽對話；只有需要自己脈絡的獨立大項才開一個 Opus 子對話，完成即封存（operator 2026-12-12，f1s_tiers.py）。
 
 {_f1s_block(seat, f1s_state(seat))}
 {_residue_block(seat, residue(seat))}
@@ -691,7 +702,7 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
             log.append(f"{seat}#{o['n']} superseded")
     try:
         o = co.issue(seat, TITLE, prompt(seat, nxt, base, note, rnd, pool, second), cwd=CURATOR_CWD,
-                     not_sessions=banned)
+                     not_sessions=banned, station=True)
     except Exception as exc:  # noqa: BLE001 - an unknown seat must not stop the relay
         d["steps"][seat] = {"status": "skipped", "reason": f"issue failed: {exc}", "at": _now()}
         log.append(f"{seat} skipped: {exc}")
@@ -703,6 +714,8 @@ def _start(d: dict, seat: str, log: list, dry: bool, pool: list | None = None) -
     fs = f1s_state(seat)
     d["steps"][seat]["f1s_at_issue"] = {"weightM": fs["weightM"], "top": fs["top"], "pool": fs["pool"]}
     d["steps"][seat]["residue_at_issue"] = residue(seat)
+    if prev.get("defers") and prev.get("baseline") == base:   # the "not yet" count belongs to the baseline
+        d["steps"][seat]["defers"] = prev["defers"]
     if banned:
         d["steps"][seat]["not_sessions"] = banned
     if pool:
@@ -842,8 +855,16 @@ def _revive(d: dict, seat: str, step: dict, log: list, dry: bool, now: float) ->
             step["status"] = "retry"
         log.append(f"{seat}#{step.get('n')} {why.split(' (')[0]} {REVIVE_S // 3600} h ago -> re-issue")
         return
+    # "not yet" is a deferral, not a "nothing left": the round was never read, so it is owed again (bounded).
+    if (why.lower().startswith("not yet") and now - _epoch(step.get("at")) > REVIVE_S
+            and step.get("defers", 0) < MAX_DEFERS):
+        if not dry:
+            step["defers"] = step.get("defers", 0) + 1
+            step["status"] = "retry"
+        log.append(f"{seat}#{step.get('n')} deferred (\"not yet\") {REVIVE_S // 3600} h ago -> re-issue")
+        return
     base = step.get("baseline")
-    spent = (d.get("second_reader") or {}).get(seat)
+    spent =(d.get("second_reader") or {}).get(seat)
     if (_own_answer(step) and now - _epoch(step.get("at")) > SECOND_READER_S
             and not (spent and spent.get("base") == base)):
         if not dry:
@@ -987,7 +1008,7 @@ Operator 2026-11-29 原話：「如何處理無用worktree 廢檔案 無用程�
 {_residue_block(seat, r)}
 指標：殘留分數＝可安全清的 worktree＋殘留資料夾＋無人呼叫的函式＋重複函式組數＋就地退役的資料夾與備份副本＋每次執行都生新檔、沒人讀的檔案家族數（寫入端沒修，數字不會降）＋{"未追蹤檔案個數" if forced else f"（未追蹤檔案超過 {UNTRACKED_MIN} 個時的個數）"}，發令時 {score}。驗收＝你 answer 之後 rlz_chain 重量一次，分數必須比 {score} 低；有 commit:<sha> 的話必須已在 remote。
 
-做法（四件事互不相干，各開一個本對話的 Agent 子代理同一波平行做，主對話只整合與驗收；不 start_session、不開子對話視窗）：
+做法（四件事互不相干，各開一個本對話的 Agent 子代理同一波平行做，主對話只整合與驗收；這些是短工作，不必開子對話）：
 A. worktree：`python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet` 列出的 stale（已併入、乾淨、超過 7 天、沒有活的鎖）與 orphan 才動，整個資料夾搬到 `C:/ai_workspace/_delete/<日期>-worktrees/` 後 `git worktree prune`。有未提交修改、未併入 commit 或還有對話在用的，一個都不動，路徑寫進 --note。
 B. 未追蹤檔案：`git status --porcelain -- .` 的 `??` 逐項歸類——要留的程式／資料就 commit；執行期產物寫進 .gitignore；其餘搬到 `C:/ai_workspace/_delete/<日期>-{seat}-residue/`。
 C. 死碼與重複：`python C:/ai_workspace/_skill/engines/f1s_prune.py scan --cwd C:/ai_workspace/{seat}` 列的每一個，先全域搜尋名稱（字串呼叫、getattr、CLI 入口、排程、其他 cwd 的 import），確定沒人用才刪，連同只測它的測試；重複函式留一份、其餘改 import。改完跑 {seat} 自己的測試，綠燈才提交。做完重跑一次 scan，讓數字更新。
@@ -1208,7 +1229,7 @@ def _residue_tick(d: dict, log: list, dry: bool, now: float) -> None:
         if str(o.get("title", "")) == RESIDUE_TITLE:
             co.close(seat, o["n"], cwd=CURATOR_CWD, note="superseded by rlz_chain residue")
     try:
-        o = co.issue(seat, RESIDUE_TITLE, residue_prompt(seat, r, score, forced=is_forced), cwd=CURATOR_CWD)
+        o = co.issue(seat, RESIDUE_TITLE, residue_prompt(seat, r, score, forced=is_forced), cwd=CURATOR_CWD, station=True)
     except Exception as exc:  # noqa: BLE001
         lane[seat] = {"status": "stuck", "reason": f"issue failed: {exc}", "at": _now()}
         log.append(f"residue {seat} issue failed: {exc}")

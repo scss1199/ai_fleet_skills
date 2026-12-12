@@ -19,6 +19,8 @@ import os
 import threading
 import time
 
+from safety_policy import quarantine_file
+
 _GENERIC_READ = 0x80000000
 _SHARE_ALL = 0x1 | 0x2 | 0x4          # FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
 _OPEN_EXISTING = 3
@@ -136,7 +138,7 @@ def write_json_atomic(path: str, doc, *, fsync: bool = False, indent: int | None
         replace_retry(tmp, path)
     finally:
         try:
-            os.remove(tmp)
+            quarantine_file(tmp, root=os.path.dirname(os.path.abspath(tmp)))
         except OSError:
             pass
 

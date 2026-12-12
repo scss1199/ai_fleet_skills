@@ -10,8 +10,13 @@ Every call re-reads the whole context, so a window wider than the work needs is 
   floor   context of a conversation's first calls: tools, instructions, memory, skills -- paid before any work
   post    context right after a compaction: what the cwd keeps carrying
   grow90  how much one turn adds (90th percentile)
-  need    post + 1.5 x grow90 + MARGIN: a compaction's survivors plus a heavy turn and a half, under the trigger. Claude Code
-          compacts at about window - 30K (measured 2026-11-03: a pin that left 24K of room compacted every 36 calls)
+  need    post90 + 1.5 x grow90 + MARGIN: a compaction's survivors plus a heavy turn and a half, under the trigger. Claude Code
+          compacts at about window - 30K (measured 2026-11-03: a pin that left 24K of room compacted every 36 calls).
+          post90 is the 90th percentile of `post`, not its median: a window sized for the median leaves the upper half of the
+          compactions without the room (ai_nuwa 2026-12-01: median 89K gave a 150K window, the day's compactions left
+          100-107K, the trigger sat near 117K and Claude Code stopped the conversation with `autocompact_thrashing`).
+  stopped Claude Code's own breaker rows (apiError autocompact_thrashing) newer than one run: the conversation is dead until
+          the window grows, so the cwd grows a STEP on this run whatever the gap counts say.
 The window moves toward `need` by at most STEP a run (easier work -> smaller, harder -> larger) and never above CAP: past CAP a
 wider window only re-reads the same data, so the cwd is marked `split` (one child conversation per sub-task) instead of grown.
 `fat` marks a cwd whose compactions keep more than FAT above the floor. Each row also carries what f1s_station.py measured for
@@ -56,6 +61,9 @@ DROP = 0.6              # without a compact_boundary row: a call under this shar
 THRASH_GAP_S = 600      # two compactions closer than this: the window leaves less than one turn of room above what survives
 THRASH_MIN = 3          # this many such gaps in the scan, and
 THRASH_SHARE = 0.2      # at least this share of the cwd's compactions, grow the window a STEP now, whatever the median says
+POST_Q = 0.9            # the share of compactions whose survivors must still get HEADROOM under the trigger
+STOP_ERROR = "autocompact_thrashing"   # apiError of the row Claude Code writes when it gives up on a conversation
+STOP_FRESH_S = EVERY_S + 6 * 3600      # a stop older than one run already had its STEP
 
 
 def _q(values: list, p: float) -> float:
@@ -83,6 +91,10 @@ def scan_file(path: str, row: dict) -> None:
                 if turn:
                     row["grow"].append(last - turn[0])
                     turn = None
+                continue
+            if d.get("apiError") == STOP_ERROR:
+                if _sec(d.get("timestamp")) >= row.get("stop_after", 0):
+                    row["stopped"] = row.get("stopped", 0) + 1
                 continue
             m = d.get("message") or {}
             if d.get("type") == "user":
@@ -131,8 +143,10 @@ def need(row: dict) -> dict | None:
     floor = statistics.median(row["floor"])
     post = statistics.median(row["post"]) if row["post"] else floor + 15_000
     grow90 = _q([g for g in row["grow"] if g > 0], 0.9)
-    raw = post + max(HEADROOM, 1.5 * grow90) + MARGIN
-    return {"chats": row["chats"], "calls": len(row["sizes"]), "floor": int(floor), "post": int(post), "grow90": int(grow90),
+    post_hi = _q(row["post"], POST_Q) if row["post"] else post
+    raw = post_hi + max(HEADROOM, 1.5 * grow90) + MARGIN
+    return {"chats": row["chats"], "calls": len(row["sizes"]), "floor": int(floor), "post": int(post), "post90": int(post_hi),
+            "stopped": int(row.get("stopped", 0)), "grow90": int(grow90),
             "avg": int(statistics.mean(row["sizes"])), "compactions": len(row["post"]), "raw": int(raw),
             "need": int(min(CAP, max(FLOOR_MIN, raw)) // 10_000 * 10_000), "split": raw > CAP, "fat": post - floor > FAT,
             "thrash": int(row.get("thrash", 0))}
@@ -141,7 +155,9 @@ def need(row: dict) -> dict | None:
 def scan(days: float = 7, projects: Path = waste.PROJECTS, now: float | None = None, seat_of=None) -> dict:
     cutoff = (now or time.time()) - days * 86400
     seat_of = seat_of or waste._audit().seat_of
-    rows: dict[str, dict] = collections.defaultdict(lambda: {"chats": 0, "floor": [], "post": [], "grow": [], "sizes": [], "thrash": 0})
+    stop_after = (now or time.time()) - STOP_FRESH_S
+    rows: dict[str, dict] = collections.defaultdict(lambda: {"chats": 0, "floor": [], "post": [], "grow": [], "sizes": [], "thrash": 0,
+                                                             "stopped": 0, "stop_after": stop_after})
     children = station.session_ids(days + 1)      # station children open at 11-28K and would read as a falsely low floor
     for project in glob.glob(str(projects / "*")):
         seat = None
@@ -185,6 +201,8 @@ def advise(stat: dict, st: dict | None) -> str:
 
 def thrashing(stat: dict) -> bool:
     n = int(stat.get("thrash", 0))
+    if int(stat.get("stopped", 0)) > 0:
+        return True
     return n >= THRASH_MIN and n >= THRASH_SHARE * max(1, int(stat.get("compactions", 0)))
 
 
@@ -251,7 +269,7 @@ def table(doc: dict) -> list[str]:
     k = lambda v: f"{v / 1000:5.0f}"  # noqa: E731
     lines = ["seat             chats calls floor  post grow90   avg  need window  next  flags      station runs/<=cap/ok  advice"]
     for seat, r in sorted((doc.get("seats") or {}).items(), key=lambda x: -x[1]["calls"]):
-        flags = " ".join([f for f in ("split", "fat") if r.get(f)] + (["thrash"] if thrashing(r) else []))
+        flags = " ".join([f for f in ("split", "fat") if r.get(f)] + (["stopped"] if r.get("stopped") else ["thrash"] if thrashing(r) else []))
         st = r.get("station") or {}
         stn = f"{st['runs']}/{st['under_cap']}/{st['verified']}of{st['with_verifier']}" if st else "-"
         lines.append(f"{seat[:16]:16} {r['chats']:5} {r['calls']:5} {k(r['floor'])} {k(r['post'])}  {k(r['grow90'])} {k(r['avg'])} {k(r['need'])}  {k(r['window'])} {k(r['next'])}  {flags:10} {stn:20} {r.get('advice', '')}")

@@ -590,7 +590,7 @@ def _start_session_brief(seat: str, plan_id: str, unit: dict, base: str | None) 
          if unit.get("history") else []))
     out = {"title": unit["title"][:58], "model": ex["model"], "cwd": cwd, "owned_files": files,
            "done": _done_text(unit), "prompt": prompt, "context": "fresh", "context_mode": "SAC", "close_with": close,
-           "run_as": "Agent subagent in this chat (operator 2026-11-26: no new session windows; progress shows in the task list of this chat)"}
+           "run_as": "Agent subagent in this chat (progress shows in its task list); a child chat one tier down (f1s_tiers.py: main -> Opus -> Sonnet, operator 2026-12-12) only when the unit needs its own long context, archived once reported"}
     if ex["executor"] == "station":
         out["station_cmd"] = (f"python {(Path(ENGINES) / 'f1s_station.py').as_posix()} run --cwd {cwd} --model {ex['model']} "
                               f"--prompt-file <brief.txt> --verifier \"{' '.join(unit['verifier']['argv'])}\" --json")

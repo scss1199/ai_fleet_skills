@@ -55,6 +55,11 @@ python %AI_WORKSPACE%\_skill\engines\register-rider.py add HubClock metadata-sub
 - **No intermediate files** — only the final video + its subtitle exist in the library folder; no MIGRATED-bak, no work copies beside it. A work file is never born beside the media at all (moving it to `_delete` afterwards is still a broken promise, operator 2026-10-31/11-01): write .json/.npy/.wav/work copies to system temp or `Q:\_delete\_subtitle_work` and clear each item's leftovers in the step it completes; before calling a film done, its folder lists only `<stem>.<video ext>` + `<stem>.srt`.
 - **Clean on P:, subtitle on Q:** (operator 2026-11-03 「在 P:\ 先搞定在移到 Q:\ 翻譯字幕」) — a download is renamed first (trailing 「的副本」 dropped), its ads and corner watermarks cut in place on P: with work files on the same volume (`P:\ai_download\_cleanup_work`, so the swap is a rename), and only the clean file moves to Q: for the subtitle phases; the two disks work in parallel and the work folder is removed whatever the result (`ai_theater/scripts/video_cleanup_lane.py`).
 
+## Always on, no confirmation steps (ai_theater operator 2026-10-12/10-23)
+
+- Subtitle conversion runs whenever no higher-priority load holds the box (A770-busy or a load_grant denial holds it; nothing else does); the pipeline has no "please confirm" step.
+- Any claim that lanes are running, loaded or progressing cites a reading taken this turn (`ai_theater/runtime/subtitle_cpu_lanes.json`, the process list); without one it is UNKNOWN. Idle lanes with pending work are a bug to fix, not a status to report.
+
 ## Docs
 
 - `docs/SUBTITLE-TWO-PHASE.md`

@@ -384,6 +384,28 @@ def _clean_git_baseline(path: Path, raw: bytes) -> dict | None:
         return None
 
 
+def _superseded_in_git(path: Path, raw: bytes) -> bool:
+    """True when raw is an earlier committed version of path, so a clean HEAD is the newer side. Fixes committed
+    outside a ship (f1s_window, hubclock 2026-12-01) were overwritten by the bundle's older copy."""
+    try:
+        top = _git(path.parent, 'rev-parse', '--show-toplevel')
+        if top.returncode:
+            return False
+        repo = Path(os.fsdecode(top.stdout.strip())).resolve()
+        log = _git(repo, 'log', '--no-renames', '--format=', '--raw', '--no-abbrev', '-z', 'HEAD', '--',
+                   path.relative_to(repo).as_posix())
+        if log.returncode:
+            return False
+        blobs = set(re.findall(rb':\d{6} \d{6} [0-9a-f]+ ([0-9a-f]+) ', log.stdout))
+        for data in (raw, raw.replace(b'\r\n', b'\n')):
+            header = b'blob ' + str(len(data)).encode() + b'\0'
+            if any(hashlib.new(name, header + data).hexdigest().encode() in blobs for name in ('sha1', 'sha256')):
+                return True
+        return False
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
 def _previous(path: Path) -> dict | None:
     if not path.exists():
         return None
@@ -448,6 +470,8 @@ def _apply(workspace: Path, package: Path, checked: dict) -> dict:
                 # the checkout's HEAD after generation 263, and every later generation refused with
                 # UNKNOWN_LOCAL_CHANGES). Only a destination that differs from both is unmanaged.
                 baseline = _clean_git_baseline(destination, current)
+                if baseline is not None and _superseded_in_git(destination, raw):
+                    baseline = {**baseline, 'baseline_kind': 'kept_newer_git_HEAD'}
             if baseline is None:
                 receipt.update(state='UNKNOWN_LOCAL_CHANGES')
                 receipt['errors'].append({'code': 'unmanaged_or_modified_destination', 'path': relative,
@@ -456,7 +480,10 @@ def _apply(workspace: Path, package: Path, checked: dict) -> dict:
         record = {'path': relative, 'source_sha256': row['sha256'], 'before_sha256': current_hash,
                   'installed_sha256': None, **baseline}
         receipt['files'].append(record)
-        plan.append((relative, raw, current, record))
+        if record['baseline_kind'] == 'kept_newer_git_HEAD':
+            record['installed_sha256'] = current_hash   # left as it is; drift reports it until the next ship
+        else:
+            plan.append((relative, raw, current, record))
     if receipt['errors']:
         _persist_receipt(workspace, receipt)
         return receipt
@@ -491,7 +518,7 @@ def _apply(workspace: Path, package: Path, checked: dict) -> dict:
             record['installed_sha256'] = actual
             if actual != record['source_sha256']:
                 raise ReleaseError('destination_readback_mismatch', relative)
-        for record in receipt['files']:
+        for _, _, _, record in plan:
             if _sha(_read_file(_beneath(workspace, record['path']))) != record['source_sha256']:
                 raise ReleaseError('final_destination_drift', record['path'])
         receipt.update(ok=True, state='INSTALLED', installed_manifest=manifest,

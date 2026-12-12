@@ -746,18 +746,50 @@ def neighbour(row: dict, pool: list[dict], f: dict, params: dict) -> dict | None
     return best
 
 
+def _best_neighbours(closed: list[dict], f: dict, floor: float) -> dict:
+    """{row id: (closest judged row in the same area, its jaccard)} for every row with a neighbour at j >= floor. Same pick as
+    neighbour() at any threshold >= floor (the first row reaching the highest j wins, a seat's no does not bind another seat),
+    so train() reads all six thresholds from one pass instead of six. Rows are grouped by area and a pair whose bigram-set
+    sizes already bound j below floor is skipped: min/max is the largest j two sets of those sizes can reach."""
+    by_area: dict = {}
+    for r in closed:
+        by_area.setdefault(r["area"], []).append(r)
+    bg = f["bg"]
+    out = {}
+    for r in closed:
+        x = bg[r["id"]]
+        nx = len(x)
+        best, score = None, 0.0
+        for other in by_area[r["area"]]:
+            if other["id"] == r["id"]:
+                continue
+            y = bg[other["id"]]
+            ny = len(y)
+            if not nx or not ny or min(nx, ny) < floor * max(nx, ny):
+                continue
+            j = jaccard(x, y)
+            if j >= floor and j > score:
+                best, score = other, j
+        if best and not (best["status"] == "rejected" and best["seat"] != r["seat"]):
+            out[r["id"]] = (best, score)
+    return out
+
+
 def train(apply: bool = True) -> dict:
     """Leave-one-out over the closed rows: the widest thresholds whose inherited fate still agrees with what a seat decided."""
     doc = load()
     rows = list(doc["techniques"].values())
     closed = [r for r in rows if judged(r)]
     f = _features(rows)
+    thresholds = (0.3, 0.35, 0.4, 0.45, 0.5, 0.6)
+    near = _best_neighbours(closed, f, min(thresholds))
     grid = []
-    for j in (0.3, 0.35, 0.4, 0.45, 0.5, 0.6):
+    for j in thresholds:
         # per fate: most closed rows are rejected, so an overall share can look good while every kept row is called wrong
         told = {True: [0, 0], False: [0, 0]}
         for r in closed:
-            n = neighbour(r, closed, f, {"j": j})
+            hit_n = near.get(r["id"])
+            n = hit_n[0] if hit_n and hit_n[1] >= j else None
             if n:
                 said = n["status"] in KEPT
                 told[said][0] += 1
@@ -768,9 +800,12 @@ def train(apply: bool = True) -> dict:
     good = [g for g in grid if g["agree"] >= AGREE_MIN and g["covered"] >= 5]
     pick = max(good, key=lambda g: (g["covered"], g["agree"])) if good else None
     out = {"closed": len(closed), "pick": pick, "grid": grid}
-    if apply and pick:
+    if apply:
         with mutate() as fresh:
-            fresh["settle_params"] = {**pick, "closed": len(closed), "at": time.time()}
+            if pick:
+                fresh["settle_params"] = {**pick, "closed": len(closed), "at": time.time()}
+            # a run that found no threshold left no mark, so every relay tick re-ran the whole search (5463 rows: 130 s CPU a tick)
+            fresh["trained"] = {"closed": len(closed), "at": time.time(), "picked": bool(pick)}
     return out
 
 
@@ -2305,7 +2340,8 @@ def auto() -> dict:
             doc["urls"] = index
             params = doc.get("settle_params") or {}
             closed = sum(judged(r) for r in doc["techniques"].values())
-        if closed - int(params.get("closed") or 0) >= RETRAIN_EVERY:
+            seen = max(int(params.get("closed") or 0), int((doc.get("trained") or {}).get("closed") or 0))
+        if closed - seen >= RETRAIN_EVERY:
             out["train"] = train()["pick"]
         out["settle"] = settle()
         out["route"] = route()

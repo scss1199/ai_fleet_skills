@@ -642,7 +642,7 @@ Lean 驗收（2026-11-28 起，影片 4rdbey8wSGk）：這一輪改到的每個 
 5. 移植算數的條件：二進位檔要用 `python C:/ai_workspace/_skill/engines/rlz_bin.py build {seat} <crate>` 建出並追蹤在 rust/bin（含 SHA256SUMS），正式路徑要有呼叫者經 `rlz_bin.py shim` 印出的驗證 shim 執行它、失敗時退回 Python；answer 的 --note 要寫呼叫者 file:line。新 clone 與沒有 cargo 的機器（altos）必須能直接跑。
 6. 專案資料夾裡的 rust/**/target 是建置產物，不是成果：建置一律用 `rlz_bin.py build`（輸出進共用建置目錄，不進專案資料夾）；crate 自己的測試用 `python C:/ai_workspace/_skill/engines/rlz_bin.py cargo {seat} <crate> -- test`；寫死 `target/release` 的測試或呼叫者，改指向 rust/bin 裡追蹤的 exe（經 shim）；最後對該 crate 執行 `cargo clean`。answer 的 --note 寫 target MB 前 -> 後（量法：`python C:/ai_workspace/_skill/engines/rlz_bin.py status {seat}`）。
 
-全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不 start_session、不另開陰／陽子對話視窗（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」）。
+全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不另開陰／陽對話；只有需要自己脈絡的獨立大項才開一個 Opus 子對話，完成即封存（operator 2026-12-12，f1s_tiers.py）。
 
 {_f1s_block(seat, f1s_state(seat))}
 {_residue_block(seat, residue(seat))}
@@ -1008,7 +1008,7 @@ Operator 2026-11-29 原話：「如何處理無用worktree 廢檔案 無用程�
 {_residue_block(seat, r)}
 指標：殘留分數＝可安全清的 worktree＋殘留資料夾＋無人呼叫的函式＋重複函式組數＋就地退役的資料夾與備份副本＋每次執行都生新檔、沒人讀的檔案家族數（寫入端沒修，數字不會降）＋{"未追蹤檔案個數" if forced else f"（未追蹤檔案超過 {UNTRACKED_MIN} 個時的個數）"}，發令時 {score}。驗收＝你 answer 之後 rlz_chain 重量一次，分數必須比 {score} 低；有 commit:<sha> 的話必須已在 remote。
 
-做法（四件事互不相干，各開一個本對話的 Agent 子代理同一波平行做，主對話只整合與驗收；不 start_session、不開子對話視窗）：
+做法（四件事互不相干，各開一個本對話的 Agent 子代理同一波平行做，主對話只整合與驗收；這些是短工作，不必開子對話）：
 A. worktree：`python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet` 列出的 stale（已併入、乾淨、超過 7 天、沒有活的鎖）與 orphan 才動，整個資料夾搬到 `C:/ai_workspace/_delete/<日期>-worktrees/` 後 `git worktree prune`。有未提交修改、未併入 commit 或還有對話在用的，一個都不動，路徑寫進 --note。
 B. 未追蹤檔案：`git status --porcelain -- .` 的 `??` 逐項歸類——要留的程式／資料就 commit；執行期產物寫進 .gitignore；其餘搬到 `C:/ai_workspace/_delete/<日期>-{seat}-residue/`。
 C. 死碼與重複：`python C:/ai_workspace/_skill/engines/f1s_prune.py scan --cwd C:/ai_workspace/{seat}` 列的每一個，先全域搜尋名稱（字串呼叫、getattr、CLI 入口、排程、其他 cwd 的 import），確定沒人用才刪，連同只測它的測試；重複函式留一份、其餘改 import。改完跑 {seat} 自己的測試，綠燈才提交。做完重跑一次 scan，讓數字更新。

@@ -58,7 +58,9 @@
     "settings.json",
     "hooks.json",
     "launch.json",
-    "manifest.json"
+    "manifest.json",
+    "plugin.json",
+    "marketplace.json"
   ],
   "lean": {
     "contract": "_lean/fames/ClaimContract.lean",

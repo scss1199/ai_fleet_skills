@@ -31,6 +31,20 @@ import json
 import os
 import re
 import sys
+
+if __name__ == "__main__":  # hook_deadline: answer before the harness timeout (operator 2026-11-28)
+    try:
+        import importlib.util as _hd_u
+        _hd = sys.modules.get("hook_deadline")
+        if _hd is None:
+            _hd_s = _hd_u.spec_from_file_location("hook_deadline", "C:/ai_workspace/_skill/engines/hook_deadline.py")
+            _hd = _hd_u.module_from_spec(_hd_s)
+            sys.modules["hook_deadline"] = _hd
+            _hd_s.loader.exec_module(_hd)
+        _hd.arm(7.0)
+    except Exception:
+        pass
+
 import time
 from pathlib import Path
 
@@ -118,7 +132,7 @@ REASON_ORDERS = (
     "above them. Before ending the turn, do the order and answer it: {command} <n> --evidence <path>, or "
     "--cannot \"<reason>\" when a red line or the operator's instruction here forbids it, or --cannot \"not yet: "
     "<missing prerequisite>, <date>\" when it cannot be done yet (a claim alone keeps it open and pushes every Stop; "
-    "the curator reopens it when the prerequisite exists). Your role is never the reason: 每 cwd 只有一個主對話（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」、11-27 重申）：令由收到的對話自己 claim 自己做，要平行就在本對話開 Agent 子代理（進度顯示在輸入框上方的進度條），不 start_session、不另開陰／陽子對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由. (push {n}/{cap})"
+    "the curator reopens it when the prerequisite exists). Your role is never the reason: 對話分三層（operator 2026-12-12，f1s_tiers.py）：主對話 Fable 統整、子對話 Opus、孫對話 Sonnet，子／孫完成即封存；令由收到的對話自己 claim 自己做，短平行用本對話的 Agent 子代理，需要自己脈絡的獨立任務才 start_session 開下一層子對話，不另開陰／陽常駐對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由. (push {n}/{cap})"
 )
 REASON_CAPTURE = (
     "run-until-done / live capture (operator 2026-10-24: a Google Meet caption scraper in a background tab stalled at "
@@ -174,7 +188,7 @@ OPERATOR_ONLY = re.compile(r"密碼|password|登入|sign.?in|2FA|驗證碼|OTP|�
 REASON_ROUTING = (
     "run-until-done / 陰陽互推 (operator 2026-11-27「我創造陰陽架構就是要讓他們互相推動不是浪費時間問問題等指示」): "
     "「需要你決定」只留給 operator 本人的權限（密碼、付錢、永久刪除、對外發送、金鑰、A770 負載）。這一行問的是分工或方向"
-    "（{line!r}），那是對話之間自己的事：每 cwd 只有一個主對話（operator 2026-11-26「所有的agent progress 不要額外開一個視窗 直接在輸入對話上面顯示」、11-27 重申）：令由收到的對話自己 claim 自己做，要平行就在本對話開 Agent 子代理（進度顯示在輸入框上方的進度條），不 start_session、不另開陰／陽子對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由。現在就做（claim／本對話的 Agent 子代理），"
+    "（{line!r}），那是對話之間自己的事：對話分三層（operator 2026-12-12，f1s_tiers.py）：主對話 Fable 統整、子對話 Opus、孫對話 Sonnet，子／孫完成即封存；令由收到的對話自己 claim 自己做，短平行用本對話的 Agent 子代理，需要自己脈絡的獨立任務才 start_session 開下一層子對話，不另開陰／陽常駐對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由。現在就做（claim／本對話的 Agent 子代理），"
     "做完只寫一行結果，不要再問。(push {n}/{cap})"
 )
 
