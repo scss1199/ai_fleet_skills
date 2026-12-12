@@ -62,6 +62,10 @@ Google 資源（Apps Script／Drive）的唯讀探測階梯，全部不開瀏覽
 - 內建瀏覽器開一個「需要登入」的頁（例：`https://claude.ai/new`），等 3–4 秒再讀 `location.href`。
 - 被導到 `/login`、`reauth=1`、或標題是 Sign in → 判定 `NOT_SIGNED_IN`，證據是那個網址。
 - 使用者說「已登入」不算證據；只有探測結果算。
+- 截不到圖的桌面程式（MT5、券商終端）也一樣：使用者說登入好了，先讀該程式自己的日誌找授權那一行再回覆
+  （MT5：UTF-16LE 終端日誌的 `'<login>': authorized on <server>`；`MQL5.community activated` 不是交易登入）。
+  日誌沒有那一行 → 兩句話附上證據行，掛日誌監看，不再給新步驟。本回合沒看到的畫面不給逐步點擊指示；
+  非給不可就標明「憑記憶，未見你的畫面」（ai_trader 2026-12-13：連三輪憑記憶指 Navigator，帳號存檔其實已損壞）。
 - 已登入的站點（2026-10-21 起 LinkedIn，裝置已註冊）先探測 `/feed/` 再用；讀職缺照 LinkedIn 職缺讀法
   `ai_darkhero/.claude/skills/linkedin-jobs/SKILL.md`（voyager API、csrf 從頁面 cookie 取且不印出、
   guest API 約 4 次就 429；104 有 Cloudflare 只走內建瀏覽器）。探測失敗才走第 3 步。
