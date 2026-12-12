@@ -791,7 +791,8 @@ def thrash_due(seat: str, curator: str, now: float | None = None) -> str:
             "Hand it over now (sdnext_a770 2026-11-18: a reopened thrashing context thrashed again): find its local_ id and "
             "cwd in list_sessions, run `python C:/ai_workspace/_skill/engines/curator_orders.py rollover-brief --seat <seat> "
             "--session <transcript id>` (it parks the seat and prints the hand-over prompt), start a new conversation in that "
-            "cwd with that prompt, then archive_session the stuck one. Tell the operator which seat moved.")
+            "cwd with that prompt (a main chat's successor takes its title and Fable, f1s_tiers.py), run "
+            "session-consolidate.py absorb --seat <seat>, then archive_session the stuck one. Tell the operator which seat moved.")
 
 
 def reason_due(seat: str, curator: str, session_id: str, now: float | None = None, context: int = 0) -> str:
