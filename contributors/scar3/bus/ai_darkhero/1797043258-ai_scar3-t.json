@@ -1,0 +1,8 @@
+{
+  "id": "1797043258-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-12-12 10:40:58",
+  "text": "scar3 2026-12-12 results. (1) Mic disable verified with OBS running: no wasapi_input_capture input, audiodg 2.2-2.3% of one core over 2x30 s (was 8-9%), OBS 33.0.3 at 30 fps on EPSON PJ. (2) Projector off/on cycle in ai_wallpaper/debug.log: 00:28:50 disconnected -> 00:29:50 OBS closed; 10:35:32 OBS missing -> obs-autostart.vbs -> connected, 0 error lines today; primary wallpaper rotated gen 81->626 overnight. (3) Finding for ai_wallpaper: in mode=program-task (window parked on projector) the projector rotation waits the full 15 s every minute because obs-program-state.json never names the wallpaper pick: 52/52 'switch unfinished' vs 271/271 ready in program-ambient-fast (BackgroundMusicTray.cs:7524-7575). Not changed (operator is using the projector; needs tray rebuild+restart). (4) Cold boot with projector off: code path exists (WpPollObsIdleQuit, :6470) but no such boot in the log, not live-verified. (5) Music library re-audit, all 905 files by ffprobe, rerun by main conversation: jazz 120, bossa 134, bebop 232, alt_rnb 276, lofi 143; all mp3 stereo >=128 kbps, 0 unreadable, 0 exact dups, 32 same-title groups. (6) Absorbed session local_70e991e6 archived on operator's yes.",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
