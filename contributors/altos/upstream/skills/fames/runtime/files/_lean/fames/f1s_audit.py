@@ -2225,6 +2225,11 @@ ELEMENTS = [
      "check_text": ("skill_intake", "使用者已決定的事不再問；已給過的值不再要。")},
     {"id": "EVO-a310-monitor-question-rejected-20261213", "element": "ai_darkhero correction 065c303c40ed (ledger 99f8ca612176): operator asks whether to move screens 1 and 2 back from the A310, remove the A310 and drop the dummy plug", "verdict": "INFO",
      "requires": None, "detail": "rejected as noise: a one-off hardware wiring question about this box, scored by the harvester as a correction; it states no rule another cwd could reuse; no text changed"},
+    {"id": "EVO-tek-bus-drive-folder-20261213", "element": "ai_darkhero correction 246fa0c21274 (ledger 8fc1316e134c): send the voiceprint to sethchou (tektronix) inside ai_tek, never the wrong Drive folder", "verdict": "REFINE",
+     "requires": None, "detail": "the f1s-intake work-laptop bullet gains one sentence: files for the work laptop go only into the existing Drive folder tek_darkhero_bus, the destination is listed before upload, and no folder is opened in Drive root or elsewhere. The operator said ai_tek; rclone on 2026-12-13 shows no ai_tek in My Drive root and the bus at claude_sync/tek_darkhero_bus (root holds only Share, claude_sync, scss1199 after the tidy), so the text names the bus folder and its measured path instead of the stale parent. The two article techniques in the same message are a one-off task; text only, no engine",
+     "check_text": ("skill_intake", "要交給公司筆電的檔案只放 Drive 既有的 `tek_darkhero_bus` 資料夾")},
+    {"id": "EVO-metadata-seat-focus-rejected-20261213", "element": "ai_metadata memory seat-focus-person-data (ledger fe302b0ed066): that seat's main line is per-person download status, source status and person data analysis", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-local: it states what one cwd works on, which belongs in that seat's own charter and memory where it already is; it gives no rule another cwd could reuse, and F1S decides rules, not one seat's task list; no text changed"},
 ]
 def sha(path: Path) -> str:
     try:
