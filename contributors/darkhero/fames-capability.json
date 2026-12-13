@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-13T09:43:07.049090+00:00",
+  "observed_at": "2026-12-13T10:18:05.302404+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -370,6 +370,12 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
+        "observed_at": "2026-12-13T17:43:45+08:00",
+        "receipt_sha256": "8031ff264ff50c4b426f7bbb814c4ffcfb21d5d4ad129d6f1a97d98b881608cc"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
         "observed_at": "2026-12-13T14:23:45+08:00",
         "receipt_sha256": "be1ceac0c21aa1b4ba4492fdd6a6f8619a50852bd7876ce4a82a49bd63f19304"
       },
@@ -422,6 +428,12 @@
         "receipt_sha256": "5bad3f33398db67123e9403dcb256050bea5b60a2cd9b1bd97bc6d1bc48c42bd"
       },
       {
+        "agent": "ai_photo",
+        "surface": "claude",
+        "observed_at": "2026-12-13T17:47:25+08:00",
+        "receipt_sha256": "c27ffea7dff6c5f573a070451adeda8c456c6db14ce17d304e51b3ec4088ce30"
+      },
+      {
         "agent": "ai_darkhero",
         "surface": "claude",
         "observed_at": "2026-12-13T14:17:33+08:00",
@@ -431,7 +443,13 @@
         "agent": "ai_trader",
         "surface": "claude",
         "observed_at": "2026-12-13T17:38:26+08:00",
-        "receipt_sha256": "50d6b27909effe4d3980f3f0bfcbc185049e861b6837661ed66057b47d12ea0a"
+        "receipt_sha256": "643d78c3ac5a3808b0dc5c8c16575e13414f663f2f13b8909f3954349ce920d0"
+      },
+      {
+        "agent": "ai_nuwa",
+        "surface": "claude",
+        "observed_at": "2026-12-13T18:07:09+08:00",
+        "receipt_sha256": "7a1853dacab9c66de48a5bb4776ee1b15ec506874c6d62b444bceba83ac288d8"
       },
       {
         "agent": "ai_darkhero",
@@ -443,7 +461,7 @@
         "agent": "sdnext_a770",
         "surface": "claude",
         "observed_at": "2026-12-13T17:33:03+08:00",
-        "receipt_sha256": "bb4325c3cedec338705355adc2250fe58159acc339fa405945b1e3cce106a430"
+        "receipt_sha256": "6f32219ae799c5cb288c317c91e86adf267fc3bd4a6b8b9a5efada59643ea47e"
       },
       {
         "agent": "sdnext_a770",
