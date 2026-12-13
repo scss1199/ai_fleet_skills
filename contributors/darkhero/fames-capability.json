@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "package_sha": "ced63c48b6a4ad955e654dbbe44ebd97b8fbe6ab059f4bdcd9857cf963d3ad03",
+  "package_sha": "ec5f4c36b171544941f5bb35f5beaf14125797d79f89f2799f9b78de5347d42a",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-13T05:13:06.980927+00:00",
+  "observed_at": "2026-12-13T05:40:07.656565+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -353,76 +353,9 @@
     "runtime_state": "PASS",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
-    "native_state": "OBSERVED_PARTIAL_POPULATION",
-    "native_events": [
-      {
-        "agent": "ai_metadata",
-        "surface": "claude",
-        "observed_at": "2026-12-13T10:05:27+08:00",
-        "receipt_sha256": "0aa866134030faaaa6b0feecc4b66487978a7b499949a89642853b2833dac499"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-12-13T12:31:44+08:00",
-        "receipt_sha256": "31fc7fc85098a7223058ff2d96af41b200247c6ee5bddc880b9adef303ac7a9d"
-      },
-      {
-        "agent": "ai_nuwa",
-        "surface": "claude",
-        "observed_at": "2026-12-13T12:35:05+08:00",
-        "receipt_sha256": "62b8cf1d36fae8a382f5d29982f2958c19e1f9b481c4569583fd7516e3c4e026"
-      },
-      {
-        "agent": "ai_nuwa",
-        "surface": "claude",
-        "observed_at": "2026-12-13T09:14:49+08:00",
-        "receipt_sha256": "18332a7654b3985890f144b9cfc16404d6237602e97138b2437c774feed92556"
-      },
-      {
-        "agent": "ai_demo",
-        "surface": "claude",
-        "observed_at": "2026-12-13T12:04:47+08:00",
-        "receipt_sha256": "086c8817a7cdd5b33937adaa6333e15c21230f72f9531a28384820ed58bfc43a"
-      },
-      {
-        "agent": "ai_theater",
-        "surface": "claude",
-        "observed_at": "2026-12-13T09:33:38+08:00",
-        "receipt_sha256": "06798e733d035d05b46647fbe9359ca0ea81b78e173aa78d19988a646afb9f9d"
-      },
-      {
-        "agent": "ai_darkhero",
-        "surface": "claude",
-        "observed_at": "2026-12-13T11:06:29+08:00",
-        "receipt_sha256": "f17515f660b3f0045b69dbc130180a5cb783b5f0811338e6d681674a93394ca3"
-      },
-      {
-        "agent": "ai_theater",
-        "surface": "claude",
-        "observed_at": "2026-12-13T13:04:41+08:00",
-        "receipt_sha256": "63adb4e39966092bdd0d0508c1d5548a1d67b30eff53bdedad9bf52e3a9cecd7"
-      },
-      {
-        "agent": "ai_theater",
-        "surface": "claude",
-        "observed_at": "2026-12-13T11:03:55+08:00",
-        "receipt_sha256": "468e181fe507127a0e628a418af8416096e748e5bb798f5854d46dbf38db8643"
-      },
-      {
-        "agent": "ai_nuwa",
-        "surface": "claude",
-        "observed_at": "2026-12-13T10:34:07+08:00",
-        "receipt_sha256": "fe7b3cd0c0a3cb2875680d2d4e38115d7b9b8d6350537e1e3e52027c56f30e28"
-      },
-      {
-        "agent": "ai_hgame",
-        "surface": "claude",
-        "observed_at": "2026-12-13T11:35:57+08:00",
-        "receipt_sha256": "8241a8ca1d32a3f076e949af0c98ae79dcb0ecd8d56fec08307202c001e68f65"
-      }
-    ],
-    "runtime_release_sha256": "e24c1cdc115836772b682734b88ee6b0ed51877c18d046ddb1ad6a6bb1328e9f"
+    "native_state": "UNKNOWN",
+    "native_events": [],
+    "runtime_release_sha256": "3826c16475e7d3458f0b2ae51c62cd9857dc31b58ad20a67ef3aad320d42c5d6"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
