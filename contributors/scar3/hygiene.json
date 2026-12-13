@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-12T19:15:15",
+  "at": "2026-12-13T15:15:20",
   "hub": "C:\\ai_workspace",
-  "seconds": 139.9,
+  "seconds": 155.4,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-12",
+        "newest_file": "2026-12-13",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-12-11",
+        "newest_file": "2026-12-13",
         "activity": "ACTIVE"
       },
       {
@@ -55,14 +55,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 3,
+        "dirty": 4,
         "unpushed": 0,
         "last_commit": "2026-11-30",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-12",
+        "newest_file": "2026-12-13",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-12",
+        "newest_file": "2026-12-13",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -89,12 +89,12 @@
         "repo": "own",
         "dirty": 14,
         "unpushed": 0,
-        "last_commit": "2026-12-12",
+        "last_commit": "2026-12-13",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-12",
+        "newest_file": "2026-12-13",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -134,8 +134,8 @@
     "producers": [
       {
         "dir": "_registry",
-        "entries": 429,
-        "retention_named": 251,
+        "entries": 431,
+        "retention_named": 253,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
       {
@@ -314,7 +314,7 @@
               "GHSA-6w8w-m5rc-xhvp",
               "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.5.1"
+            "latest": "4.5.3"
           },
           {
             "package": "fsspec",
@@ -671,7 +671,7 @@
               "GHSA-j934-xhv5-fg8f",
               "GHSA-mmhr-3c5m-f64f"
             ],
-            "latest": "4.1.4"
+            "latest": "4.1.5"
           },
           {
             "package": "starlette",
@@ -758,7 +758,7 @@
               "GHSA-8rjx-v5ww-45pp",
               "GHSA-94p9-xgh2-xp45"
             ],
-            "latest": "21.17.4"
+            "latest": "21.17.5"
           }
         ]
       }
@@ -766,19 +766,23 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 2,
-    "planned_bytes": 1214052,
+    "planned": 11,
+    "planned_bytes": 1981555,
     "by_class": {
       "cache_dir": {
-        "count": 2,
-        "bytes": 1214052
+        "count": 10,
+        "bytes": 1981348
+      },
+      "orphan_inbox": {
+        "count": 1,
+        "bytes": 207
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 2,
+    "moved": 11,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -786,10 +790,10 @@
     "ok": true,
     "applied": true,
     "seats": 3,
-    "deny_rows": 26,
+    "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22227357659,
+  "delete_bytes": 22229868984,
   "summary": {
     "seats": 7,
     "violations": 4,
@@ -807,9 +811,9 @@
     "claude_cli_drift": [
       "2.1.332 behind 14: claude update"
     ],
-    "seat_budget": "applied seats=3 deny+26 pins->sonnet 0",
-    "moved": 2,
-    "planned_bytes": 1214052,
+    "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
+    "moved": 11,
+    "planned_bytes": 1981555,
     "applied": true
   }
 }
