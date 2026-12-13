@@ -40,6 +40,7 @@ parent_skill: browser-login-handoff
 | 網站 → Drive（名冊／registry） | Vercel 呼叫 GAS `website_registry_save`（`GAS_WEBAPP_URL` + `GAS_WRITE_SECRET`，技能 `jci-ztm-deploy`） | GAS secret |
 | Drive 整理（搬／改名／共用／trash） | `_line/gas_client.py` 的 `post({"op": "drive_move_files", "secret": vault_secret(), "files": [{"id":…, "destFolderId":…}]})`；`drive_rename_files` 用 `files:[{id,name}]`；`drive_share_files`／`drive_unshare_files` 用 `shares:[{id,email,role}]`；`drive_trash_files` 用 `ids:[…]` | GAS secret |
 | scss1199 擁有的檔 → 擁有權（與空間）轉給 jcitaipei1957，id 不變 | `python _line/drive_owner_sweep.py`（先看數量），確認後加 `--apply`；jcitaipei1957 還看不到的檔用 `--apply --ids <id,…>`。clasp 上傳的新檔仍歸 scss1199，上傳一批後重跑 | GAS secret（op `drive_offer_owner`）+ jcitaipei1957 vault token |
+| 要交給外部的人（廠商、群組）的檔案 | 不請使用者把附件貼進聊天室（LINE 會壓縮圖片，檔案也會過期）：原檔放進既有的 Drive 共用資料夾（沒有合適的才開一個暫時的），用 `drive_share_files` 開給對方，回報只給資料夾連結與檔名清單；個資與機密檔不開「知道連結者」（jci_taipei dd52890509cd「附件這樣貼不是會被壓縮嗎? 你直接出一個暫時共享資料夾(或是利用已經有的)把東西放上去就好」） | GAS secret |
 
 資料夾 id 的 SSOT 是 `jci_taipei_70/meetings_folders.json`，不要手抄 id。
 
