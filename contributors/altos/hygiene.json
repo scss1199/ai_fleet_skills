@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "desktop-rsniapr",
-  "at": "2026-12-13T06:45:17",
+  "at": "2026-12-14T03:00:17",
   "hub": "C:\\ai_workspace",
-  "seconds": 32.3,
+  "seconds": 30.2,
   "check": {
     "seats": [
       {
@@ -20,7 +20,7 @@
         "worktrees_prunable": 1,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-13",
+        "newest_file": "2026-12-14",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -271,7 +271,7 @@
     "ok": true,
     "applied": true,
     "seats": 2,
-    "deny_rows": 17,
+    "deny_rows": 0,
     "pins_moved": 0
   },
   "delete_bytes": 5644593461,
@@ -290,7 +290,7 @@
     "memory_index_oversize": 0,
     "runtime_cves": 2,
     "claude_cli_drift": [],
-    "seat_budget": "applied seats=2 deny+17 pins->sonnet 0",
+    "seat_budget": "applied seats=2 deny+0 pins->sonnet 0",
     "moved": 0,
     "planned_bytes": 0,
     "applied": true
