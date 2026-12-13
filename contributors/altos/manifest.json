@@ -5,8 +5,8 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-13T06:11:58Z",
-  "manifest_sha": "964271c05dc97cdd",
+  "generated_at": "2026-12-13T10:04:26Z",
+  "manifest_sha": "2325a9d9eac1f1bc",
   "required": [
     "fames",
     "independent-review",
@@ -46,7 +46,7 @@
     },
     {
       "name": "aex-agent-evolution",
-      "sha": "4a9c3001cffd495a",
+      "sha": "30b5e0e5feb8a450",
       "required": true,
       "lane": "zero-token-mechanism",
       "package_sha": "494cc8b0af44e5ec2bc4a55b3528c42f38e266716d50fcb35773ca6ead15a3dd",
@@ -414,12 +414,12 @@
       "sha": "027f5cf3a38ed17b",
       "required": false,
       "lane": null,
-      "package_sha": "9e26db4b97b4b23982a5d4186cebee9663afd49ccb1eaec381310e5789ff3bc3",
+      "package_sha": "4829585971043fa625805a1f158ea610e9062799b6ebec94188c51c712190788",
       "files": {
         "SKILL.md": "854402f0f2f02d2256e06c2e776fac2aa67cce7f57777cdc603578c41c7258e9",
         "agents/openai.yaml": "3b3a5bb4f3fc5b43bd8242ef17dec4e8503111acc39ca46ef8c6019f83342002",
         "references/line-api-boundaries.md": "c5f8bb100756aa34dd2266601caf25bd16bcd339dbc96858602f000895e4d516",
-        "scripts/fetch_public_social.mjs": "00181a1a3e0a2d2020990ff9fd6ae2a0a14e64b189aa75dd3b22d94323374e0a",
+        "scripts/fetch_public_social.mjs": "21569d6a98596fa3ff36076a5da900066052fb1f11954ec5363202edd71017b9",
         "scripts/inspect_line_inbox.py": "460168215f3ecf231dbd202d87922dd1a234530deaf14937b7df23c0c6f10fa1",
         "scripts/test_inspect_line_inbox.py": "de695f9296a1d47af6721aa16b8aff95d6fb4642719db8a9ce771ec1d34f36e8"
       }
@@ -598,7 +598,7 @@
     },
     {
       "name": "sso-browser-session",
-      "sha": "ca55894ff9304f05",
+      "sha": "eb24ce01497fe449",
       "required": false,
       "lane": "zero-token-mechanism",
       "package_sha": "6e56b3586f80a38dffa6647c4331dd716d7496f5db6c619d76ee46a402ddbe96",
@@ -737,7 +737,7 @@
     },
     {
       "name": "ztm-oauth-redirect-fleet",
-      "sha": "38482e844475ac22",
+      "sha": "98d8d2abb7f4b81d",
       "required": false,
       "lane": "zero-token-mechanism",
       "package_sha": "d5ccb533ca7aad7a390cb238939c7176bb8b6625241fc68d81a885a5d7fce4fa",
