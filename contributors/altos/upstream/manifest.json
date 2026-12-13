@@ -6,7 +6,7 @@
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
   "generated_at": "2026-12-13T15:03:03Z",
-  "manifest_sha": "ca77f9c6a660b3a1",
+  "manifest_sha": "bbd893404da17a65",
   "required": [
     "fames",
     "independent-review",
@@ -836,14 +836,13 @@
     "state": "MEASURED",
     "providers_ok": [
       "deepgram",
-      "gemini",
       "mistral",
       "openrouter"
     ],
-    "ok": 4,
+    "ok": 3,
     "total": 18,
     "omniroute": "up",
     "package_sha": "89a4dbe82f886df87fb187bbc3eb6065049a14d9cc11e344fe9374c56c155ebe",
-    "observed_at": "2026-12-13T15:03:05Z"
+    "observed_at": "2026-12-13T20:43:01Z"
   }
 }
