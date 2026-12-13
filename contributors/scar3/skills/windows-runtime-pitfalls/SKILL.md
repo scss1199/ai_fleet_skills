@@ -265,6 +265,13 @@ parent_skill: ztm-verify-before-done
   全套 214 s 的 pytest 因單一測試一次送約 100 萬筆卡到 3600 s 上限；pytest-timeout 對卡在子行程的測試不會觸發）。
   全機控制權歸 ai_darkhero（operator 2026-11-11）：電源姿態 sleep/nap/awake、夜間佇列、tray、load grant 的設定只由
   ai_darkhero 改；其他 seat 只用 `load_grant.py wait/run` 與 `f1s_posture.py` 排隊申請，要改設定就向 ai_darkhero 提案，不自己動。
+- **斷電後要能接回來的工作，開跑時就登記，不是斷電後才想（darkhero，operator 2026-12-13 四天斷電 13 次）**：
+  斷電不會先通知，所以可恢復清單必須在斷電前就存在。對話起的長背景工作（build、批次、長測試）開跑前
+  `python C:/ai_workspace/ai_darkhero/tray/power_resume.py job add --owner <seat>/<task> --load light|heavy --cwd <dir> -- <cmd>`，
+  跑完 `job done <id>`；指令本身要能重跑（從自己的進度檔接續，不靠記憶體）。開機後由 logon 入口跑 `resume`：
+  斷電開機先冷卻、有開 Remote Control 的對話先在桌面 app 重開（手機上的「未連接」因此消失）、輕工作先跑、重工作
+  只經 `load_grant.py run` 一次一個、A770 工作一律不從這裡重啟、短時間內再斷一次就只跑輕的、斷電當下正在跑的重工作
+  隔離到 operator `clear`。開機後要知道接回了什麼：`power_resume.py status`；不要自己寫開機自啟或排程來重跑。
 - **「A770 現在有沒有負載／兩個模型一起跑會不會不穩」先讀紀錄，不做同時加壓測試**（sdnext_a770 2026-11-21）：
   有沒有負載看 `python C:/ai_workspace/ai_darkhero/tray/scripts/a770_window.py status`（A770 W、CPU W、感測年齡），
   斷電是否與 A770+CPU 同時重載有關看 `a770_window.py report`；另一個 seat 的 ollama「沒用 A770」要量到才算：
