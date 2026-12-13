@@ -312,6 +312,12 @@ parent_skill: ztm-verify-before-done
   SkillSpector。snapshot 含私人聊天內容：在 Python 裡就地篩出要的那段，不落地 raw 檔。LINE OA webhook 看不到既有聊天
   歷史（line-oa-ingest），要讀群組舊訊息走這條。（ai_darkhero 2026-11-07 probe：LINE.exe 聊天視窗 2.5 s、66 個
   statictext；IG @cooljerrett DfSGcB8AtYI，card 7a441716b4c2bf6d）
+  - **snapshot 只有畫面上那一屏；要舊訊息就背景捲動再讀，不回「讀不到、請匯出」**：對聊天視窗 PostMessage 滾輪往上捲
+    （不搶前景、不點擊、不輸入），每捲一段重讀 UIA 列並去重，抄完捲回最底；交給子代理做。長訊息會被截斷、圖片只有檔名。
+    回答「讀不到」之前先搜這個 seat 的 memory 與舊對話有沒有現成讀取器。**聊天裡的檔案背景下載不了**：LINE 是 Qt6，
+    背景滑鼠訊息與 UIA Invoke 都不觸發「儲存」，只有實體滑鼠點擊有效，而實體點擊必搶前景（WS_EX_NOACTIVATE 擋不住）
+    ＝違反零前景，所以 session 不點；先整機搜尋（mtm-everything-find）與查 Drive，真的沒有就一行請 operator 自己按儲存。
+    （jci_taipei 2026-12-12 實測背景抄出 11/30–12/12 共 231 則；12-13 實測下載；memory jci-gael-line-chat-reader）
 - **替 operator 傳話不等於可以接管他的桌面 App**：要把訊息轉給某人時，不要求 computer-use 控制 LINE.exe 或任何
   operator 正在用的前景 App 去打字送出。只走背景路線（line-oa-send 帶已知的 uid／群組 id）；沒有背景路線就在回覆裡
   給一段可直接貼上的訊息，一次就停，不再要求控制。（jci_taipei 2026-12-08 「你這個垃圾功能只是在浪費我前景操作」：
