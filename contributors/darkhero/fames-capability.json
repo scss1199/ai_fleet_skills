@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-13T10:48:07.262235+00:00",
+  "observed_at": "2026-12-13T11:33:07.376418+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,6 +356,12 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "sdnext_a770",
+        "surface": "claude",
+        "observed_at": "2026-12-13T18:54:41+08:00",
+        "receipt_sha256": "f784f3bb2b2145ae4ca8d384b49511216f4bae4e0229fe40ce7a667eccbb56cf"
+      },
+      {
         "agent": "ai_theater",
         "surface": "claude",
         "observed_at": "2026-12-13T16:32:53+08:00",
@@ -450,6 +456,12 @@
         "surface": "claude",
         "observed_at": "2026-12-13T14:17:33+08:00",
         "receipt_sha256": "9272c3b4e97c7e274ab79d5aa97580b9c0a1cd4a0fd97f6a4456027fade70739"
+      },
+      {
+        "agent": "ai_photo",
+        "surface": "claude",
+        "observed_at": "2026-12-13T19:06:24+08:00",
+        "receipt_sha256": "524d0fd2bf4213c4061b4e74a0ed9650f60b2ce1b68a1768436ec72b93c23f92"
       },
       {
         "agent": "ai_trader",
