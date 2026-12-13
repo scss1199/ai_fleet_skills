@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-13T13:48:06.231045+00:00",
+  "observed_at": "2026-12-13T14:33:06.558807+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -350,7 +350,7 @@
     "C:\\ai_workspace\\_skill\\fleet-skills\\fames\\references\\cases.json"
   ],
   "execution_adoption": {
-    "runtime_state": "PASS",
+    "runtime_state": "UNKNOWN",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
     "native_state": "OBSERVED_PARTIAL_POPULATION",
@@ -398,6 +398,12 @@
         "receipt_sha256": "fb5091657cf91522e6ce3eb55a4b796f0385202d7ce8d565cc91e44e00f05806"
       },
       {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:17:30+08:00",
+        "receipt_sha256": "b1041768b5767352a839a63b803867bcd7dfa4c92bddd98f557be3930d1f4576"
+      },
+      {
         "agent": "ai_photo",
         "surface": "claude",
         "observed_at": "2026-12-13T15:06:30+08:00",
@@ -410,10 +416,28 @@
         "receipt_sha256": "bd816af5c39aed0d971e2a0f31c28159d78fe13e2fc9655d3bc06b25ed32553c"
       },
       {
+        "agent": "ai_photo",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:07:00+08:00",
+        "receipt_sha256": "7b0eb05434ed5add4fcf5db5ea1e856b4caa43341592b470b98b6c60b935b8f9"
+      },
+      {
         "agent": "ai_nuwa",
         "surface": "claude",
         "observed_at": "2026-12-13T19:36:42+08:00",
         "receipt_sha256": "40e5af77710505c95f2acb6e28f5f961d263f9a2930b4145229bcdfa0771dbc9"
+      },
+      {
+        "agent": "ai_line",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:05:53+08:00",
+        "receipt_sha256": "baaf50a91cd23e478d1aaf34c53d60043ecf919a2b30558398059c423c375825"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:03:23+08:00",
+        "receipt_sha256": "a2aa8656096b89b93bf7935672155588a0be6f719a0ecf84bb946605822ac121"
       },
       {
         "agent": "ai_nuwa",
@@ -426,6 +450,12 @@
         "surface": "claude",
         "observed_at": "2026-12-13T15:35:40+08:00",
         "receipt_sha256": "96e66c8fd7b45f01f5813ce6333fdc924f6cd278d7a3fdc22e7a5984aff4be1f"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:05:18+08:00",
+        "receipt_sha256": "b0a168ce6e35aac38479a74f7241c66fee50f02f0d2751d1fc439ab04048fd22"
       },
       {
         "agent": "ai_darkhero",
@@ -455,7 +485,7 @@
         "agent": "ai_darkhero",
         "surface": "claude",
         "observed_at": "2026-12-13T17:29:17+08:00",
-        "receipt_sha256": "5308eb196097bf04b809c04e3114636d85706f9e116926ef63af82159ba7f0a1"
+        "receipt_sha256": "5e9fad94bfad076cb8218037bc4cc3d193f3a665dbf8816d68170c42edd51e1d"
       },
       {
         "agent": "ai_photo",
@@ -468,6 +498,18 @@
         "surface": "claude",
         "observed_at": "2026-12-13T17:47:25+08:00",
         "receipt_sha256": "c27ffea7dff6c5f573a070451adeda8c456c6db14ce17d304e51b3ec4088ce30"
+      },
+      {
+        "agent": "ai_trader",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:05:30+08:00",
+        "receipt_sha256": "16dc8dbea563ec50e536cf18707e6cfab5a34951cf921801836ae91f33c113a4"
+      },
+      {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:23:52+08:00",
+        "receipt_sha256": "cc3758c434b41ba07dd51b9a8b41bfdb2536b85e3a8dd1be350a425e8c7850e3"
       },
       {
         "agent": "ai_theater",
@@ -504,6 +546,12 @@
         "surface": "claude",
         "observed_at": "2026-12-13T18:07:09+08:00",
         "receipt_sha256": "7a1853dacab9c66de48a5bb4776ee1b15ec506874c6d62b444bceba83ac288d8"
+      },
+      {
+        "agent": "ai_photo",
+        "surface": "claude",
+        "observed_at": "2026-12-13T22:05:44+08:00",
+        "receipt_sha256": "dccc3fdfaaf4049000799ee32695a7731f5f55e95bfdd999f99bd7dbbf1ff603"
       },
       {
         "agent": "ai_trader",
