@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "scar3",
-  "package_sha": "89a4dbe82f886df87fb187bbc3eb6065049a14d9cc11e344fe9374c56c155ebe",
+  "package_sha": "bd93273b2295df87163232ae4c90f64ed83a5efc379353ae4d40e50f788aa3cc",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-13T22:30:13.916825+00:00",
+  "observed_at": "2026-12-13T23:01:30.098226+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -355,7 +355,7 @@
     "base_proof_state": "PASS",
     "native_state": "UNKNOWN",
     "native_events": [],
-    "runtime_release_sha256": "774c6d9ea5db7dec99b9cb8ab2e82ee3ad672baa59d020af315dbff9080936ee"
+    "runtime_release_sha256": "72a3372d26103a89d280fc6ecec64a961c885cfcd9fd037363cc2347781cc4da"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
