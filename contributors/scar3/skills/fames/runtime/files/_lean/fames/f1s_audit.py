@@ -2233,6 +2233,20 @@ ELEMENTS = [
      "check_text": ("skill_intake", "要交給公司筆電的檔案只放 Drive 既有的 `tek_darkhero_bus` 資料夾")},
     {"id": "EVO-metadata-seat-focus-rejected-20261213", "element": "ai_metadata memory seat-focus-person-data (ledger fe302b0ed066): that seat's main line is per-person download status, source status and person data analysis", "verdict": "INFO",
      "requires": None, "detail": "rejected as seat-local: it states what one cwd works on, which belongs in that seat's own charter and memory where it already is; it gives no rule another cwd could reuse, and F1S decides rules, not one seat's task list; no text changed"},
+    {"id": "EVO-session-identity-per-project-20261213", "element": "ai_metadata memory account-separation-scss1199-jci (ledger 3bfed8247d0c): operator 2026-12-12 the signed-in accounts of another project are not used to browse this cwd's content", "verdict": "REFINE",
+     "requires": None, "detail": "browser-login-handoff section 0 gains one bullet: a signed-in identity belongs to a project; read which account the session is before opening a site, and when it is not on the cwd's usable list or cannot be read, do not browse, sign out or switch. The seat's own account list and the dated session map stay in its memory; no address is written into the fleet skill; text only, no engine",
+     "check_text": ("skill_login", "已登入的身分屬於某個專案，不是整台機器共用")},
+    {"id": "EVO-jci-task-line-hubs-rejected-20261213", "element": "jci_taipei memory jci-task-line-hubs (ledger 7c7ccd46de90): one main conversation per task line, with a table of conversation ids", "verdict": "INFO",
+     "requires": None, "detail": "rejected as seat-local: the content is a table of that seat's conversation ids, which changes whenever a chat rolls over and belongs in its memory; the rule under it (do not spread one matter over several conversations) is already the hot directive's conversation tiers; no text changed",
+     "check_text": ("hot_directive", "每 cwd 一個主對話")},
+    {"id": "ART-grill-me-covered-20261213", "element": "article a4b5bbc0a7 (IG DgmFsIyuFq2): Grill Me skill, the model asks at least 3 questions before producing output", "verdict": "INFO",
+     "requires": "F1SCore.grill_me_reask_inadmissible", "detail": "COVERED by f1s-intake section 3: the questions are put to the documents and code, not to the user, who is asked once and only about user-only matters; a fixed three questions to the operator would reverse that; no text changed",
+     "check_text": ("skill_intake", "自己追問自己（grill-with-docs）")},
+    {"id": "ART-pyramid-principle-covered-20261213", "element": "articles 68d4673b94 (Threads Dgl9vv6jZK7) and 643b7e258e: add 「用金字塔原理寫」 so the report opens with the conclusion", "verdict": "INFO",
+     "requires": None, "detail": "COVERED: conclusion first in two sentences is already the f1s-intake reporting rule and a T1 line; adding the phrase to _debate.py or the PROOF hook prompt changes no measured output; no text changed",
+     "check_text": ("skill_intake", "結論先行、兩句講完")},
+    {"id": "ART-goose-docker-robot-rejected-20261213", "element": "articles bb1da42034 (Goose agent), d965759160 (machine-load for Docker containers), 6cdade8199 (robot actions as text tokens)", "verdict": "INFO",
+     "requires": None, "detail": "rejected: Goose is a second agent runtime that needs its own model provider and duplicates the stations, with an acceptance test nobody can measure; this box has no docker on PATH (checked 2026-12-13) and the free-pool draft for machine-load described slmgr, a different tool; training a robot action model has no hub task and needs GPU load; no text changed"},
 ]
 def sha(path: Path) -> str:
     try:
