@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-13T15:33:06.298084+00:00",
+  "observed_at": "2026-12-13T16:03:07.207252+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -364,14 +364,14 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-13T23:26:41+08:00",
-        "receipt_sha256": "344f2084563b21e3aacd6832d919535906c17977be8fa38c6f80a97710d19a12"
+        "observed_at": "2026-12-13T23:57:31+08:00",
+        "receipt_sha256": "018e34fc5bd7fd94633fe9aa4b4b4b4e2d04a7aacb6a3afc4c567a22a2e5b51c"
       },
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-13T23:23:32+08:00",
-        "receipt_sha256": "f25459888ede25af47e3253073af6f4f6e0a6366460e890d9af999e7a81fa290"
+        "observed_at": "2026-12-13T23:43:49+08:00",
+        "receipt_sha256": "d6a1c28a3564c4b50eff388bcae60f365753167cc98aadacea9985b0d39fea81"
       },
       {
         "agent": "ai_darkhero",
@@ -380,10 +380,16 @@
         "receipt_sha256": "cf8fb95b68ca63f02e77bebad07600e64ca3ddf2516715e5e1517b62e8e56d52"
       },
       {
-        "agent": "ai_darkhero",
+        "agent": "ai_photo",
         "surface": "claude",
-        "observed_at": "2026-12-13T23:14:07+08:00",
-        "receipt_sha256": "9907177128fc997c6de800e72810b935ca5fca6e79fba560238f9a1092901ec9"
+        "observed_at": "2026-12-13T23:33:23+08:00",
+        "receipt_sha256": "57f1d5af72387eb3ad62227637a7ec7d021f7d44a6125f568703569144a43c9b"
+      },
+      {
+        "agent": "ai_metadata",
+        "surface": "claude",
+        "observed_at": "2026-12-13T23:38:36+08:00",
+        "receipt_sha256": "461b6f6b1a6d2a3bdfa556e9e41dd75abc1e5b8c5cdd29aa1252e583654c118e"
       }
     ],
     "runtime_release_sha256": "774c6d9ea5db7dec99b9cb8ab2e82ee3ad672baa59d020af315dbff9080936ee"
