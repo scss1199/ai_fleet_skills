@@ -35,7 +35,7 @@
         },
         {
           "id": "free-runtime",
-          "rule": "【operator 2026-10-27】模型分級:各 cwd 執行期只用免費模型(免費額度 API 或確認走 CPU 的本機模型);付費模型只用於架構升級或跨 cwd 整合升級。任何本機模型不得增加 A770 負載(斷電=目前最大紅線)。檢查:f1s-mesh.py tiers。",
+          "rule": "【operator 2026-10-27】模型分級:各 cwd 執行期只用免費模型(免費額度 API 或本機模型);付費模型只用於架構升級或跨 cwd 整合升級。【operator 2026-12-14】本機模型可用 A770(斷電已收斂為 PEG11 的 A310,已換 GTX 1050 Ti 只當顯示卡);A770 負載仍經 load_grant 並照 a770_window 留紀錄。檢查:f1s-mesh.py tiers。",
           "source": [
             "_skill/engines/f1s-mesh.py",
             "_registry/f1s-mesh/tiers.json",

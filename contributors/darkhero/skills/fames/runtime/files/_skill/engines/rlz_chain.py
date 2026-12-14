@@ -635,7 +635,7 @@ Lean 驗收（2026-11-28 起，影片 4rdbey8wSGk）：這一輪改到的每個 
 目標：拉高真正的 Rust 移植量。指標 rs_lines，量法：`python C:/ai_workspace/_skill/engines/f1s_nonrust_count.py --share C:/ai_workspace/{seat}`，發令時 rs_lines={base if base is not None else 'UNKNOWN'}。
 
 1. 挑列：從 {seat} 自己的純計算 Python 模組挑（有 rust/inventory.tsv 就從那裡挑，沒有就用 f1s_nonrust_count 的輸出找最大的純計算檔）。每一列都要有等價測試，證明 Python 與 Rust 的輸出 byte-identical；測試要在同一次執行裡，對同一批輸入並排跑 Python 原版與 Rust 二進位檔再比對，不能只比對事先存好的預期輸出。
-2. 負載規則（硬規則）：每次 cargo build/test 或大型 pytest 都要包一層 `{gate}`；cargo 一律加 `-j 4`；同一時間只跑一個重工作；前景必須順暢；不准有 A770 負載。
+2. 負載規則（硬規則）：每次 cargo build/test 或大型 pytest 都要包一層 `{gate}`；cargo 一律加 `-j 4`；同一時間只跑一個重工作；前景必須順暢；A770 負載先經 load_grant。
 3. 每一輪：測試綠燈 → 用 git_smart 提交並推送 → 記下 rs_lines 前後數字。
 4. 做完或卡住時回覆：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> --evidence commit:<sha> [commit:<sha> ...] --note "rs_lines <前> -> <後>; tests <n> passed; 移除的限制 <牆鐘時間|常駐記憶體|常駐 Python 行程|依賴|追隨機跑不了> <前> -> <後>; target MB <前> -> <後>; 剩下什麼與原因"`。移除的限制只能選一種，數字是同一個指令、同一批輸入量到的一組前後值（例如牆鐘秒數）。不能做就用 `--cannot "<原因>"`，這一棒會跳過，不會卡住整條接力。
    2 小時內 rs_lines 沒有增加也沒有回覆，會收到催促；催 {MAX_NUDGES} 次後這一棒會被跳過。
@@ -1013,7 +1013,7 @@ A. worktree：`python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet` 列
 B. 未追蹤檔案：`git status --porcelain -- .` 的 `??` 逐項歸類——要留的程式／資料就 commit；執行期產物寫進 .gitignore；其餘搬到 `C:/ai_workspace/_delete/<日期>-{seat}-residue/`。
 C. 死碼與重複：`python C:/ai_workspace/_skill/engines/f1s_prune.py scan --cwd C:/ai_workspace/{seat}` 列的每一個，先全域搜尋名稱（字串呼叫、getattr、CLI 入口、排程、其他 cwd 的 import），確定沒人用才刪，連同只測它的測試；重複函式留一份、其餘改 import。改完跑 {seat} 自己的測試，綠燈才提交。做完重跑一次 scan，讓數字更新。
 D. 就地退役（operator 2026-11-29「為什麼有那麼多留不會再去運作的垃圾檔案習慣」）：上面列的每個 _old／_bak／_archive／_frames 資料夾與 .bak／.orig／.MIGRATED-bak 副本，整個搬到 `C:/ai_workspace/_delete/<日期>-{seat}-residue/`（git 追蹤的就 `git rm` 後提交，git 歷史就是備份）。接著全域搜尋是哪段程式或哪個習慣寫出它們（Grep `_old|_bak|.bak|_frames`）：把引擎裡「過期就搬 _old」「改之前先留 .bak」的分支連同只測它的斷言一起拿掉，改成直接覆寫同名檔；中間檔（影格、裁切、試跑輸出）改寫到 %TEMP%。只搬不修寫入端，下一輪數字會回來。
-規則：一律搬到 `_delete/`，不永久刪除；重工作（大型 pytest、build）包 `{gate}`，同時間只跑一個；不准有 A770 負載；前景必須順暢。用 git_smart 提交並推送。
+規則：一律搬到 `_delete/`，不永久刪除；重工作（大型 pytest、build）包 `{gate}`，同時間只跑一個；A770 負載先經 load_grant；前景必須順暢。用 git_smart 提交並推送。
 
 開始前 `python C:/ai_workspace/_skill/engines/curator_orders.py claim {seat} <n>`。
 做完：`python C:/ai_workspace/_skill/engines/curator_orders.py answer {seat} <n> [--evidence commit:<sha> ...] --note "worktree <前>-><後>; untracked <前>-><後>; dead <前>-><後>; duplicates <前>-><後>; retired <前>-><後>（拿掉的寫入分支：檔案:函式）; born <前>-><後>（修掉的寫入端：檔案:函式，或讀它的程式）; 沒動的 worktree 與原因"`。
