@@ -6,7 +6,7 @@
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
   "generated_at": "2026-12-14T02:02:21Z",
-  "manifest_sha": "cbe37316653de282",
+  "manifest_sha": "377ca78d32928452",
   "required": [
     "fames",
     "independent-review",
@@ -1045,7 +1045,7 @@
     "total": 17,
     "omniroute": "up",
     "package_sha": "a7c42ba417cca7334a19ab8a7078c6df5ad796934ee715b655b95cc1a9857eab",
-    "observed_at": "2026-12-14T08:02:22Z"
+    "observed_at": "2026-12-14T14:32:22Z"
   },
   "key_seal": {
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
