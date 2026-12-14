@@ -188,10 +188,24 @@ def _lane_write(d: dict, path: str | None = None) -> None:
     _replace(tmp, path)
 
 
+def _holder_alive(h: dict) -> bool:
+    """A lease whose process died (SD.Next native crash, 2026-12-14) frees the A770 at once, not after lease_s.
+    No pid recorded, or psutil missing, = alive (the lease timer still bounds it)."""
+    pid = h.get("pid")
+    if not pid:
+        return True
+    try:
+        import psutil
+        return psutil.pid_exists(int(pid))
+    except Exception:
+        return True
+
+
 def lane_holders(state: dict, now: float, resident: list | None = None) -> list:
     """Live holders: unexpired leases, plus ollama models that are resident without a lease (they hold VRAM too,
     whoever loaded them, so P1 can evict them). A P3 lease is live while its model is resident or for the lease."""
-    out = [h for h in state.get("holders", []) if now - float(h.get("epoch") or 0) < float(h.get("lease_s") or 0)]
+    out = [h for h in state.get("holders", []) if now - float(h.get("epoch") or 0) < float(h.get("lease_s") or 0)
+           and _holder_alive(h)]
     resident = resident or []
     for h in out:
         if h["cls"] == 3 and resident:
