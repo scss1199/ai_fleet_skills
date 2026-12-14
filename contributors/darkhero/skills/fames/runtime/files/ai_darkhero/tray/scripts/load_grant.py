@@ -898,7 +898,9 @@ def main(argv=None) -> int:
         try:
             cap = max_run_s(a.owner, a.max_s)
             t_start = time.time()
-            proc = subprocess.Popen(cmd, stdout=sys.stdout, stderr=sys.stderr,
+            # stdin=DEVNULL: with stdout/stderr given, Windows needs all three std handles; a detached caller's
+            # invalid stdin made CreateProcess fail with WinError 6/87 (2026-12-15, A770 probe never started).
+            proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=sys.stdout, stderr=sys.stderr,
                                     env=None if nested else _held_env(a.owner, charged),
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             meter = None if nested else _open_meter(proc)       # the parent's meter already counts this tree
