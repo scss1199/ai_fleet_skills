@@ -61,10 +61,12 @@ STABLE_SPREAD_W = 30.0
 # outlet move a stepped CPU test reached 244.9 W package with no loss; 490 W = full CPU (PL2 ~253 W) + full A770 (230 W).
 # Steadiness window, step limit, spacing, repulsion and the A770 record window are measurement and stay as they were.
 BUDGET_W = 490.0
-MAX_STEP_W = 40.0
+# 40 -> 240 W (operator 2026-12-14 「解除所有因斷電設的限制」: the power losses were the A310 on PEG11, not a load step).
+# 240 W covers a full A770 start (~230 W) in one grant; budget, steadiness window, spacing and repulsion stay.
+MAX_STEP_W = 240.0
 # load posture (operator 2026-11-10, tray/load_posture.py): while the sleep overlay is up a job may step 60 W at a
 # time (budget, steadiness window and spacing unchanged); nap and awake keep MAX_STEP_W.
-SLEEP_MAX_STEP_W = 60.0
+SLEEP_MAX_STEP_W = 240.0
 SPACING_S = 20.0
 HEAVY_W = 25.0            # 24 h of grants: 288 x 40 W, 42 x 25 W, 61 x 20 W, 78 x 5 W
 REPEL_S = 120.0           # = OBSERVE_TO_S: a heavy start has shown its rise by then
