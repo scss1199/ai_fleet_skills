@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "desktop-rsniapr",
-  "at": "2026-12-14T03:00:17",
+  "at": "2026-12-14T23:02:31",
   "hub": "C:\\ai_workspace",
-  "seconds": 30.2,
+  "seconds": 43.1,
   "check": {
     "seats": [
       {
@@ -36,7 +36,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-12",
+        "newest_file": "2026-12-14",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -256,15 +256,20 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 0,
-    "planned_bytes": 0,
-    "by_class": {},
+    "planned": 3,
+    "planned_bytes": 232448,
+    "by_class": {
+      "cache_dir": {
+        "count": 3,
+        "bytes": 232448
+      }
+    },
     "skipped": {
       "git_tracked": 0,
       "protected": 0
     },
-    "moved": 0,
-    "engine": null,
+    "moved": 3,
+    "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
   "seat_budget": {
@@ -274,7 +279,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 5644593461,
+  "delete_bytes": 5644827151,
   "summary": {
     "seats": 6,
     "violations": 5,
@@ -291,8 +296,8 @@
     "runtime_cves": 2,
     "claude_cli_drift": [],
     "seat_budget": "applied seats=2 deny+0 pins->sonnet 0",
-    "moved": 0,
-    "planned_bytes": 0,
+    "moved": 3,
+    "planned_bytes": 232448,
     "applied": true
   }
 }
