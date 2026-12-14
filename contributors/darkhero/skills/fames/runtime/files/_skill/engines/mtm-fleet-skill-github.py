@@ -423,6 +423,29 @@ def _finalize_manifest(manifest: dict) -> str:
     return json.dumps(manifest, ensure_ascii=False, indent=2)
 
 
+EXPORT_SKIP_TTL_S = 1800  # a stat-signature hit is trusted this long; then one full pass re-proves it
+
+
+def _tick_sig():
+    """engines/tick_sig.py or None (then every step runs, as before)."""
+    try:
+        spec = importlib.util.spec_from_file_location("tick_sig", os.path.join(ENG, "tick_sig.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
+
+
+def _gate_inputs(canon: str) -> dict:
+    import glob
+    reg = os.path.join(REGISTRY, "fames-phase-conformance.json")
+    return {"trees": [os.path.join(canon, "fames"), os.path.join(HUB, "_harness", "runtime")],
+            "flat": [os.path.join(HUB, "_lean"), os.path.join(HUB, "_lean", "fames"), os.path.join(HUB, "_lean", "state"),
+                     *glob.glob(os.path.join(HUB, "_lean", "toolchains", "*", "bin"))],
+            "files": [reg, os.path.join(REGISTRY, "fames-turn-recovery-conformance.json")]}
+
+
 def cmd_export(node_name: str, node: dict, *, quiet: bool = False) -> dict:
     proto = _load_proto()
     reg = _load_registry()
@@ -435,12 +458,21 @@ def cmd_export(node_name: str, node: dict, *, quiet: bool = False) -> dict:
         spec = importlib.util.spec_from_file_location("fames_export_gate", package / "scripts/fames_fleet.py")
         gate = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(gate)
-        verified = gate.verify_package(package)
-        adoption = gate._runtime_adoption(Path(HUB), package, verified.get("package_sha"))
-        ready = (verified.get("ok") is True and adoption.get("runtime_state") == "PASS"
-                 and adoption.get("phase_proof_state") == "PASS" and adoption.get("base_proof_state") == "PASS")
-        if not ready or gate.run_cases(Path(HUB), package).get("ok") is not True:
-            return {"ok": False, "state": "UNKNOWN", "reason": "fames_release_verification_incomplete", "node": node_name}
+        ts = _tick_sig()
+        gate_sig = ts.sig(**_gate_inputs(canon)) if ts else ""
+        gate_hit = bool(ts) and ts.fresh(ts.load("export-gate"), gate_sig, EXPORT_SKIP_TTL_S)
+        verified = {} if gate_hit else gate.verify_package(package)
+        if not gate_hit:
+            adoption = gate._runtime_adoption(Path(HUB), package, verified.get("package_sha"))
+        if not gate_hit:
+            ready = (verified.get("ok") is True and adoption.get("runtime_state") == "PASS"
+                     and adoption.get("phase_proof_state") == "PASS" and adoption.get("base_proof_state") == "PASS")
+            if not ready or gate.run_cases(Path(HUB), package).get("ok") is not True:
+                if ts:
+                    ts.drop("export-gate")
+                return {"ok": False, "state": "UNKNOWN", "reason": "fames_release_verification_incomplete", "node": node_name}
+            if ts:
+                ts.save("export-gate", gate_sig)
     except Exception as exc:
         return {"ok": False, "state": "UNKNOWN", "reason": "fames_release_gate:" + type(exc).__name__, "node": node_name}
     previous_manifest: dict = {}
@@ -455,17 +487,30 @@ def cmd_export(node_name: str, node: dict, *, quiet: bool = False) -> dict:
     skills_dir = os.path.join(export, "skills")
     keep = None
     in_place = False
-    if os.path.isdir(skills_dir):
-        keep = _retire_previous_skills(export, skills_dir)
-        in_place = keep is None
-    os.makedirs(skills_dir, exist_ok=True)
-
     rows = []
     manifest_skills = []
     repo = _repo_root(node, proto)
-    for name in _skill_names(reg):
+    # Copy step: skipped while the canonical skills, the registry and the export tree all match the last full copy.
+    copy_sig = ""
+    copy_hit = False
+    if ts:
+        copy_sig = ts.sig(trees=[canon, skills_dir], files=[REG_SKILLS, os.path.join(repo, ".gitignore")])
+        stamp = ts.load("export-copy")
+        cached_rows = ((stamp or {}).get("payload") or {}).get("rows")
+        if (isinstance(cached_rows, list) and cached_rows and ts.fresh(stamp, copy_sig, EXPORT_SKIP_TTL_S)
+                and [r.get("name") for r in cached_rows] == _skill_names(reg)):
+            copy_hit = True
+            rows = cached_rows
+    if not copy_hit:
+        if os.path.isdir(skills_dir):
+            keep = _retire_previous_skills(export, skills_dir)
+            in_place = keep is None
+        os.makedirs(skills_dir, exist_ok=True)
+    for name in ([] if copy_hit else _skill_names(reg)):
         row = _copy_skill(name, canon, export, repo=repo)
         rows.append(row)
+    for row in rows:
+        name = row.get("name")
         if row.get("ok"):
             meta = next((c for c in reg.get("canonical", []) if c.get("name") == name), {})
             manifest_skills.append(
@@ -486,11 +531,19 @@ def cmd_export(node_name: str, node: dict, *, quiet: bool = False) -> dict:
         return {"ok": False, "state": "UNKNOWN", "reason": "skill_copy_verification_failed",
                 "failed_skills": failures, "retained_previous_skills": str(keep) if keep else None,
                 "retained_failed_stage": skills_dir, "node": node_name}
+    if ts and not copy_hit:
+        ts.drop("export-copy")
     stale: list[str] = []
     if in_place:
         written = {os.path.normcase(os.path.join(skills_dir, row["name"], *rel.split("/")))
                    for row in rows for rel in row.get("copied") or []}
         stale = _sweep_stale_export_files(skills_dir, written)
+    if ts and not copy_hit:
+        try:
+            ts.save("export-copy", ts.sig(trees=[canon, skills_dir], files=[REG_SKILLS, os.path.join(repo, ".gitignore")]),
+                    {"rows": rows})
+        except Exception:
+            pass
 
     digest_path = os.path.join(HUB, "ai_darkhero", "public", "fleet-skills-digest.json")
     digest = {}
