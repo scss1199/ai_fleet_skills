@@ -199,6 +199,14 @@ def _spent(target):
         pass
 
 
+def _tick_sig():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tick_sig", Path(__file__).with_name("tick_sig.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _stamp_inputs(workspace, targets):
     """(trees, flat dirs, files) whose metadata a full apply reads or writes."""
     import glob
@@ -232,7 +240,7 @@ def _stamp_inputs(workspace, targets):
 def _unchanged_receipt(workspace):
     """The last passing receipt when no input changed since it was written, else None (full apply)."""
     try:
-        ts = load("tick_sig", Path(__file__).with_name("tick_sig.py"))
+        ts = _tick_sig()
         stamp = ts.load("fames-apply")
         targets = ((stamp or {}).get("payload") or {}).get("targets") or []
         if not stamp or not targets:
@@ -258,7 +266,7 @@ def apply(workspace=WORKSPACE):
     result = _apply_full(workspace)
     if ts is None:
         try:
-            ts = load("tick_sig", Path(__file__).with_name("tick_sig.py"))
+            ts = _tick_sig()
         except Exception:
             ts = None
     if ts is not None:
