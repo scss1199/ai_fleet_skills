@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "altos",
-  "package_sha": "a7c42ba417cca7334a19ab8a7078c6df5ad796934ee715b655b95cc1a9857eab",
+  "package_sha": "d541a442ab81aefcf097b87e35512403ec7cce80c8630b90df045fc0e6b00751",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
   "runner_state": "armed",
-  "observed_at": "2026-12-14T14:45:12.731233+00:00",
+  "observed_at": "2026-12-14T15:02:23.335987+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -355,7 +355,7 @@
     "base_proof_state": "PASS",
     "native_state": "UNKNOWN",
     "native_events": [],
-    "runtime_release_sha256": "5a50450c61237e1590b0248035af96b97dcfd71acc4344350f4032d5ae4b6686"
+    "runtime_release_sha256": "a978a8cb5cb0d4a349e41e7db1e6b6da8f4a9c3ae2cc8a1e7be4501a655eb16c"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
