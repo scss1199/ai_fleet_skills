@@ -201,7 +201,7 @@ def prompt(row: dict, kinds: dict) -> str:
                   "units.json 每個單元要有 verifier（json_schema / regex / contains / command；做法見 skill token-preflight），"
                   "驗過才併入，判斷留在本對話。units.json 放 temp，不進 repo。被驗證器拒絕的結果照實留在 ledger：allocator 靠它調度。"
                   "只算真工作，類別不可用 probe- 開頭。"]
-    lines += ["", "限制：紅線照舊；不新開 .md/.json 報告（內容寫在回覆）；不新增 rider；模型只用免費池，不碰 A770；用 git_smart commit。",
+    lines += ["", "限制：紅線照舊；不新開 .md/.json 報告（內容寫在回覆）；不新增 rider；模型只用免費池或本機模型（A770 可用，經 load_grant）；用 git_smart commit。",
               "驗收（我會重新量，不看自述）：" + "；".join(
                   ([f"新增檔案在 {RECENT_D} 天後低於現在的一半（{round(row['per_day'] / 2, 1)}/天）"] if "residue" in kinds else []) +
                   ([f"ledger 新增至少 {DELEGATE_UNITS} 個被接受的真實單元"] if "delegate" in kinds else [])) + "。",

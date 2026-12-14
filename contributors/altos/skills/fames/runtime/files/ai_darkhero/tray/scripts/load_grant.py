@@ -102,7 +102,190 @@ def a770_owner(owner: str) -> bool:
     low = (owner or "").strip().lower()
     if "/" in low and low.rsplit("/", 1)[-1] in CPU_ONLY_CLASSES:
         return False
-    return low.startswith(("sdnext",)) or "a770" in low
+    return low.startswith(("sdnext",)) or "a770" in low or "ollama" in low
+
+
+# ---- A770 priority lane (operator 2026-12-14: P1 SD.Next > P3 ollama > P5 CPU-assisted co-compute) ----------------
+# One VRAM/compute budget for the card. Extends the power gate above (decide() is untouched: its Lean grid still holds);
+# the lane runs inside try_grant under the same file lock, before the watt decision.
+#   P1 sdnext_*            exclusive compute. Preempts lower holders (ollama: unload with keep_alive 0; P5: marked
+#                          preempted, the caller polls lane_preempted). A second P1 queues: a running generation is
+#                          never killed or evicted by anything.
+#   P3 ollama (Vulkan)     refused/deferred while P1 holds; evicts P5 when VRAM does not fit.
+#   P5 co-compute          refused (fallback "cpu") while P1 or P3 holds, or when it does not fit beside P3.
+# Fail-open: a lane bug never blocks the power gate's own answer (the watt rules above stay the hard line).
+LANE_STATE = os.path.join(TRAY, "state", "a770_lane.json")
+A770_VRAM_MB = 16384
+LANE_RESERVE_MB = 1024                      # driver/display headroom, never granted
+# Declared footprints, used until a measurement exists. SD.Next: UNKNOWN (no generation was sampled 2026-12-14),
+# declared as 12 GB; ollama qwen2.5-coder:14b: hwlog 12-14 21:06-21:15 showed 8.9-9.5 GB; P5 default is small.
+LANE_DEFAULT_VRAM_MB = {1: 12288, 3: 9728, 5: 2048}
+LANE_LEASE_S = {1: 900.0, 3: 120.0, 5: 1800.0}   # P3 is then kept alive by /api/ps showing a resident model
+CLASS_NAMES = {1: "P1", 3: "P3", 5: "P5"}
+OLLAMA_URL = "http://127.0.0.1:11434"
+
+
+def lane_class(owner: str, lane: str | int | None = None) -> int | None:
+    """1, 3, 5 or None (not an A770 job). `lane` ('P1'|'P3'|'P5'|1|3|5) is the caller's explicit class and wins."""
+    if not a770_owner(owner):
+        return None
+    if lane is not None:
+        n = int(str(lane).upper().lstrip("P"))
+        if n in CLASS_NAMES:
+            return n
+    low = (owner or "").strip().lower()
+    if low.startswith("sdnext"):
+        return 1
+    if "ollama" in low:
+        return 3
+    return 5
+
+
+def ollama_ps(timeout: float = 1.5) -> list:
+    """[{'name', 'vram_mb'}] of models resident in ollama right now; [] when it is not running or unreadable."""
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(OLLAMA_URL + "/api/ps", timeout=timeout) as resp:
+            models = json.load(resp).get("models") or []
+        return [{"name": m.get("name"), "vram_mb": int((m.get("size_vram") or 0) / 1048576)} for m in models]
+    except Exception:  # noqa: BLE001  server down / bad JSON = nothing resident
+        return []
+
+
+def evict_ollama(models: list | None = None, timeout: float = 20.0) -> list:
+    """Unload every resident model (keep_alive 0). Returns the names asked to unload. Never touches SD.Next."""
+    import urllib.request
+
+    done = []
+    for m in (ollama_ps() if models is None else models):
+        try:
+            req = urllib.request.Request(OLLAMA_URL + "/api/generate", method="POST",
+                                         data=json.dumps({"model": m["name"], "keep_alive": 0}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=timeout).read()
+            done.append(m["name"])
+        except Exception:  # noqa: BLE001
+            continue
+    return done
+
+
+def _lane_read(path: str | None = None) -> dict:
+    try:
+        with open(path or LANE_STATE, encoding="utf-8") as fh:
+            d = json.load(fh)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _lane_write(d: dict, path: str | None = None) -> None:
+    path = path or LANE_STATE
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + f".{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(d, fh)
+    _replace(tmp, path)
+
+
+def lane_holders(state: dict, now: float, resident: list | None = None) -> list:
+    """Live holders: unexpired leases, plus ollama models that are resident without a lease (they hold VRAM too,
+    whoever loaded them, so P1 can evict them). A P3 lease is live while its model is resident or for the lease."""
+    out = [h for h in state.get("holders", []) if now - float(h.get("epoch") or 0) < float(h.get("lease_s") or 0)]
+    resident = resident or []
+    for h in out:
+        if h["cls"] == 3 and resident:
+            h["vram_mb"] = max(int(h.get("vram_mb") or 0), sum(m["vram_mb"] for m in resident))
+    if resident and not any(h["cls"] == 3 for h in out):
+        out.append({"owner": "ollama(resident)", "cls": 3, "vram_mb": sum(m["vram_mb"] for m in resident),
+                    "epoch": now, "lease_s": 1.0, "implicit": True})
+    return out
+
+
+def lane_decide(owner: str, cls: int, vram_mb: int, holders: list, budget_mb: int = A770_VRAM_MB - LANE_RESERVE_MB) -> dict:
+    """Pure priority decision. {'ok', 'reason', 'evict': [holder owners], 'fallback': 'cpu'|None, 'defer': bool}.
+    `defer` = worth queueing (a P1 job is running), else the caller should take its CPU fallback now."""
+    others = [h for h in holders if h["owner"] != owner]
+    used = sum(int(h.get("vram_mb") or 0) for h in others)
+    if vram_mb > budget_mb:
+        return {"ok": False, "reason": f"lane: {CLASS_NAMES[cls]} needs {vram_mb} MB > A770 budget {budget_mb} MB",
+                "evict": [], "fallback": "cpu" if cls > 1 else None, "defer": False}
+    p1 = [h for h in others if h["cls"] == 1]
+    if cls == 1:
+        if p1:
+            return {"ok": False, "reason": f"lane: P1 queued behind {p1[0]['owner']} (a running generation is never preempted)",
+                    "evict": [], "fallback": None, "defer": True}
+        evict = [h["owner"] for h in sorted(others, key=lambda h: -h["cls"])]      # P5 first, then P3
+        # P1 is exclusive compute: every lower holder yields, whether or not it would fit beside it
+        return {"ok": True, "reason": "lane: P1 granted" + (f", evicting {evict}" if evict else ""),
+                "evict": evict, "fallback": None, "defer": False}
+    if p1:
+        return {"ok": False, "reason": f"lane: {CLASS_NAMES[cls]} deferred, P1 {p1[0]['owner']} holds the A770",
+                "evict": [], "fallback": "cpu", "defer": cls == 3}
+    if cls == 3:
+        evict = []
+        for h in sorted([h for h in others if h["cls"] == 5], key=lambda h: -int(h.get("vram_mb") or 0)):
+            if used + vram_mb <= budget_mb:
+                break
+            evict.append(h["owner"])
+            used -= int(h.get("vram_mb") or 0)
+        if used + vram_mb > budget_mb:
+            return {"ok": False, "reason": f"lane: P3 needs {vram_mb} MB, {used} MB held by other P3",
+                    "evict": [], "fallback": "cpu", "defer": True}
+        return {"ok": True, "reason": "lane: P3 granted" + (f", preempting {evict}" if evict else ""),
+                "evict": evict, "fallback": None, "defer": False}
+    higher = [h for h in others if h["cls"] < 5]
+    if higher:
+        return {"ok": False, "reason": f"lane: P5 falls back to CPU, {higher[0]['owner']} (P{higher[0]['cls']}) holds the A770",
+                "evict": [], "fallback": "cpu", "defer": False}
+    if used + vram_mb > budget_mb:
+        return {"ok": False, "reason": f"lane: P5 needs {vram_mb} MB, {used} MB in use", "evict": [],
+                "fallback": "cpu", "defer": False}
+    return {"ok": True, "reason": "lane: P5 granted", "evict": [], "fallback": None, "defer": False}
+
+
+def lane_commit(owner: str, cls: int, vram_mb: int, decision: dict, now: float, state: dict, resident: list,
+                path: str | None = None, evictor=None) -> dict:
+    """Apply a granted lane decision: evict the yielding holders, record the new lease. Returns the new state."""
+    evictor = evictor or evict_ollama
+    holders = lane_holders(state, now, resident)
+    gone = set(decision.get("evict") or [])
+    preempted = dict(state.get("preempted") or {})
+    for h in holders:
+        if h["owner"] in gone:
+            if h["cls"] == 3:
+                evictor([m for m in resident])
+            else:
+                preempted[h["owner"]] = now
+    keep = [h for h in holders if h["owner"] not in gone and h["owner"] != owner and not h.get("implicit")]
+    keep.append({"owner": owner, "cls": cls, "vram_mb": vram_mb, "epoch": now, "lease_s": LANE_LEASE_S[cls],
+                 "pid": os.getpid()})
+    new = {"holders": keep, "preempted": {k: v for k, v in preempted.items() if now - v < 3600}}
+    _lane_write(new, path)
+    return new
+
+
+def lane_release(owner: str, path: str | None = None) -> bool:
+    st = _lane_read(path)
+    keep = [h for h in st.get("holders", []) if h.get("owner") != owner]
+    changed = len(keep) != len(st.get("holders", []))
+    if changed:
+        st["holders"] = keep
+        _lane_write(st, path)
+    return changed
+
+
+def lane_preempted(owner: str, since: float = 0.0, path: str | None = None) -> bool:
+    """Co-compute callers poll this: True once a higher class took the card from `owner` after `since`."""
+    return float((_lane_read(path).get("preempted") or {}).get(owner) or 0) > since
+
+
+def lane_status(now: float | None = None, path: str | None = None) -> dict:
+    now = time.time() if now is None else now
+    st = _lane_read(path)
+    res = ollama_ps()
+    return {"holders": lane_holders(st, now, res), "preempted": st.get("preempted") or {}, "ollama_resident": res,
+            "budget_mb": A770_VRAM_MB - LANE_RESERVE_MB}
 
 
 def _log(row: dict) -> None:
@@ -531,7 +714,8 @@ def unmetered_host(ring: str = RING, host: str | None = None) -> bool:
     return not os.path.isdir(ring) and not host.startswith("dark-hero")
 
 
-def try_grant(owner: str, step_w: float, since: float | None = None) -> dict:
+def try_grant(owner: str, step_w: float, since: float | None = None, lane: str | int | None = None,
+              vram_mb: int | None = None) -> dict:
     """One attempt; the grant is recorded under an exclusive file lock so two jobs never step at the same moment."""
     import msvcrt
 
@@ -556,6 +740,22 @@ def try_grant(owner: str, step_w: float, since: float | None = None) -> dict:
             return {"ok": False, "owner": owner, "step_w": step_w, "reason": "another grant is being decided"}
         try:
             now = time.time()
+            cls = lane_cls = None
+            lane_dec = None
+            try:                                   # A770 priority lane; fail-open (the power gate below still decides)
+                cls = lane_class(owner, lane)
+                if cls:
+                    lane_cls = cls
+                    lane_state = _lane_read()
+                    resident = ollama_ps()
+                    vram = int(vram_mb or LANE_DEFAULT_VRAM_MB[cls])
+                    lane_dec = lane_decide(owner, cls, vram, lane_holders(lane_state, now, resident))
+                    if not lane_dec["ok"]:
+                        return {"ok": False, "owner": owner, "step_w": step_w, "reason": lane_dec["reason"],
+                                "lane": CLASS_NAMES[cls], "fallback": lane_dec["fallback"], "defer": lane_dec["defer"]}
+            except Exception as exc:  # noqa: BLE001
+                _log({"ok": None, "owner": owner, "reason": f"lane_error: {exc!r}"})
+                lane_dec = None
             last = _last_grant()
             if observe_last(last, now) is not None:     # the previous grant's real rise, measured once
                 tmp = STATE + ".tmp"
@@ -586,6 +786,13 @@ def try_grant(owner: str, step_w: float, since: float | None = None) -> dict:
                 _replace(tmp, STATE)
                 if pre is not None:
                     a770_window.open_window(owner, now, pre, "grant")
+                if lane_dec is not None:
+                    try:
+                        lane_commit(owner, lane_cls, vram, lane_dec, now, lane_state, resident)
+                        result["lane"] = CLASS_NAMES[lane_cls]
+                        result["evicted"] = lane_dec["evict"]
+                    except Exception as exc:  # noqa: BLE001
+                        _log({"ok": None, "owner": owner, "reason": f"lane_commit_error: {exc!r}"})
             return {**result, "owner": owner, "step_w": step_w, "power": power}
         finally:
             lock.seek(0)
@@ -595,7 +802,8 @@ def try_grant(owner: str, step_w: float, since: float | None = None) -> dict:
 SHARED_REASONS = ("unsteady", "repel", "busy", "queued", "another grant", "last grant", "power", "bad_input_power")
 
 
-def wait_grant(owner: str, step_w: float, timeout_s: float = 900.0, poll_s: float = 2.0) -> dict:
+def wait_grant(owner: str, step_w: float, timeout_s: float = 900.0, poll_s: float = 2.0,
+               lane: str | int | None = None, vram_mb: int | None = None) -> dict:
     start = time.time()
     deadline = start + timeout_s
     heavy = step_w >= HEAVY_W
@@ -607,9 +815,12 @@ def wait_grant(owner: str, step_w: float, timeout_s: float = 900.0, poll_s: floa
                     touch_ticket(owner, step_w, start, own)
                 except Exception:  # noqa: BLE001  no ticket = old behaviour, never block the waiter itself
                     pass
-            result = try_grant(owner, step_w, since=start)
-            if result["ok"] or time.time() >= deadline or result["reason"].startswith(("step ", "held")):
-                _log({k: result[k] for k in ("ok", "owner", "step_w", "reason", "posture") if k in result})
+            result = try_grant(owner, step_w, since=start, lane=lane, vram_mb=vram_mb)
+            # a lower lane class that should not queue (P5, or P3 with no wait left) takes its CPU fallback now
+            cpu_now = bool(result.get("fallback")) and not result.get("defer")
+            if result["ok"] or cpu_now or time.time() >= deadline or result["reason"].startswith(("step ", "held")):
+                _log({k: result[k] for k in ("ok", "owner", "step_w", "reason", "posture", "lane", "fallback", "evicted")
+                      if k in result})
                 return result
             # over budget is shared; any reason not in the shared list (A770 window etc.) is this waiter's own
             own = not (result["reason"].startswith(SHARED_REASONS) or "budget" in result["reason"])
@@ -631,8 +842,20 @@ def main(argv=None) -> int:
             s.add_argument("--max-s", type=float, default=None,
                            help="end the job tree after this many seconds (default: per owner class, MAX_RUN_S)")
             s.add_argument("command", nargs=argparse.REMAINDER)
+        s.add_argument("--lane", default=None, choices=["P1", "P3", "P5"],
+                       help="A770 priority class (default: from the owner name: sdnext=P1, ollama=P3, other a770=P5)")
+        s.add_argument("--vram", type=int, default=None, help="A770 VRAM MB this job will hold (default per class)")
     sub.add_parser("status")
+    sub.add_parser("lane")
+    r = sub.add_parser("release")
+    r.add_argument("--owner", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "lane":
+        print(json.dumps(lane_status(), ensure_ascii=False))
+        return 0
+    if a.cmd == "release":
+        print(json.dumps({"released": lane_release(a.owner), "owner": a.owner}))
+        return 0
     if a.cmd == "status":
         print(json.dumps({"power": recent_power(), "last_grant": _last_grant()}, ensure_ascii=False))
         return 0
@@ -641,8 +864,9 @@ def main(argv=None) -> int:
         g = {"ok": True, "owner": a.owner, "step_w": a.step, "reason": f"nested under {nested}: its grant covers this step"}
         _log({"ok": None, "owner": a.owner, "reason": "nested", "under": nested, "step_w": a.step})
     else:
-        g = wait_grant(a.owner, a.step, a.timeout)
-    print(json.dumps({k: g[k] for k in ("ok", "owner", "step_w", "reason")}, ensure_ascii=False))
+        kw = {k: v for k, v in (("lane", a.lane), ("vram_mb", a.vram)) if v is not None}   # unset = the plain call
+        g = wait_grant(a.owner, a.step, a.timeout, **kw)
+    print(json.dumps({k: g[k] for k in ("ok", "owner", "step_w", "reason", "lane", "fallback") if k in g}, ensure_ascii=False))
     if not g["ok"]:
         return 2
     if a.cmd == "run":
@@ -677,6 +901,11 @@ def main(argv=None) -> int:
         finally:
             if heavy:
                 clear_running()
+            if not nested and lane_class(a.owner, a.lane):
+                try:
+                    lane_release(a.owner)          # a `run` job's lane lease ends with its process tree
+                except Exception:  # noqa: BLE001
+                    pass
     return 0
 
 
