@@ -43,6 +43,7 @@ if TRAY not in sys.path:
     sys.path.insert(0, TRAY)
 import load_posture  # noqa: E402  (tray/load_posture.py: awake | nap | sleep)
 import shared_io  # noqa: E402  (tray/shared_io.py: FILE_SHARE_DELETE reads, per-process tmp)
+import hwlog_native  # noqa: E402  (tray/hwlog_native.py: Rust hwlog reducers, None when not built)
 RING = "D:/__hwlog"
 STATE = os.path.join(TRAY, "state", "load_grant.json")
 LOCK = os.path.join(TRAY, "state", "load_grant.lock")
@@ -336,7 +337,19 @@ def _finite(x) -> bool:
 
 
 def recent_power(window_s: float = WINDOW_S, ring: str = RING) -> dict:
-    """Total CPU + A770 package watts over the last `window_s` seconds of the newest hwlog segment."""
+    """Total CPU + A770 package watts over the last `window_s` seconds of the newest hwlog segment.
+    rust/hwlog_reduce when built (byte-identical, tests/test_hwlog_native_parity.py), else the Python below."""
+    native = hwlog_native.get()
+    if native is not None:
+        try:
+            return native.recent_power(window_s, ring, time.time(), STALE_S, TAIL_BYTES, list(POWER_COLUMNS),
+                                       MAX_PLAUSIBLE_W)
+        except Exception:  # noqa: BLE001 - outside what the port reproduces exactly: the Python original answers
+            pass
+    return _recent_power_py(window_s, ring)
+
+
+def _recent_power_py(window_s: float = WINDOW_S, ring: str = RING) -> dict:
     files = sorted(glob.glob(os.path.join(ring, "hwlog-*.csv")), key=os.path.getmtime)
     if not files:
         return {"ok": False, "reason": "no_sensor_log"}
@@ -376,7 +389,18 @@ def recent_power(window_s: float = WINDOW_S, ring: str = RING) -> dict:
 
 
 def window_mean(t0: float, t1: float, ring: str = RING) -> float | None:
-    """Mean CPU + A770 package watts over rows stamped t0..t1 (epoch) in the newest segment; None with < 20 rows."""
+    """Mean CPU + A770 package watts over rows stamped t0..t1 (epoch) in the newest segment; None with < 20 rows.
+    rust/hwlog_reduce when built (byte-identical, tests/test_hwlog_native_parity.py), else the Python below."""
+    native, off = hwlog_native.timed()
+    if native is not None:
+        try:
+            return native.window_mean(float(t0), float(t1), ring, off, TAIL_BYTES * 4, list(POWER_COLUMNS), 20)
+        except Exception:  # noqa: BLE001 - outside what the port reproduces exactly: the Python original answers
+            pass
+    return _window_mean_py(t0, t1, ring)
+
+
+def _window_mean_py(t0: float, t1: float, ring: str = RING) -> float | None:
     files = sorted(glob.glob(os.path.join(ring, "hwlog-*.csv")), key=os.path.getmtime)
     if not files:
         return None
@@ -898,7 +922,9 @@ def main(argv=None) -> int:
         try:
             cap = max_run_s(a.owner, a.max_s)
             t_start = time.time()
-            proc = subprocess.Popen(cmd, stdout=sys.stdout, stderr=sys.stderr,
+            # stdin=DEVNULL: with stdout/stderr given, Windows needs all three std handles; a detached caller's
+            # invalid stdin made CreateProcess fail with WinError 6/87 (2026-12-15, A770 probe never started).
+            proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=sys.stdout, stderr=sys.stderr,
                                     env=None if nested else _held_env(a.owner, charged),
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             meter = None if nested else _open_meter(proc)       # the parent's meter already counts this tree
