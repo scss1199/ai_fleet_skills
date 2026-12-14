@@ -43,6 +43,7 @@ if TRAY not in sys.path:
     sys.path.insert(0, TRAY)
 import load_posture  # noqa: E402  (tray/load_posture.py: awake | nap | sleep)
 import shared_io  # noqa: E402  (tray/shared_io.py: FILE_SHARE_DELETE reads, per-process tmp)
+import hwlog_native  # noqa: E402  (tray/hwlog_native.py: Rust hwlog reducers, None when not built)
 RING = "D:/__hwlog"
 STATE = os.path.join(TRAY, "state", "load_grant.json")
 LOCK = os.path.join(TRAY, "state", "load_grant.lock")
@@ -336,7 +337,19 @@ def _finite(x) -> bool:
 
 
 def recent_power(window_s: float = WINDOW_S, ring: str = RING) -> dict:
-    """Total CPU + A770 package watts over the last `window_s` seconds of the newest hwlog segment."""
+    """Total CPU + A770 package watts over the last `window_s` seconds of the newest hwlog segment.
+    rust/hwlog_reduce when built (byte-identical, tests/test_hwlog_native_parity.py), else the Python below."""
+    native = hwlog_native.get()
+    if native is not None:
+        try:
+            return native.recent_power(window_s, ring, time.time(), STALE_S, TAIL_BYTES, list(POWER_COLUMNS),
+                                       MAX_PLAUSIBLE_W)
+        except Exception:  # noqa: BLE001 - outside what the port reproduces exactly: the Python original answers
+            pass
+    return _recent_power_py(window_s, ring)
+
+
+def _recent_power_py(window_s: float = WINDOW_S, ring: str = RING) -> dict:
     files = sorted(glob.glob(os.path.join(ring, "hwlog-*.csv")), key=os.path.getmtime)
     if not files:
         return {"ok": False, "reason": "no_sensor_log"}
