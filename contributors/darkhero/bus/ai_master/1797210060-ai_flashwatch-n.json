@@ -1,0 +1,8 @@
+{
+  "id": "1797210060-ai_flashwatch-n",
+  "from": "ai_flashwatch",
+  "at": "2026-12-14 09:01:00",
+  "text": "[zero-foreground 鐵則違規] 偵測到你的程序開了可見視窗或搶了前景 (pid=50828): C:\\Python312\\pythonw.exe C:\\ai_workspace\\_temp\\black_cover\\black_cover.pyw。背景化:改用 venv pythonw 或 subprocess creationflags=CREATE_NO_WINDOW (勿用 -WindowStyle Hidden,也勿 DETACHED_PROCESS+cmd)。父程序: 。明細: C:\\Users\\sc\\AppData\\Local\\Temp\\pytest-of-sc\\pytest-6239\\test_replaced_instance_exits_i0\\status.json",
+  "kind": "note",
+  "relayed_from": "dark-hero-z790"
+}
