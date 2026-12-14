@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "dark-hero-z790",
-  "at": "2026-12-14T01:18:06",
+  "at": "2026-12-14T22:03:09",
   "hub": "C:\\ai_workspace",
-  "seconds": 188.7,
+  "seconds": 354.5,
   "check": {
     "seats": [
       {
@@ -52,12 +52,12 @@
         "seat": "ai_darkhero",
         "missing": [],
         "findings": [
-          "dirty_files:213"
+          "dirty_files:227"
         ],
         "repo": "own",
-        "dirty": 213,
+        "dirty": 227,
         "unpushed": 0,
-        "last_commit": "2026-12-13",
+        "last_commit": "2026-12-14",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -160,7 +160,7 @@
         "repo": "own",
         "dirty": 41,
         "unpushed": 0,
-        "last_commit": "2026-12-12",
+        "last_commit": "2026-12-14",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -208,9 +208,9 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 8,
+        "dirty": 3,
         "unpushed": 0,
-        "last_commit": "2026-12-13",
+        "last_commit": "2026-12-14",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -322,7 +322,7 @@
         "repo": "own",
         "dirty": 6,
         "unpushed": 0,
-        "last_commit": "2026-12-12",
+        "last_commit": "2026-12-14",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -338,7 +338,7 @@
         "repo": "own",
         "dirty": 9,
         "unpushed": 0,
-        "last_commit": "2026-12-11",
+        "last_commit": "2026-12-14",
         "worktrees": 1,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -407,13 +407,13 @@
         "seat": "sdnext_a770",
         "missing": [],
         "findings": [
-          "dirty_files:68",
+          "dirty_files:81",
           "tracked_junction_files:438"
         ],
         "repo": "own",
-        "dirty": 68,
+        "dirty": 81,
         "unpushed": 0,
-        "last_commit": "2026-12-13",
+        "last_commit": "2026-12-14",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
@@ -463,7 +463,7 @@
       },
       {
         "dir": "_registry/fames-hot",
-        "entries": 1456,
+        "entries": 1475,
         "retention_named": 0,
         "writer": "_harness/runtime/fames_session_harness.py (hot_refresh / turn_context per-session state)"
       },
@@ -647,9 +647,9 @@
     "memory_index_oversize": [
       {
         "seat": "ai_darkhero",
-        "bytes": 14946,
+        "bytes": 15098,
         "cap": 12288,
-        "files": 198
+        "files": 199
       },
       {
         "seat": "ai_nuwa",
@@ -1006,23 +1006,23 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 11,
-    "planned_bytes": 827276,
+    "planned": 16,
+    "planned_bytes": 489512,
     "by_class": {
       "cache_dir": {
-        "count": 10,
-        "bytes": 825853
+        "count": 14,
+        "bytes": 489252
       },
-      "expired_state": {
-        "count": 1,
-        "bytes": 1423
+      "temp": {
+        "count": 2,
+        "bytes": 260
       }
     },
     "skipped": {
       "git_tracked": 487,
       "protected": 0
     },
-    "moved": 11,
+    "moved": 16,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -1030,10 +1030,10 @@
     "ok": true,
     "applied": true,
     "seats": 23,
-    "deny_rows": 44,
+    "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 111628120764,
+  "delete_bytes": 111629006663,
   "summary": {
     "seats": 27,
     "violations": 12,
@@ -1051,9 +1051,9 @@
     "claude_cli_drift": [
       "2.1.325 behind 21: npm i -g @anthropic-ai/claude-code@latest"
     ],
-    "seat_budget": "applied seats=23 deny+44 pins->sonnet 0",
-    "moved": 11,
-    "planned_bytes": 827276,
+    "seat_budget": "applied seats=23 deny+0 pins->sonnet 0",
+    "moved": 16,
+    "planned_bytes": 489512,
     "applied": true
   }
 }
