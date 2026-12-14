@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-13T15:15:20",
+  "at": "2026-12-14T11:30:13",
   "hub": "C:\\ai_workspace",
-  "seconds": 155.4,
+  "seconds": 154.7,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-13",
+        "newest_file": "2026-12-14",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-12-13",
+        "newest_file": "2026-12-14",
         "activity": "ACTIVE"
       },
       {
@@ -62,7 +62,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-13",
+        "newest_file": "2026-12-14",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-13",
+        "newest_file": "2026-12-14",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -94,7 +94,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-13",
+        "newest_file": "2026-12-14",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -766,23 +766,19 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 11,
-    "planned_bytes": 1981555,
+    "planned": 10,
+    "planned_bytes": 5530752,
     "by_class": {
       "cache_dir": {
         "count": 10,
-        "bytes": 1981348
-      },
-      "orphan_inbox": {
-        "count": 1,
-        "bytes": 207
+        "bytes": 5530752
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 11,
+    "moved": 10,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -793,7 +789,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22229868984,
+  "delete_bytes": 22235858210,
   "summary": {
     "seats": 7,
     "violations": 4,
@@ -812,8 +808,8 @@
       "2.1.332 behind 14: claude update"
     ],
     "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 11,
-    "planned_bytes": 1981555,
+    "moved": 10,
+    "planned_bytes": 5530752,
     "applied": true
   }
 }
