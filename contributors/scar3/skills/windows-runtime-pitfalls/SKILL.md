@@ -272,6 +272,13 @@ parent_skill: ztm-verify-before-done
   斷電開機先冷卻、有開 Remote Control 的對話先在桌面 app 重開（手機上的「未連接」因此消失）、輕工作先跑、重工作
   只經 `load_grant.py run` 一次一個、A770 工作一律不從這裡重啟、短時間內再斷一次就只跑輕的、斷電當下正在跑的重工作
   隔離到 operator `clear`。開機後要知道接回了什麼：`power_resume.py status`；不要自己寫開機自啟或排程來重跑。
+- **手機上看不到某個 seat，先問引擎，不要叫 operator 回終端機按 y/n（darkhero，operator 2026-12-13）**：
+  每個 seat 資料夾一個隱藏的 `claude remote-control` 伺服器，由
+  `python C:/ai_workspace/_skill/engines/claude-remote-seats.py status` 列出 RUNNING／down 與最後一行 log（down 的原因就在那裡），
+  `start [seat]` 補起沒跑的；開機自啟已接好（HKCU Run `claude_remote_seats`），不要再自己加一條。引擎本身不回答任何提示、
+  不寫信任旗標：seat 未信任或缺 Remote Control 同意時伺服器直接退出。operator 已在同一件事上明講授權的同意提示，
+  就用指令做完並用 `status` 驗證，不回報「等你到終端機按」；做不到的步驟回一行「哪一步、為什麼」。這個授權只限他點名的
+  那件事，不延伸到其他 `~/.claude` 全域設定（T1 授權照舊）。
 - **「A770 現在有沒有負載／兩個模型一起跑會不會不穩」先讀紀錄，不做同時加壓測試**（sdnext_a770 2026-11-21）：
   有沒有負載看 `python C:/ai_workspace/ai_darkhero/tray/scripts/a770_window.py status`（A770 W、CPU W、感測年齡），
   斷電是否與 A770+CPU 同時重載有關看 `a770_window.py report`；另一個 seat 的 ollama「沒用 A770」要量到才算：
