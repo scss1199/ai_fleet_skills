@@ -389,7 +389,18 @@ def _recent_power_py(window_s: float = WINDOW_S, ring: str = RING) -> dict:
 
 
 def window_mean(t0: float, t1: float, ring: str = RING) -> float | None:
-    """Mean CPU + A770 package watts over rows stamped t0..t1 (epoch) in the newest segment; None with < 20 rows."""
+    """Mean CPU + A770 package watts over rows stamped t0..t1 (epoch) in the newest segment; None with < 20 rows.
+    rust/hwlog_reduce when built (byte-identical, tests/test_hwlog_native_parity.py), else the Python below."""
+    native, off = hwlog_native.timed()
+    if native is not None:
+        try:
+            return native.window_mean(float(t0), float(t1), ring, off, TAIL_BYTES * 4, list(POWER_COLUMNS), 20)
+        except Exception:  # noqa: BLE001 - outside what the port reproduces exactly: the Python original answers
+            pass
+    return _window_mean_py(t0, t1, ring)
+
+
+def _window_mean_py(t0: float, t1: float, ring: str = RING) -> float | None:
     files = sorted(glob.glob(os.path.join(ring, "hwlog-*.csv")), key=os.path.getmtime)
     if not files:
         return None
