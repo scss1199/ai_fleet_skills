@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "id": "FAMES",
-  "version": "1.45.516",
-  "skill_gen": "2026-12-15.8",
+  "version": "1.45.517",
+  "skill_gen": "2026-12-15.9",
   "execution_order": [
     "FP",
     "MTM",
@@ -24,7 +24,7 @@
   "source_git_commit": null,
   "files": {
     ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-    "SKILL.md": "17c774aa2ae0b7918e9120118d2225e02361ebe95b5789e3f626f3348a5be349",
+    "SKILL.md": "1a896aeadf528002c62ff6726ba63529d0044cc61aa05272c00a0af04a62e6c8",
     "examples/anthropic_async_adapter.py": "bd7f7059e2b188eeaa2437c3c8c56948e679ffe0c063f1776bd0f482e13410d0",
     "references/autonomous-knowledge.md": "be6dd17eebb8082f3796bfbdf2016dde2fdb7cb7e5380dba0da2bea2bce18b79",
     "references/cases.json": "2ebbb062b8e58241dfd2a70ec423678c4c16e40303d436ffa6de6e5560f67a40",
@@ -35,7 +35,7 @@
     "references/minimal-context.md": "f5c24bd6cc37901d7e71187ef9d273a88676be4c1393faaedf1664ff794478da",
     "references/operator-manual.md": "9da7d57b5975213e55dbcdc22d3b229dbbcc4a3a65f875fd5af1a732d18050de",
     "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
-    "references/protocols/fames-protocol.json": "c6a270c53c6c3a8e5b84e806f6da6c7b61ab6f8061cb0e7e22dddbec56b6452d",
+    "references/protocols/fames-protocol.json": "85360b68629debbfe11085fc082472713ae7b9d6cbdedd967c8064986114576a",
     "references/protocols/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -74,7 +74,7 @@
     "runtime/files/_lean/leanctl.py": "2309ca288eb731e4631bf7fe08928541aa8dc0f1148bc6d30543f9effeb1ac2a",
     "runtime/files/_registry/agent-surfaces.json": "b36cebd6b0f912587f117bc7df19c352496bbb6bcf7c9d3293b0940e951e8f60",
     "runtime/files/_registry/claude-remote-control.json": "44f271d7e0700238d5351698be0638cb1f798669d9f30c8aa3ad1c7d2fc2cfa2",
-    "runtime/files/_registry/fames-protocol.json": "c6a270c53c6c3a8e5b84e806f6da6c7b61ab6f8061cb0e7e22dddbec56b6452d",
+    "runtime/files/_registry/fames-protocol.json": "85360b68629debbfe11085fc082472713ae7b9d6cbdedd967c8064986114576a",
     "runtime/files/_registry/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "runtime/files/_registry/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "runtime/files/_registry/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -170,7 +170,7 @@
     "runtime/files/ai_darkhero/tray/load_posture.py": "fbfd0dc158f39480a94060ef36dfac37e004f042ad25696a00bec338b70193c7",
     "runtime/files/ai_darkhero/tray/scripts/load_grant.py": "25c480bff144a546e395c67a9083970b9ce7461928056fb24a3d046877527273",
     "runtime/files/ai_darkhero/tray/shared_io.py": "4b59552f176a3778521480845f58843fe47b797f6d9d1eb48d6321415723ad15",
-    "runtime/manifest.json": "775ea8343e74f99c9b729ebed3b7e78fee2fcc4f6f7006cbd204f2de06084e5f",
+    "runtime/manifest.json": "793451324fa4a67c237732f84962e2e3ebeb529dbf8ece9116d010df6139e74d",
     "scripts/adaptive_response_controller.py": "07a19c6e0bda90f25800617a274d5f641709676d0d71cdfae8e17dec91e0d911",
     "scripts/claude_live_ab.py": "3aaa4276c505e1eceea33207c6c4baeb190b6319b737f081fd53fbc055834261",
     "scripts/claude_task_acceptance.py": "f467f0438b5480899d88a0e943e6a7172a717fdb47567a06df2385024c269f70",
@@ -185,5 +185,5 @@
     "scripts/test_work_efficiency.py": "e4250ba4c05f616c79cf97182507d1ff3585487c788546151a97b2dad74f0536",
     "scripts/work_efficiency.py": "42d41b64b8075280b1212625b46a25ab32bba35d27f5c019cf79dde02552022e"
   },
-  "package_sha": "2cd7cc821356282ac186d756b6d86b6a06e20622c4c653954b3c9b4bac1deced"
+  "package_sha": "3d747c0da537c34e02b468bc4ad21009123c3437ab1e23f23b21cb0483e1abb3"
 }
