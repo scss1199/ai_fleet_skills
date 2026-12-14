@@ -15,6 +15,10 @@ import uuid
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[2]
+# Re-apply is skipped while nothing it reads or writes changed (stat signature, tick_sig.py) and the last full pass
+# is younger than this; a change metadata cannot see is therefore repaired within the hour, not never.
+SKIP_TTL_S = 3600
+_LAST_TARGETS: list = []
 
 
 def load(name, path):
@@ -47,6 +51,7 @@ def _apply(workspace):
                        for root in roots for surface in skills.AGENT_SURFACES))
         if not targets:
             return {"ok": False, "state": "UNKNOWN", "reason": "no_destination_evidence"}
+        _LAST_TARGETS[:] = [str(t) for t in targets]
         failures = []
         for target in targets:
             try:
@@ -194,7 +199,81 @@ def _spent(target):
         pass
 
 
+def _stamp_inputs(workspace, targets):
+    """(trees, flat dirs, files) whose metadata a full apply reads or writes."""
+    import glob
+    package = workspace / "_skill/fleet-skills/fames"
+    trees = [package, *[Path(t) for t in targets]]
+    flat = [workspace / "_lean", workspace / "_lean/fames", workspace / "_lean/state", workspace / "_lean/hubmath",
+            workspace / "_harness/runtime", workspace / "_skill/engines"]
+    flat += [Path(p) for p in glob.glob(str(workspace / "_lean/toolchains/*/bin"))]
+    files = [workspace / "_registry" / n for n in ("fames-phase-conformance.json", "fames-turn-recovery-conformance.json",
+                                                     "cursor-hooks-sync.json", "fleet-skills.json",
+                                                     "fames-immediate-apply.json")]
+    try:
+        doc = json.loads((workspace / "_registry/cursor-hooks-sync.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        doc = {}
+    stack = [doc]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in ("path", "rule_path") and isinstance(value, str):
+                    files.append(Path(value))
+                else:
+                    stack.append(value)
+        elif isinstance(node, list):
+            stack.extend(node)
+    files.append(Path(os.path.expanduser("~")) / ".claude" / "settings.json")
+    return trees, flat, files
+
+
+def _unchanged_receipt(workspace):
+    """The last passing receipt when no input changed since it was written, else None (full apply)."""
+    try:
+        ts = load("tick_sig", Path(__file__).with_name("tick_sig.py"))
+        stamp = ts.load("fames-apply")
+        targets = ((stamp or {}).get("payload") or {}).get("targets") or []
+        if not stamp or not targets:
+            return None, None, None
+        trees, flat, files = _stamp_inputs(workspace, targets)
+        signature = ts.sig(trees=trees, flat=flat, files=files)
+        if not ts.fresh(stamp, signature, SKIP_TTL_S):
+            return None, ts, None
+        path = workspace / "_registry/fames-immediate-apply.json"
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if receipt.get("ok") is not True:
+            return None, ts, None
+        return {**receipt, "receipt_path": str(path)}, ts, signature
+    except Exception:
+        return None, None, None
+
+
 def apply(workspace=WORKSPACE):
+    workspace = Path(workspace).resolve()
+    skipped, ts, _ = _unchanged_receipt(workspace)
+    if skipped is not None:
+        return skipped
+    result = _apply_full(workspace)
+    if ts is None:
+        try:
+            ts = load("tick_sig", Path(__file__).with_name("tick_sig.py"))
+        except Exception:
+            ts = None
+    if ts is not None:
+        try:
+            if result.get("ok") is True and _LAST_TARGETS:
+                trees, flat, files = _stamp_inputs(workspace, _LAST_TARGETS)
+                ts.save("fames-apply", ts.sig(trees=trees, flat=flat, files=files), {"targets": list(_LAST_TARGETS)})
+            else:
+                ts.drop("fames-apply")
+        except Exception:
+            pass
+    return result
+
+
+def _apply_full(workspace=WORKSPACE):
     workspace = Path(workspace).resolve()
     try:
         receipt = _apply(workspace)
