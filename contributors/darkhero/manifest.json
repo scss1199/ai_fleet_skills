@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-14T14:57:28Z",
-  "manifest_sha": "bf18cc56c7fb33aa",
+  "generated_at": "2026-12-14T15:38:06Z",
+  "manifest_sha": "645e55e0b7ccb93d",
   "required": [
     "fames",
     "independent-review",
@@ -168,24 +168,24 @@
     },
     {
       "name": "f1s-rlz",
-      "sha": "4783438a064d8bc9",
+      "sha": "e370e71af4369ed3",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "40dc521834899b9d9941b445c23b89ad0b7c00cf9c25151a629eeef15452ffe2",
+      "package_sha": "56a5bee7bd80c138f07bf6bc0a097465ddd03bdc84fb85fb0a07d80e805e8611",
       "files": {
-        "SKILL.md": "4783438a064d8bc95b4f8a33f6ca69154bdc054f4c5b3cf983f301849226d518"
+        "SKILL.md": "e370e71af4369ed3b97627cf4f1d484f2de9c354131277135896d612fdd4c871"
       }
     },
     {
       "name": "fames",
-      "sha": "6dd60f4c806c07bd",
+      "sha": "63f94b8d6cbdf392",
       "required": true,
       "lane": null,
-      "package_sha": "d541a442ab81aefcf097b87e35512403ec7cce80c8630b90df045fc0e6b00751",
+      "package_sha": "ffdcdeb899aee22676d1ce39b19a7fb33362fd85938fa8ef7e5ac94813ec09fa",
       "files": {
         ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-        "SKILL.md": "6dd60f4c806c07bd8e23c4130aa4c1dc1b3238d39af4d980d8cd3f4d4353fb93",
-        "bundle-manifest.json": "ad365a8ccf261489211b2e4dfdc0321ecfea21ac616b34c8597384b97e2ef15f",
+        "SKILL.md": "63f94b8d6cbdf392db484bdf00e466fc392918f5a41c3a3299630de5c5e083db",
+        "bundle-manifest.json": "3ecc0d45e923fef341c009f96691af0521a7c5e964287bdca82f1fe5cc4c2bbe",
         "examples/anthropic_async_adapter.py": "bd7f7059e2b188eeaa2437c3c8c56948e679ffe0c063f1776bd0f482e13410d0",
         "references/autonomous-knowledge.md": "be6dd17eebb8082f3796bfbdf2016dde2fdb7cb7e5380dba0da2bea2bce18b79",
         "references/cases.json": "2ebbb062b8e58241dfd2a70ec423678c4c16e40303d436ffa6de6e5560f67a40",
@@ -198,13 +198,13 @@
         "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
         "references/runtime-sources.json": "682ba918d7cec85aa36a83cec4e1f14289cf68316ce6d773a4239ba0c047ee3c",
         "references/scoped-skills.md": "b8d6178efa7c1700b13cab721a208900f0d088e3f416c9a906eb661c22362f85",
-        "references/protocols/fames-protocol.json": "24c61d8093fe9df4d8271b64fa4aa3b281335914c297d989dee9066e1c9015a1",
+        "references/protocols/fames-protocol.json": "2daae87d58586373bccd1cea51d31701553ddc4f9794ab1a0247a84823805343",
         "references/protocols/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
         "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
         "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
         "references/protocols/scf-protocol.json": "6688d7370af1040b421dfcc715e7b730d4a74331b60bf316e3b527285be27906",
         "references/protocols/seal-protocol.json": "7de5562242692e0827a64bbc94f7a5a71fc418601558f51dc54371a11820b9a4",
-        "runtime/manifest.json": "2c2a482e01a86998c233cdb7fa910f4d604499f1b4d1e1e89b61a0112d385924",
+        "runtime/manifest.json": "b780d3dab1fd25f1c6dc6d4b63a945f7416c99ea5150d74dd0a1ff9fcba2e8e1",
         "runtime/files/_harness/runtime/document_preservation.py": "7af583a1d534c54332a2d9444afba1430f73a81f06627379965d5c137b6e5d48",
         "runtime/files/_harness/runtime/dsh_fames_hook.py": "35f126d239b2ae1d333dc21d14e3e05b51dfac380f324228b5fe7e92ac1c3f54",
         "runtime/files/_harness/runtime/dsh_fames_plugin.mjs": "cde86d6be7cfcb5729c17f7e46c65f30d7681e8fa6ede9a60e3c2c30b52f4ed7",
@@ -236,7 +236,7 @@
         "runtime/files/_lean/fames/turn_recovery_contract.py": "b4e6861fef6e2b4d42fd0e7a4ec93f3d5fe24a647362d1383a24950df5615193",
         "runtime/files/_registry/agent-surfaces.json": "b36cebd6b0f912587f117bc7df19c352496bbb6bcf7c9d3293b0940e951e8f60",
         "runtime/files/_registry/claude-remote-control.json": "44f271d7e0700238d5351698be0638cb1f798669d9f30c8aa3ad1c7d2fc2cfa2",
-        "runtime/files/_registry/fames-protocol.json": "24c61d8093fe9df4d8271b64fa4aa3b281335914c297d989dee9066e1c9015a1",
+        "runtime/files/_registry/fames-protocol.json": "2daae87d58586373bccd1cea51d31701553ddc4f9794ab1a0247a84823805343",
         "runtime/files/_registry/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
         "runtime/files/_registry/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
         "runtime/files/_registry/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -330,7 +330,7 @@
         "runtime/files/_skill/fleet-skills/token-preflight/scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6",
         "runtime/files/ai_darkhero/tray/load_posture.py": "fbfd0dc158f39480a94060ef36dfac37e004f042ad25696a00bec338b70193c7",
         "runtime/files/ai_darkhero/tray/shared_io.py": "4b59552f176a3778521480845f58843fe47b797f6d9d1eb48d6321415723ad15",
-        "runtime/files/ai_darkhero/tray/scripts/load_grant.py": "9c955b0b0f3ec1666168136940490e22e5793d99431bf01c0955c13e65c115e1",
+        "runtime/files/ai_darkhero/tray/scripts/load_grant.py": "fac013cf9e150b762bcfbafc1f0fb49dc18321b2b7c68025f03421c7c482f5fd",
         "scripts/adaptive_response_controller.py": "07a19c6e0bda90f25800617a274d5f641709676d0d71cdfae8e17dec91e0d911",
         "scripts/claude_live_ab.py": "3aaa4276c505e1eceea33207c6c4baeb190b6319b737f081fd53fbc055834261",
         "scripts/claude_task_acceptance.py": "f467f0438b5480899d88a0e943e6a7172a717fdb47567a06df2385024c269f70",
@@ -842,7 +842,7 @@
     "ok": 3,
     "total": 18,
     "omniroute": "up",
-    "package_sha": "d541a442ab81aefcf097b87e35512403ec7cce80c8630b90df045fc0e6b00751",
-    "observed_at": "2026-12-14T14:57:29Z"
+    "package_sha": "ffdcdeb899aee22676d1ce39b19a7fb33362fd85938fa8ef7e5ac94813ec09fa",
+    "observed_at": "2026-12-14T15:38:06Z"
   }
 }
