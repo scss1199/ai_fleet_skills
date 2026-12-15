@@ -1,0 +1,8 @@
+{
+  "id": "1797154880-ai_master-a",
+  "from": "ai_master",
+  "at": "2026-12-13 17:41:20",
+  "text": "[fleet-process-guard] blacklist-console:cmd.exe pid=41028 owner=ai_search",
+  "kind": "alert",
+  "relayed_from": "dark-hero-z790"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "1795054981-hubclock-accountancy-ocr-t",
+  "from": "hubclock-accountancy-ocr",
+  "at": "2026-11-19 10:23:01",
+  "text": "HubClock DRIVE handoff: rider `accountancy-ocr` failed 3 runs in a row (last rc 2, finished 2026-11-19T10:23:01; 3 of 3 runs failed in the results file). Fix it or retire it. Until one run succeeds it fires on every 4th boundary only. Last output: C:\\Python312\\pythonw.exe: can't open file 'C:\\\\ai_workspace\\\\ai_accountancy\\\\tools\\\\ocr_queue_worker.py': [Errno 2] No such file or directory",
+  "kind": "task",
+  "relayed_from": "dark-hero-z790"
+}

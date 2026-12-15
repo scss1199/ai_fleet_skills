@@ -1,0 +1,8 @@
+{
+  "id": "1793106400-ai_darkhero-t",
+  "from": "ai_darkhero",
+  "at": "2026-10-27 21:06:40",
+  "text": "F1S mesh: 1 technique(s) from peer seats match ai_busker's capabilities. For each one read the source, apply it where it fits, then answer it:\n  python C:\\ai_workspace\\_skill\\engines\\f1s-mesh.py adopt <edge> --evidence <path or commit>\n  python C:\\ai_workspace\\_skill\\engines\\f1s-mesh.py reject <edge> --reason <why it does not fit>\n\n1. edge c1ccb9b58cc2 · skill 'ztm-ai-career-google-sso-edge' from ai_career · shared oauth-sso, web-deploy\n   \n   source: C:\\ai_workspace\\ai_career\\.agents\\skills\\ztm-ai-career-google-sso-edge\\SKILL.md",
+  "kind": "task",
+  "relayed_from": "dark-hero-z790"
+}
