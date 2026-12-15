@@ -83,6 +83,15 @@ Keywords examples: `google sso vercel` · `line webhook fly` · `meta oauth` · 
 - 一 seat 一對外 face（`github-links` + portal collapse）；fracdigi／jci 不擅自改  
 - 猜店名／coords／OAuth URI = P=0  
 
+## Lessons from fracdigi psync (2026-12-16)
+
+Detail and templates: skill `nextjs-edge-static-shell`.
+
+- Webhooks/cron/public forms must be public at the page auth gate and authenticated inside the handler (HMAC fail-closed); a gated webhook silently drops events because senders send no cookie and do not follow 307s. Match public prefixes by whole path segment.
+- One `CANONICAL_APP_ORIGIN` constant; rewrite provider-generated links (Firebase email-link) onto it; add a "no retired host" grep gate after any platform move.
+- `git push` is not deploy: ship script = commit, push, deploy, curl live URL, print sha + URL.
+- Popup-free SSO: `signInWithRedirect` + same-origin `/__/auth` rewrite + `authDomain` on own origin.
+
 ## Rescan（升級本 skill 時）
 
 ```powershell

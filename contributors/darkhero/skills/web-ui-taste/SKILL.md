@@ -108,6 +108,13 @@ API 端加 `Cache-Control: private, stale-while-revalidate=<秒>`。範例：`jc
 ③ 登入、寄驗證碼類 API 連打超過上限要回 429。只打自己的站（browser-login-handoff 第 0 步），
 不壓測正式環境，次數只到剛好超過上限。
 
+## fracdigi 補充（2026-12-16，來源 fracdigi psync）
+
+- zh-TW 站出貨前掃 UI 原始碼的簡體專用字（範本 `nextjs-edge-static-shell/templates/verify-no-simplified-chinese.mjs`），有命中就擋。
+- 版面密度、日期晶片、無彈窗等規則寫成 regex 斷言檔（`verify:*`），不靠截圖；表單與頁面用 `data-testid` 讓 Playwright 驗證。
+- 多角色後台用「每角色真 session 走全路由」比對最低角色表，API 必須 401/403，頁面不得洩資料；詳見 `nextjs-edge-static-shell` 第 9 節。
+- 頁面做成靜態殼、授權放 API，才不會每次換頁都喚醒大型 server Worker。
+
 ## 紅線
 
 - 零彈窗：不准 alert/confirm/prompt/window.open（`zt-popup-gate.py gate <repo>` 出貨前跑）。

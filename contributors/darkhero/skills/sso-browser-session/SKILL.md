@@ -143,3 +143,16 @@ flowchart TD
 - `70-pitfalls/chrome-dpapi-cookies-2025.md` — 為何不能 export Chrome cookie
 
 **Index 待 curator 加一行：** `sso-browser-session` → 本 skill + `sso_browser.py`
+
+## 2026-12-16 addendum: gov iSSO lessons reverse-learned from ai_busker (seat retired)
+
+- **The iSSO session cookie is session-scoped**: it dies with the browser tab/process (an OOM-killed tab = logged out).
+  Every fresh login via 手機電信驗證 costs one new SMS OTP, so design runs as "gate -> notify -> human confirm ->
+  login (OTP relay) -> act", never as silent unattended cron. See skills `human-gated-batch-run` and `otp-relay-handoff`.
+- **Hard block diagnosis before blaming automation**: if every slot reads "no permission" (無使用權限), check the
+  member account page for an expired performer/licence certificate first; renewal windows are often limited
+  (e.g. only within the last month before expiry) and must be done offline.
+- **Portal facts worth reusing**: one applicant may hold only one venue per time slot; the legacy `?pl=<id>` ids map
+  to the new SPA `venue-detail?placeRid=<id>`; district filters use `search-venues?zonedtRid=<n>`.
+- Do not store the operator's name or certificate numbers in git; keep them only in a local, gitignored
+  `preferences.json`.

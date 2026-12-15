@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-14T21:30:57Z",
-  "manifest_sha": "a0cd78407b04a125",
+  "generated_at": "2026-12-15T16:41:01Z",
+  "manifest_sha": "4f73a018d144fd17",
   "required": [
     "fames",
     "independent-review",
@@ -22,7 +22,7 @@
     "ztm-fleet-intelligence",
     "token-preflight"
   ],
-  "skill_count": 59,
+  "skill_count": 64,
   "skills": [
     {
       "name": "accountability-unblock",
@@ -350,12 +350,12 @@
     },
     {
       "name": "gas-google-sso-webapp",
-      "sha": "2092f227d1df18dc",
+      "sha": "ac6678fe17ed56dd",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "5bc6e56e275d813b999338ee8ee6dc8fde11bb082fba061a8983cb81702a1161",
+      "package_sha": "24b8c75385873945b427da0116f0ea02cd77d31bd46d5a033ec08f1a51ac7ea8",
       "files": {
-        "SKILL.md": "349e06dc1edbfed6d496c5ad2947878b99995a51c6060af71fe5b5edfb5644d1"
+        "SKILL.md": "1c2cecc522fc24a3beba6fa7bb8cd725c2fd05b8a82ab675c23f5cecd51e25b0"
       }
     },
     {
@@ -366,6 +366,17 @@
       "package_sha": "2651cb9dfcddb18cf58cb762e62c63bd9f32ff0c716bb6f709c614cd4510be64",
       "files": {
         "SKILL.md": "b26977fa4d197cf23d90916a2f80cd16eba01f2ad9cfba443c8baf0209c2faf7"
+      }
+    },
+    {
+      "name": "human-gated-batch-run",
+      "sha": "508c6239203c8010",
+      "required": false,
+      "lane": "zero-token-mechanism",
+      "package_sha": "5f96feaca6f89af8ee444618816789e57fb5c30bc04697ce0ac12b850cc05d6b",
+      "files": {
+        "SKILL.md": "508c6239203c8010dc826e6a91583e99d3b105324766207d3271f2dc96c7bff1",
+        "scripts/date_gate.py": "97cd13a945f62c2b3688cd886cc5068ab74d16b927fca8716b2d2efbbb61d8d7"
       }
     },
     {
@@ -558,6 +569,31 @@
       }
     },
     {
+      "name": "nextjs-edge-static-shell",
+      "sha": "4ef20d415c07fe13",
+      "required": false,
+      "lane": null,
+      "package_sha": "1bc8ade216cdc2a411e37b35b7b18f4dc471235b687c08444ac10a1a2cf63d09",
+      "files": {
+        "SKILL.md": "4ef20d415c07fe13b74b04ef2e5aeba0d700604c9c24c1447ce7b0dd25224ae7",
+        "templates/copy-prerendered-assets.mjs": "2e062defdfd23221129ca7df720ac3f226b0f4e290ba377e855639867eeb3194",
+        "templates/router-worker.mjs": "bf86b09880e96a69de3fc73eb5fc54b574c8fef3561e4322d94073f1cb48a1a4",
+        "templates/verify-no-simplified-chinese.mjs": "ee59042b0e1a9f4ded2d686bed0c6acd9b5a327c7e2a0e70be9608046673a6ce",
+        "templates/verify-public-env-inlined.mjs": "84f96066e65228cd287ddb127f0f586b6af820fc33aa898c189b61fe1dd0c46a"
+      }
+    },
+    {
+      "name": "otp-relay-handoff",
+      "sha": "41e9ece68afa96ce",
+      "required": false,
+      "lane": "zero-token-mechanism",
+      "package_sha": "eeb07d4be5977d9fd8025db415ffd0350a21315f673bacf02555df14155ba82b",
+      "files": {
+        "SKILL.md": "41e9ece68afa96ce6549c1d617b027b9116a618802a42242d70c69530c99d73a",
+        "scripts/otp_poll.py": "170d4c4352b4ba3b52ba785a5ff81b206def97e2305bbf2f0efaa78bbb456a02"
+      }
+    },
+    {
       "name": "pfkt-auto-unblock",
       "sha": "032be854df30ee70",
       "required": false,
@@ -575,6 +611,16 @@
       "package_sha": "351fdf0ee6ab6d7628d9087ff93bbd6783ef1a04c13801b3d23cade3e8debafd",
       "files": {
         "SKILL.md": "3ad7c2b4ee2cde59e460439c7af42476f47f2f0a40e59aab31bf68c71db95e0b"
+      }
+    },
+    {
+      "name": "price-compare-engine",
+      "sha": "b199836c125a12dc",
+      "required": false,
+      "lane": "zero-token-mechanism",
+      "package_sha": "3dc7ede092e02601ebc3a81ca01ff2d67c71c3811611626edf77b2f4b2b90fb4",
+      "files": {
+        "SKILL.md": "b199836c125a12dc349c2ee253977a3abab081445f71b87e99dc788cc27485a0"
       }
     },
     {
@@ -599,12 +645,12 @@
     },
     {
       "name": "sso-browser-session",
-      "sha": "ca55894ff9304f05",
+      "sha": "0b52a9362e5b571c",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "6e56b3586f80a38dffa6647c4331dd716d7496f5db6c619d76ee46a402ddbe96",
+      "package_sha": "8f738d665bd096a191129cd67b33a6acc78acc4abdb1a834e437c2dc26e338a3",
       "files": {
-        "SKILL.md": "ca55894ff9304f05769f5e705a6e1a542483694d3a757ec51a230d8772cfa1ae",
+        "SKILL.md": "0b52a9362e5b571c54df203ea02e8ee522a5a4ac38f06870e41505756490140d",
         "references/known-failures.md": "e69fe868d4db006fbacd14a46cdb7ef8db84ec1230483c15e5ae086931ffb804"
       }
     },
@@ -620,6 +666,19 @@
         "references/concept-map.md": "889f919398e94745d31314ca9835ed21758d193e6c351e0e4fc512ade6499044",
         "scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6",
         "scripts/preflight.py": "969d214be3867a61d8d58c5ec73d5b9173358d41efbadc9396a8adc090c23437"
+      }
+    },
+    {
+      "name": "ts-engine-node-harness",
+      "sha": "bcdce13da22b48dd",
+      "required": false,
+      "lane": "zero-token-mechanism",
+      "package_sha": "cfd6f57341d07c6581a509e81b350157e81955628c06f72531778f6896baec33",
+      "files": {
+        "SKILL.md": "bcdce13da22b48dd89efceaadca6ec075b10ec9a90619b28ff3b9acb39799792",
+        "scripts/run_ts.mjs": "aa9ff1b75e18d6d0da2e7979e29c218a1ec7a352500d9b81910b837e24f20b9e",
+        "scripts/ts_harness.py": "39e1d6888571104b9b2e591291b614a682fa61419c20aa293c4b98b1c8bc89fb",
+        "scripts/ts_loader.mjs": "16fa1c65ee61f543378680212760df08d34731c867cafdb01346983f73bce445"
       }
     },
     {
@@ -645,12 +704,12 @@
     },
     {
       "name": "web-ui-taste",
-      "sha": "ec410ca5a65a0ab2",
+      "sha": "7d45ca66e9c47f4a",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "48e3e2cf6691b2bdefc5bbd2b8b3d76b25bae6301dbc7e8ad63963e59f802970",
+      "package_sha": "53d7aaa8557b7d6617a4a02f78481c7b82ea1c5426f42f0712983f9411dbb752",
       "files": {
-        "SKILL.md": "d09a70b90821ca0c32e5f03f23bf7e5379774fd1867d4a5081cfceedbf08660a"
+        "SKILL.md": "138cd076013caf6be22e81287eb2d081397114f374624feb34e906cafbe34c3b"
       }
     },
     {
@@ -803,12 +862,12 @@
     },
     {
       "name": "ztm-web-stack",
-      "sha": "cc823a6e76fd463c",
+      "sha": "b05562e8536c43dc",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "54739d423f0b6f4b14eb5785abb8fb474f4d784ad87637673ccf0bfb28aa816b",
+      "package_sha": "4c6c9dae91c36bbb3ad28f8ee8450a433d1525e41730acc1fdc97cd48e5ccce1",
       "files": {
-        "SKILL.md": "b51d0597b1d392614a20b81ea7ecaadc19b9ad3980e94327c2feb759d1cb97f0",
+        "SKILL.md": "7e87c834b0e247cd23f89425b70ecc1059ac7d0e630cb87105a2d10f13cf5960",
         "reference.md": "33ba0add716d94504abf58f5c37f452f9c30b8da6e5059abe88ad6cb53bf87bc"
       }
     },
