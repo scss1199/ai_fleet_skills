@@ -2262,6 +2262,15 @@ ELEMENTS = [
      "check_text": ("skill_intake", "結論先行、兩句講完")},
     {"id": "ART-goose-docker-robot-rejected-20261213", "element": "articles bb1da42034 (Goose agent), d965759160 (machine-load for Docker containers), 6cdade8199 (robot actions as text tokens)", "verdict": "INFO",
      "requires": None, "detail": "rejected: Goose is a second agent runtime that needs its own model provider and duplicates the stations, with an acceptance test nobody can measure; this box has no docker on PATH (checked 2026-12-13) and the free-pool draft for machine-load described slmgr, a different tool; training a robot action model has no hub task and needs GPU load; no text changed"},
+    {"id": "EVO-lookup-before-flagging-20261216", "element": "_skill/fleet-skills/ztm-verify-before-done/SKILL.md rule 5: before marking 待確認, look up the sources the cwd can read (rosters / work plans / people table for an unrecognised name in a transcript); flag only after, naming where you looked", "verdict": "REFINE",
+     "requires": None, "detail": "jci_taipei reverse-learn memory lookup-rosters-before-flagging-names (ledger 85c8be95f994, f1s-harvest 3.06): rule 5 forbade handing back a step the agent can do and ask_value_needs_search covered values asked of the user, but nothing said a 待確認 flag in a deliverable is the same hand-back; generalised to any readable source, the jci roster ids and lookup order stay in that seat's memory",
+     "check_text": ("skill_verify", "標「待確認」前先查本 cwd 讀得到的來源")},
+    {"id": "EVO-subtitle-always-on-dup-20261216", "element": "ai_theater reverse-learn memory always-on-no-confirmation (ledger 03476a0df04f) proposed a third time", "verdict": "INFO",
+     "requires": None, "detail": "duplicate, no text added: integrated 2026-12-05 as EVO-subtitle-always-on-20261205 (mtm-subtitle-two-phase) and already rejected as a duplicate on 2026-12-06; the no-ask and live-reading halves are T1 禁止問 operator / proof and ztm-verify-before-done rule 4",
+     "check_text": ("skill_subtitle", "Always on, no confirmation steps (ai_theater operator 2026-10-12/10-23)")},
+    {"id": "EVO-jci-ig-pane-dup-20261216", "element": "jci_taipei reverse-learn memory jci-ig-browser-signed-in (ledger 927576eecb42) proposed again", "verdict": "INFO",
+     "requires": None, "detail": "duplicate, no text added: integrated 2026-11-23 as EVO-social-read-signed-in-pane-20261123 (social-read: use the signed-in pane, never ask to log in); reading the active account first and never signing out are browser-login-handoff steps 0 and 5; the account ids, FB page switching and cookie dates are jci_taipei case state",
+     "check_text": ("skill_social", "絕不問 operator 要不要登入")},
 ]
 def sha(path: Path) -> str:
     try:
