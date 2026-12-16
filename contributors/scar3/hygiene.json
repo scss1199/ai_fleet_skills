@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-14T11:30:13",
+  "at": "2026-12-16T17:01:30",
   "hub": "C:\\ai_workspace",
-  "seconds": 154.7,
+  "seconds": 147.2,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-14",
+        "newest_file": "2026-12-16",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-12-14",
+        "newest_file": "2026-12-15",
         "activity": "ACTIVE"
       },
       {
@@ -62,7 +62,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-14",
+        "newest_file": "2026-12-16",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-14",
+        "newest_file": "2026-12-16",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -94,7 +94,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-14",
+        "newest_file": "2026-12-16",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -124,8 +124,8 @@
     "claude_cli_drift": [
       {
         "cli": "2.1.332",
-        "npm": "2.1.346",
-        "behind": 14,
+        "npm": "2.1.348",
+        "behind": 16,
         "limit": 10,
         "path": "C:\\Users\\scss1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe\\claude.EXE",
         "fix": "claude update"
@@ -154,13 +154,13 @@
       },
       {
         "file": "_skill/engines/fames-immediate-apply.py",
-        "line": 113,
+        "line": 118,
         "kind": "uuid_named_copy",
         "text": "target = workspace / \"_registry/fames-phase-history\" / (uuid.uuid4().hex + \".json\")"
       },
       {
         "file": "_skill/engines/fames-immediate-apply.py",
-        "line": 139,
+        "line": 144,
         "kind": "uuid_named_copy",
         "text": "target = workspace / '_registry/fames-phase-history' / ('recovery-' + uuid.uuid4().hex + '.json')"
       },
@@ -314,7 +314,7 @@
               "GHSA-6w8w-m5rc-xhvp",
               "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.5.3"
+            "latest": "4.6.1"
           },
           {
             "package": "fsspec",
@@ -353,7 +353,7 @@
               "GHSA-3gf9-wv65-gwh9",
               "GHSA-48cq-79qq-6f7x"
             ],
-            "latest": "6.33.0"
+            "latest": "6.33.1"
           },
           {
             "package": "h2",
@@ -410,7 +410,7 @@
               "GHSA-h5v5-8746-g7mm",
               "GHSA-mqcg-5x36-vfcg"
             ],
-            "latest": "4.6.7"
+            "latest": "4.7.0"
           },
           {
             "package": "mistune",
@@ -444,7 +444,7 @@
               "GHSA-54p9-h82j-f925",
               "PYSEC-2026-4244"
             ],
-            "latest": "7.2.1"
+            "latest": "7.3.0"
           },
           {
             "package": "nbconvert",
@@ -472,7 +472,7 @@
               "PYSEC-2026-2682",
               "PYSEC-2026-4112"
             ],
-            "latest": "7.6.6"
+            "latest": "7.7.0"
           },
           {
             "package": "onnx",
@@ -597,7 +597,7 @@
               "GHSA-5849-834g-hvw5",
               "GHSA-5hx5-vpf9-5wcv"
             ],
-            "latest": "7.3.1"
+            "latest": "7.4.0"
           },
           {
             "package": "python-multipart",
@@ -633,7 +633,7 @@
               "GHSA-qr6x-7v33-6qmg",
               "PYSEC-2026-2274"
             ],
-            "latest": "2.0.92"
+            "latest": "2.0.93"
           },
           {
             "package": "requests",
@@ -743,7 +743,7 @@
               "GHSA-vxq7-64xx-v4gw",
               "PYSEC-2026-141"
             ],
-            "latest": "2.8.0"
+            "latest": "2.8.1"
           },
           {
             "package": "virtualenv",
@@ -758,7 +758,7 @@
               "GHSA-8rjx-v5ww-45pp",
               "GHSA-94p9-xgh2-xp45"
             ],
-            "latest": "21.17.5"
+            "latest": "21.18.1"
           }
         ]
       }
@@ -766,19 +766,27 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 10,
-    "planned_bytes": 5530752,
+    "planned": 29,
+    "planned_bytes": 12879031,
     "by_class": {
       "cache_dir": {
-        "count": 10,
-        "bytes": 5530752
+        "count": 27,
+        "bytes": 12752167
+      },
+      "expired_state": {
+        "count": 1,
+        "bytes": 126657
+      },
+      "orphan_inbox": {
+        "count": 1,
+        "bytes": 207
       }
     },
     "skipped": {
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 10,
+    "moved": 29,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -789,7 +797,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22235858210,
+  "delete_bytes": 22249121765,
   "summary": {
     "seats": 7,
     "violations": 4,
@@ -805,11 +813,11 @@
     "memory_index_oversize": 0,
     "runtime_cves": 1,
     "claude_cli_drift": [
-      "2.1.332 behind 14: claude update"
+      "2.1.332 behind 16: claude update"
     ],
     "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 10,
-    "planned_bytes": 5530752,
+    "moved": 29,
+    "planned_bytes": 12879031,
     "applied": true
   }
 }
