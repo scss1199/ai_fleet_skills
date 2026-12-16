@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "7f2913695ccfa71077f1a00d6d0330a982d5328b16c28d25362a63e3c288cb86",
   "runner_state": "armed",
-  "observed_at": "2026-12-16T19:26:08.176531+00:00",
+  "observed_at": "2026-12-16T21:08:36.998631+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -350,7 +350,7 @@
     "C:\\ai_workspace\\_skill\\fleet-skills\\fames\\references\\cases.json"
   ],
   "execution_adoption": {
-    "runtime_state": "PASS",
+    "runtime_state": "UNKNOWN",
     "phase_proof_state": "PASS",
     "base_proof_state": "PASS",
     "native_state": "UNKNOWN",
