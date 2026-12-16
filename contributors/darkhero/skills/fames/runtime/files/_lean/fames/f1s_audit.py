@@ -2271,6 +2271,9 @@ ELEMENTS = [
     {"id": "EVO-jci-ig-pane-dup-20261216", "element": "jci_taipei reverse-learn memory jci-ig-browser-signed-in (ledger 927576eecb42) proposed again", "verdict": "INFO",
      "requires": None, "detail": "duplicate, no text added: integrated 2026-11-23 as EVO-social-read-signed-in-pane-20261123 (social-read: use the signed-in pane, never ask to log in); reading the active account first and never signing out are browser-login-handoff steps 0 and 5; the account ids, FB page switching and cookie dates are jci_taipei case state",
      "check_text": ("skill_social", "絕不問 operator 要不要登入")},
+    {"id": "EVO-rlz-resident-ticks-20261216", "element": "_skill/fleet-skills/f1s-rlz/SKILL.md port round: parity for a resident process (tray, daemon) includes every periodic tick and automatic policy it hosts; list the Python host's ticks and see each fire in the Rust host's log before retiring the Python host", "verdict": "REFINE",
+     "requires": None, "detail": "ai_darkhero reverse-learn correction 55955b80487c (ledger 36f34b2d3251, f1s-harvest 2.167): the operator found phones-away auto Sleep not engaging while the tray was mid Rust port and ordered a Rust-only tray; the skill's byte-level parity covered pure compute only, not the behaviour loops a resident host carries; the root cause of that one incident is case state of the tray session and is not claimed here; 'Rust only, no Python' is already the RLZ port round's same-commit delete rule",
+     "check_text": ("skill_rlz", "常駐程序（tray、daemon）的等價還包含它掛的每個週期 tick 與自動政策")},
 ]
 def sha(path: Path) -> str:
     try:
