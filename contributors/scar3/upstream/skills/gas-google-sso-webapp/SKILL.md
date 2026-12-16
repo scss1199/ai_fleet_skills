@@ -192,3 +192,35 @@ Bootstrap 遷移（jci）：`?op=migrate&secret=...&dry=1` → 確認 spreadshee
   （技能 browser-login-handoff 4b）。
 - hub 要讀寫試算表時，clasp 的 Google 用戶端要求 spreadsheets 範圍會被 Google 封鎖：改用擁有者名下的小型
   Apps Script 橋接（USER_DEPLOYING + ANYONE_ANONYMOUS，只放密鑰的 sha256，範例 `ai_accountancy/tools/ocr_bridge.gs`）。
+
+## 2026-12-16 addendum: build/deploy craft reverse-learned from ai_accountancy (seat retired)
+
+Generic techniques only; no business data. Source seat: ai_accountancy.
+
+- **Parity contract (build locally, ship the same logic).** Keep three layers: (1) SCHEMA = sheet tab names + column
+  headers, one source of truth, identical locally and in Sheets (one record = one row); (2) business logic as plain JS
+  (GAS is JS, so the same file runs under node and in Apps Script); (3) a thin STORE adapter (`rows / appendRow /
+  updateRow / getSetting / savePhoto`) as the only part that differs. Port = rewrite the STORE functions only; the UI
+  swaps a `gcall()` shim for `google.script.run`. Test the logic under node with a record-key == SCHEMA-header check.
+- **Local preview mock.** A small `local-gas-mock.js` that overrides `google.script.run` with localStorage lets the
+  exact `Index.html` be previewed and click-tested on a local port before any deploy.
+- **Idempotent schema bootstrap.** `ensureTabs_()` creates missing tabs, writes bold/frozen header rows only when the
+  tab is empty, drops the default Sheet1, then seeds only empty tabs. Never call `rows()` from inside `getSS_()`
+  init (infinite recursion, see Forbidden above). Cache the spreadsheet id in ScriptProperties (`SS_ID`).
+- **Concurrent writes.** Wrap every append/settle in `LockService.getScriptLock().waitLock(20000)` with a `finally`
+  release; derive ids from `_nextId(tab, idField, prefix, width)` inside the lock.
+- **Photo / receipt upload.** Client sends a data URL; server stores to `<root>/<kind>/<yyyy>/<mm>/<timestamp>_<rand>.jpg`
+  via `Utilities.newBlob(base64Decode)`, sets link-view sharing in try/catch, and stores the `uc?export=view&id=` link.
+- **Anti-pattern seen in the seat: salt/token secret hard-coded in Code.gs.** Put such values in ScriptProperties
+  (`PropertiesService.getScriptProperties()`), never in source or git; prefer Google SSO over home-made password
+  tokens for new apps (the seat's password+token path existed only as a fallback).
+- **Deploy script gates (clasp), in this order:** manifest has no UTF-8 BOM and starts with `{`; `clasp
+  show-authorized-user` succeeds (else "operator logs in once"); inline `<script>` of `Index.html` extracted and
+  `node --check`ed (substitute template tags like `<?!= execUrl ?>` first); `clasp push -f`; `clasp create-deployment
+  -i <deploymentId> -d <note>` to bump a version on the SAME `/exec` URL; probe `GET <exec>` (HTTP 200/302 = alive) and a
+  `?op=build` JSON endpoint that returns the build/version string so the deploy is verified by content, not status.
+- **Exec URL single source of truth.** `gas-deploy.config.json` = `{deploymentId, scriptId, execUrl}`; a checker
+  asserts `deploymentId` is a substring of `execUrl` and regex-scans code/docs for any other
+  `script.google.com/macros/s/<id>/exec` literal. An old deployment id that was deleted must not survive in docs.
+- **Two-Drive handoff model.** Production data lives in the client's Drive; a separate operator sandbox holds the
+  deploy config and verification copies. Code upgrades touch only code; data stays with the owner.
