@@ -2,14 +2,32 @@
   "conversations": {
     "schema": 1,
     "host": "scar3",
-    "generated": "2026-12-13T19:45:15+00:00",
+    "generated": "2026-12-16T09:04:06+00:00",
     "counts": {
-      "total": 68,
+      "total": 70,
       "desktop": 37,
-      "dispatched": 31,
-      "active_48h": 2
+      "dispatched": 33,
+      "active_48h": 0
     },
     "rows": [
+      {
+        "id": "7c4e604a",
+        "title": "",
+        "seat": "hub",
+        "kind": "dispatched",
+        "first": "2026-12-14T03:34:43+00:00",
+        "last": "2026-12-14T05:26:57+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "12f324c6",
+        "title": "",
+        "seat": "",
+        "kind": "dispatched",
+        "first": "2026-12-14T03:32:10+00:00",
+        "last": "2026-12-14T03:32:10+00:00",
+        "state": "idle"
+      },
       {
         "id": "6a3c6a25",
         "title": "",
@@ -368,42 +386,6 @@
         "kind": "dispatched",
         "first": "2026-12-04T04:33:07+00:00",
         "last": "2026-12-04T04:33:23+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "29bad5ac",
-        "title": "",
-        "seat": "ai_karaoke",
-        "kind": "dispatched",
-        "first": "2026-12-01T09:28:04+00:00",
-        "last": "2026-12-01T09:30:26+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "a41ffb7f",
-        "title": "",
-        "seat": "ai_wallpaper",
-        "kind": "dispatched",
-        "first": "2026-11-30T17:57:48+00:00",
-        "last": "2026-11-30T18:01:38+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "d3483508",
-        "title": "",
-        "seat": "ai_karaoke",
-        "kind": "dispatched",
-        "first": "2026-11-30T07:42:41+00:00",
-        "last": "2026-11-30T07:44:43+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "15adcf17",
-        "title": "",
-        "seat": "",
-        "kind": "dispatched",
-        "first": "2026-11-30T05:00:29+00:00",
-        "last": "2026-11-30T05:00:46+00:00",
         "state": "idle"
       }
     ]
