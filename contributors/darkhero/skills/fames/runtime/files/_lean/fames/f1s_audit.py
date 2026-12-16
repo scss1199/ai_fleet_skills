@@ -2274,6 +2274,25 @@ ELEMENTS = [
     {"id": "EVO-rlz-resident-ticks-20261216", "element": "_skill/fleet-skills/f1s-rlz/SKILL.md port round: parity for a resident process (tray, daemon) includes every periodic tick and automatic policy it hosts; list the Python host's ticks and see each fire in the Rust host's log before retiring the Python host", "verdict": "REFINE",
      "requires": None, "detail": "ai_darkhero reverse-learn correction 55955b80487c (ledger 36f34b2d3251, f1s-harvest 2.167): the operator found phones-away auto Sleep not engaging while the tray was mid Rust port and ordered a Rust-only tray; the skill's byte-level parity covered pure compute only, not the behaviour loops a resident host carries; the root cause of that one incident is case state of the tray session and is not claimed here; 'Rust only, no Python' is already the RLZ port round's same-commit delete rule",
      "check_text": ("skill_rlz", "常駐程序（tray、daemon）的等價還包含它掛的每個週期 tick 與自動政策")},
+    # f1s-evolve 2026-12-16: article-technique autopilot batch (6 rows, f1s_apply)
+    {"id": "EVO-rlz-miri-unsafe-20261216", "element": "_skill/fleet-skills/f1s-rlz/SKILL.md port round: a ported pure-compute crate with its own unsafe gets cargo +nightly miri test by the verifier subagent under load_grant; FFI crates and unsafe-free crates skip it", "verdict": "REFINE",
+     "requires": None, "detail": "article 0fac0be31c (Miri for unsafe lifetimes): byte-level parity tests cannot see undefined behaviour that happens to produce the right bytes; scoped to crates with their own unsafe because Miri cannot execute Windows API/FFI and adds nothing for safe Rust; nightly toolchain installed only when such a crate exists",
+     "check_text": ("skill_rlz", "cargo +nightly miri test")},
+    {"id": "EVO-rea-article-dup-20261216", "element": "article 157274ee0f REA reverse-engineering middle layer (Ghidra/Hopper)", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: rea-reverse-engineering skill + f1s_rea.py already route closed-software questions through npx rea-agents with the Ghidra/Hopper native path gated on telling the operator first",
+     "check_text": ("skill_rea", "rea-agents@6.")},
+    {"id": "EVO-jev-article-dup-20261216", "element": "article 75a7bbc335 Jev decision model separating judgment from generation", "verdict": "INFO",
+     "requires": None, "detail": "covered, no text added: jev_turn_router.py is the decision-model lane; its network path is the paid typesafe API and stays behind LLM_ALLOW_PAID (T1 free-runtime)",
+     "check_text": ("jev_router", "if os.environ.get('LLM_ALLOW_PAID') != '1':")},
+    {"id": "EVO-gemini-studio-reject-20261216", "element": "article 035d3483de Gemini 2.5 Pro in the Google AI Studio web UI for web-game development", "verdict": "INFO",
+     "requires": None, "detail": "rejected: a manual web-UI workflow, not a callable route; the free pool already routes gemini keys (websearch.py) and the 2.5 line answers 404 on newer keys",
+     "check_text": ("skill_pool", "gemini Google 搜尋")},
+    {"id": "EVO-mcp-apps-reject-20261216", "element": "article a8f5f6f09c MCP Apps embedding custom UI in ChatGPT/Claude", "verdict": "INFO",
+     "requires": None, "detail": "rejected: no fleet consumer needs a UI inside the chat host; F1S output goes to portals and files, and a new MCP server would add a resident process plus settings change that needs operator authorisation",
+     "check_text": ("skill_pool", "三層分工")},
+    {"id": "EVO-pixelrag-reject-20261216", "element": "article 8c582ee2b9 PixelRAG screenshot retrieval via a vision-language model", "verdict": "INFO",
+     "requires": None, "detail": "rejected: every page becomes a VLM call (paid model or new local GPU load) to replace f1s_map's zero-token text quotes; the +18.1% is an unverified post claim on web pages, not on the hub's text sources",
+     "check_text": ("skill_pool", "三層分工")},
 ]
 def sha(path: Path) -> str:
     try:

@@ -73,6 +73,13 @@ REPEL_S = 120.0           # = OBSERVE_TO_S: a heavy start has shown its rise by 
 STALE_S = 10.0
 TAIL_BYTES = 262144
 POWER_COLUMNS = ("cpu.CPU Package [W]", "a770.GPU Package [W]")
+# A blank cell in a column with a fill counts as that many watts instead of dropping the row (None = required).
+# Since the 2026-12-15 reboot (display moved to a GTX 1050 Ti) LibreHardwareMonitor leaves every a770.* cell blank
+# while the A770 idles: hwlog-20261216-121427.csv had 4838/18100 rows with A770 values, in ~69 s bursts, while the
+# CPU column was always present, so every grant failed too_few_samples. Awake-idle readings in those bursts were
+# ~37.4 W; 40 W charges a sleeping card at least its awake idle. A loaded A770 is awake and reports real values.
+A770_BLANK_W = 40.0
+BLANK_FILL_W = (None, A770_BLANK_W)
 # Measured step (operator standing mandate 2026-10-24: darkhero's task allocation). A job is charged what it really
 # added, not what it announced: on 2026-10-24 an STT lane asked for +25 W and ran 16 threads, and the box reached 276 W.
 # Each grant's rise is measured OBSERVE_FROM_S..OBSERVE_TO_S after it; an owner whose last LEARN_KEEP rises (at least
@@ -345,7 +352,7 @@ def recent_power(window_s: float = WINDOW_S, ring: str = RING) -> dict:
     if native is not None:
         try:
             return native.recent_power(window_s, ring, time.time(), STALE_S, TAIL_BYTES, list(POWER_COLUMNS),
-                                       MAX_PLAUSIBLE_W)
+                                       MAX_PLAUSIBLE_W, list(BLANK_FILL_W))
         except Exception:  # noqa: BLE001 - outside what the port reproduces exactly: the Python original answers
             pass
     return _recent_power_py(window_s, ring)
@@ -376,7 +383,10 @@ def _recent_power_py(window_s: float = WINDOW_S, ring: str = RING) -> dict:
     for line in lines[-int(window_s * 2):]:
         row = next(csv.reader([line.rstrip("\r")]), [])
         try:
-            tot = sum(float(row[i]) for i in idx)
+            tot = 0.0
+            for i, fill in zip(idx, BLANK_FILL_W):
+                cell = row[i]
+                tot += fill if fill is not None and not cell.strip() else float(cell)
         except (ValueError, IndexError):
             continue
         if _finite(tot) and 0 <= tot <= MAX_PLAUSIBLE_W:        # nan / inf / negative / absurd cell = bad sample, skipped

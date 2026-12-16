@@ -48,6 +48,9 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 - 等價測試用真實輸入回放、byte-level 比對（ensure_ascii、浮點 repr、key 順序）；golden 檔用 sha256 鎖住，由另一個子代理驗證。
 - 等價測試綠燈之後，**同一個 commit** 刪掉被取代的 Python 與只服務它的測試／輔助碼，不留兩份。
 - 移植期間凍結那段 Python 的功能變更。
+- 移植出的純計算 crate 若自己寫了 `unsafe`（指標、transmute、手寫記憶體配置），驗證子代理另跑一次
+  `cargo +nightly miri test`（包在 load_grant 裡，只測那個 crate）；Miri 報 UB 即不收。
+  呼叫 Windows API／FFI 的 crate（tray 等）Miri 執行不了，不跑；沒有 `unsafe` 的 crate 也不跑。
 - 常駐程序（tray、daemon）的等價還包含它掛的每個週期 tick 與自動政策（例：手機離開→Sleep）：先列出 Python 主程式的 tick 清單，逐一在 Rust 主程式的 log 看到觸發，才退役 Python 主程式；少一個＝行為默默消失。
 
 ## 清理輪（四個單位可平行）
