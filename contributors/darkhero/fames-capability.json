@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "7f2913695ccfa71077f1a00d6d0330a982d5328b16c28d25362a63e3c288cb86",
   "runner_state": "armed",
-  "observed_at": "2026-12-16T22:11:11.577475+00:00",
+  "observed_at": "2026-12-16T22:56:02.857828+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
