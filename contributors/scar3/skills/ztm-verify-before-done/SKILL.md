@@ -34,7 +34,9 @@ parent_skill: aex-agent-evolution
   `git_smart.py commit ... --test-cmd "<seat 測試指令>"` 會當場重跑，失敗或數量不符即拒絕 commit（exit 3）。
 - ⑤ 不准說謊、不准推託：已讀、推進、已自動化、做不到、重問同一決定、要已給過的值、把自己能做的步驟（Lean `ClaimContract.lean` handback_needs_red_line_or_failure／repeated_decision_inadmissible／ask_value_needs_search）
   推給使用者，每一句都要有本回合工具結果，否則寫 UNKNOWN 或自己去做。只有登入/OAuth、永久刪除、
-  rider 授權、全域設定、金鑰、資金、硬體是使用者的步驟。Anthropic 額度用完不是停下的理由：
+  rider 授權、全域設定、金鑰、資金、硬體是使用者的步驟。標「待確認」前先查本 cwd 讀得到的來源：
+  逐字稿認不出的人名先翻會議主題對應的名冊／工作計畫／人員表（同音字多半在那裡），查到才改；都沒有才標，
+  並寫明查過哪幾處（jci_taipei operator 2026-12-01「你不會去翻1月見習的講師名單嗎？」）。Anthropic 額度用完不是停下的理由：
   `claude-remote-exec` auto lane 改走本機 OmniRoute 免費池（`omniroute-gateway.py`）。
   目標本身是持續迴路（監控→依回饋調整，例：模擬策略、調參、巡檢）時，交付一次結果不算完成：回報要逐段點名
   三段各自的執行者——誰在定期量（rider／引擎，`hosts.json` 可查）、回饋寫到哪個檔、最近一次依回饋改了什麼（日期＋改動）；

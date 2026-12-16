@@ -5,8 +5,8 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-14T17:02:20Z",
-  "manifest_sha": "e5a9e8b16046ed46",
+  "generated_at": "2026-12-16T09:03:42Z",
+  "manifest_sha": "9526e4ac01ad021d",
   "required": [
     "fames",
     "independent-review",
@@ -178,24 +178,24 @@
     },
     {
       "name": "f1s-rlz",
-      "sha": "e370e71af4369ed3",
+      "sha": "07ec87f94c4f8d5e",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "56a5bee7bd80c138f07bf6bc0a097465ddd03bdc84fb85fb0a07d80e805e8611",
+      "package_sha": "eb24c22039098f7a8693e6d2f6286d4bfe3048aef2759b57a3d8e5434c78d0c9",
       "files": {
-        "SKILL.md": "e370e71af4369ed3b97627cf4f1d484f2de9c354131277135896d612fdd4c871"
+        "SKILL.md": "07ec87f94c4f8d5ed4850167f3cac17bd981bd66a945eb88a2a8393aefc48bad"
       }
     },
     {
       "name": "fames",
-      "sha": "516f9c6c1526f045",
+      "sha": "95bf0e29d11d7b9d",
       "required": true,
       "lane": null,
-      "package_sha": "f533ae6d4745b0d732dcf18345fa1d9634909bb3c60466708085163ced3cd61f",
+      "package_sha": "93d84e4c980a2c8a80867456a69c7de7594dd289ba33855144e414c23730701c",
       "files": {
         ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-        "SKILL.md": "516f9c6c1526f0457657e6a6ab52637c6e3337fe4da82540f5b05237eeab2dd6",
-        "bundle-manifest.json": "7dd5e6ff3e3e0ff95b22b813643047875e4c02e0e7cfa345926c49ff31443d96",
+        "SKILL.md": "95bf0e29d11d7b9dd20d8251cf8b62fbf1a899bc5c91d6a70ac945c6473e7c78",
+        "bundle-manifest.json": "21b54ab5fbc82725eb6bdb83f6f992bdf3c06d492c5acde1e068f9eaba31af97",
         "examples/anthropic_async_adapter.py": "bd7f7059e2b188eeaa2437c3c8c56948e679ffe0c063f1776bd0f482e13410d0",
         "references/autonomous-knowledge.md": "be6dd17eebb8082f3796bfbdf2016dde2fdb7cb7e5380dba0da2bea2bce18b79",
         "references/cases.json": "2ebbb062b8e58241dfd2a70ec423678c4c16e40303d436ffa6de6e5560f67a40",
@@ -206,15 +206,15 @@
         "references/minimal-context.md": "f5c24bd6cc37901d7e71187ef9d273a88676be4c1393faaedf1664ff794478da",
         "references/operator-manual.md": "9da7d57b5975213e55dbcdc22d3b229dbbcc4a3a65f875fd5af1a732d18050de",
         "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
-        "references/runtime-sources.json": "682ba918d7cec85aa36a83cec4e1f14289cf68316ce6d773a4239ba0c047ee3c",
+        "references/runtime-sources.json": "489687c96b6827218f52ab4707296849158f7111b84165388ebd7169224ea4ee",
         "references/scoped-skills.md": "b8d6178efa7c1700b13cab721a208900f0d088e3f416c9a906eb661c22362f85",
-        "references/protocols/fames-protocol.json": "9d5ee8d2d36323b0a1f504e9b4de74066fc14a608629539b629a242514ff64e0",
+        "references/protocols/fames-protocol.json": "ce3f5da3ce7d8ccb32f77c0edb743e25ec8573e0bf5ee1bebe6920d1316dfc13",
         "references/protocols/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
         "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
         "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
         "references/protocols/scf-protocol.json": "6688d7370af1040b421dfcc715e7b730d4a74331b60bf316e3b527285be27906",
         "references/protocols/seal-protocol.json": "7de5562242692e0827a64bbc94f7a5a71fc418601558f51dc54371a11820b9a4",
-        "runtime/manifest.json": "cd9bf982456913a9b02e59f9e44e884d3232c981e7895b3fd5aa8a48b053df32",
+        "runtime/manifest.json": "54bf73db5510312f9a5038b0fbaec83efdb42882d27958a6751302f5b6e4b061",
         "runtime/files/_harness/runtime/document_preservation.py": "7af583a1d534c54332a2d9444afba1430f73a81f06627379965d5c137b6e5d48",
         "runtime/files/_harness/runtime/dsh_fames_hook.py": "35f126d239b2ae1d333dc21d14e3e05b51dfac380f324228b5fe7e92ac1c3f54",
         "runtime/files/_harness/runtime/dsh_fames_plugin.mjs": "cde86d6be7cfcb5729c17f7e46c65f30d7681e8fa6ede9a60e3c2c30b52f4ed7",
@@ -239,14 +239,14 @@
         "runtime/files/_lean/fames/FamesTurnRecovery.lean": "38c6a1f66573ffe1407d4ed868106e09097d3899bb08f5200caf19bd26ec1837",
         "runtime/files/_lean/fames/claim_conformance.py": "47bb78d57a08d6f5aa9a185e4b383a017fdfc9c193686c69f5fc9ca2df555dec",
         "runtime/files/_lean/fames/conformance.py": "be37ceac19048f17a563248064026548cd3e45a90753df7846156bfe0550eee8",
-        "runtime/files/_lean/fames/f1s_audit.py": "7155add7cc810f792ac81cf4b37da97bfbf8650340c89b9bf4190670ba409d01",
+        "runtime/files/_lean/fames/f1s_audit.py": "0d68c4ea3a60c31de956a27453f5f1b58a795bb3c102442af9d8d97c65e052db",
         "runtime/files/_lean/fames/lean_gate.py": "6eb82287a898c3225d859eaf28d74eb42f78aa12727a523b6f294e29c01052ab",
         "runtime/files/_lean/fames/phase_conformance.py": "ba60fd7f4aa8f850968239279dfa354ba0ce4a53243c383aeec873af65e1f989",
         "runtime/files/_lean/fames/phase_contract.py": "6b03b9d4fe4569cf69bbb14b23ff7244710bae4181f08f9027887c448e6e5726",
         "runtime/files/_lean/fames/turn_recovery_contract.py": "b4e6861fef6e2b4d42fd0e7a4ec93f3d5fe24a647362d1383a24950df5615193",
         "runtime/files/_registry/agent-surfaces.json": "b36cebd6b0f912587f117bc7df19c352496bbb6bcf7c9d3293b0940e951e8f60",
         "runtime/files/_registry/claude-remote-control.json": "44f271d7e0700238d5351698be0638cb1f798669d9f30c8aa3ad1c7d2fc2cfa2",
-        "runtime/files/_registry/fames-protocol.json": "9d5ee8d2d36323b0a1f504e9b4de74066fc14a608629539b629a242514ff64e0",
+        "runtime/files/_registry/fames-protocol.json": "ce3f5da3ce7d8ccb32f77c0edb743e25ec8573e0bf5ee1bebe6920d1316dfc13",
         "runtime/files/_registry/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
         "runtime/files/_registry/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
         "runtime/files/_registry/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -302,7 +302,7 @@
         "runtime/files/_skill/engines/f1s_waste.py": "061828c2e644ddf665eec149942c6c0345f9488a18d7d0aeb304239618df0c81",
         "runtime/files/_skill/engines/f1s_window.py": "b391d58799e65ed041b44adb045e2b7ca4c7d03097e953ffea37707174ef22dd",
         "runtime/files/_skill/engines/f1s_yinyang.py": "6dd4050fcb56558745f2d24336d2fd6ebda485cbfbfc6fb599a726f053ed0ef2",
-        "runtime/files/_skill/engines/fames-immediate-apply.py": "fc1cd8abddd858e037aa9c64ef6850600a3900ff7dab90f2fd256334d8de3908",
+        "runtime/files/_skill/engines/fames-immediate-apply.py": "c57a2d0b3fbd438afb27e14b97efd112c0e9cf338ff697c4bdcdd4fdf29be117",
         "runtime/files/_skill/engines/fames_execution_evidence.py": "47f1ef6470401c155a88355816e2a13377e8d6730a440b9d7032a0a391bbacf5",
         "runtime/files/_skill/engines/fleet-bridge.py": "6cc182f84afe3b2b458706eaa57860c3791bb2b4415201dbd6ffcb56a7490dd5",
         "runtime/files/_skill/engines/fleet-hygiene.py": "792e93a362a77ac8e08bccf95c3ab6e17f90ba2ee3df0d7de594868a027fdbd9",
@@ -320,7 +320,7 @@
         "runtime/files/_skill/engines/key-health.py": "743a18d132d39c153b8d7cc8afa3ecaf4204906338422163972a75e80dccdefd",
         "runtime/files/_skill/engines/key-pool-tick.py": "c1cb93df92c3699af5a27d5f340909048feec465aee181f0998323f1fb39803a",
         "runtime/files/_skill/engines/lane_taxonomy.py": "e8cb50dd7a0ea47368196320ad4ce3e1ce90379beb757be0f3d38fe193d26888",
-        "runtime/files/_skill/engines/mtm-fleet-skill-github.py": "afa5095d0772f8ace7dbf3d919896dce2502c738c2735b6377a36ff0e77198cb",
+        "runtime/files/_skill/engines/mtm-fleet-skill-github.py": "34186e2ea2f299749c9bdc63e53d274a25954d7069f310fdb18db1d985315fb0",
         "runtime/files/_skill/engines/omniroute-gateway.py": "e2fa63483534f1373b41cba47924ccb27f02463d992807650d098eb6fb2123dc",
         "runtime/files/_skill/engines/pinned_drift.py": "96d4a66025ee304fb00430866a63bbd97e537f6bcb39b491946480a1a04f0094",
         "runtime/files/_skill/engines/pool_tiers.py": "d0d5db515e2f86f5686c59bbc554f58352c827aefd67fc2081072eccc7b5ac28",
@@ -331,6 +331,7 @@
         "runtime/files/_skill/engines/rules_brief.py": "6d86344dae5f4260fd77675b43a1ac7c9d028571e34d667cd74e9fbae4a0434e",
         "runtime/files/_skill/engines/spacing.py": "6160fdf1d55ae1b9445a586f32c99558c052a01a6a67d5efd8b1ef4e370275cd",
         "runtime/files/_skill/engines/sync-cursor-hooks.py": "42a5560df21b9c26285cd7e3d7c8a2c4cc4204db7e8d5b896160c15fdcc824fa",
+        "runtime/files/_skill/engines/tick_sig.py": "6ca05479b0e795fb5c4051db6dc32dad05709c14a371dec1974a83ab6186be07",
         "runtime/files/_skill/engines/token-onboard.py": "b36201e60c667dadc26f06f211b8b9fc7275a778035d980143f19f4721dbfb39",
         "runtime/files/_skill/engines/webops_auto.py": "c4083d4acae63ec17eac38a9a49a8bb8f73e8c06be897f9792d68ad83151fe2c",
         "runtime/files/_skill/engines/webops_log.py": "b8e02b62102b8bedaf70b5ebf1152bfc345ce1e7636ccd9ffac19095e8f53b00",
@@ -340,7 +341,7 @@
         "runtime/files/_skill/fleet-skills/token-preflight/scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6",
         "runtime/files/ai_darkhero/tray/load_posture.py": "fbfd0dc158f39480a94060ef36dfac37e004f042ad25696a00bec338b70193c7",
         "runtime/files/ai_darkhero/tray/shared_io.py": "4b59552f176a3778521480845f58843fe47b797f6d9d1eb48d6321415723ad15",
-        "runtime/files/ai_darkhero/tray/scripts/load_grant.py": "c6413e8298dc6fc941e7f39e44cb7e07dea3b3cb1cd9ddc63a503e8499c598c7",
+        "runtime/files/ai_darkhero/tray/scripts/load_grant.py": "25c480bff144a546e395c67a9083970b9ce7461928056fb24a3d046877527273",
         "runtime.stage-0a179f4a19ed4299b944bf9d5c38db66/manifest.json": "5cf97fd96b5035f66a3ede3c11628f95019af075918e386457ac4b71ed44f25c",
         "runtime.stage-0a179f4a19ed4299b944bf9d5c38db66/files/_harness/runtime/document_preservation.py": "7af583a1d534c54332a2d9444afba1430f73a81f06627379965d5c137b6e5d48",
         "runtime.stage-0a179f4a19ed4299b944bf9d5c38db66/files/_harness/runtime/dsh_fames_hook.py": "35f126d239b2ae1d333dc21d14e3e05b51dfac380f324228b5fe7e92ac1c3f54",
@@ -516,7 +517,7 @@
         "scripts/claude_task_acceptance.py": "f467f0438b5480899d88a0e943e6a7172a717fdb47567a06df2385024c269f70",
         "scripts/context_packet.py": "83ea5f25d31ed03b70d1b29b3ed33c7076fd5192ed85cb093804da4b7ff91adb",
         "scripts/execution_evidence.py": "a0e15c249ff1ee86048647b314c926eb54006877038dcc9060fe538fdcdb73c1",
-        "scripts/fames_fleet.py": "71c1dcc40824be2cdf0a45485e61dfc6e23ce3b93fbe7783760c33a5ef7ef93c",
+        "scripts/fames_fleet.py": "ca2aca4b363df7d9cee0247ea6552ff8088704cc82bcc1460e610d3b965412ce",
         "scripts/knowledge_evidence.py": "aee01474f7ab6f4b7c43a008700d498fffc1ba64803598c2c48a9ad57bbac2da",
         "scripts/runtime_release.py": "36ad7a70e84b8bee7fcafcfd4374793d1f764a72fd542692540db711eeb92493",
         "scripts/test_context_packet.py": "4046deb01229db855de71f9dc42c3e469231a9a9456054dbfeb2c56a8c6133d8",
@@ -529,12 +530,12 @@
     },
     {
       "name": "gas-google-sso-webapp",
-      "sha": "2092f227d1df18dc",
+      "sha": "ac6678fe17ed56dd",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "5bc6e56e275d813b999338ee8ee6dc8fde11bb082fba061a8983cb81702a1161",
+      "package_sha": "24b8c75385873945b427da0116f0ea02cd77d31bd46d5a033ec08f1a51ac7ea8",
       "files": {
-        "SKILL.md": "349e06dc1edbfed6d496c5ad2947878b99995a51c6060af71fe5b5edfb5644d1"
+        "SKILL.md": "1c2cecc522fc24a3beba6fa7bb8cd725c2fd05b8a82ab675c23f5cecd51e25b0"
       }
     },
     {
@@ -594,12 +595,12 @@
       "sha": "027f5cf3a38ed17b",
       "required": false,
       "lane": null,
-      "package_sha": "4829585971043fa625805a1f158ea610e9062799b6ebec94188c51c712190788",
+      "package_sha": "9e26db4b97b4b23982a5d4186cebee9663afd49ccb1eaec381310e5789ff3bc3",
       "files": {
         "SKILL.md": "854402f0f2f02d2256e06c2e776fac2aa67cce7f57777cdc603578c41c7258e9",
         "agents/openai.yaml": "3b3a5bb4f3fc5b43bd8242ef17dec4e8503111acc39ca46ef8c6019f83342002",
         "references/line-api-boundaries.md": "c5f8bb100756aa34dd2266601caf25bd16bcd339dbc96858602f000895e4d516",
-        "scripts/fetch_public_social.mjs": "21569d6a98596fa3ff36076a5da900066052fb1f11954ec5363202edd71017b9",
+        "scripts/fetch_public_social.mjs": "00181a1a3e0a2d2020990ff9fd6ae2a0a14e64b189aa75dd3b22d94323374e0a",
         "scripts/inspect_line_inbox.py": "460168215f3ecf231dbd202d87922dd1a234530deaf14937b7df23c0c6f10fa1",
         "scripts/test_inspect_line_inbox.py": "de695f9296a1d47af6721aa16b8aff95d6fb4642719db8a9ce771ec1d34f36e8"
       }
@@ -790,12 +791,12 @@
     },
     {
       "name": "sso-browser-session",
-      "sha": "ca55894ff9304f05",
+      "sha": "0b52a9362e5b571c",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "6e56b3586f80a38dffa6647c4331dd716d7496f5db6c619d76ee46a402ddbe96",
+      "package_sha": "8f738d665bd096a191129cd67b33a6acc78acc4abdb1a834e437c2dc26e338a3",
       "files": {
-        "SKILL.md": "ca55894ff9304f05769f5e705a6e1a542483694d3a757ec51a230d8772cfa1ae",
+        "SKILL.md": "0b52a9362e5b571c54df203ea02e8ee522a5a4ac38f06870e41505756490140d",
         "references/known-failures.md": "e69fe868d4db006fbacd14a46cdb7ef8db84ec1230483c15e5ae086931ffb804"
       }
     },
@@ -836,12 +837,12 @@
     },
     {
       "name": "web-ui-taste",
-      "sha": "ec410ca5a65a0ab2",
+      "sha": "7d45ca66e9c47f4a",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "48e3e2cf6691b2bdefc5bbd2b8b3d76b25bae6301dbc7e8ad63963e59f802970",
+      "package_sha": "53d7aaa8557b7d6617a4a02f78481c7b82ea1c5426f42f0712983f9411dbb752",
       "files": {
-        "SKILL.md": "d09a70b90821ca0c32e5f03f23bf7e5379774fd1867d4a5081cfceedbf08660a"
+        "SKILL.md": "138cd076013caf6be22e81287eb2d081397114f374624feb34e906cafbe34c3b"
       }
     },
     {
@@ -979,12 +980,12 @@
     },
     {
       "name": "ztm-verify-before-done",
-      "sha": "42f1ba83e4d58f36",
+      "sha": "2382880c772d6045",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "2ea9054057a52c5bc5b54e1cd822e66948b1d00e8e1b56ca496dee366306e4d1",
+      "package_sha": "9e7183e17c0481b311e3f875200340f5dc89e2ea1bf869230f287e3d73bd683b",
       "files": {
-        "SKILL.md": "71ce86b8551a9c6abfb3cdcd06fe0799822310c9d04e2a13e43722080f9f1176"
+        "SKILL.md": "cc7d665f1e470590e4b242a680b1160519c66139c878fc5cc24a67c8fcd990a0"
       }
     },
     {
@@ -1004,12 +1005,12 @@
     },
     {
       "name": "ztm-web-stack",
-      "sha": "cc823a6e76fd463c",
+      "sha": "b05562e8536c43dc",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "54739d423f0b6f4b14eb5785abb8fb474f4d784ad87637673ccf0bfb28aa816b",
+      "package_sha": "4c6c9dae91c36bbb3ad28f8ee8450a433d1525e41730acc1fdc97cd48e5ccce1",
       "files": {
-        "SKILL.md": "b51d0597b1d392614a20b81ea7ecaadc19b9ad3980e94327c2feb759d1cb97f0",
+        "SKILL.md": "7e87c834b0e247cd23f89425b70ecc1059ac7d0e630cb87105a2d10f13cf5960",
         "reference.md": "33ba0add716d94504abf58f5c37f452f9c30b8da6e5059abe88ad6cb53bf87bc"
       }
     },
@@ -1044,8 +1045,8 @@
     "ok": 3,
     "total": 17,
     "omniroute": "up",
-    "package_sha": "f533ae6d4745b0d732dcf18345fa1d9634909bb3c60466708085163ced3cd61f",
-    "observed_at": "2026-12-14T16:36:10Z"
+    "package_sha": "93d84e4c980a2c8a80867456a69c7de7594dd289ba33855144e414c23730701c",
+    "observed_at": "2026-12-16T09:03:43Z"
   },
   "key_seal": {
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",

@@ -5946,6 +5946,38 @@ def _launch_bridge(workspace: Path, ok) -> str:
         return f"launch-failed:{type(exc).__name__}"
 
 
+ATTEST_SKIP_TTL_S = 1500  # below the 3600 s receipt freshness bound and the 1800 s republish throttle
+
+
+def _attest_signature(ts, workspace: Path, host: str, armed: dict) -> str:
+    """Stat signature of everything attest-capabilities reads; see engines/tick_sig.py."""
+    import glob
+    carrier = workspace / "_skill" / "ai_fleet_skills" / "contributors" / _contributor_id(host) / "fames-capability.json"
+    flat = [workspace / "_lean", workspace / "_lean" / "fames", workspace / "_lean" / "state",
+            *[Path(p) for p in glob.glob(str(workspace / "_lean" / "toolchains" / "*" / "bin"))]]
+    base = ts.sig(trees=[workspace / "_skill" / "fleet-skills" / "fames", workspace / "_harness" / "runtime"],
+                  flat=flat, files=[carrier])
+    return _stable_sha({"base": base, "rider": [armed.get("rider"), armed.get("detail")], "host": host})
+
+
+def _attest_stamp(workspace: Path, host: str, armed: dict):
+    """(tick_sig module, cached passing attestation or None); None when the helper is absent (fail-open)."""
+    try:
+        import importlib.util
+        path = workspace / "_skill" / "engines" / "tick_sig.py"
+        spec = importlib.util.spec_from_file_location("tick_sig", path)
+        ts = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ts)
+        signature = _attest_signature(ts, workspace, host, armed)
+        stamp = ts.load("fames-attest")
+        cached = ((stamp or {}).get("payload") or {}).get("capability")
+        if isinstance(cached, dict) and cached.get("ok") is True and ts.fresh(stamp, signature, ATTEST_SKIP_TTL_S):
+            return ts, cached
+        return ts, None
+    except Exception:
+        return None
+
+
 def converge(
     workspace: Path,
     host: str,
@@ -5968,7 +6000,10 @@ def converge(
     key = _receipt_key(workspace, host)
     errors = [str(item) for item in (outcome.get("errors") or [])]
     capability: dict = {"ok": False, "state": "UNKNOWN", "errors": ["follow did not pass"]}
-    if outcome.get("ok"):
+    attest_stamp = _attest_stamp(workspace, host, armed) if outcome.get("ok") else None
+    if attest_stamp and attest_stamp[1]:
+        capability = attest_stamp[1]
+    elif outcome.get("ok"):
         canonical_script = workspace / "_skill" / "fleet-skills" / "fames" / "scripts" / "fames_fleet.py"
         try:
             proc = _run_hidden(
@@ -5984,6 +6019,8 @@ def converge(
         except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
             capability = {"ok": False, "state": "UNKNOWN", "errors": [f"capability attestation unreadable: {exc}"]}
             errors.extend(capability["errors"])
+        if attest_stamp and capability.get("ok") and proc.returncode == 0:
+            attest_stamp[0].save("fames-attest", _attest_signature(attest_stamp[0], workspace, host, armed), {"capability": capability})
     heartbeat = {
         "schema": 1,
         "host": key,

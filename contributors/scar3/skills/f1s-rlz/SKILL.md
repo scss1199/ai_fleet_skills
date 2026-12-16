@@ -48,6 +48,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 - 等價測試用真實輸入回放、byte-level 比對（ensure_ascii、浮點 repr、key 順序）；golden 檔用 sha256 鎖住，由另一個子代理驗證。
 - 等價測試綠燈之後，**同一個 commit** 刪掉被取代的 Python 與只服務它的測試／輔助碼，不留兩份。
 - 移植期間凍結那段 Python 的功能變更。
+- 常駐程序（tray、daemon）的等價還包含它掛的每個週期 tick 與自動政策（例：手機離開→Sleep）：先列出 Python 主程式的 tick 清單，逐一在 Rust 主程式的 log 看到觸發，才退役 Python 主程式；少一個＝行為默默消失。
 
 ## 清理輪（四個單位可平行）
 
