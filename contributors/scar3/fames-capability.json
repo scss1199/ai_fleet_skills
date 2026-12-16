@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "host": "scar3",
-  "package_sha": "387fe25e2fbb736d364715aa2b5f66cd3b4ed20c10c983481ef6b2f41e27ceb6",
+  "package_sha": "93d84e4c980a2c8a80867456a69c7de7594dd289ba33855144e414c23730701c",
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
-  "validator_set_sha": "08a3910048d9dea20a6d94563a2a797ecd32540d789ae122faeffd01abb253b5",
+  "validator_set_sha": "7f2913695ccfa71077f1a00d6d0330a982d5328b16c28d25362a63e3c288cb86",
   "runner_state": "armed",
-  "observed_at": "2026-12-14T17:16:41.727782+00:00",
+  "observed_at": "2026-12-16T09:01:24.274432+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -355,7 +355,7 @@
     "base_proof_state": "PASS",
     "native_state": "UNKNOWN",
     "native_events": [],
-    "runtime_release_sha256": "7ff0231a3887d7f79dd72f12ebf8c50409fe211d9e178242f57a1813ad2fec99"
+    "runtime_release_sha256": "57b6d0a1b010db8a4c57b15bae3d452e5963150f8d2ba912debe0c43112c9e4a"
   },
   "capability_evidence_scope": "local_validator_cases_not_native_lifecycle"
 }
