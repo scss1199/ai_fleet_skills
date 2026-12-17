@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-16T17:01:30",
+  "at": "2026-12-17T18:23:25",
   "hub": "C:\\ai_workspace",
-  "seconds": 147.2,
+  "seconds": 226.0,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-16",
+        "newest_file": "2026-12-17",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -47,7 +47,7 @@
           "charter_missing:CLAUDE.md,AGENTS.md,.cursor\\hooks.json"
         ],
         "repo": "hub",
-        "newest_file": "2026-12-15",
+        "newest_file": "2026-12-17",
         "activity": "ACTIVE"
       },
       {
@@ -62,7 +62,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-16",
+        "newest_file": "2026-12-17",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-16",
+        "newest_file": "2026-12-17",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -94,7 +94,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-16",
+        "newest_file": "2026-12-17",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -124,8 +124,8 @@
     "claude_cli_drift": [
       {
         "cli": "2.1.332",
-        "npm": "2.1.348",
-        "behind": 16,
+        "npm": "2.1.351",
+        "behind": 19,
         "limit": 10,
         "path": "C:\\Users\\scss1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe\\claude.EXE",
         "fix": "claude update"
@@ -134,8 +134,8 @@
     "producers": [
       {
         "dir": "_registry",
-        "entries": 431,
-        "retention_named": 253,
+        "entries": 430,
+        "retention_named": 252,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
       {
@@ -612,7 +612,7 @@
               "PYSEC-2026-3036",
               "PYSEC-2026-3037"
             ],
-            "latest": "0.0.34"
+            "latest": "0.0.35"
           },
           {
             "package": "pytorch-lightning",
@@ -766,17 +766,9 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 29,
-    "planned_bytes": 12879031,
+    "planned": 1,
+    "planned_bytes": 207,
     "by_class": {
-      "cache_dir": {
-        "count": 27,
-        "bytes": 12752167
-      },
-      "expired_state": {
-        "count": 1,
-        "bytes": 126657
-      },
       "orphan_inbox": {
         "count": 1,
         "bytes": 207
@@ -786,7 +778,7 @@
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 29,
+    "moved": 1,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -797,7 +789,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22249121765,
+  "delete_bytes": 22249273120,
   "summary": {
     "seats": 7,
     "violations": 4,
@@ -813,11 +805,11 @@
     "memory_index_oversize": 0,
     "runtime_cves": 1,
     "claude_cli_drift": [
-      "2.1.332 behind 16: claude update"
+      "2.1.332 behind 19: claude update"
     ],
     "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 29,
-    "planned_bytes": 12879031,
+    "moved": 1,
+    "planned_bytes": 207,
     "applied": true
   }
 }
