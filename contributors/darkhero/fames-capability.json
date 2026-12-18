@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "3a496584964f630fdc052c93d352b9030a0db34fbd09e88cd026e19748a4f5f8",
   "runner_state": "armed",
-  "observed_at": "2026-12-18T07:33:09.393309+00:00",
+  "observed_at": "2026-12-18T08:03:09.071350+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,10 +356,16 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "ai_ziyaoastro",
+        "surface": "claude",
+        "observed_at": "2026-12-18T15:35:58+08:00",
+        "receipt_sha256": "e1e83952e01d48261c7e141fef3ead5ecfa24372e74c1b1512282a2d9245b045"
+      },
+      {
         "agent": "jci_taipei",
         "surface": "claude",
-        "observed_at": "2026-12-18T15:28:02+08:00",
-        "receipt_sha256": "5f972c5f5e0162093c34eb9d38134433742c132f99ef596ab78b35faa113860a"
+        "observed_at": "2026-12-18T15:46:17+08:00",
+        "receipt_sha256": "62cb3e3d7968002eb41c1fc13db37b76072848ca10af24f65548e1a60354e5ae"
       },
       {
         "agent": "ai_career",
@@ -370,8 +376,8 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-18T15:26:52+08:00",
-        "receipt_sha256": "9cce513b7ee52fbf8baaf77c9546c3a99063ea8c2a2c50871c44ce3d8c5420dd"
+        "observed_at": "2026-12-18T15:56:09+08:00",
+        "receipt_sha256": "54b66528dfff4c71445523fe03fe44aec82fb01209fadb4a1846dc1c5e98adce"
       },
       {
         "agent": "ai_metadata",
