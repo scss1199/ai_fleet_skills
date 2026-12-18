@@ -165,7 +165,7 @@
         },
         {
           "id": "close-when-done",
-          "rule": "【operator 2026-10-11／12-12】對話三層：主（名＝seat 去 ai_，Fable，不關）→子 Opus→孫 Sonnet；子／孫無下一步就寫「沒有下一步」並 archive_session(\"self\")；未驗證、未推、有待辦、背景工作或待決＝不准關（hub.exe tiers）。",
+          "rule": "【operator 2026-10-11／12-12】對話三層：主（名＝seat 去 ai_，Opus 5.5 medium，不關）→子 Opus→孫 Sonnet；子／孫無下一步就寫「沒有下一步」並 archive_session(\"self\")；未驗證、未推、有待辦、背景工作或待決＝不准關（hub.exe tiers）。",
           "source": [
             "operator 2026-10-11 「對話任務完成就自己關閉」",
             "operator 2026-11-27 「注意不要隨便關閉還沒完成的對話」",

@@ -4,7 +4,7 @@ r"""hubclock.py -- the hub's single clock-aligned metronome (HubClock). LIVE sin
 armed riders (hub-selfbeat, keypool-tick, metadata-autosave, metadata-watchdog, wallpaper-health, fintrend-feed).
 Arming a NEW rider stays operator-gated.
 
-AUTOSTART: ai_darkhero/tray/logon_autostart.py::run_hubclock_ensure (HKCU Run -> ai_darkhero_hub_tray), armed by
+AUTOSTART: tray.exe logon-autostart (ai_darkhero/rust; HKCU Run -> ai_darkhero_hub_tray), armed by
 the operator 2026-08-14. It starts this daemon when the heartbeat is stale/missing. NOTE the earlier claim here of
 "ClaudeHubClock.vbs in the Startup folder" was false -- that file does not exist and no scheduled task started this
 daemon, which is why it died at 2026-08-10T00:32 and stayed dead ~9h. The self-heal riders cannot cover this gap:
@@ -894,7 +894,7 @@ def _yield_requested(started):
     """True when an ensure asked THIS daemon, by pid, to step down after it started.
 
     The boot task starts HubClock under an S4U token in session 0 so riders run before anyone logs in
-    (ai_darkhero/tray/scripts/hubclock_boot_ensure.py). After logon the tray's ensure can neither inspect nor
+    (ai_darkhero/rust/target/deploy/hubclock_boot.exe). After logon the tray's ensure can neither inspect nor
     stop that process, so it writes this request naming the pid; the daemon exits at its next wake-up (the
     kernel drops its lock) and the ensure's next pass starts the logon session's daemon in its place.
     A request written before this daemon started names an earlier process whose pid was reused: ignored."""

@@ -472,7 +472,7 @@ ROLE_CANNOT = re.compile(
     r"|(?:陰|yin|審查者|reviewer|判決者)[^。\n]{0,24}禁止[^。\n]{0,6}(?:改|寫)"
     r"|有權寫程式的對話|(?:不|未)接 ?RLZ", re.IGNORECASE)
 ROLE_RULE = ("角色不是 --cannot 的理由，也不是問 operator 的理由（operator 2026-11-27「我創造陰陽架構就是要讓他們互相推動"
-             "不是浪費時間問問題等指示」）：對話分三層（operator 2026-12-12，f1s_tiers.py）：主對話 Fable 統整、子對話 Opus、孫對話 Sonnet，子／孫完成即封存；令由收到的對話自己 claim 自己做，短平行用本對話的 Agent 子代理，需要自己脈絡的獨立任務才 start_session 開下一層子對話，不另開陰／陽常駐對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由。")
+             "不是浪費時間問問題等指示」）：對話分三層（operator 2026-12-12，f1s_tiers.py）：主對話 Opus 5.5 medium 統整、子對話 Opus、孫對話 Sonnet，子／孫完成即封存；令由收到的對話自己 claim 自己做，短平行用本對話的 Agent 子代理，需要自己脈絡的獨立任務才 start_session 開下一層子對話，不另開陰／陽常駐對話；陰的判決本來就是 f1s_yinyang.py tick 機械跑；方向取捨（停或改目標）量測後自己選一條，丟掉的選項寫一句理由。")
 
 
 def answer(seat: str, n: int, evidence=(), reason: str = "", cwd: str | None = None,

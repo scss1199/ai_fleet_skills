@@ -401,7 +401,7 @@ def f1s_state(seat: str) -> dict:
     """{'waste': [lines], 'top': cause|None, 'weightM': float|None, 'pool': str} for one seat; UNKNOWN when unreadable."""
     try:
         out = _run([str(ENG / "rust" / "target" / "deploy" / "hub.exe"), "usage", "status", "--seat", seat], timeout=60)  # GB-5: f1s_waste status -> hub.exe
-    except subprocess.TimeoutExpired:
+    except (OSError, subprocess.TimeoutExpired):  # a missing hub.exe is an unknown meter, not a failed issue
         out = ""
     lines = [x for x in out.splitlines() if x.strip() and not x.startswith("F1S LEVERAGE")]
     top = weight = None

@@ -1328,11 +1328,11 @@ def rounded_from_tool(plain: str, unit: str, index: dict) -> bool:
 
 
 HEDGED_NUMBER = re.compile(r"(?:[~≈±<>]|約|大約|近|不到|超過|上下|左右|估|預計|预计)\s*$")
-GIT_PUSH = re.compile(r"\bgit\b[^\n|;&]*\bpush\b|git_smart\.py[^\n]*\b(?:commit-push|push)\b|ztm-git-ship", re.I)
-GIT_COMMIT = re.compile(r"\bgit\b[^\n|;&]*\bcommit\b|git_smart\.py[^\n]*\bcommit", re.I)
+GIT_PUSH = re.compile(r"\bgit\b[^\n|;&]*\bpush\b|git[_-]smart(?:\.py)?\b[^\n]*\b(?:commit-push|push)\b|ztm-git-ship", re.I)
+GIT_COMMIT = re.compile(r"\bgit\b[^\n|;&]*\bcommit\b|git[_-]smart(?:\.py)?\b[^\n]*\bcommit", re.I)
 DEPLOY = re.compile(
     r"\bfly(?:ctl)?\s+deploy\b|\bwrangler\s+(?:deploy|publish|versions\s+upload)\b|\bvercel\b|"
-    r"opennextjs-cloudflare|ship-queue\.py\s+request|fleet-ztm-ship\.py|\bnpm\s+run\s+deploy\b|"
+    r"opennextjs-cloudflare|ship-queue(?:\.py)?\s+request|fleet-ztm-ship\.py|\bnpm\s+run\s+deploy\b|"
     r"\bgcloud\s+(?:run|app)\s+deploy\b|\bkubectl\s+apply\b", re.I,
 )
 GIT_FAIL = re.compile(r"(?im)^\s*(?:!\s+\[rejected\]|fatal:|error:|remote:\s*error|Permission denied)|nothing to commit|rejected")

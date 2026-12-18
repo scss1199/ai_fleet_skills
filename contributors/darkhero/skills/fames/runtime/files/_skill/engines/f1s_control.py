@@ -483,12 +483,12 @@ def _io(now: float, doc: dict) -> None:
 
 
 def _posture() -> None:
-    """Keep the night-queue daemon (f1s_posture.py: sleep fills the CPU, nap / awake suspends it) alive; a test tick never starts one."""
+    """Keep the night-queue daemon (hk_res.exe posture run: sleep fills the CPU, nap / awake suspends it) alive; a test tick never starts one."""
     if "PYTEST_CURRENT_TEST" in os.environ:
         return
     try:
-        import f1s_posture
-        f1s_posture.ensure()
+        subprocess.run([str(HUB / "ai_darkhero/rust/target/deploy/hk_res.exe"), "posture", "ensure"], cwd=str(HUB), timeout=30,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
     except Exception:  # noqa: BLE001 - the control tick never fails on the night queue
         pass
 

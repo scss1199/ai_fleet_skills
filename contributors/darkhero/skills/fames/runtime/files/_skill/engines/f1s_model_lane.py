@@ -13,8 +13,8 @@ How it works (zero model cost; the hook only prints a line, the conversation mak
     state older than STALE_S says nothing (unknown is not full).
   * A conversation cannot change its own model (set_session_model refuses "self"), so `line()` tells it to start a
     tiny helper session (Haiku, two tool calls) that switches it from its next turn on; the turn in flight finishes on
-    the grace allowance. `note_switch` records the move so the same conversation goes back to Fable once the Fable
-    window has reset -- only conversations that ran Fable before (the ones authorised for Fable) ever get Fable.
+    the grace allowance. `note_switch` records the move so the same conversation goes back once that window
+    has reset -- except to Fable, which is no longer anyone's default (operator 2026-12-18).
 CLI: record --json FILE|- | status | target MODEL | note-switch SESSION FROM TO
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ STALE_S = 6 * 3600
 PARTNER = {"fable": "claude-opus-5-5", "opus": "claude-fable-5-2"}
 HELPER_MODEL = "claude-haiku-5-5"
 LIMIT_HIT = "Usage limit reached"
-MAIN_FABLE = _tiers("model-for", "main")     # every cwd's main chat (operator 2026-12-12; ai_darkhero only since 11-28)
+MAIN_MODEL = _tiers("model-for", "main")     # every cwd's main chat (operator 2026-12-12; ai_darkhero only since 11-28)
 FAMILY = re.compile(r"claude-([a-z]+)-\d")
 
 
@@ -195,21 +195,21 @@ def is_child_name(name: str) -> bool:
 
 
 def main_line(session_id: str, model: str, seat: str, path: Path = STATE, now: float | None = None) -> str:
-    """operator 2026-11-28 「主對話應該要維持fable」: a main chat that runs another model is
-    told to move to Fable while the Fable window has room; every seat since operator 2026-12-12. Only desktop conversations (local_ ids): each cwd has one
+    """operator 2026-12-18 「主對話改成 Opus 5.5 medium，不用 Fable 當預設」: a main chat on another model is told to
+    move to the main model (hub.exe tiers) while that window has room. Only desktop conversations (local_ ids): each cwd has one
     main chat and headless stations have no host id. Unknown or old windows say nothing."""
     now = time.time() if now is None else now
     doc = _load(path)
-    if not seat or not str(session_id).startswith("local_") or family(model) in ("", "fable"):
+    if not seat or not str(session_id).startswith("local_") or family(model) in ("", family(MAIN_MODEL)):
         return ""
     if not doc or now - float(doc.get("at") or 0) > STALE_S:
         return ""
-    for key in ("fable", "all"):
+    for key in (family(MAIN_MODEL), "all"):
         pct = _pct(doc, key, now)
-        if pct is None or pct >= THRESHOLD_PCT:
+        if (pct is None and key == "all") or (pct or 0) >= THRESHOLD_PCT:
             return ""
-    return (f"MODEL LANE — main chat of {seat} runs {model}; it stays on Fable (Fable weekly {_pct(doc, 'fable', now):.0f}%): "
-            + _helper(session_id, MAIN_FABLE))
+    return (f"MODEL LANE — main chat of {seat} runs {model}; its default is {MAIN_MODEL} at medium effort: "
+            + _helper(session_id, MAIN_MODEL))
 
 
 def tier_line(session_id: str, model: str, tier: str, path: Path = STATE, now: float | None = None) -> str:
@@ -225,8 +225,8 @@ def tier_line(session_id: str, model: str, tier: str, path: Path = STATE, now: f
 
 def line(session_id: str, model: str, path: Path = STATE, transcript: Path | None = None, now: float | None = None,
          *, seat: str = "", tier: str = "") -> str:
-    """The hook line for this conversation: switch away from a spent model, back to Fable once it has reset, or (main
-    chat of a main_fable seat) onto Fable."""
+    """The hook line for this conversation: switch away from a spent model, back once it has reset (never back
+    up to Fable, operator 2026-12-18), or a main chat onto the main model."""
     now = time.time() if now is None else now
     if not session_id or not family(model):
         return ""
@@ -236,7 +236,7 @@ def line(session_id: str, model: str, path: Path = STATE, transcript: Path | Non
     if tier in ("child", "grandchild"):              # never moved back up to Fable
         return tier_line(session_id, model, tier, path, now)
     sw = (_load(path).get("switched") or {}).get(session_id)
-    if sw and family(sw.get("from")) != family(model) and model == sw.get("to"):
+    if sw and family(sw.get("from")) != "fable" and family(sw.get("from")) != family(model) and model == sw.get("to"):
         back, _ = target(sw["from"], path, None, now)
         doc = _load(path)
         fresh = bool(doc) and now - float(doc.get("at") or 0) <= STALE_S
