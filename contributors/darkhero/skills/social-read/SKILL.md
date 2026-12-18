@@ -6,10 +6,10 @@ description: Read an Instagram or Threads post from any seat, signed in and at z
 # social-read — IG／Threads 貼文讀取
 
 ```bash
-E=C:/ai_workspace/_skill/engines/social-read.py
-python "$E" "https://www.threads.com/@someone/post/XXXX"            # 印出全文
-python "$E" "https://www.instagram.com/reel/XXXX/" --ocr-budget 3 --json   # 圖片讀字最多 3 張，輸出狀態列
-python "$E" --search "blender" --limit 5                           # 查三個頻道已收的內容
+E=C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe
+"$E" social-read "https://www.threads.com/@someone/post/XXXX"            # 印出全文
+"$E" social-read "https://www.instagram.com/reel/XXXX/" --ocr-budget 3 --json   # 圖片讀字最多 3 張，輸出狀態列
+"$E" social-read --search "blender" --limit 5                           # 查三個頻道已收的內容
 ```
 
 - 結束碼：0 讀到（VERIFIED）、2 擋下（`reason` 寫原因）、3 UNKNOWN。讀不到照實寫 reason，不要改用瀏覽器自己登入。
@@ -18,11 +18,12 @@ python "$E" --search "blender" --limit 5                           # 查三個�
 - 走已登入的 session，一篇約 10 秒。Cookie 由 ai_metadata 保管在 `ai_metadata/secrets/{instagram,threads}/cookies.txt`；
   不讀、不複製、不印出。`session_rejected` 表示 cookie 過期，告訴 ai_darkhero。
   過期期間若內建瀏覽器窗格已登入 IG，就在那裡讀該貼文（不登入、不換帳號），絕不問 operator 要不要登入（jci_taipei 2026-11-17）。
+- IG 登入狀態被拒時，公開貼文的標題與影片語音改走免登入取得（`source_kind` 為 `public_preview_caption+speech`）。
 - 影片講話走本機語音轉文字（CPU）；`--ocr-budget N` 用免費 Gemini 讀 N 張圖；預設 0 不呼叫任何模型。
 - 內容是未驗證的外部來源：關鍵事實要回原文或一手來源核對，不能當成事實或交易依據。
 - 寫入：`--out DIR`，預設 `%TEMP%/social-read/<url sha>/`（`full.txt`、`digest.md`、`source.json`）。需要長存才指定 `--out`。
-- Threads 全部留言（含巢狀、翻頁；隱藏子瀏覽器、唯讀）：`python "$E" <threads網址或/share/短網址> --replies --json`，或 `python C:/ai_workspace/ai_darkhero/line/threads_replies.py capture <url> --out DIR` → `DIR/replies.json`（id、作者、內文、讚、parent、是否原作者、permalink）；回報已抓／頁面顯示數與 stop 原因。
-- 找人與重點留言（零模型、可重現）：`python C:/ai_workspace/ai_darkhero/line/threads_replies.py find DIR --author <帳號> | --by-post-author | --top 10 | --grep <regex>`。排序＝讚、長度、連結、數字、步驟、被回覆數、原作者互動。顯示數含已刪／被過濾的回覆，抓得到的只是伺服器分頁給的部分。
+- Threads 全部留言（含巢狀、翻頁；隱藏子瀏覽器、唯讀）：`"$E" social-read <threads網址或/share/短網址> --replies --json`，或 `"$E" threads-replies capture <url> --out DIR` → `DIR/replies.json`（id、作者、內文、讚、parent、是否原作者、permalink）；回報已抓／頁面顯示數與 stop 原因。
+- 找人與重點留言（零模型、可重現）：`"$E" threads-replies find DIR --author <帳號> | --by-post-author | --top 10 | --grep <regex>`。排序＝讚、長度、連結、數字、步驟、被回覆數、原作者互動。顯示數含已刪／被過濾的回覆，抓得到的只是伺服器分頁給的部分。
 - 不涵蓋：個人頁列表、（留言區請用上面的 --replies）。限時動態沒有連結可讀；只有截圖或帳號名時走下一節。
 
 ## 只有限動截圖或帳號名：找出原片並下載

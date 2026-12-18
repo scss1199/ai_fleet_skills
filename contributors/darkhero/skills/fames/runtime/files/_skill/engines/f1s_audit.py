@@ -150,6 +150,7 @@ IMAGE = re.compile(r"\.(png|jpe?g|webp|gif|bmp)$", re.I)
 SOCIAL = re.compile(r"instagram\.com|threads\.(com|net)")
 URL = re.compile(r"https?://[^\s\"'<>)]+")
 ENG = "python %AI_WORKSPACE%\\_skill\\engines\\"
+SOCIAL_READ = "%AI_WORKSPACE%\\ai_darkhero\\rust\\target\\deploy\\hk_hubcur.exe social-read"
 ONCE = {"free.web_direct", "route.page_read", "route.image_text"}     # a route hint is said once per chat, at the first call
 FOLLOW = {      # the route each hint names: a later shell command or Skill load matching it in the same chat counts as followed
     "free.web_direct": re.compile(r"distill-url|social-read|mtm-api-pool-offload"),
@@ -570,7 +571,7 @@ def route_text(rule: str, tool: str, inp: dict, rows: list[dict], seat: str, too
         if tool == "WebSearch":
             return f"web search on Claude tokens; the free pool searches, reads and summarises at 0 Claude tokens: {ENG}distill-url.py --search \"{_q(inp.get('query') or '...')}\" --json"
         url = str(inp.get("url") or "") or next(iter(URL.findall(str(inp.get("prompt") or ""))), "<url>")
-        cmd = f"{ENG}social-read.py {url}" if SOCIAL.search(url) else f"{ENG}distill-url.py {url} --json"
+        cmd = f"{SOCIAL_READ} {url}" if SOCIAL.search(url) else f"{ENG}distill-url.py {url} --json"
         return f"page fetched on Claude tokens; the free pool reads and summarises it at 0 Claude tokens: {cmd}"
     if rule == "route.page_read":
         url = next((str((c.get("input") or {}).get("url") or "") for c in reversed(_calls_before(rows, tool_id)) if c.get("name") in BROWSER_OPEN and (c.get("input") or {}).get("url")), "") or "<url>"
