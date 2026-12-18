@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "3a496584964f630fdc052c93d352b9030a0db34fbd09e88cd026e19748a4f5f8",
   "runner_state": "armed",
-  "observed_at": "2026-12-18T21:03:08.298169+00:00",
+  "observed_at": "2026-12-18T21:33:10.105418+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -355,6 +355,12 @@
     "base_proof_state": "PASS",
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
+      {
+        "agent": "sdnext_a770",
+        "surface": "claude",
+        "observed_at": "2026-12-19T05:03:48+08:00",
+        "receipt_sha256": "2e735817089cdcaa4f6048cb44a1ed17a0d11ed5d19e02c18a9c7d206e4ad663"
+      },
       {
         "agent": "ai_nuwa",
         "surface": "claude",
