@@ -6,9 +6,7 @@ import argparse
 import collections
 import datetime as dt
 import json
-import os
 import re
-import sys
 import urllib.parse
 import urllib.error
 import urllib.request
