@@ -37,7 +37,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 2. 把工作切成互不相干的單位，同一波各開一個本對話的 Agent 子代理（不 start_session、不開子對話視窗）；主對話只整合與驗收。
    寫程式的和驗證的不能是同一個子代理。
 3. 重工作（cargo build/test、大型 pytest）一律包
-   `python C:/ai_workspace/ai_darkhero/tray/scripts/load_grant.py run --owner <cwd>/rlz --step 40 -- <cmd>`，cargo 加 `-j 4`，
+   `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner <cwd>/rlz --step 40 -- <cmd>`，cargo 加 `-j 4`，
    同時間只跑一個；A770 負載要經 load_grant（A310 才是斷電原因，2026-12-14）；前景必須順暢。
 4. 測試綠燈 → `git_smart.py commit-push` → 重量指標 → `curator_orders.py answer <cwd> <n> --evidence commit:<sha> --note "<前> -> <後>; …"`。
    做不了就 `--cannot "<逐項原因>"`，不要沉默。
@@ -45,6 +45,9 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 ## 移植輪（RLZ）
 
 - 挑一整條可以獨立運作的純計算路徑，不要零碎函式（只改最慢一小塊只省一成）。
+- 移植後沒有預期變快，不准猜原因：逐步逐函式量 Python 與 Rust 的耗時與記憶體配置（Python↔Rust 邊界的序列化／複製、
+  每次呼叫重新配置、clone／to_vec、非 release 建置），找到真正吃時間的那一步；改一處、量一次、等價測試仍綠，
+  邊改邊驗直到再改也量不到改善（收斂）才回報前後數字（sdnext_a770 operator 2026-12）。
 - 等價測試用真實輸入回放、byte-level 比對（ensure_ascii、浮點 repr、key 順序）；golden 檔用 sha256 鎖住，由另一個子代理驗證。
 - 等價測試綠燈之後，**同一個 commit** 刪掉被取代的 Python 與只服務它的測試／輔助碼，不留兩份。
 - 移植期間凍結那段 Python 的功能變更。

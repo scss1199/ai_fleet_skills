@@ -56,7 +56,7 @@ Two habits, mechanised by `_skill/engines/session-consolidate.py`:
 2. **Merge.** At session open, line "6. SESSIONS/WIP" of the ZCT plan reports the seat's idle sessions (from
    `_registry/session-consolidate/<seat>.json`). `session-consolidate.py absorb --seat <seat>` writes each idle
    session's purpose, state, files, commits and next step into the stash the cwd's main chat loads (zero tokens, also
-   every 30 minutes with `due`); then `archive_session` only those `f1s_tiers.py status` marks 可封存. Unfinished work
+   every 30 minutes with `due`); then `archive_session` only those `hub.exe tiers status` marks 可封存. Unfinished work
    waits there: `goal_compact.py absorbed <seat>`. The engine never archives anything itself.
 3. **Children do, not ask (ai_nuwa, operator 2026-11-11 「子對話就不要問以下這種問題 就直接做…平行做完並檢驗」).**
    A child session that finds the next approach for its own brief runs it: no `own_initiative` card, no operator

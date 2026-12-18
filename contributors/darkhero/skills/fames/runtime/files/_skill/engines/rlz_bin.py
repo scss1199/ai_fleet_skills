@@ -31,7 +31,6 @@ from contextlib import contextmanager
 from pathlib import Path
 
 HUB = Path("C:/ai_workspace")
-LOAD_GRANT = "C:/ai_workspace/ai_darkhero/tray/scripts/load_grant.py"
 SKIP_SEATS = {"_skill", "_delete", "_registry", "_inbox", "_bus", "_drop", "_lean", "_harness", ".git"}
 SCAN_SUFFIX = {".py", ".ps1", ".json", ".toml", ".yml", ".yaml"}
 SCAN_PRUNE = {"tests", "test", "rust", "target", ".git", "node_modules", "__pycache__", "_delete", ".venv", "venv"}
@@ -432,8 +431,8 @@ def _build_locked(seat: str, root: Path, cdir: Path, info: dict, jobs: int) -> i
     shared = shared_target_dir()
     env = dict(os.environ)
     env["RUSTFLAGS"] = (env.get("RUSTFLAGS", "") + " " + _remap_flags(root)).strip()
-    cmd = [sys.executable, LOAD_GRANT, "run", "--owner", f"{seat}/rlz", "--step", "40", "--timeout", "3300", "--",
-           "cargo", "build", "--release", "-j", str(jobs), "--target-dir", str(shared)]
+    import load_grant_client  # noqa: PLC0415
+    cmd = load_grant_client.run_argv(f"{seat}/rlz", 40, ["cargo", "build", "--release", "-j", str(jobs), "--target-dir", str(shared)], 3300)
     r = subprocess.run(cmd, cwd=str(cdir), env=env, creationflags=NOWIN)
     if r.returncode == 2:
         print("load gate did NOT grant (exit 2): not building, not bypassing")

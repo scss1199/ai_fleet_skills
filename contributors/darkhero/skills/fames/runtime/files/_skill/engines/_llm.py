@@ -328,12 +328,10 @@ class Pool:
         return host in ("127.0.0.1","localhost","::1") and port not in self.A770_PORTS
 
     def _local_grant(self):
-        """load_grant (ai_darkhero/tray/scripts) must approve the step; any import or grant failure = no local call."""
+        """the Rust load gate (tray.exe load-grant) must approve the step; any import or grant failure = no local call."""
         try:
-            sd=os.path.join(os.path.dirname(os.path.dirname(ENGINES)),"ai_darkhero","tray","scripts")
-            if sd not in sys.path: sys.path.insert(0,sd)
-            import load_grant
-            return bool(load_grant.try_grant("pool/ollama-cpu",self.LOCAL_GRANT_W).get("ok"))
+            import load_grant_client
+            return bool(load_grant_client.try_grant("pool/ollama-cpu",self.LOCAL_GRANT_W).get("ok"))
         except Exception:
             return False
 

@@ -1142,14 +1142,30 @@ def publish(hub: Path, host: str, doc: dict) -> dict:
     return pub
 
 
+def _hub_usage_publish(now=None):
+    """GB-5 2026-12-17: f1s_usage.publish moved to hub.exe usage publish (own record + local outbox in Rust; the carrier
+    push stays on the Python fleet-job-dispatch path that hub.exe feeds). Fail-open; never raises."""
+    import subprocess as _sp
+    exe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+    try:
+        argv = [exe, "usage", "publish"] + (["--now", repr(float(now))] if now else [])
+        r = _sp.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
+                    creationflags=0x08000000 if os.name == "nt" else 0)
+        for ln in reversed((r.stdout or "").splitlines()):
+            try:
+                return json.loads(ln)
+            except ValueError:
+                continue
+        return {"ok": False, "error": "hub.exe usage publish rc=%s" % r.returncode}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
+
+
 def usage_fallback() -> dict:
     """A follower without the f1s-daily rider (altos) still publishes its weekly token record on this converge
     path; f1s_usage.publish throttles itself to hourly. Fail-open."""
     try:
-        usage = _module("f1s_usage.py")
-        if usage is None:
-            return {"ok": False, "error": "f1s_usage.py missing or broken on this host"}
-        return usage.publish()
+        return _hub_usage_publish()
     except Exception as exc:  # noqa: BLE001 - never fails the hygiene report
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
 

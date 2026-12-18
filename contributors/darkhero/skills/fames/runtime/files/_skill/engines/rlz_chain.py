@@ -163,13 +163,12 @@ def admit() -> tuple[bool, str]:
     if ahead:
         return False, why + ": no new RLZ round until the pace is back under linear"
     try:
-        sys.path.insert(0, str(HUB / "ai_darkhero" / "tray" / "scripts"))
-        import load_grant  # noqa: PLC0415
-        pw = load_grant.recent_power()
+        import load_grant_client  # noqa: PLC0415
+        pw = load_grant_client.recent_power()
     except Exception as exc:  # noqa: BLE001 - no sensor = no new lane this tick
         return False, f"power unknown ({exc})"
     if not pw.get("ok"):
-        if pw.get("reason") == "no_sensor_log" and not os.path.isdir(load_grant.RING):
+        if pw.get("reason") == "no_sensor_log" and not os.path.isdir(load_grant_client.RING):
             return _admit_cpu()                # a follower without the hwlog ring (scar3): no power sensor to read
         return False, f"power unknown ({pw.get('reason')})"
     if pw["max_w"] > POOL_ADMIT_W:
@@ -330,9 +329,8 @@ def _compare(chal_src: str, sol_src: str) -> dict:
 def _grant() -> str | None:
     """None when load_grant lets a Lean compile run now; else why not (no sensor = no load added blind)."""
     try:
-        sys.path.insert(0, str(HUB / "ai_darkhero" / "tray" / "scripts"))
-        import load_grant  # noqa: PLC0415
-        g = load_grant.try_grant("rlz_chain/lean", 40.0)
+        import load_grant_client  # noqa: PLC0415
+        g = load_grant_client.try_grant("rlz_chain/lean", 40.0)
         return None if g.get("ok") else f"load_grant: {g.get('reason') or 'held'}"
     except Exception:  # noqa: BLE001
         return "load_grant unavailable"
@@ -402,7 +400,7 @@ def lean_gate(d: dict, seat: str, step: dict, shas: list[str], now: float) -> di
 def f1s_state(seat: str) -> dict:
     """{'waste': [lines], 'top': cause|None, 'weightM': float|None, 'pool': str} for one seat; UNKNOWN when unreadable."""
     try:
-        out = _run([sys.executable, str(ENG / "f1s_waste.py"), "status", "--seat", seat], timeout=60)
+        out = _run([str(ENG / "rust" / "target" / "deploy" / "hub.exe"), "usage", "status", "--seat", seat], timeout=60)  # GB-5: f1s_waste status -> hub.exe
     except subprocess.TimeoutExpired:
         out = ""
     lines = [x for x in out.splitlines() if x.strip() and not x.startswith("F1S LEVERAGE")]
@@ -422,7 +420,7 @@ def f1s_state(seat: str) -> dict:
                 f"{ok} ok calls fleet-wide in 24 h, {seat} used {(doc.get('seats_24h') or {}).get(seat, 0)}")
     except (ValueError, subprocess.TimeoutExpired):
         pool = "free pool UNKNOWN (pool_tiers.py status unreadable)"
-    return {"waste": lines[:3] or ["token meter UNKNOWN (f1s_waste.py status gave nothing)"], "top": top,
+    return {"waste": lines[:3] or ["token meter UNKNOWN (hub.exe usage status gave nothing)"], "top": top,
             "weightM": weight, "pool": pool}
 
 
@@ -432,7 +430,7 @@ def _f1s_block(seat: str, st: dict) -> str:
   token 用量（f1s_waste.py，7 天，Opus 加權百萬）：
 {waste}
   {st['pool']}
-  規則：①能由驗證器把關的文字工作（掃 inventory、解釋 golden diff、草擬測試資料、讀長檔摘要）一律走免費池（技能 mtm-api-pool-offload，`_llm.Pool`），不用 Claude token；②Agent 子代理用 Sonnet，不准 Opus 子代理跑機械活；③不輪詢（tail/cat 迴圈改 Monitor 或摘要腳本）；④最大浪費原因是 {st['top'] or 'UNKNOWN'}，這一輪若碰到就順手修並在 note 寫一句；⑤answer 前跑 `python C:/ai_workspace/_skill/engines/f1s_waste.py status --seat {seat}`，把那一列貼進 --note。驗收時 rlz_chain 會再量一次，記在這一棒的紀錄裡。
+  規則：①能由驗證器把關的文字工作（掃 inventory、解釋 golden diff、草擬測試資料、讀長檔摘要）一律走免費池（技能 mtm-api-pool-offload，`_llm.Pool`），不用 Claude token；②Agent 子代理用 Sonnet，不准 Opus 子代理跑機械活；③不輪詢（tail/cat 迴圈改 Monitor 或摘要腳本）；④最大浪費原因是 {st['top'] or 'UNKNOWN'}，這一輪若碰到就順手修並在 note 寫一句；⑤answer 前跑 `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe usage status --seat {seat}`，把那一列貼進 --note。驗收時 rlz_chain 會再量一次，記在這一棒的紀錄裡。
 """
 
 
@@ -624,7 +622,7 @@ def _prompt(seat: str, nxt: str, base: int | None, done_note: str, rnd: int = 0,
     else:
         flow = f"一次只有一個 cwd 做 RLZ，依序：{' → '.join(CHAIN)}。"
         after_ok = f"通過就交棒給 {nxt}"
-    gate = f"python C:/ai_workspace/ai_darkhero/tray/scripts/load_grant.py run --owner {seat}/rlz --step 40 -- <cmd>"
+    gate = f"C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner {seat}/rlz --step 40 -- <cmd>"
     return f"""【F1S 校正令 {seat} RLZ — 你是 RLZ 接力的這一棒，由你這個主對話主導】
 
 Operator 2026-11-27 原話：「RLZ的過程應當你監督各cwd的主對話去執行而不是都在你這邊執行…合理安排RLZ的進度」、「前景與claude對話不准回應慢」。
@@ -1000,7 +998,7 @@ FORCED_BLOCK = """Operator 2026-11-29 原話（這張令是 operator 親自要�
 
 
 def residue_prompt(seat: str, r: dict, score: int, forced: bool = False) -> str:
-    gate = f"python C:/ai_workspace/ai_darkhero/tray/scripts/load_grant.py run --owner {seat}/rlz --step 40 -- <cmd>"
+    gate = f"C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner {seat}/rlz --step 40 -- <cmd>"
     return f"""【F1S 校正令 {seat} F1S-RLZ 清理輪 — 由你這個主對話主導，做法見技能 f1s-rlz】
 
 Operator 2026-11-29 原話：「如何處理無用worktree 廢檔案 無用程式碼的問題 嚴格講RLZ的過程就可以順便處理掉」、「將以上流程技能化且可平行 再依照算力讓各cwd開始照做」。

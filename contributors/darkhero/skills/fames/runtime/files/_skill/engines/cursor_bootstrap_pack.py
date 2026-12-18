@@ -37,7 +37,8 @@ import rules_brief  # noqa: E402
 # them, and the T1 brief was itself capped at 1250 bytes, leaving 3 of the 13
 # hard lines verbatim. T1 now ships whole (4817 bytes) and first, the Obedience lines that T1 already states are gone, main()
 # judges the uncut body, and the body measures 8364-8733 bytes across the 22 seats.
-MAX_BYTES = 10240
+# Raised 2026-12-17 from 10240: T1 grew, the body reached 10310 bytes, 9 seats were cut and governance contract-sync failed rc=1 since 2026-12-16.
+MAX_BYTES = 12288
 ENG = os.path.dirname(os.path.abspath(__file__))
 PICKUP = os.path.join(ENG, "inbox.py").replace("\\", "\\\\")
 ASO = os.path.join(ENG, "agent-session-open.py").replace("\\", "\\\\")
@@ -205,7 +206,7 @@ FAMES 是預設契約，不是一次叫全部（T1 `f1s`）：FP、MTM 每個任
 
 ## Obedience (operator 2026-06-24 — 違反=P=0)
 
-**MTM/MTO**：任務前 `prework.py`+`ztm-task-router.py` · Skill `mtm-mto-first` · 禁 TRN Read/Shell 迴圈 · `f1s_waste.py status --seat {agent}`  
+**MTM/MTO**：任務前 `prework.py`+`ztm-task-router.py` · Skill `mtm-mto-first` · 禁 TRN Read/Shell 迴圈 · `hub.exe usage status --seat {agent}`  
 **AGC**：長 session 讀 `_registry/agc-compact/{agent}.md` 勿重讀 chat · Skill `agc-auto-goal-compact` · `agc-should-compact.py --agent {agent}`
 
 {_dual_agent_fleet(agent)}

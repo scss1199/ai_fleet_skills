@@ -38,7 +38,6 @@ import curator_orders as orders  # noqa: E402
 import f1s_audit as audit  # noqa: E402
 import f1s_live as live  # noqa: E402
 import f1s_parallel as parallel  # noqa: E402
-import f1s_waste as waste  # noqa: E402
 import f1s_station as station  # noqa: E402
 import f1s_window as window  # noqa: E402
 from _paths import COMMON, ENGINES  # noqa: E402
@@ -376,11 +375,18 @@ def task_riders(path: Path = HOSTS, root: Path = TRANSCRIPTS) -> list[dict]:
 
 
 def _measure_waste(now: float) -> None:
-    """Rides this tick: the per-cwd use the curator's prompt reads, once per window so two measures never overlap."""
+    """Rides this tick: the per-cwd use the curator's prompt reads, once per window so two measures never overlap.
+    GB-5 2026-12-17: the measure is hub.exe usage measure (Rust port of f1s_waste.measure)."""
     try:
-        at = float(waste._load().get("at") or 0)
+        state = Path(ENGINES).parents[1] / "_registry" / "f1s-waste.json"
+        try:
+            at = float(json.loads(state.read_text(encoding="utf-8")).get("at") or 0)
+        except (OSError, ValueError):
+            at = 0.0
         if at > now or now - at >= WASTE_DAYS * 86400:
-            waste.measure(WASTE_DAYS, now=now)
+            hub = os.path.join(ENGINES, "rust", "target", "deploy", "hub.exe")
+            subprocess.run([hub, "usage", "measure", "--days", str(WASTE_DAYS)], capture_output=True, timeout=1800,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             audit.sweep(WASTE_DAYS, now=now)
     except Exception:  # noqa: BLE001 - a measure must never cost the tick
         pass

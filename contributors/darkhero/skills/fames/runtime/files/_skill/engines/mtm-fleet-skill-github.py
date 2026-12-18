@@ -1634,6 +1634,23 @@ def cmd_doctor(node_name: str, node: dict) -> int:
     return 0
 
 
+def _hub_usage_publish(now=None):
+    """GB-5 2026-12-17: f1s_usage.publish moved to hub.exe usage publish (own record + local outbox in Rust; the carrier
+    push stays on the Python fleet-job-dispatch path that hub.exe feeds). Fail-open; never raises."""
+    import subprocess as _sp
+    exe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+    try:
+        argv = [exe, "usage", "publish"] + (["--now", repr(float(now))] if now else [])
+        r = _sp.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
+                    creationflags=0x08000000 if os.name == "nt" else 0)
+        for ln in reversed((r.stdout or "").splitlines()):
+            try:
+                return json.loads(ln)
+            except ValueError:
+                continue
+        return {"ok": False, "error": "hub.exe usage publish rc=%s" % r.returncode}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
 def cmd_tick(node_name: str, node: dict) -> int:
     out = cmd_sync(node_name, node, quiet=True)
     brief = {
@@ -1652,7 +1669,7 @@ def cmd_tick(node_name: str, node: dict) -> int:
         # A follower with no f1s-daily rider (altos) still reports its weekly tokens: this tick is the one path
         # every follower runs every 30 min; f1s_usage.publish throttles itself to hourly. Fail-open.
         try:
-            brief["usage_publish"] = bool(_load_engine("f1s_usage.py", "f1s_usage_tick").publish().get("ok"))
+            brief["usage_publish"] = bool(_hub_usage_publish().get("ok"))
         except Exception as exc:  # noqa: BLE001 - never fails the skill tick
             brief["usage_publish"] = f"{type(exc).__name__}: {exc}"[:120]
     print(json.dumps(brief, ensure_ascii=False))

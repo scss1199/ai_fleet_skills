@@ -859,8 +859,8 @@ def hardware_due(seat: str, curator: str, now: float | None = None) -> str:
     return ("F1S HARDWARE WATCH — the sensor log D:\\__hwlog has not been written for " + shown + ". Without it "
             "load_grant refuses every grant and a power loss leaves no record (2026-10-21..24: 3 days unrecorded). "
             "Restore it now: read ai_darkhero/tray/state/hw_csv_logger.json and tray/logs/hw_csv_logger.log for the "
-            "lifecycle and reason, heal it (tray heal, or python C:\\ai_workspace\\ai_darkhero\\tray\\scripts\\"
-            "hwlog_autostart.py --request-restart), read back a segment younger than 10 s, and tell the operator.")
+            "lifecycle and reason, heal it (tray heal, or C:\\ai_workspace\\ai_darkhero\\rust\\target\\deploy\\"
+            "hwlog_autostart.exe --request-restart), read back a segment younger than 10 s, and tell the operator.")
 
 
 _CO_MEMO: list = []        # [(mtime_ns, size), module]
@@ -1387,8 +1387,9 @@ def main(argv=None) -> int:
         doc = doc if isinstance(doc, dict) else {}
         if a.cmd == "wait":
             try:        # a turn just ended: the weekly-usage band recomputes in the background when over 10 min old
-                import f1s_usage  # noqa: PLC0415
-                f1s_usage.refresh_if_stale()
+                import subprocess as _sp  # GB-5: f1s_usage.refresh_if_stale -> hub.exe usage refresh-if-stale
+                _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe"), "usage", "refresh-if-stale"],
+                        capture_output=True, timeout=20, creationflags=0x08000000 if os.name == "nt" else 0)
             except Exception:  # noqa: BLE001
                 pass
         code, text = start(doc) if a.cmd == "start" else wait(doc)

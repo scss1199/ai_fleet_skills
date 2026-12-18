@@ -21,7 +21,7 @@ parent_skill: aex-agent-evolution
 | layer | seat | entry point |
 |---|---|---|
 | assets + prompts | `jci_taipei/marketing/2027/` | `assets/build_index.py` (index.json: sha256, source, consent) + `briefs/<id>/video.yaml` |
-| generation (A770) | `sdnext_a770` | `scripts/gen_from_brief.py <video.yaml> --dry-run / --submit / --backfill` |
+| generation (A770) | `sdnext_a770` | `rust/bin/promptlab_core.exe gfb <video.yaml> --dry-run / --submit / --backfill` |
 | render | `ai_demo` | `scripts/render-brief.mjs` (this skill) |
 
 Claude writes the brief and the prompts; the pipeline does the work (0 model tokens per render).
@@ -34,7 +34,7 @@ Claude writes the brief and the prompts; the pipeline does the work (0 model tok
    the operator's yes on that storyboard before `--submit` or the final render (A770 time and power risk are the cost;
    card kyloren-knowledge-social/consolidate/cards/e0325979535c1742.md). Motion graphics stay in ai_demo's Remotion
    compositor (`npm run studio` / `compose`); an outside Remotion agent skill is imported only after SkillSpector passes it.
-3. `gen_from_brief.py --dry-run` → `prompts/jobs.json`; `--submit` when SD.Next :7860 is up (operator starts
+3. `promptlab_core.exe gfb --dry-run` → `prompts/jobs.json`; `--submit` when SD.Next :7860 is up (operator starts
    `sdnext_a770_t2i.bat`; the A770 is a hard-reset risk under load, see memory power-loss-combined-cpu-gpu-load).
 4. `render-brief.mjs video.yaml` — refuses while t2i/i2v chapters are pending; `--allow-pending` renders a draft
    with placeholder cards for review.

@@ -419,6 +419,26 @@ def leverage_line(doc: dict | None = None) -> str:
     return head + verdict + marker + tail
 
 
+def _hub_seat_rows(projects, audit, now, days, recent):
+    """GB-5 2026-12-17: measure's transcript scan runs in Rust (hub.exe usage seat-rows; scan_file parity 1007/1007 transcripts).
+    The seat of every project is still decided here (audit.seat_of). None means: fall back to the Python scan below."""
+    try:
+        import subprocess  # noqa: PLC0415
+        names = {os.path.basename(p): audit.seat_of(os.path.basename(p)) for p in glob.glob(str(Path(projects) / "*"))}
+        tmp = os.path.join(os.path.dirname(os.path.dirname(str(STATE))), "_temp", "f1s-waste-seats.json")
+        os.makedirs(os.path.dirname(tmp), exist_ok=True)
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(names, fh, ensure_ascii=False)
+        hx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+        r = subprocess.run([hx, "usage", "seat-rows", "--now", repr(float(now)), "--days", str(days), "--recent", recent, "--seats", tmp],
+                           capture_output=True, text=True, encoding="utf-8", timeout=600, stdin=subprocess.DEVNULL,
+                           creationflags=0x08000000 if os.name == "nt" else 0)
+        doc = json.loads(r.stdout)
+        return doc if r.returncode == 0 and isinstance(doc, dict) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def measure(days: int = 7, projects: Path = PROJECTS, now: float | None = None) -> dict:
     now = now or time.time()
     cutoff = now - days * 86400
@@ -427,7 +447,10 @@ def measure(days: int = 7, projects: Path = PROJECTS, now: float | None = None) 
     rows: dict[str, dict] = collections.defaultdict(new_row)
     seats: dict[str, str] = {}
     audit = _audit()
-    for project in glob.glob(str(projects / "*")):
+    hub_rows = _hub_seat_rows(projects, audit, now, days, recent) if Path(projects) == PROJECTS else None
+    if hub_rows is not None:
+        rows.update(hub_rows)
+    for project in ([] if hub_rows is not None else glob.glob(str(projects / "*"))):
         files = [(p, False) for p in glob.glob(os.path.join(project, "*.jsonl"))]
         files += [(p, True) for p in glob.glob(os.path.join(project, "*", "subagents", "*.jsonl"))]
         for path, is_sub in files:
@@ -657,6 +680,18 @@ def _watch_base(doc: dict | None = None, now: float | None = None, pool: dict | 
     return line
 
 
+def _hub_measure(days):
+    """GB-5 2026-12-17: the whole measure runs in Rust (hub.exe usage measure; state file byte-identical). None = Python fallback."""
+    try:
+        import subprocess  # noqa: PLC0415
+        hx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+        r = subprocess.run([hx, "usage", "measure", "--days", str(days)], capture_output=True, timeout=900, stdin=subprocess.DEVNULL,
+                           creationflags=0x08000000 if os.name == "nt" else 0)
+        return _load() if r.returncode == 0 else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -670,7 +705,7 @@ def main(argv=None) -> int:
     if a.cmd == "watch":
         print(watch_line() or "TOKEN WATCH — no fresh measure (run: f1s_waste.py measure)")
         return 0
-    doc = measure(a.days) if a.cmd == "measure" else _load()
+    doc = (_hub_measure(a.days) or measure(a.days)) if a.cmd == "measure" else _load()
     print("\n".join(table(doc, getattr(a, "seat", None))))
     if leverage_line(doc):
         print(leverage_line(doc))

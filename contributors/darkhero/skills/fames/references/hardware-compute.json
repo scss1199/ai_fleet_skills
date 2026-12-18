@@ -83,12 +83,12 @@
     "terminal_states": ["PASS", "HANDOFF", "UNKNOWN", "FAIL"]
   },
   "host_adapter_examples": [
-    {"path": "ai_darkhero/tray/fleet_pe_allocator.py", "role": "Windows topology/affinity adapter", "policy_authority": false},
+    {"path": "ai_darkhero/rust/target/deploy/tray.exe", "role": "Windows topology/affinity adapter", "policy_authority": false},
     {"path": "ai_metadata/src/ai_metadata/utils/windows.py", "role": "Windows CPU-tier application helper", "policy_authority": false}
   ],
   "evidence_basis": [
     "Local measured topology via GetSystemCpuSetInformation.",
-    "Existing fleet_pe_allocator affinity, priority, power-throttling, and adaptive-profile implementation.",
+    "Existing tray.exe pe-alloc affinity, priority, power-throttling, and adaptive-profile implementation.",
     "Existing acquisition_order cpu_tier separation for background acquisition and architecture work.",
     "Existing adaptive-resource-governor AIMD, hysteresis, process-tree, and global-cap constraints.",
     "Existing run-windows-subprocess-silently CREATE_NO_WINDOW and SW_HIDE constraints."

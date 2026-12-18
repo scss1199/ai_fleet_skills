@@ -688,15 +688,23 @@ def _widen_affinity(proc):
         pass
 
 
+def _hub_lint(cmd):
+    """GB-5 2026-12-17: zero_foreground_lint.py is retired; the same dispatch gate runs in Rust (hub.exe clock lint-job).
+    Raises when it cannot judge, so dispatch() still fails CLOSED."""
+    hx = os.path.join(HUB, "_skill", "engines", "rust", "target", "deploy", "hub.exe")
+    r = subprocess.run([hx, "clock", "lint-job", cmd], capture_output=True, text=True, timeout=30,
+                       creationflags=(0x08000000 if os.name == "nt" else 0))
+    j = json.loads(r.stdout)
+    return bool(j["ok"]), list(j["violations"])
+
+
 def dispatch(job):
     """Fire-and-forget: spawn the command with NO console window, do NOT wait. Returns the Popen (or None)."""
     jid = job.get("id", "?")
     cmd = job.get("command", "")
     # Zero-foreground lint gate: refuse dispatch (not just report) on violation.
     try:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from zero_foreground_lint import lint_hubclock_job  # noqa: WPS433
-        ok, viols = lint_hubclock_job(job)
+        ok, viols = _hub_lint(cmd)
     except Exception as e:
         # FAIL CLOSED. The old branch here wrote "(proceeding)" and dispatched anyway -- so a linter that was
         # missing, renamed or raising turned the zero-foreground contract off for EVERY rider at once, in the

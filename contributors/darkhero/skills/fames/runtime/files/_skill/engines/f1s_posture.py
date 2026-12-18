@@ -281,18 +281,10 @@ def a770_pct(path: str | None = None, now: float | None = None) -> float | None:
         return None
 
 
-def _grant_module():
-    scripts = os.path.join(TRAY, "scripts")
-    for p in (TRAY, scripts):
-        if p not in sys.path:
-            sys.path.insert(0, p)
-    import load_grant
-    return load_grant
-
-
 def power_w() -> float | None:
     try:
-        p = _grant_module().recent_power()
+        import load_grant_client  # noqa: PLC0415
+        p = load_grant_client.recent_power()
     except Exception:  # noqa: BLE001 - no sensor reading is an answer: unknown
         return None
     return p.get("now_w") if p.get("ok") else None
@@ -913,7 +905,7 @@ def run() -> int:
         return 0
     grant = None
     with contextlib.suppress(Exception):
-        grant = _grant_module()
+        import load_grant_client as grant  # noqa: PLC0415
     procs: dict = {}
     psutil.cpu_percent(None)
     last_sample = 0.0

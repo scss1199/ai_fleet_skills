@@ -255,8 +255,8 @@ parent_skill: ztm-verify-before-done
 - **加負載先拿 load grant（darkhero，operator 2026-10-24 兩次斷電）**：觸發斷電的是「負載突然加上去」，不是負載高
   （01:12:54 A770 1 秒內 49→150 W，疊在約 165 W 的 CPU 上；比這台機器以前扛過的總負載還低）。所以整套測試、build、
   模型載入、批次轉檔、字幕 lane 這類會加負載的工作，開始前先跑
-  `python C:/ai_workspace/ai_darkhero/tray/scripts/load_grant.py wait --owner <seat>/<task> --step <W>`（exit 0 才做；
-  或 `load_grant.py run --owner … --step … -- <cmd>`）。放行條件：近 60 s CPU+A770 功率 p90−p10 ≤ 30 W、這一步 ≤ 40 W、
+  `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant wait --owner <seat>/<task> --step <W>`（exit 0 才做；
+  或 `tray.exe load-grant run --owner … --step … -- <cmd>`）。放行條件：近 60 s CPU+A770 功率 p90−p10 ≤ 30 W、這一步 ≤ 40 W、
   加上去 ≤ 250 W、距上一次放行 ≥ 20 s、感測紀錄是新的。超過 40 W 的工作要自己分段加，每段再申請；被拒就等，不要硬跑。
   托盤狀態列顯示目前功率與最新一次放行。
   等待是內建的：`wait`／`run` 每 2 s 重問一次直到 `--timeout`（預設 900 s），不要自己寫重試迴圈或手動重跑；只有
@@ -264,13 +264,13 @@ parent_skill: ztm-verify-before-done
   其他 7200 s，到點結束整棵行程樹回 124。自己的測試套件用 `--max-s` 設成上次全綠耗時的約 3 倍（ai_theater 2026-11-28：
   全套 214 s 的 pytest 因單一測試一次送約 100 萬筆卡到 3600 s 上限；pytest-timeout 對卡在子行程的測試不會觸發）。
   全機控制權歸 ai_darkhero（operator 2026-11-11）：電源姿態 sleep/nap/awake、夜間佇列、tray、load grant 的設定只由
-  ai_darkhero 改；其他 seat 只用 `load_grant.py wait/run` 與 `f1s_posture.py` 排隊申請，要改設定就向 ai_darkhero 提案，不自己動。
+  ai_darkhero 改；其他 seat 只用 `tray.exe load-grant wait/run` 與 `f1s_posture.py` 排隊申請，要改設定就向 ai_darkhero 提案，不自己動。
 - **斷電後要能接回來的工作，開跑時就登記，不是斷電後才想（darkhero，operator 2026-12-13 四天斷電 13 次）**：
   斷電不會先通知，所以可恢復清單必須在斷電前就存在。對話起的長背景工作（build、批次、長測試）開跑前
   `python C:/ai_workspace/ai_darkhero/tray/power_resume.py job add --owner <seat>/<task> --load light|heavy --cwd <dir> -- <cmd>`，
   跑完 `job done <id>`；指令本身要能重跑（從自己的進度檔接續，不靠記憶體）。開機後由 logon 入口跑 `resume`：
   斷電開機先冷卻、有開 Remote Control 的對話先在桌面 app 重開（手機上的「未連接」因此消失）、輕工作先跑、重工作
-  只經 `load_grant.py run` 一次一個、A770 工作一律不從這裡重啟、短時間內再斷一次就只跑輕的、斷電當下正在跑的重工作
+  只經 `tray.exe load-grant run` 一次一個、A770 工作一律不從這裡重啟、短時間內再斷一次就只跑輕的、斷電當下正在跑的重工作
   隔離到 operator `clear`。開機後要知道接回了什麼：`power_resume.py status`；不要自己寫開機自啟或排程來重跑。
 - **手機上看不到某個 seat，先問引擎，不要叫 operator 回終端機按 y/n（darkhero，operator 2026-12-13）**：
   每個 seat 資料夾一個隱藏的 `claude remote-control` 伺服器，由
@@ -331,6 +331,8 @@ parent_skill: ztm-verify-before-done
     回答「讀不到」之前先搜這個 seat 的 memory 與舊對話有沒有現成讀取器。**聊天裡的檔案背景下載不了**：LINE 是 Qt6，
     背景滑鼠訊息與 UIA Invoke 都不觸發「儲存」，只有實體滑鼠點擊有效，而實體點擊必搶前景（WS_EX_NOACTIVATE 擋不住）
     ＝違反零前景，所以 session 不點；先整機搜尋（mtm-everything-find）與查 Drive，真的沒有就一行請 operator 自己按儲存。
+    聊天視窗沒開時，主視窗清單也能背景讀：PostMessage 滾輪捲、PrintWindow 截圖找到那一列；但單擊只會選取，要實體雙擊
+    才開出獨立聊天視窗，同樣搶前景，所以 session 不開，一行請 operator 把那個聊天開成獨立視窗再背景讀（2026-12-16 實測）。
     （jci_taipei 2026-12-12 實測背景抄出 11/30–12/12 共 231 則；12-13 實測下載；memory jci-gael-line-chat-reader）
 - **替 operator 傳話不等於可以接管他的桌面 App**：要把訊息轉給某人時，不要求 computer-use 控制 LINE.exe 或任何
   operator 正在用的前景 App 去打字送出。只走背景路線（line-oa-send 帶已知的 uid／群組 id）；沒有背景路線就在回覆裡

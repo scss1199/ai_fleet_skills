@@ -2468,11 +2468,17 @@ def measure_compute_topology(workspace: Path) -> dict:
         if not isinstance(adapter, dict) or adapter.get("policy_authority") is not False:
             continue
         path = workspace.resolve() / str(adapter.get("path") or "")
-        if path.name != "fleet_pe_allocator.py" or not path.is_file():
+        if path.name == "tray.exe":
+            probe = [str(path), "pe-alloc", "--json", "status"]
+        elif path.name == "fleet_pe_allocator.py":
+            probe = [sys.executable, str(path), "--json", "status"]
+        else:
+            continue
+        if not path.is_file():
             continue
         try:
             proc = _run_hidden(
-                [sys.executable, str(path), "--json", "status"],
+                probe,
                 cwd=path.parent,
                 capture_output=True,
                 text=True,

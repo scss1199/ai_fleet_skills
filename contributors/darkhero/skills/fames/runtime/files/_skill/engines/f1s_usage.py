@@ -82,8 +82,9 @@ def _epoch(iso) -> float:
 def this_host() -> str:
     """darkhero / scar3 / altos / sethchou. f1s_tiers knows the host-name rules (and altos' DESKTOP-xxx node); without it, by prefix."""
     try:
-        import f1s_tiers  # noqa: PLC0415
-        name = f1s_tiers.this_machine()
+        import subprocess  # noqa: PLC0415 - tiers live in hub.exe (Rust)
+        name = subprocess.run([os.path.join(os.environ.get("AI_WORKSPACE", r"C:\ai_workspace"), "_skill", "engines", "rust", "target", "deploy", "hub.exe"), "tiers", "this-machine"], capture_output=True, text=True, timeout=60,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
         if name in MACHINES:
             return name
     except Exception:  # noqa: BLE001
@@ -94,6 +95,18 @@ def this_host() -> str:
 
 def collect(days: int = DAYS, now: float | None = None, projects: Path = PROJECTS, host: str = "") -> dict:
     """This machine's weighted tokens over `days`, total and by model family, through f1s_waste.scan_file (one row for every cwd)."""
+    # GB-5 2026-12-17: the transcript scan runs in Rust (hub.exe usage collect, byte-identical doc); this scan stays as fallback.
+    if Path(projects) == PROJECTS:
+        try:
+            hx = os.path.join(HUB, "_skill", "engines", "rust", "target", "deploy", "hub.exe")
+            r = subprocess.run([hx, "usage", "collect", "--days", str(days), "--now", repr(float(now or time.time())),
+                                "--host", host or this_host()], capture_output=True, text=True, timeout=300,
+                               stdin=subprocess.DEVNULL, creationflags=NO_WINDOW if os.name == "nt" else 0)
+            doc = json.loads(r.stdout)
+            if r.returncode == 0 and isinstance(doc.get("tokens"), int):
+                return doc
+        except Exception:  # noqa: BLE001
+            pass
     import glob  # noqa: PLC0415
     import f1s_waste  # noqa: PLC0415
     now = now or time.time()
@@ -178,10 +191,12 @@ def carrier_records() -> dict:
 
 
 def drive_record(host: str = "sethchou") -> dict | None:
-    """Drive claude_sync/usage/<host>.json through f1s_presence's rclone helper; None when it is missing or unreadable."""
+    """Drive claude_sync/usage/<host>.json through hub.exe presence drive (rclone); None when it is missing or unreadable."""
     try:
-        import f1s_presence  # noqa: PLC0415
-        ok, body = f1s_presence.drive(["cat", "@/" + DRIVE_FILE.format(host=host)], timeout=40)
+        hub = Path(__file__).with_name("rust") / "target" / "deploy" / "hub.exe"
+        r = subprocess.run([str(hub), "presence", "drive", "cat", "@/" + DRIVE_FILE.format(host=host)], capture_output=True, timeout=60,
+                           stdin=subprocess.DEVNULL, creationflags=NO_WINDOW if os.name == "nt" else 0)
+        ok, body = r.returncode == 0, r.stdout.decode("utf-8", "replace")
         doc = json.loads(body) if ok else None
         return doc if isinstance(doc, dict) else None
     except Exception:  # noqa: BLE001
@@ -346,6 +361,9 @@ def refresh_if_stale(now: float | None = None, stale_s: int = STALE_S, spawn=Non
         if not os.path.exists(exe):
             exe = sys.executable
         argv = [exe, str(Path(__file__).resolve()), "tick", "--force"]
+        hx = Path(__file__).with_name("rust") / "target" / "deploy" / "hub.exe"  # GB-5 2026-12-17: tick runs in Rust
+        if hx.is_file():
+            argv = [str(hx), "usage", "tick", "--force"]
         (spawn or subprocess.Popen)(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                     creationflags=NO_WINDOW | 0x00000008 if os.name == "nt" else 0, close_fds=True)
         return True
@@ -354,13 +372,12 @@ def refresh_if_stale(now: float | None = None, stale_s: int = STALE_S, spawn=Non
 
 
 def presence_tick() -> str:
-    """Write the device presence record when f1s_presence.py exists on this box; skipped silently when it does not."""
-    p = Path(__file__).with_name("f1s_presence.py")
+    """Write the device presence record through hub.exe presence tick when hub.exe exists on this box; skipped silently when it does not."""
+    p = Path(__file__).with_name("rust") / "target" / "deploy" / "hub.exe"
     if not p.is_file():
         return "absent"
-    exe = Path(sys.executable).with_name("pythonw.exe")
     try:
-        r = subprocess.run([str(exe if exe.is_file() else sys.executable), "-X", "utf8", str(p), "tick"], capture_output=True,
+        r = subprocess.run([str(p), "presence", "tick"], capture_output=True,
                            timeout=120, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW if os.name == "nt" else 0)
         return "ok" if r.returncode == 0 else "rc%d" % r.returncode
     except (OSError, subprocess.SubprocessError) as exc:

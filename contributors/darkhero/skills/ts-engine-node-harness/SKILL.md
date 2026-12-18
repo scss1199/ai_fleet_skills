@@ -33,7 +33,7 @@ timeout 120 s).
 3. Run before and after the fix; the new test must fail on the old code.
 4. For a Lean binding: evaluate the Lean `table` and the real engine on the same grid, compare cell by cell, write
    a hash-bound receipt, and ship a `--prove-detection` control that seeds one mismatch and must exit 1.
-5. Heavy checks (Lean) go through `load_grant.py run --owner <seat>/<job> --step 40 -- <cmd>`.
+5. Heavy checks (Lean) go through `tray.exe load-grant run --owner <seat>/<job> --step 40 -- <cmd>`.
 
 ## Pitfalls
 - Keep fixture config minimal but schema-true; a missing key throws inside the engine and reads as a logic bug.

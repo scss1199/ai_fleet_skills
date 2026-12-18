@@ -86,8 +86,7 @@
   "cite": [
     "_registry/line-cursor-agent.json",
     "_skill/engines/line-cursor-agent-bridge.py",
-    "ai_darkhero/tray/logon_autostart.py",
-    "ai_darkhero/supervisor/lifecycle.py"
+    "ai_darkhero/rust/target/deploy/tray.exe"
   ],
   "gateway": {
     "_doc": "Free-provider gateway lane (OmniRoute, MIT): used by run_local(lane=auto) when the Anthropic credential is absent/unverified or a run hits a quota marker. Token lives in the vault only (dotted path). Start/inspect with _skill/engines/omniroute-gateway.py.",

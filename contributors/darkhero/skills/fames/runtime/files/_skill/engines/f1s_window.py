@@ -42,9 +42,26 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import f1s_station as station  # noqa: E402
-import f1s_waste as waste  # noqa: E402
 from _paths import REGISTRY  # noqa: E402
 from apply_seat_budget import HUB, SKIP, write_text  # noqa: E402
+
+_FW_PROJECTS = Path.home() / ".claude" / "projects"
+
+# GB-5 2026-12-17: token formulas inlined from f1s_waste.py (retired; Rust owner: hub.exe usage), same numbers
+_FW_WRITE_5M, _FW_WRITE_1H = 1.25, 2.0
+
+
+def _fw_size(u: dict) -> int:
+    return (u.get("input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
+
+
+def _fw_audit():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("f1s_transcript_audit_waste", os.path.join(os.path.dirname(os.path.abspath(__file__)), "f1s-transcript-audit.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
 
 STATE = Path(REGISTRY) / "f1s-window.json"
 KEY = "autoCompactWindow"
@@ -108,7 +125,7 @@ def scan_file(path: str, row: dict) -> None:
             if not u or not mid or mid in seen:
                 continue
             seen.add(mid)
-            ctx = waste.size(u)
+            ctx = _fw_size(u)
             if ctx < 5000:
                 continue
             if pending or (not marked and last > 60_000 and ctx < DROP * last):
@@ -152,9 +169,9 @@ def need(row: dict) -> dict | None:
             "thrash": int(row.get("thrash", 0))}
 
 
-def scan(days: float = 7, projects: Path = waste.PROJECTS, now: float | None = None, seat_of=None) -> dict:
+def scan(days: float = 7, projects: Path = _FW_PROJECTS, now: float | None = None, seat_of=None) -> dict:
     cutoff = (now or time.time()) - days * 86400
-    seat_of = seat_of or waste._audit().seat_of
+    seat_of = seat_of or _fw_audit().seat_of
     stop_after = (now or time.time()) - STOP_FRESH_S
     rows: dict[str, dict] = collections.defaultdict(lambda: {"chats": 0, "floor": [], "post": [], "grow": [], "sizes": [], "thrash": 0,
                                                              "stopped": 0, "stop_after": stop_after})
@@ -250,7 +267,7 @@ def load() -> dict:
         return {}
 
 
-def measure(days: float = 7, do_apply: bool = False, hub: str = HUB, now: float | None = None, projects: Path = waste.PROJECTS, seat_of=None) -> dict:
+def measure(days: float = 7, do_apply: bool = False, hub: str = HUB, now: float | None = None, projects: Path = _FW_PROJECTS, seat_of=None) -> dict:
     now = now or time.time()
     rows = plan(scan(days, projects, now, seat_of), hub)
     doc = {"at": now, "days": days, "seats": rows, "wrote": apply(rows, hub) if do_apply else []}

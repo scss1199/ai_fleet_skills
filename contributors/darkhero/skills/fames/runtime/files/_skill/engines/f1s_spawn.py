@@ -29,7 +29,14 @@ import time
 import uuid
 from pathlib import Path
 
-import f1s_tiers
+import subprocess
+
+
+def _model_for(tier: str) -> str:
+    """The model of a chat tier, from hub.exe (Rust tiers; f1s_tiers.py is being retired)."""
+    hub = os.path.join(os.environ.get("AI_WORKSPACE", r"C:\ai_workspace"), "_skill", "engines", "rust", "target", "deploy", "hub.exe")
+    return subprocess.run([hub, "tiers", "model-for", tier], capture_output=True, text=True, timeout=60,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
 
 HERE = Path(__file__).resolve().parent
 HUB = Path(os.environ.get("AI_WORKSPACE") or HERE.parent.parent)
@@ -82,7 +89,7 @@ MAIN_ROLES = {"main", "l2"}
 INLINE_WHY = ("This queue only opens a cwd's one main chat. Short work: an Agent subagent in the requesting chat. An independent task "
               "that needs its own context: the requesting chat itself calls start_session one tier down (operator 2026-12-12, "
               "f1s_tiers.py: main -> %s, child -> %s, a grandchild opens nothing), archived once it has reported."
-              % (f1s_tiers.model_for("child"), f1s_tiers.model_for("grandchild")))
+              % (_model_for("child"), _model_for("grandchild")))
 
 
 def request(seat: str, role: str, title: str, prompt: str, model: str = "", live: bool = False,

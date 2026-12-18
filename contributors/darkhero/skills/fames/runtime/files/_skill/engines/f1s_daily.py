@@ -478,11 +478,29 @@ def publish_conversations(state: dict, now: float) -> dict:
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
 
 
+def _hub_usage_publish(now=None):
+    """GB-5 2026-12-17: f1s_usage.publish moved to hub.exe usage publish (own record + local outbox in Rust; the carrier
+    push stays on the Python fleet-job-dispatch path that hub.exe feeds). Fail-open; never raises."""
+    import subprocess as _sp
+    exe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+    try:
+        argv = [exe, "usage", "publish"] + (["--now", repr(float(now))] if now else [])
+        r = _sp.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
+                    creationflags=0x08000000 if os.name == "nt" else 0)
+        for ln in reversed((r.stdout or "").splitlines()):
+            try:
+                return json.loads(ln)
+            except ValueError:
+                continue
+        return {"ok": False, "error": "hub.exe usage publish rc=%s" % r.returncode}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
+
+
 def publish_usage(now: float) -> dict:
     """This host's weekly token record to contributors/<slug>/f1s-daily/usage.json (f1s_usage.py, hourly at most). Fail-open."""
     try:
-        import f1s_usage  # noqa: PLC0415
-        return f1s_usage.publish(now)
+        return _hub_usage_publish(now)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
 
@@ -900,16 +918,8 @@ def daily(state: dict, now: float, opened: set[str]) -> dict:
 
 
 def _load_grant(owner: str, step_w: float) -> dict:
-    scripts = HUB / "ai_darkhero" / "tray" / "scripts"
-    if not (scripts / "load_grant.py").is_file():
-        return {"ok": True, "reason": "no load scheduler on this host"}
-    if str(scripts) not in sys.path:
-        sys.path.append(str(scripts))
-    try:
-        import load_grant as lg  # noqa: E402
-        return lg.wait_grant(owner, step_w, 600.0)
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "reason": f"load grant failed: {type(exc).__name__}"}
+    import load_grant_client  # noqa: PLC0415
+    return load_grant_client.wait_grant(owner, step_w, 600.0, missing_ok=True)
 
 
 def load_state() -> dict:

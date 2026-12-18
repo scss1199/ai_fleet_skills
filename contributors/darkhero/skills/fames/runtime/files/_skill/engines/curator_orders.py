@@ -22,7 +22,7 @@ CLI (issue / reopen / close only from the curator's cwd, ai_darkhero or the hub 
   python curator_orders.py issue <seat> --title T (--do TEXT | --prompt-file PATH) [--freeze HUB_PATH]... [--forbid CMDLINE_PART]...
   python curator_orders.py deliver <seat> <n> --session LOCAL_ID   (the seat's main conversation it was sent to)
   python curator_orders.py list [<seat>]
-  python curator_orders.py answer <seat> <n> --evidence PATH [PATH...] [--note "dead 15 -> 3; commit abc1234"] | --cannot REASON
+  hub.exe orders answer <seat> <n> --evidence PATH [PATH...] [--note "dead 15 -> 3; commit abc1234"] | --cannot REASON
   python curator_orders.py claim <seat> <n> [--release] [--session ID]   (owner: the conversation pushed to answer)
   python curator_orders.py reopen <seat> <n> --note TEXT
   python curator_orders.py close <seat> <n>
@@ -674,6 +674,8 @@ def _hidden_refresh(now: float, stamp: str, every_s: float, script_args: list, s
                 os.path.join(os.path.dirname(os.path.abspath(__file__)), script_args[0]), *script_args[1:]]
         if not os.path.exists(argv[0]):
             argv[0] = sys.executable
+        if script_args[0] == "hub.exe":  # GB-5 2026-12-17: Rust engines (hub.exe usage measure)
+            argv = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe"), *script_args[1:]]
         if spawn:
             spawn(argv)
         else:
@@ -688,20 +690,21 @@ TOKEN_WATCH_STAMP = os.path.join(REGISTRY, "f1s-waste.stamp")
 TOKEN_WATCH_REFRESH_S = 3600
 
 
+def _hub_watch_line() -> str:
+    """f1s_waste.watch_line (token watch + leverage line) through hub.exe usage watch (GB-5 2026-12-17)."""
+    hub = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+    r = subprocess.run([hub, "usage", "watch"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return r.stdout.rstrip("\n") if r.returncode == 0 else ""
+
+
 def token_watch(now: float | None = None, spawn=None, line_fn=None) -> str:
     """operator 2026-11-06 「讓這個主對話去監控各cwd的付費模型與免費模型的消耗狀態與使用狀態」: the curator sees paid spend
     per cwd by model and free-pool use every turn; f1s_waste.py measure re-runs hidden at most hourly. Fail-open."""
     now = time.time() if now is None else now
-    _hidden_refresh(now, TOKEN_WATCH_STAMP, TOKEN_WATCH_REFRESH_S, ["f1s_waste.py", "measure", "--days", "2"], spawn)
+    _hidden_refresh(now, TOKEN_WATCH_STAMP, TOKEN_WATCH_REFRESH_S, ["hub.exe", "usage", "measure", "--days", "2"], spawn)
     if line_fn is None:
-        try:
-            import importlib.util
-            spec = importlib.util.spec_from_file_location("f1s_waste_watch", os.path.join(os.path.dirname(os.path.abspath(__file__)), "f1s_waste.py"))
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            line_fn = mod.watch_line
-        except Exception:
-            return ""
+        line_fn = _hub_watch_line
     try:
         return line_fn() or ""
     except Exception:
@@ -919,9 +922,10 @@ def presence_line(session_id: str) -> str:
         hosts = _projects_host_ids(session_id) if session_id else []
         if not hosts:
             return ""
-        import f1s_presence
-        f1s_presence.kick()
-        return f1s_presence.line(hosts[0])
+        hub = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+        r = subprocess.run([hub, "presence", "line", hosts[0], "--kick"], capture_output=True, timeout=20,
+                           stdin=subprocess.DEVNULL, creationflags=0x08000000 if os.name == "nt" else 0)
+        return r.stdout.decode("utf-8", "replace").replace("\r\n", "\n").strip() if r.returncode == 0 else ""
     except Exception:  # noqa: BLE001
         return ""
 
@@ -960,8 +964,9 @@ def model_lane_line(seat: str, session_id: str = "", transcript=None) -> str:
                         break
         hosts = [h for h in _projects_host_ids(session_id)] if session_id else []
         try:                                           # main / child / grandchild (operator 2026-12-12): one definition
-            import f1s_tiers
-            tier = f1s_tiers.tier_of(hosts[0], f1s_tiers.Records()) if hosts else ""
+            import subprocess  # noqa: PLC0415 - tiers live in hub.exe (Rust); f1s_tiers.py is being retired
+            tier = subprocess.run([os.path.join(os.environ.get("AI_WORKSPACE", r"C:\ai_workspace"), "_skill", "engines", "rust", "target", "deploy", "hub.exe"), "tiers", "tier-of", hosts[0]], capture_output=True, text=True, timeout=60,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip() if hosts else ""
         except Exception:                              # noqa: BLE001 - no tier = judge by the title, as before
             tier = ""
         if not tier and hosts and not ml.is_child_name(_session_name(session_id)):
@@ -1009,37 +1014,27 @@ ROLLOVER_OVER_K = 180       # `live_wake.rollover_over_k`: above this the adviso
 BRIEF_REQUEST_CHARS = 1500
 
 
+def _hub_prompts(path):
+    """The typed operator prompts of a transcript, [{text, ts, plain}], from hub.exe usage prompts (GB-5 2026-12-17: the
+    f1s_waste.wake_kind filter runs in Rust); None when hub fails or the file cannot be read."""
+    hub = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rust", "target", "deploy", "hub.exe")
+    try:
+        r = subprocess.run([hub, "usage", "prompts", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        rows = json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return rows if isinstance(rows, list) else None
+
+
 def last_typed_request(path) -> str:
     """The last prompt a person typed in a transcript; wake turns (task notifications, hook feedback, side sessions,
-    system reminders) and tool results are skipped. "" when none is found or the file cannot be read."""
-    import f1s_waste
+    system reminders) and tool results are skipped. "" when none is found or the file cannot be read.
+    Leading <system-reminder> blocks are judged away first (2026-11-19, rolled-over 44817296); the scan is hub.exe usage prompts."""
     last = ""
-    try:
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            for raw in fh:
-                try:
-                    rec = json.loads(raw)
-                except ValueError:
-                    continue
-                if rec.get("type") != "user" or rec.get("isMeta") or rec.get("isSidechain"):
-                    continue
-                content = (rec.get("message") or {}).get("content")
-                if isinstance(content, list):
-                    if any(isinstance(b, dict) and b.get("type") == "tool_result" for b in content):
-                        continue
-                    content = "\n".join(b.get("text") or "" for b in content if isinstance(b, dict) and b.get("type") == "text")
-                if not isinstance(content, str) or not content.strip():
-                    continue
-                # 2026-11-19: a request relayed by another session (or typed while the app adds a "Linked sessions
-                # now" note) opens with <system-reminder> blocks; skipping the whole row lost the only task the
-                # rolled-over 44817296 had ("No typed request found"). Judge the text after those blocks.
-                text = re.sub(r"(?s)^(\s*<system-reminder>.*?</system-reminder>\s*)+", "", content).strip()
-                if not text or text.startswith(("<system-reminder>", "<command-", "<local-command", "Caveat:")):
-                    continue
-                if f1s_waste.wake_kind(text) == "operator":
-                    last = text
-    except OSError:
-        return ""
+    for row in _hub_prompts(path) or []:
+        if row.get("plain"):
+            last = row.get("text") or ""
     return last
 
 
@@ -1355,7 +1350,7 @@ def _rollover_steps(seat: str, session_id: str) -> str:
             "no worktree, model = the one in the brief; a main chat's successor is a main chat: title it as this one, no parent). "
             "Children first: mcp__ccd_session_mgmt__list_sessions {linked: true}; absorb each finished child into "
             f"{seat}/brain/stash.md and archive it, mcp__ccd_session_mgmt__detach_session each still-working child and put its id "
-            "in the new prompt so the successor tracks it (`f1s_tiers.py status`). Then archive this one (mcp__ccd_session_mgmt__archive_session \"self\"). "
+            "in the new prompt so the successor tracks it (`hub.exe tiers status`). Then archive this one (mcp__ccd_session_mgmt__archive_session \"self\"). "
             + ARCHIVE_RC_HINT + " If neither works, fall back to a lean station and say so.")
 
 
@@ -1376,40 +1371,25 @@ def angry_prompt_times(path, now: float | None = None, window_s: int = ANGER_ROL
     """Epoch seconds of the typed operator prompts in `path` that scold, within the last `window_s`. Same filter as
     last_typed_request (wake turns and tool results never count), same pattern f1s-transcript-audit counts. [] on error."""
     import calendar
-    import f1s_waste
     try:
         pattern, max_chars = _anger_pattern()
     except Exception:
         return []
     now = time.time() if now is None else now
-    out = []
-    try:
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            for raw in fh:
-                try:
-                    rec = json.loads(raw)
-                except ValueError:
-                    continue
-                if rec.get("type") != "user" or rec.get("isMeta") or rec.get("isSidechain"):
-                    continue
-                content = (rec.get("message") or {}).get("content")
-                if isinstance(content, list):
-                    if any(isinstance(b, dict) and b.get("type") == "tool_result" for b in content):
-                        continue
-                    content = "\n".join(b.get("text") or "" for b in content if isinstance(b, dict) and b.get("type") == "text")
-                if not isinstance(content, str):
-                    continue
-                text = re.sub(r"(?s)^(\s*<system-reminder>.*?</system-reminder>\s*)+", "", content).strip()
-                if not text or len(text) > max_chars or f1s_waste.wake_kind(text) != "operator" or not pattern.search(text):
-                    continue
-                try:
-                    at = calendar.timegm(time.strptime(str(rec.get("timestamp"))[:19], "%Y-%m-%dT%H:%M:%S"))
-                except ValueError:
-                    continue
-                if 0 <= now - at <= window_s:
-                    out.append(at)
-    except OSError:
+    rows = _hub_prompts(path)
+    if rows is None:
         return []
+    out = []
+    for row in rows:
+        text = row.get("text") or ""
+        if len(text) > max_chars or not pattern.search(text):
+            continue
+        try:
+            at = calendar.timegm(time.strptime(str(row.get("ts"))[:19], "%Y-%m-%dT%H:%M:%S"))
+        except ValueError:
+            continue
+        if 0 <= now - at <= window_s:
+            out.append(at)
     return out
 
 
@@ -1665,7 +1645,7 @@ def _injection(seat: str, session_id: str = "") -> str:
                          f"（例外：負責對話靜默滿 {HANDOVER_AFTER_S // 3600} 小時且你手上已有完成證據，answer --evidence 即接手）{extra}")
         else:
             lines.append(f"#{o['n']} {o['title']}: {order_text(o)}{extra}")
-    lines.append(f"回報: python {HUB}/_skill/engines/curator_orders.py answer {seat} <n> --evidence <commit:SHA 或既有的程式／測試檔路徑；不要為了回報新開檔> "
+    lines.append(f"回報: {HUB}/_skill/engines/rust/target/deploy/hub.exe orders answer {seat} <n> --evidence <commit:SHA 或既有的程式／測試檔路徑；不要為了回報新開檔> "
                  f"[--note \"計數前後、留下什麼\"] "
                  f"| --cannot \"<原因>\"（answer 的對話成為該令的負責對話；接手前先 claim {seat} <n>，已有負責對話就不要接）。"
                  "交給別的對話（如 Fable）時，交付物是檔案列（依 item id 冪等、寫前讀回）；send_message 只是通知，"
@@ -1708,11 +1688,17 @@ def _waiting_techniques(seat: str) -> str:
 def _fanout_line() -> str:
     """A completed F1S fan-out the curator has not reported yet (f1s_fanout.py); empty when none or on any error."""
     lines = []
-    for name in ("f1s_fanout", "f1s_reuse", "f1s_posture", "f1s_watch", "rlz_chain"):  # one line each: fan-out due, reuse ledger, night queue, HubClock/tray RED, RLZ relay
+    for name in ("f1s_fanout", "f1s_reuse", "f1s_posture", "f1s_watch"):  # one line each: fan-out due, reuse ledger, night queue, HubClock/tray RED
         try:
             lines.append(__import__(name).curator_line())
         except Exception:  # noqa: BLE001
             pass
+    try:  # RLZ relay line: hub.exe owns the rlz chain (GB-5; was rlz_chain.curator_line)
+        lines.append(subprocess.run([os.path.join(HUB, "_skill", "engines", "rust", "target", "deploy", "hub.exe"), "rlz", "curator-line"],
+                                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+                                    creationflags=0x08000000 if os.name == "nt" else 0).stdout.strip())
+    except Exception:  # noqa: BLE001
+        pass
     return chr(10).join(x for x in lines if x)
 
 

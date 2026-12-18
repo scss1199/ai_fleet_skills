@@ -45,8 +45,34 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import f1s_waste as waste  # noqa: E402
 from _paths import REGISTRY  # noqa: E402
+
+_FW_PROJECTS = Path.home() / ".claude" / "projects"
+
+# GB-5 2026-12-17: token formulas inlined from f1s_waste.py (retired; Rust owner: hub.exe usage), same numbers
+_FW_WRITE_5M, _FW_WRITE_1H = 1.25, 2.0
+
+
+def _fw_cache_write_cost(u: dict) -> float:
+    """Weighted cache-write tokens of one usage block: 1h tier 2.0, 5m tier 1.25, tokens the tier split does not account for
+    (or a transcript with no split at all) 1.25."""
+    flat = int(u.get("cache_creation_input_tokens") or 0)
+    tiers = u.get("cache_creation")
+    if not isinstance(tiers, dict):
+        return _FW_WRITE_5M * flat
+    t5 = int(tiers.get("ephemeral_5m_input_tokens") or 0)
+    t1 = int(tiers.get("ephemeral_1h_input_tokens") or 0)
+    return _FW_WRITE_5M * t5 + _FW_WRITE_1H * t1 + _FW_WRITE_5M * max(flat - t5 - t1, 0)
+
+
+def _fw_size(u: dict) -> int:
+    return (u.get("input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
+
+
+def _fw_weight(u: dict) -> float:
+    return ((u.get("input_tokens") or 0) + _fw_cache_write_cost(u)
+            + 0.1 * (u.get("cache_read_input_tokens") or 0) + 5 * (u.get("output_tokens") or 0))
+
 
 LEDGER = Path(REGISTRY) / "f1s-station.jsonl"
 STATE = Path(REGISTRY) / "f1s-station.json"
@@ -88,7 +114,7 @@ def _cli() -> str:
 
 
 def _transcript(session_id: str) -> str | None:
-    hits = glob.glob(str(waste.PROJECTS / "*" / f"{session_id}.jsonl"))
+    hits = glob.glob(str(_FW_PROJECTS / "*" / f"{session_id}.jsonl"))
     return hits[0] if hits else None
 
 
@@ -107,13 +133,13 @@ def _calls(path: str) -> tuple[int, int, float]:
                 continue
             seen.add(mid)
             n += 1
-            peak = max(peak, waste.size(u))
-            spend += waste.weight(u) if hasattr(waste, "weight") else _weight(u)
+            peak = max(peak, _fw_size(u))
+            spend += _fw_weight(u)
     return n, peak, spend
 
 
 def _weight(u: dict) -> float:
-    return ((u.get("input_tokens") or 0) + waste.cache_write_cost(u)
+    return ((u.get("input_tokens") or 0) + _fw_cache_write_cost(u)
             + 0.1 * (u.get("cache_read_input_tokens") or 0) + 5 * (u.get("output_tokens") or 0))
 
 
@@ -156,7 +182,7 @@ def run(cwd: str, prompt: str, *, tools: str = READ_TOOLS, model: str = MODEL, s
         row["calls"], row["peak"], row["spend"] = _calls(path)
     else:
         u = doc.get("usage") or {}
-        row["calls"], row["peak"], row["spend"] = None, waste.size(u) if u else None, _weight(u) if u else None
+        row["calls"], row["peak"], row["spend"] = None, _fw_size(u) if u else None, _weight(u) if u else None
     row["under_cap"] = bool(row["peak"] and row["peak"] <= CAP)
     served = doc.get("modelUsage")
     if isinstance(served, dict) and served:   # article row f39edf6e1f: the model that answered, not only the one asked for

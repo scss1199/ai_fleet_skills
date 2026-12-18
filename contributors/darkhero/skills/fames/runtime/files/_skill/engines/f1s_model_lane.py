@@ -27,7 +27,13 @@ import sys
 import time
 from pathlib import Path
 
-import f1s_tiers
+import subprocess as _sp
+
+
+def _tiers(*args: str) -> str:
+    """Chat-tier lookups from hub.exe (Rust tiers; f1s_tiers.py is being retired)."""
+    return _sp.run([os.path.join(os.environ.get("AI_WORKSPACE", r"C:\ai_workspace"), "_skill", "engines", "rust", "target", "deploy", "hub.exe"), "tiers", *args], capture_output=True, text=True, timeout=60,
+                   creationflags=getattr(_sp, "CREATE_NO_WINDOW", 0)).stdout.strip()
 
 HUB = os.environ.get("AI_WORKSPACE", r"C:\ai_workspace")
 STATE = Path(HUB) / "_registry" / "model-lanes.json"
@@ -36,7 +42,7 @@ STALE_S = 6 * 3600
 PARTNER = {"fable": "claude-opus-5-5", "opus": "claude-fable-5-2"}
 HELPER_MODEL = "claude-haiku-5-5"
 LIMIT_HIT = "Usage limit reached"
-MAIN_FABLE = f1s_tiers.model_for("main")     # every cwd's main chat (operator 2026-12-12; ai_darkhero only since 11-28)
+MAIN_FABLE = _tiers("model-for", "main")     # every cwd's main chat (operator 2026-12-12; ai_darkhero only since 11-28)
 FAMILY = re.compile(r"claude-([a-z]+)-\d")
 
 
@@ -209,9 +215,9 @@ def main_line(session_id: str, model: str, seat: str, path: Path = STATE, now: f
 def tier_line(session_id: str, model: str, tier: str, path: Path = STATE, now: float | None = None) -> str:
     """operator 2026-12-12: a child chat runs Opus, a grandchild Sonnet (f1s_tiers.TIERS). A chat above its tier is moved
     down; a cheaper one stays. Silent when the tier's own model is spent (the quota lane put it where it is)."""
-    if tier not in ("child", "grandchild") or not str(session_id).startswith("local_") or f1s_tiers.model_ok(tier, model):
+    if tier not in ("child", "grandchild") or not str(session_id).startswith("local_") or _tiers("model-ok", tier, str(model or "")) == "True":
         return ""
-    want = f1s_tiers.model_for(tier)
+    want = _tiers("model-for", tier)
     if target(want, path, None, now)[0]:
         return ""
     return f"MODEL LANE — this is a {tier} chat running {model}; its tier runs {want} (f1s_tiers.py): " + _helper(session_id, want)

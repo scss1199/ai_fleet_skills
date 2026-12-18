@@ -250,6 +250,26 @@ def run_verifier(cmd: str, cwd: Path, metric: str) -> dict:
     return {"exit": code, "value": value, "secs": round(time.time() - t0, 1), "tail": out[-TAIL:]}
 
 
+# GB-5 2026-12-17: token formulas inlined from f1s_waste.py (retired; Rust owner: hub.exe usage), same numbers
+_FW_WRITE_5M, _FW_WRITE_1H = 1.25, 2.0
+
+
+def _fw_cache_write_cost(u: dict) -> float:
+    """Weighted cache-write tokens of one usage block: 1h tier 2.0, 5m tier 1.25, tokens the tier split does not account for
+    (or a transcript with no split at all) 1.25."""
+    flat = int(u.get("cache_creation_input_tokens") or 0)
+    tiers = u.get("cache_creation")
+    if not isinstance(tiers, dict):
+        return _FW_WRITE_5M * flat
+    t5 = int(tiers.get("ephemeral_5m_input_tokens") or 0)
+    t1 = int(tiers.get("ephemeral_1h_input_tokens") or 0)
+    return _FW_WRITE_5M * t5 + _FW_WRITE_1H * t1 + _FW_WRITE_5M * max(flat - t5 - t1, 0)
+
+
+def _fw_weight(u: dict) -> float:
+    return ((u.get("input_tokens") or 0) + _fw_cache_write_cost(u)
+            + 0.1 * (u.get("cache_read_input_tokens") or 0) + 5 * (u.get("output_tokens") or 0))
+
 def yang_spend(since: str, session: str | None = None, projects: Path = PROJECTS) -> float | None:
     """Weighted tokens yang's own transcript spent since `since` (ISO), via f1s_waste.weight; None = no transcript."""
     session = session or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
@@ -259,7 +279,6 @@ def yang_spend(since: str, session: str | None = None, projects: Path = PROJECTS
     if not files:
         return None
     sys.path.insert(0, str(Path(__file__).parent))
-    import f1s_waste as W
     total, seen = 0.0, set()
     for ln in open(files[0], encoding="utf-8", errors="replace"):
         if '"assistant"' not in ln:
@@ -274,7 +293,7 @@ def yang_spend(since: str, session: str | None = None, projects: Path = PROJECTS
         if m.get("id") in seen:
             continue
         seen.add(m.get("id"))
-        total += W.weight(m.get("usage") or {})
+        total += _fw_weight(m.get("usage") or {})
     return round(total)
 
 
@@ -670,15 +689,8 @@ def _seat_of(cwd: str) -> str:
 
 
 def _grant() -> dict:
-    scripts = HUB / "ai_darkhero" / "tray" / "scripts"
-    if not (scripts / "load_grant.py").is_file():
-        return {"ok": True}
-    sys.path.append(str(scripts))
-    try:
-        import load_grant as lg
-        return lg.wait_grant("f1s/yinyang", 20.0, 600.0)
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "reason": f"load grant failed: {type(exc).__name__}"}
+    import load_grant_client  # noqa: PLC0415
+    return load_grant_client.wait_grant("f1s/yinyang", 20.0, 600.0, missing_ok=True)
 
 
 def _order_text(seat: str, q: dict, baseline) -> str:
@@ -692,7 +704,7 @@ def _order_text(seat: str, q: dict, baseline) -> str:
 
 def _refill_text(seat: str) -> str:
     return (f"Yin-yang seat {seat} has no pair in progress and an empty queue, so yin has nothing to judge.\n"
-            f"Queue its next goals from its own data: `python C:/ai_workspace/_skill/engines/f1s_waste.py status --seat {seat}` "
+            f"Queue its next goals from its own data: `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe usage status --seat {seat}` "
             f"(largest waste cause) and `python C:/ai_workspace/_skill/engines/f1s_io.py` (input vs output). For each, "
             f"`f1s_yinyang.py queue {seat} --pair <name> --goal \"...\" --verify \"<test command>\" --metric \"<regex>\"`. "
             "The verifier must be a number one commit can move (a passed count, a file or row count); a time-window "
