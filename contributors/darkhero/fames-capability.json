@@ -5,7 +5,7 @@
   "capability_set_sha": "002100e540ce65e0504b6579090740bb4d4989e2f4415244e2ef65a22b885b23",
   "validator_set_sha": "3a496584964f630fdc052c93d352b9030a0db34fbd09e88cd026e19748a4f5f8",
   "runner_state": "armed",
-  "observed_at": "2026-12-18T09:03:11.540704+00:00",
+  "observed_at": "2026-12-18T09:48:09.656055+00:00",
   "freshness_seconds": 0,
   "capability_manifest": [
     {
@@ -356,6 +356,12 @@
     "native_state": "OBSERVED_PARTIAL_POPULATION",
     "native_events": [
       {
+        "agent": "ai_trader",
+        "surface": "claude",
+        "observed_at": "2026-12-18T17:04:09+08:00",
+        "receipt_sha256": "5df083eeb8db5526d6475821875b31460d8e889e23d6413eebc9083921ecfe01"
+      },
+      {
         "agent": "ai_ziyaoastro",
         "surface": "claude",
         "observed_at": "2026-12-18T15:35:58+08:00",
@@ -376,8 +382,8 @@
       {
         "agent": "ai_darkhero",
         "surface": "claude",
-        "observed_at": "2026-12-18T16:21:44+08:00",
-        "receipt_sha256": "f7db6a23b3fa620ea48d2812a5fb32024800a158193b81e858608a0e4151d0fe"
+        "observed_at": "2026-12-18T17:40:06+08:00",
+        "receipt_sha256": "ef97470adab45c7201f84478186e437010bc6d5ccc77e61b3c468e05d9619265"
       },
       {
         "agent": "ai_metadata",
@@ -398,6 +404,12 @@
         "receipt_sha256": "bf04b516fecd54cd6d48b2d040acbdd5fcbdaeda94933dcc68fc418f535aa558"
       },
       {
+        "agent": "ai_darkhero",
+        "surface": "claude",
+        "observed_at": "2026-12-18T17:43:53+08:00",
+        "receipt_sha256": "03ce93be2f8f810aeda543bba3a501c492bccf6dac8111f8a046d93ea8ac9ffe"
+      },
+      {
         "agent": "ai_photo",
         "surface": "claude",
         "observed_at": "2026-12-18T16:33:49+08:00",
@@ -408,6 +420,12 @@
         "surface": "claude",
         "observed_at": "2026-12-18T14:33:09+08:00",
         "receipt_sha256": "f5e2b89db7d3f790d6c0b4769a6d0040dd8adbdb09271e6d6fd324ea6815f3d9"
+      },
+      {
+        "agent": "ai_theater",
+        "surface": "claude",
+        "observed_at": "2026-12-18T17:34:09+08:00",
+        "receipt_sha256": "8f77dde01f83756162cc2066b3f793d9ee06bc1e34020580b06cdf8d8ea40db7"
       }
     ],
     "runtime_release_sha256": "6cfe7eff14c0fd06d134ff5ad6b0b02f299a515a68f23ae703291a3b6ca69da5"
