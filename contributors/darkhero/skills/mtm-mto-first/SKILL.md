@@ -133,6 +133,15 @@ python %AI_WORKSPACE%\_skill\engines\pfkt-fragment.py mint <seat> "<title>" --ve
 # 平行 → pfkt-wave.py plan
 ```
 
+### 5 卡住或代價高時：第一性原理（Threads tau02142002）
+
+1. 列出計畫依賴的每個信念，標「事實」（本回合自己驗過）或「假設」；先用最便宜的方法測那個「錯了整個計畫就垮」的假設。
+2. 成本逐項拆開量，先砍最大的那一項（通常不是直覺猜的那個），改完用同一把尺再量：`hk_scan token-steps <transcript>`。
+
+### 6 子代理只用在三種情況（YouTube n_dhqjyCb-U，Gary Chen）
+
+平行的大範圍唯讀探索／不看作者結論的獨立審查／跨機器。其餘由主對話自己做：交接會漏資訊，且每個子代理都重付一次起始 context。
+
 ## 配對 skill（必讀）
 
 | 情境 | skill |

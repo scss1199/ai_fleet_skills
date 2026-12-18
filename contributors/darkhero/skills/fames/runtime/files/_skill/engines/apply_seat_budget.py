@@ -7,6 +7,7 @@ about 97K tokens, 36K system tools and 20-31K MCP tools among them, and most sea
 
 Three project-level edits, nothing under ~/.claude:
   .claude/agents/general-purpose.md   the default subagent runs on Sonnet; a caller passes model "opus" for judgment.
+                                      It carries only shell and file tools (2026-12-18: a start costs 32K tokens, not 60K).
   .claude/agents/<other>.md           a `model: opus` / `model: fable` pin becomes `model: sonnet` (2026-11-16: ai_trader's
                                       10.4M of 14.5M in two days ran in five named agents pinned to Opus, called with no
                                       model). The caller still passes model "opus" for judgment; an agent that must stay
@@ -38,14 +39,20 @@ DENIABLE = ("Artifact", "SearchPlugins", "SuggestPluginInstall", "SuggestSkills"
             "mcp__fb912108-f6e7-496b-85ea-6671f85282ff")
 AGENT = """---
 name: general-purpose
-description: General-purpose agent for research and multi-step tasks; runs on Sonnet. Pass model "opus" when the task is design or judgment rather than carrying out a clear brief.
+description: General-purpose agent for code, file and shell work; runs on Sonnet without browser, connectors, web or skills (use the "claude" type for those). Pass model "opus" when the task is design or judgment. Give it at most about 1500 source lines per run.
 model: sonnet
+tools: Bash, Monitor, TaskStop, Read, Edit, Write, Glob, Grep
 ---
 
 You carry out the brief you were given, completely, with the tools you have. Search before you change code, change only
 the lines the task needs, and run the check the brief names. Your final message is your report: what is now true, the
 evidence for it (paths, test output), and anything you could not verify, marked UNKNOWN. Keep it short; the conversation
 that called you pays for every line.
+
+Context is the main cost. Work one source file or module at a time: read its part once, write the result to disk, build
+and test it, then go to the next. Do not load every source first, and do not read again what you already turned into
+code; read your own output file instead. Limit command output to the lines you need. If the brief covers more than you
+can finish this way, finish whole modules, then stop and name the ones left.
 """
 
 
