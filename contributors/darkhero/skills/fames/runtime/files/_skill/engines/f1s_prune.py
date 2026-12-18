@@ -541,6 +541,14 @@ def apply_safe(report: dict, cwd: str, max_changes: int = 12) -> list[dict]:
     return done
 
 
+def released_files(manifest: str | None = None) -> set[str]:
+    """Files the FAMES release owns (normcased absolute paths): an edit outside ship-f1s.py turns fames-converge red
+    (UNKNOWN_LOCAL_CHANGES, _llm.py 2026-12-18), so APPLY leaves them alone. An unreadable manifest raises: no list, no edit."""
+    with open(manifest or os.path.join(HUB, "_registry", "fames-runtime-release.json"), encoding="utf-8") as fh:
+        rel = json.load(fh)["installed_manifest"]["files"]
+    return {os.path.normcase(os.path.abspath(os.path.join(HUB, f))) for f in rel}
+
+
 def ruff_fix(paths: list[str]) -> int:
     """Unused imports / variables only (F401, F841): the fix is the deletion the kernel of Python already allows."""
     if not paths:
@@ -637,8 +645,11 @@ def tick(apply: bool = False, orders: bool = False, cwds: list[str] | None = Non
             rep = scan_cwd(cwd, loads)
             ledger["cwds"][cwd] = rep
             if apply and os.path.normcase(cwd) == os.path.normcase(HUB):
-                hub_py = [p for p in py_files(cwd) if "tests" not in p.replace("\\", "/").split("/")]
-                ledger["applied"][cwd] = {"ruff_fixed": ruff_fix(hub_py), "dead_private": apply_safe(rep, cwd)}
+                owned = released_files()
+                free = lambda p: os.path.normcase(os.path.abspath(os.path.join(cwd, p))) not in owned  # noqa: E731
+                hub_py = [p for p in py_files(cwd) if "tests" not in p.replace("\\", "/").split("/") and free(p)]
+                safe = dict(rep, dead_list=[d for d in rep["dead_list"] if free(d["file"])])
+                ledger["applied"][cwd] = {"ruff_fixed": ruff_fix(hub_py), "dead_private": apply_safe(safe, cwd)}
             if orders and not _is_hub(cwd):
                 ledger["orders"][os.path.basename(cwd)] = _order_seat(cwd, rep, issued)
         ledger["issued"] = issued
