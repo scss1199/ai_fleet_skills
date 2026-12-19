@@ -342,8 +342,8 @@ def probe(hub: Path) -> dict:
         out["claude_hooks"] = wired
     except (OSError, ValueError, AttributeError, TypeError):
         out["claude_hooks"] = "UNKNOWN"
-    for name in ("claude-proof-hook.py", "claude-run-until-done-hook.py"):
-        out[f"has_{name.split('.')[0].replace('-', '_')}"] = (hub / "_skill/engines" / name).is_file()
+    for name in ("claude-proof-hook.py", "rust/target/deploy/f1s.exe"):
+        out[f"has_{name.rsplit('/', 1)[-1].split('.')[0].replace('-', '_')}"] = (hub / "_skill/engines" / name).is_file()
     return out
 
 

@@ -25,7 +25,12 @@ CLAUDE_CLAIM_INTEGRITY_HOOK = os.path.join(
 )
 # F1S Stop hooks (operator 2026-10-11 armed on the hub; 2026-10-13 「f1s 最新能力套用到所有對話與裝置」):
 # wired on every host whose package carries the script, in this order after the claim-integrity gate.
+# The run-until-done Stop hook is f1s.exe (Rust, 2026-12-19); the Python script is wired only on a
+# host that has no f1s.exe yet.
 CLAUDE_RUN_UNTIL_DONE_HOOK = os.path.join(COMMON, "_skill", "engines", "claude-run-until-done-hook.py")
+F1S_EXE = os.path.join(COMMON, "_skill", "engines", "rust", "target", "deploy", "f1s.exe")
+HUBW_EXE = os.path.join(COMMON, "_skill", "engines", "rust", "target", "deploy", "hubw.exe")
+CLAUDE_RUST_ARGS = {F1S_EXE: "run-until-done", HUBW_EXE: "proof-hook run"}
 CLAUDE_PROOF_HOOK = os.path.join(COMMON, "_skill", "engines", "claude-proof-hook.py")
 # operator 2026-10-24 「一樣改 目的就是當任何對話一閒置後立刻套用」: the idle waiter runs as an asyncRewake Stop
 # hook and exits 2 to wake the conversation, so it never takes the fail-open launcher (that launcher swallows
@@ -166,25 +171,32 @@ def claude_managed_hooks() -> list:
         # operator 2026-10-15: F1S upgrades reach a long task mid-turn; a stat()-only fast path when unchanged.
         ("PostToolUse", FAMES_CONTEXT_HOOK, 10),
     ]
-    if os.path.isfile(CLAUDE_RUN_UNTIL_DONE_HOOK):
+    if os.path.isfile(F1S_EXE):
+        rows.append(("Stop", F1S_EXE, 10))
+    elif os.path.isfile(CLAUDE_RUN_UNTIL_DONE_HOOK):
         rows.append(("Stop", CLAUDE_RUN_UNTIL_DONE_HOOK, 10))
-    if os.path.isfile(CLAUDE_PROOF_HOOK):
-        rows.append(("Stop", CLAUDE_PROOF_HOOK, 15))
-        rows.append(("SubagentStop", CLAUDE_PROOF_HOOK, 15))
+    proof = HUBW_EXE if os.path.isfile(HUBW_EXE) else CLAUDE_PROOF_HOOK
+    if os.path.isfile(proof):
+        rows.append(("Stop", proof, 15))
+        rows.append(("SubagentStop", proof, 15))
         # 2026-10-13 operator 「用LEAN和F1S嚴格要求不准寫多餘且無用的垃圾檔案」: deny an unrequested .md / .json
         # before it is created (CLAUDE_MATCHERS limits it to the tools that write files).
-        rows.append(("PreToolUse", CLAUDE_PROOF_HOOK, 10))
+        rows.append(("PreToolUse", proof, 10))
     if os.path.isfile(CLAUDE_LIVE_WAKE_HOOK):
         rows.append(("Stop", CLAUDE_LIVE_WAKE_HOOK, CLAUDE_LIVE_WAKE_TIMEOUT))
         rows.append(("SessionStart", CLAUDE_LIVE_WAKE_HOOK, CLAUDE_LIVE_START_TIMEOUT))
     return rows
 
 
-CLAUDE_MATCHERS = {("PreToolUse", CLAUDE_PROOF_HOOK): "Write|Bash|PowerShell"}
+CLAUDE_MATCHERS = {("PreToolUse", p): "Write|Bash|PowerShell" for p in (CLAUDE_PROOF_HOOK, HUBW_EXE)}
 # F1S wave 2 (2026-10-15): the advisory claim-integrity Stop hook blocked 48 times, all on 2026-10-08,
 # and never since; PROOF covers the claims. The script stays (Lean conformance imports it); only the
 # Stop/SubagentStop wiring is removed from the settings file on the next write.
 CLAUDE_RETIRED_HOOKS = [("Stop", CLAUDE_CLAIM_INTEGRITY_HOOK), ("SubagentStop", CLAUDE_CLAIM_INTEGRITY_HOOK)]
+if os.path.isfile(F1S_EXE):
+    CLAUDE_RETIRED_HOOKS.append(("Stop", CLAUDE_RUN_UNTIL_DONE_HOOK))
+if os.path.isfile(HUBW_EXE):
+    CLAUDE_RETIRED_HOOKS += [(event, CLAUDE_PROOF_HOOK) for event in ("Stop", "SubagentStop", "PreToolUse")]
 
 
 def claude_hooks_missing(settings_path: str) -> list:
@@ -557,7 +569,9 @@ def _fail_open_entry(entry: dict) -> dict:
 
 def _claude_command_group(script: str, timeout: int, event: str = "") -> dict:
     plain = CLAUDE_PLAIN_COMMANDS.get((event, script)) or CLAUDE_PLAIN_COMMANDS.get(script)
-    if plain:
+    if script in CLAUDE_RUST_ARGS:
+        handler = {"type": "command", "command": f'"{script}" {CLAUDE_RUST_ARGS[script]}', "timeout": timeout}
+    elif plain:
         args, extra = plain
         handler = {"type": "command",
                    "command": f'"{PYW}" -P "{script}" ' + " ".join(args),

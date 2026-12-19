@@ -59,7 +59,6 @@
     "_skill/engines/claude-claim-integrity-hook.py",
     "_skill/engines/claude-proof-hook.py",
     "_skill/engines/claude-remote-exec.py",
-    "_skill/engines/claude-run-until-done-hook.py",
     "_skill/engines/curator_orders.py",
     "_skill/engines/cursor-fames-hot-refresh.py",
     "_skill/engines/cursor_bootstrap_pack.py",
