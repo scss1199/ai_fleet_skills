@@ -1,9 +1,9 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "scar3",
-  "at": "2026-12-17T18:23:25",
+  "at": "2026-12-20T01:41:16",
   "hub": "C:\\ai_workspace",
-  "seconds": 226.0,
+  "seconds": 231.0,
   "check": {
     "seats": [
       {
@@ -32,7 +32,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-17",
+        "newest_file": "2026-12-20",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -62,7 +62,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-17",
+        "newest_file": "2026-12-20",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -78,7 +78,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-17",
+        "newest_file": "2026-12-20",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -94,7 +94,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-17",
+        "newest_file": "2026-12-20",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -124,8 +124,8 @@
     "claude_cli_drift": [
       {
         "cli": "2.1.332",
-        "npm": "2.1.351",
-        "behind": 19,
+        "npm": "2.1.353",
+        "behind": 21,
         "limit": 10,
         "path": "C:\\Users\\scss1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe\\claude.EXE",
         "fix": "claude update"
@@ -178,13 +178,13 @@
       },
       {
         "file": "_skill/engines/rlz_chain.py",
-        "line": 595,
+        "line": 593,
         "kind": "migrated_bak_loop",
         "text": "多出來的 worktree {n('worktrees')} 個（其中 {n('worktrees_safe')} 個已併入主線、沒有未提交修改、超過 7 天；另有 {n('worktrees_orphan')} 個 git 已不認的殘留資料夾）；未追蹤檔案 {n('untrac"
       },
       {
         "file": "_skill/fleet-skills/fames/scripts/fames_fleet.py",
-        "line": 5476,
+        "line": 5482,
         "kind": "uuid_named_copy",
         "text": "backup = destination.parent / f\".{destination.name}.previous-{uuid.uuid4().hex}\""
       }
@@ -314,7 +314,7 @@
               "GHSA-6w8w-m5rc-xhvp",
               "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.6.1"
+            "latest": "4.7.0"
           },
           {
             "package": "fsspec",
@@ -353,7 +353,7 @@
               "GHSA-3gf9-wv65-gwh9",
               "GHSA-48cq-79qq-6f7x"
             ],
-            "latest": "6.33.1"
+            "latest": "6.34.0"
           },
           {
             "package": "h2",
@@ -395,7 +395,7 @@
               "PYSEC-2026-2187",
               "PYSEC-2026-2532"
             ],
-            "latest": "2.21.2"
+            "latest": "2.21.3"
           },
           {
             "package": "jupyterlab",
@@ -487,7 +487,7 @@
               "GHSA-hwpq-hmq9-wj77",
               "GHSA-m4pr-6v3c-6fgr"
             ],
-            "latest": "1.23.2"
+            "latest": "1.24.0"
           },
           {
             "package": "orjson",
@@ -542,7 +542,7 @@
               "PYSEC-2026-1805",
               "PYSEC-2026-1806"
             ],
-            "latest": "7.37.0"
+            "latest": "7.37.1"
           },
           {
             "package": "pydantic-settings",
@@ -597,7 +597,7 @@
               "GHSA-5849-834g-hvw5",
               "GHSA-5hx5-vpf9-5wcv"
             ],
-            "latest": "7.4.0"
+            "latest": "7.4.2"
           },
           {
             "package": "python-multipart",
@@ -612,7 +612,7 @@
               "PYSEC-2026-3036",
               "PYSEC-2026-3037"
             ],
-            "latest": "0.0.35"
+            "latest": "0.0.37"
           },
           {
             "package": "pytorch-lightning",
@@ -633,7 +633,7 @@
               "GHSA-qr6x-7v33-6qmg",
               "PYSEC-2026-2274"
             ],
-            "latest": "2.0.93"
+            "latest": "2.0.94"
           },
           {
             "package": "requests",
@@ -671,7 +671,7 @@
               "GHSA-j934-xhv5-fg8f",
               "GHSA-mmhr-3c5m-f64f"
             ],
-            "latest": "4.1.5"
+            "latest": "4.1.6"
           },
           {
             "package": "starlette",
@@ -686,7 +686,7 @@
               "PYSEC-2026-2280",
               "PYSEC-2026-2281"
             ],
-            "latest": "1.10.0"
+            "latest": "1.11.2"
           },
           {
             "package": "torch",
@@ -698,7 +698,7 @@
               "PYSEC-2026-139",
               "PYSEC-2026-2286"
             ],
-            "latest": "2.15.0"
+            "latest": "2.16.0"
           },
           {
             "package": "tornado",
@@ -758,7 +758,7 @@
               "GHSA-8rjx-v5ww-45pp",
               "GHSA-94p9-xgh2-xp45"
             ],
-            "latest": "21.18.1"
+            "latest": "21.19.0"
           }
         ]
       }
@@ -766,9 +766,17 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 1,
-    "planned_bytes": 207,
+    "planned": 10,
+    "planned_bytes": 3324590,
     "by_class": {
+      "cache_dir": {
+        "count": 7,
+        "bytes": 3324241
+      },
+      "expired_state": {
+        "count": 2,
+        "bytes": 142
+      },
       "orphan_inbox": {
         "count": 1,
         "bytes": 207
@@ -778,7 +786,7 @@
       "git_tracked": 284,
       "protected": 0
     },
-    "moved": 1,
+    "moved": 10,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -789,7 +797,7 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 22249273120,
+  "delete_bytes": 22252618599,
   "summary": {
     "seats": 7,
     "violations": 4,
@@ -805,11 +813,11 @@
     "memory_index_oversize": 0,
     "runtime_cves": 1,
     "claude_cli_drift": [
-      "2.1.332 behind 19: claude update"
+      "2.1.332 behind 21: claude update"
     ],
     "seat_budget": "applied seats=3 deny+0 pins->sonnet 0",
-    "moved": 1,
-    "planned_bytes": 207,
+    "moved": 10,
+    "planned_bytes": 3324590,
     "applied": true
   }
 }
