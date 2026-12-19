@@ -1,26 +1,24 @@
 {
   "schema": "fleet-hygiene/1",
   "host": "dark-hero-z790",
-  "at": "2026-12-18T12:50:43",
+  "at": "2026-12-19T09:18:04",
   "hub": "C:\\ai_workspace",
-  "seconds": 168.3,
+  "seconds": 323.6,
   "check": {
     "seats": [
       {
         "seat": "ai_career",
         "missing": [],
-        "findings": [
-          "unpushed_commits:1"
-        ],
+        "findings": [],
         "repo": "own",
-        "dirty": 6,
-        "unpushed": 1,
-        "last_commit": "2026-12-17",
-        "worktrees": 1,
+        "dirty": 7,
+        "unpushed": 0,
+        "last_commit": "2026-12-19",
+        "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -28,17 +26,17 @@
         "seat": "ai_darkhero",
         "missing": [],
         "findings": [
-          "dirty_files:299"
+          "dirty_files:351"
         ],
         "repo": "own",
-        "dirty": 299,
+        "dirty": 351,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -49,12 +47,12 @@
         "repo": "own",
         "dirty": 14,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 1,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -70,7 +68,7 @@
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -83,12 +81,12 @@
         "repo": "own",
         "dirty": 20,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 1,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -97,7 +95,7 @@
         "missing": [],
         "findings": [],
         "repo": "hub",
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE"
       },
       {
@@ -132,14 +130,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 38,
+        "dirty": 50,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -148,14 +146,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 10,
+        "dirty": 11,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -163,18 +161,17 @@
         "seat": "ai_nuwa",
         "missing": [],
         "findings": [
-          "unpushed_commits:1",
           "worktrees:4"
         ],
         "repo": "own",
-        "dirty": 15,
-        "unpushed": 1,
-        "last_commit": "2026-12-17",
+        "dirty": 11,
+        "unpushed": 0,
+        "last_commit": "2026-12-19",
         "worktrees": 4,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -183,14 +180,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 4,
+        "dirty": 5,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -219,18 +216,16 @@
       {
         "seat": "ai_sale",
         "missing": [],
-        "findings": [
-          "unpushed_commits:1"
-        ],
+        "findings": [],
         "repo": "own",
-        "dirty": 5,
-        "unpushed": 1,
-        "last_commit": "2026-12-17",
+        "dirty": 4,
+        "unpushed": 0,
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -239,40 +234,40 @@
         "missing": [],
         "findings": [],
         "repo": "hub",
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE"
       },
       {
         "seat": "ai_theater",
         "missing": [],
-        "findings": [],
+        "findings": [
+          "unpushed_commits:3"
+        ],
         "repo": "own",
-        "dirty": 32,
-        "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "dirty": 36,
+        "unpushed": 3,
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
       {
         "seat": "ai_trader",
         "missing": [],
-        "findings": [
-          "unpushed_commits:2"
-        ],
+        "findings": [],
         "repo": "own",
-        "dirty": 25,
-        "unpushed": 2,
-        "last_commit": "2026-12-17",
+        "dirty": 24,
+        "unpushed": 0,
+        "last_commit": "2026-12-19",
         "worktrees": 2,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -283,12 +278,12 @@
         "repo": "own",
         "dirty": 7,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -297,50 +292,46 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 10,
+        "dirty": 9,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 1,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
       {
         "seat": "ai_ziyaoastro",
         "missing": [],
-        "findings": [
-          "unpushed_commits:1"
-        ],
+        "findings": [],
         "repo": "own",
         "dirty": 4,
-        "unpushed": 1,
-        "last_commit": "2026-12-17",
+        "unpushed": 0,
+        "last_commit": "2026-12-19",
         "worktrees": 2,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
       {
         "seat": "ai_zonghe",
         "missing": [],
-        "findings": [
-          "unpushed_commits:1"
-        ],
+        "findings": [],
         "repo": "own",
         "dirty": 13,
-        "unpushed": 1,
-        "last_commit": "2026-12-17",
+        "unpushed": 0,
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -349,7 +340,7 @@
         "missing": [],
         "findings": [],
         "repo": "hub",
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE"
       },
       {
@@ -357,14 +348,14 @@
         "missing": [],
         "findings": [],
         "repo": "own",
-        "dirty": 8,
+        "dirty": 7,
         "unpushed": 0,
-        "last_commit": "2026-12-18",
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 0,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       },
@@ -372,19 +363,18 @@
         "seat": "sdnext_a770",
         "missing": [],
         "findings": [
-          "unpushed_commits:24",
-          "dirty_files:97",
+          "dirty_files:104",
           "tracked_junction_files:438"
         ],
         "repo": "own",
-        "dirty": 97,
-        "unpushed": 24,
-        "last_commit": "2026-12-17",
+        "dirty": 104,
+        "unpushed": 0,
+        "last_commit": "2026-12-19",
         "worktrees": 0,
         "worktrees_prunable": 0,
         "worktrees_orphan": 0,
         "tracked_junction_files": 438,
-        "newest_file": "2026-12-18",
+        "newest_file": "2026-12-19",
         "activity": "ACTIVE",
         "stale_agent_worktrees": []
       }
@@ -396,13 +386,13 @@
       "IDLE": 1,
       "DORMANT": 1
     },
-    "violations": 16,
+    "violations": 10,
     "claude_cli_drift": [
       {
         "cli": "2.1.325",
-        "app": "2.1.352",
-        "npm": "2.1.352",
-        "behind": 27,
+        "app": "2.1.353",
+        "npm": "2.1.353",
+        "behind": 28,
         "limit": 10,
         "path": "C:\\Users\\sc\\AppData\\Roaming\\npm\\claude.CMD",
         "fix": "npm i -g @anthropic-ai/claude-code@latest"
@@ -417,39 +407,45 @@
       },
       {
         "dir": "ai_darkhero/_registry/kyloren-knowledge-social/consolidate/cards",
-        "entries": 2614,
+        "entries": 2624,
+        "retention_named": 0,
+        "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
+      },
+      {
+        "dir": "_registry/fames-hot",
+        "entries": 1549,
+        "retention_named": 0,
+        "writer": "_harness/runtime/fames_session_harness.py (hot_refresh / turn_context per-session state)"
+      },
+      {
+        "dir": "ai_darkhero/_registry/kyloren-knowledge-social/artifacts",
+        "entries": 1369,
         "retention_named": 0,
         "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
       {
         "dir": "_registry/fames-phase",
-        "entries": 1546,
+        "entries": 1263,
         "retention_named": 0,
         "writer": "_harness/runtime/fames_phase_runtime.py (per-session dir, retained .write.lock)"
       },
       {
-        "dir": "_registry/fames-hot",
-        "entries": 1527,
-        "retention_named": 0,
-        "writer": "_harness/runtime/fames_session_harness.py (hot_refresh / turn_context per-session state)"
-      },
-      {
         "dir": "_registry/fames-turn/claude",
-        "entries": 1411,
+        "entries": 1184,
         "retention_named": 0,
         "writer": "_harness/runtime/fames_turn_binding.py (by-prompt archive)"
-      },
-      {
-        "dir": "ai_darkhero/_registry/kyloren-knowledge-social/artifacts",
-        "entries": 1363,
-        "retention_named": 0,
-        "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       },
       {
         "dir": "_inbox/_digested/2026-06-04-auto",
         "entries": 1172,
         "retention_named": 0,
         "writer": "_skill/engines/inbox digest (SUBMIT receipts auto-digested)"
+      },
+      {
+        "dir": "_registry/_backup",
+        "entries": 1004,
+        "retention_named": 0,
+        "writer": "tempfile leftovers of a failed atomic write (tmp********); writer UNKNOWN"
       }
     ],
     "retention_antipatterns": [
@@ -518,6 +514,13 @@
       },
       {
         "seat": "ai_workspace",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace\\memory\\sdnext-status-probe-launches-gpu.md",
+        "stale": [
+          "launch.py"
+        ]
+      },
+      {
+        "seat": "ai_workspace",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace\\memory\\windows-piped-stdout-keep-encoding.md",
         "stale": [
           "fleet-ztm-ship.py"
@@ -557,6 +560,7 @@
         "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\agc-hookless-fleet-refresh.md",
         "stale": [
+          "_skill/engines/agc-fleet-refresh.py",
           "agc-compact.py",
           "agc-converge.py"
         ]
@@ -565,6 +569,7 @@
         "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\agc-phantom-seat-resolution.md",
         "stale": [
+          "claude_session_hook.py",
           "fames_fleet.py",
           "goal_compact.py",
           "verify_findings.py"
@@ -613,7 +618,8 @@
         "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\article-relay.md",
         "stale": [
-          "article_relay.py"
+          "article_relay.py",
+          "claude_session_hook.py"
         ]
       },
       {
@@ -922,14 +928,17 @@
         "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\fames-admission-hook-read-denials.md",
         "stale": [
-          "fames-immediate-apply.py"
+          "fames-immediate-apply.py",
+          "fames_phase_runtime.py"
         ]
       },
       {
         "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\fames-audit-20261007.md",
         "stale": [
-          "fames-receipt.py"
+          "fames-receipt.py",
+          "fames_enforcement.py",
+          "fames_phase_runtime.py"
         ]
       },
       {
@@ -1099,7 +1108,10 @@
         "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\lean-hub-install.md",
         "stale": [
-          "fleet-skill-sync.py"
+          "fleet-skill-sync.py",
+          "install_lean.py",
+          "leanctl.py",
+          "setup_mathlib.py"
         ]
       },
       {
@@ -1165,6 +1177,13 @@
           "evidence/dsh-local-r1-20260930/prefill_power_probe.py",
           "evidence/dsh-local-r1-20260930/verify_dsh_turn_result.py",
           "verify_plan.py"
+        ]
+      },
+      {
+        "seat": "ai_darkhero",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\ollama-cpu-vs-a770-bench.md",
+        "stale": [
+          "tray/fleet_pe_allocator.py"
         ]
       },
       {
@@ -1281,6 +1300,7 @@
           "ai_darkhero/tray/reboot_restore.py",
           "dpapi_canary.py",
           "hub_tray.py",
+          "launch.py",
           "tray/line_chat_open.py",
           "tray/state/line_chats_keep.json",
           "tray_restart.py"
@@ -1298,6 +1318,7 @@
         "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\result-files-only.md",
         "stale": [
+          "fames_phase_runtime.py",
           "fleet-residue-quarantine.py",
           "runtime_release.py"
         ]
@@ -1358,6 +1379,13 @@
       },
       {
         "seat": "ai_darkhero",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\social-read-capability.md",
+        "stale": [
+          "_skill/engines/social-read.py"
+        ]
+      },
+      {
+        "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\submit-receipts-get-auto-digested.md",
         "stale": [
           "zat-verify-gate.py"
@@ -1387,6 +1415,13 @@
       },
       {
         "seat": "ai_darkhero",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\token-diet-opus-medium-mains.md",
+        "stale": [
+          "apply_seat_budget.py"
+        ]
+      },
+      {
+        "seat": "ai_darkhero",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\token-onboarding-flow.md",
         "stale": [
           "token-onboard.py"
@@ -1397,7 +1432,8 @@
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-darkhero\\memory\\tray-audit-20261031.md",
         "stale": [
           "aura_elevate.py",
-          "hub_tray.py"
+          "hub_tray.py",
+          "tray/scripts/aura_lighting.ps1"
         ]
       },
       {
@@ -1488,6 +1524,13 @@
         "stale": [
           "agc_lib.py",
           "pfkt-fragment.py"
+        ]
+      },
+      {
+        "seat": "ai_metadata",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-metadata\\memory\\vdh-headless-extension-test.md",
+        "stale": [
+          "vdh_live_test4.py"
         ]
       },
       {
@@ -1624,6 +1667,13 @@
       },
       {
         "seat": "ai_trader",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\f1s-auto-mode-posture-20261031.md",
+        "stale": [
+          "claude_session_hook.py"
+        ]
+      },
+      {
+        "seat": "ai_trader",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\feedback-progress-in-parent-chat-20261127.md",
         "stale": [
           "inbox.py"
@@ -1642,6 +1692,13 @@
         "stale": [
           "distill_log.py",
           "ztm-task-router.py"
+        ]
+      },
+      {
+        "seat": "ai_trader",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\fleet-pe-allocator-ai-trader-high-20261001.md",
+        "stale": [
+          "fleet_pe_allocator.py"
         ]
       },
       {
@@ -1674,15 +1731,9 @@
       },
       {
         "seat": "ai_trader",
-        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\hubclock-boot-survival-gap.md",
-        "stale": [
-          "ai_darkhero/tray/scripts/hubclock_boot_ensure.py"
-        ]
-      },
-      {
-        "seat": "ai_trader",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\hubclock-duplicate-daemons-20260926.md",
         "stale": [
+          "ai_darkhero/tray/logs/logon_autostart.log（檔案已不在",
           "hubclock.py"
         ]
       },
@@ -1739,6 +1790,13 @@
       },
       {
         "seat": "ai_trader",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\preopen-chain-retry-storm-macro-feed.md",
+        "stale": [
+          "ai_darkhero/brain/insight/fintrend_zct_chain.py"
+        ]
+      },
+      {
+        "seat": "ai_trader",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\prune-hash-bound-files-20261109.md",
         "stale": [
           "curator_orders.py"
@@ -1791,7 +1849,8 @@
         "seat": "ai_trader",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-ai-trader\\memory\\zero-popup-tray-balloon-storm.md",
         "stale": [
-          "ai_darkhero/tray/hub_tray.py"
+          "ai_darkhero/tray/hub_tray.py",
+          "verify_nap_overlay_ghosts.py"
         ]
       },
       {
@@ -1813,6 +1872,37 @@
       },
       {
         "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-71-minutes-route.md",
+        "stale": [
+          "verify_committee_minutes_docx.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-adhoc-online-capture-path.md",
+        "stale": [
+          "adhoc_minutes_docx.py",
+          "adhoc_online_capture.py",
+          "adhoc_track_merge.py",
+          "stt_rerun.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-cloudflare-account-move.md",
+        "stale": [
+          "line_gas_direct.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-drive-quota-split.md",
+        "stale": [
+          "minutes_background.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-fly-retirement-status.md",
         "stale": [
           "fleet-compute-gen.py"
@@ -1822,7 +1912,53 @@
         "seat": "jci_taipei",
         "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-ig-browser-signed-in.md",
         "stale": [
+          "ig_outliers.py",
           "social-read.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-line-gas-direct-intake.md",
+        "stale": [
+          "line_token_refresh.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-line-oa-cannot-list-group-members.md",
+        "stale": [
+          "sync_group_members.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-meeting-capture-bridge.md",
+        "stale": [
+          "meeting_capture_bridge.py",
+          "rust/tray_rec/src/meet_watch.rs"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-minutes-web-pipeline-benchmark.md",
+        "stale": [
+          "minutes_render.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-online-meeting-minutes-pipeline.md",
+        "stale": [
+          "adhoc_minutes_official.py"
+        ]
+      },
+      {
+        "seat": "jci_taipei",
+        "memory": "C:\\Users\\sc\\.claude\\projects\\C--ai-workspace-jci-taipei\\memory\\jci-people-table.md",
+        "stale": [
+          "people_build.py",
+          "rust/tray_rec/src/stt.rs",
+          "stt_rerun.py"
         ]
       },
       {
@@ -1843,9 +1979,9 @@
     "memory_index_oversize": [
       {
         "seat": "ai_darkhero",
-        "bytes": 15186,
+        "bytes": 15387,
         "cap": 12288,
-        "files": 203
+        "files": 205
       },
       {
         "seat": "ai_nuwa",
@@ -1948,7 +2084,7 @@
               "GHSA-6hxh-7x44-pwfg",
               "GHSA-6w8w-m5rc-xhvp"
             ],
-            "latest": "4.6.2"
+            "latest": "4.7.0"
           },
           {
             "package": "gradio",
@@ -1984,7 +2120,7 @@
               "GHSA-rwrf-2pqf-9j8j",
               "GHSA-w4fh-qvv9-3v23"
             ],
-            "latest": "2.3.0"
+            "latest": "2.4.0"
           },
           {
             "package": "multidict",
@@ -2156,7 +2292,7 @@
               "GHSA-6w8w-m5rc-xhvp",
               "GHSA-7mx6-8qvh-pvc4"
             ],
-            "latest": "4.6.2"
+            "latest": "4.7.0"
           },
           {
             "package": "setuptools",
@@ -2202,23 +2338,19 @@
   },
   "sweep": {
     "applied": true,
-    "planned": 4,
-    "planned_bytes": 97885,
+    "planned": 18,
+    "planned_bytes": 747851,
     "by_class": {
-      "temp": {
-        "count": 2,
-        "bytes": 2198
-      },
       "cache_dir": {
-        "count": 2,
-        "bytes": 95687
+        "count": 18,
+        "bytes": 747851
       }
     },
     "skipped": {
       "git_tracked": 488,
       "protected": 0
     },
-    "moved": 3,
+    "moved": 18,
     "engine": "fleet-residue-quarantine.py",
     "errors": []
   },
@@ -2229,27 +2361,27 @@
     "deny_rows": 0,
     "pins_moved": 0
   },
-  "delete_bytes": 115688762394,
+  "delete_bytes": 164801288703,
   "summary": {
     "seats": 24,
-    "violations": 16,
+    "violations": 10,
     "activity": {
       "ACTIVE": 22,
       "IDLE": 1,
       "DORMANT": 1
     },
     "scheduled_task_findings": 0,
-    "producer_leaks": 7,
+    "producer_leaks": 8,
     "retention_antipatterns": 9,
-    "stale_memories": 172,
+    "stale_memories": 189,
     "memory_index_oversize": 3,
     "runtime_cves": 6,
     "claude_cli_drift": [
-      "2.1.325 behind 27: npm i -g @anthropic-ai/claude-code@latest"
+      "2.1.325 behind 28: npm i -g @anthropic-ai/claude-code@latest"
     ],
     "seat_budget": "applied seats=21 deny+0 pins->sonnet 0",
-    "moved": 3,
-    "planned_bytes": 97885,
+    "moved": 18,
+    "planned_bytes": 747851,
     "applied": true
   }
 }
