@@ -2,14 +2,23 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-19T06:10:02+00:00",
+    "generated": "2026-12-19T12:09:02+00:00",
     "counts": {
       "total": 4615,
       "desktop": 654,
       "dispatched": 3961,
-      "active_48h": 325
+      "active_48h": 316
     },
     "rows": [
+      {
+        "id": "a017c783",
+        "title": "",
+        "seat": "ai_darkhero",
+        "kind": "desktop",
+        "first": "2026-12-14T11:55:47+00:00",
+        "last": "2026-12-19T09:38:33+00:00",
+        "state": "idle"
+      },
       {
         "id": "7824e534",
         "title": "",
@@ -17,7 +26,7 @@
         "kind": "dispatched",
         "first": "2026-12-19T06:06:00+00:00",
         "last": "2026-12-19T06:06:06+00:00",
-        "state": "running"
+        "state": "idle"
       },
       {
         "id": "2cc57bd6",
@@ -53,15 +62,6 @@
         "kind": "dispatched",
         "first": "2026-12-19T03:37:06+00:00",
         "last": "2026-12-19T03:37:11+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "a017c783",
-        "title": "",
-        "seat": "ai_darkhero",
-        "kind": "desktop",
-        "first": "2026-12-14T11:55:47+00:00",
-        "last": "2026-12-19T03:12:10+00:00",
         "state": "idle"
       },
       {
