@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "id": "FAMES",
-  "version": "1.45.541",
-  "skill_gen": "2026-12-20.1",
+  "version": "1.45.542",
+  "skill_gen": "2026-12-20.2",
   "execution_order": [
     "FP",
     "MTM",
@@ -24,7 +24,7 @@
   "source_git_commit": null,
   "files": {
     ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-    "SKILL.md": "a08eecd28cd74f5fde93d6c29fc01ebaa97bcc1503dfd319cc7f5cd80d67e2d5",
+    "SKILL.md": "9652ab990be5e62489e23ee29db689a8bc257f4ec4a729e58975970c978874d8",
     "examples/anthropic_async_adapter.py": "bd7f7059e2b188eeaa2437c3c8c56948e679ffe0c063f1776bd0f482e13410d0",
     "references/autonomous-knowledge.md": "be6dd17eebb8082f3796bfbdf2016dde2fdb7cb7e5380dba0da2bea2bce18b79",
     "references/cases.json": "2ebbb062b8e58241dfd2a70ec423678c4c16e40303d436ffa6de6e5560f67a40",
@@ -35,7 +35,7 @@
     "references/minimal-context.md": "f5c24bd6cc37901d7e71187ef9d273a88676be4c1393faaedf1664ff794478da",
     "references/operator-manual.md": "fdc53c755072d5098231546aa27784488b8390ad4b6aee94622f9c7f72e0feb5",
     "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
-    "references/protocols/fames-protocol.json": "2ccbcff6b3af380f1eb845097e2931f8350e72373ecd3f80d62ad216cec18afa",
+    "references/protocols/fames-protocol.json": "60f084e998e169cb9fc38d3c2a9d1a8a3fc0a1f5f2932f0879b2c2897f55f9d2",
     "references/protocols/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -74,7 +74,7 @@
     "runtime/files/_lean/leanctl.py": "2309ca288eb731e4631bf7fe08928541aa8dc0f1148bc6d30543f9effeb1ac2a",
     "runtime/files/_registry/agent-surfaces.json": "b36cebd6b0f912587f117bc7df19c352496bbb6bcf7c9d3293b0940e951e8f60",
     "runtime/files/_registry/claude-remote-control.json": "ad79a870fab92722c8f017c275b62c1063dacb9297f9a03c018331a1e1638118",
-    "runtime/files/_registry/fames-protocol.json": "2ccbcff6b3af380f1eb845097e2931f8350e72373ecd3f80d62ad216cec18afa",
+    "runtime/files/_registry/fames-protocol.json": "60f084e998e169cb9fc38d3c2a9d1a8a3fc0a1f5f2932f0879b2c2897f55f9d2",
     "runtime/files/_registry/fleet-token-ladder.json": "6a2019e72a898ab73bcd2b5bed24906b126a2333f78e0b9b05d762a4a8998354",
     "runtime/files/_registry/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "runtime/files/_registry/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -164,7 +164,7 @@
     "runtime/files/_skill/engines/websearch.py": "b13a58f34c4297340cc3a4da6062b3c77fd2a988d5608b258c052504d40e080c",
     "runtime/files/_skill/engines/ztm_fleet_inbox_debug.py": "798ee3b8e8eb7802eb054e3d6217479e3b616d7e721e8274816488e05eab60b7",
     "runtime/files/_skill/fleet-skills/token-preflight/scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6",
-    "runtime/manifest.json": "3b4ea2b575c56e65e5c9fc2420e747b8024d8e3d0c53811bfb1e8046f6ab9f43",
+    "runtime/manifest.json": "df899f5ba2b9b41cc86604605dd935e5b0f7c08756c76d00e077d955d2801cf7",
     "scripts/adaptive_response_controller.py": "07a19c6e0bda90f25800617a274d5f641709676d0d71cdfae8e17dec91e0d911",
     "scripts/claude_live_ab.py": "3aaa4276c505e1eceea33207c6c4baeb190b6319b737f081fd53fbc055834261",
     "scripts/claude_task_acceptance.py": "f467f0438b5480899d88a0e943e6a7172a717fdb47567a06df2385024c269f70",
@@ -179,5 +179,5 @@
     "scripts/test_work_efficiency.py": "e4250ba4c05f616c79cf97182507d1ff3585487c788546151a97b2dad74f0536",
     "scripts/work_efficiency.py": "42d41b64b8075280b1212625b46a25ab32bba35d27f5c019cf79dde02552022e"
   },
-  "package_sha": "641451ef4881d4bd0384e7347e9c8cb89162e0f4a0b875c7c196ca406a42aedf"
+  "package_sha": "a07a48a8c7d1228d6f342cb86a5d4cfe193dce8e38620e663ee40ea40fb63cd9"
 }
