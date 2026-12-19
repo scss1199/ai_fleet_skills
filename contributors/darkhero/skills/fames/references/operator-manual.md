@@ -544,7 +544,13 @@ contract is `jci_taipei/_line/MEETING-MINUTES-CONTRACT.md` in the configured wor
 
 ## Conversation layers and yin-yang
 
-**operator 2026-12-12 改（對話的開法、模型與封存以本段為準，與下面各段衝突時本段優先；令是檔案、先交精簡站、陰由 tick 機械判仍照舊）**：「每個cwd的主對話都叫做沒有 ai_ 的版本…主對話負責統整各子對話的任務狀態並保持用fable 子對話就用 Opus 其 Opus如果要開子對話處理事情就可以再開 Sonnet 子對話 opus/Sonnet子對話完成後 就可以快速封存不吃token」。唯一定義是 `_skill/engines/hub.exe tiers` 的 TIERS，引擎都讀它：
+**operator 2026-12-19 改（對話的開法以本段為準，與下面各段衝突時本段優先）**：「為了節省token線再一個cwd就保持一個主對話來多工做事」。7 天實測（權重：輸入 1、寫快取 1.25／2.0、讀快取 0.1、輸出 5）：子對話開場中位數 84K、每次呼叫 31.2K，主對話開場 51K、每次呼叫 32.7K；一個 Opus 子對話要先花約 169K 開場，做超過 100 次呼叫才可能回本。
+- 每 cwd 一個主對話，全部事情在裡面多工做完；不開子／孫對話，只有 operator 點名才開。
+- 約 5 次工具呼叫以內直接做；更大的獨立機械活開 1 個 Sonnet Agent 子代理（同時最多 1 個，每個不超過約 1500 行原始碼）；機械令先交精簡站。
+- 主對話越長每次呼叫越貴（121 次以上平均 49K）：超過 80K 在工作段落交棒換新，舊的封存；未完成的工作不因此關閉。
+- 文章：`article_relay.py` 機械分類後直接把卡片送到目的 cwd 的令，由該 cwd 的主對話一次讀完整批；策展者只讀自己（F1S）的文章，不先讀再轉，也不交 Fable 子代理或其他對話。
+
+**operator 2026-12-12 改（命名、Remote Control、裝置與封存仍照本段；子／孫對話只在 operator 點名時開，與下面各段衝突時本段優先；令是檔案、先交精簡站、陰由 tick 機械判仍照舊）**：「每個cwd的主對話都叫做沒有 ai_ 的版本…主對話負責統整各子對話的任務狀態並保持用fable 子對話就用 Opus 其 Opus如果要開子對話處理事情就可以再開 Sonnet 子對話 opus/Sonnet子對話完成後 就可以快速封存不吃token」。唯一定義是 `_skill/engines/hub.exe tiers` 的 TIERS，引擎都讀它：
 - 主對話：每 cwd 一個，標題＝seat 去掉 `ai_`（沒有前綴就同名），Fable；做決定、架構升級、統整子對話；不封存。一個指令看全部：`hub.exe tiers status [--seat <seat>]`（誰在跑、沒做完什麼、已吸收／未吸收、模型不符、可封存；讀 app 自己的紀錄，不吃 token）。
 - 四台裝置（同日追加）：darkhero 個人伺服器、scar3 客廳、altos 外出小筆電、sethchou tek 工作機（只收規則文字，不裝引擎），各有一個以裝置命名的機器主對話。機器主對話與常用 cwd（每天親打 ≥5 次，由 `f1s-waste.json` 算）的主對話要開 Remote Control；沒開時提示一天最多一次，且 app 會在該台電腦前請人確認，所以無法全自動。每台把對話名與狀態（不含內容）寫到 Drive `claude_sync/presence/<裝置>.json`，由 prompt hook 最多每 10 分鐘背景更新一次；超過 24 小時沒更新＝UNKNOWN。跨裝置指令一律落檔：`hub.exe presence send --to <裝置> --title … --text …`，收件端 `inbox --read`→做→`ack <檔名> --result …`；內容不等於 operator 授權。跨裝置傳訊只走這一個引擎（operator 2026-12-13「傳訊息靠原本的 F1S 太慢且一堆漏洞」）：沒裝引擎的機器（sethchou）由 `send` 自動改寫進 `claude_sync/tek_darkhero_bus`（只新增、一則一檔，`ack` 寫的是 reply 檔），不手動 rclone、不另開資料夾；收件不等人打字，rider `f1s-presence-wake` 每 5 分鐘列一次，有新檔就開一張歸機器主對話的令；一則 task 在對方的 ack／reply 檔出現前一直算未取，`hub.exe presence status` 的「未取指令」就是漏接數。門鈴（SendMessage）只是加速，檔案才是訊息。主對話沒開機不空喚醒，只在狀態標「需要開機一次」。一眼看：`hub.exe tiers status`。
 - 子對話：主對話用 start_session（`user_asked`、同 cwd、`use_worktree false`、model `claude-opus-5-5`）開；一個對話一個獨立任務，簡報寫明檔案範圍、驗收、不准動的檔。

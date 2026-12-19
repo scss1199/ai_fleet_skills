@@ -640,7 +640,7 @@ Lean 驗收（2026-11-28 起，影片 4rdbey8wSGk）：這一輪改到的每個 
 5. 移植算數的條件：二進位檔要用 `python C:/ai_workspace/_skill/engines/rlz_bin.py build {seat} <crate>` 建出並追蹤在 rust/bin（含 SHA256SUMS），正式路徑要有呼叫者經 `rlz_bin.py shim` 印出的驗證 shim 執行它、失敗時退回 Python；answer 的 --note 要寫呼叫者 file:line。新 clone 與沒有 cargo 的機器（altos）必須能直接跑。
 6. 專案資料夾裡的 rust/**/target 是建置產物，不是成果：建置一律用 `rlz_bin.py build`（輸出進共用建置目錄，不進專案資料夾）；crate 自己的測試用 `python C:/ai_workspace/_skill/engines/rlz_bin.py cargo {seat} <crate> -- test`；寫死 `target/release` 的測試或呼叫者，改指向 rust/bin 裡追蹤的 exe（經 shim）；最後對該 crate 執行 `cargo clean`。answer 的 --note 寫 target MB 前 -> 後（量法：`python C:/ai_workspace/_skill/engines/rlz_bin.py status {seat}`）。
 
-全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不另開陰／陽對話；只有需要自己脈絡的獨立大項才開一個 Opus 子對話，完成即封存（operator 2026-12-12，f1s_tiers.py）。
+全部在你這個主對話做：要平行或要另一方驗證就開本對話的 Agent 子代理（進度顯示在本對話，不開側欄），不另開陰／陽對話，同時最多 1 個、用 Sonnet；不開子對話（operator 2026-12-19：一個 cwd 一個主對話多工）。
 
 {_f1s_block(seat, f1s_state(seat))}
 {_residue_block(seat, residue(seat))}

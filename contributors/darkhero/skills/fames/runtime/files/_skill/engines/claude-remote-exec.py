@@ -353,7 +353,7 @@ def _seat_cwd(seat: str, cfg: dict) -> tuple[str, str | None]:
     return (cand if os.path.isdir(cand) else root), None
 
 
-INTERPRET_MODEL = "fable"      # the CLI alias follows the newest model of that family
+INTERPRET_MODEL = "opus"      # operator 2026-12-19 token diet: was fable; the CLI alias follows the newest of the family
 
 
 def interpret_model(cfg: dict | None = None) -> str:

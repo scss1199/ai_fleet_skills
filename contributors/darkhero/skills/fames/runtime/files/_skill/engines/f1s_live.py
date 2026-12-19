@@ -184,10 +184,11 @@ def other_waiter(seat: str, session_id: str, now: float | None = None) -> bool:
     return False
 
 
-def enabled() -> bool:
+def enabled(seat: str = "") -> bool:
+    """live_wake.enabled for all; a seat named in live_wake.seats_off is never woken: its orders wait for a typed prompt."""
     try:
         cfg = json.loads(CONFIG.read_text(encoding="utf-8-sig")).get("live_wake") or {}
-        return cfg.get("enabled", True) is not False
+        return cfg.get("enabled", True) is not False and not (seat and seat in (cfg.get("seats_off") or []))
     except (OSError, ValueError, AttributeError):
         return True
 
@@ -1007,7 +1008,7 @@ def start(doc: dict, *, hook=None, grace_s: float = START_GRACE_S, poll_s: float
         return 0, ""
     hook = hook or load_hook()
     seat, _cwd = hook._session_seat(doc, None)
-    if not seat or not rollover_armed(seat):
+    if not seat or not enabled(seat) or not rollover_armed(seat):
         return 0, ""
     sleep(grace_s)
     transcript = Path(str(doc.get("transcript_path") or ""))
@@ -1137,6 +1138,8 @@ def wait(doc: dict, *, hook=None, poll_s: float = POLL_S, grace_s: float = GRACE
     transcript = Path(str(doc.get("transcript_path") or ""))
     record = hook._midturn_record(surface_id, session_id)
     seat, cwd = hook._session_seat(doc, record)
+    if not enabled(seat):
+        return 0, ""
     try:
         curator = hook._seat_for_cwd(str(HUB))
     except Exception:  # noqa: BLE001 - no curator known: no hardware watch, nothing else changes
@@ -1200,7 +1203,7 @@ def wait(doc: dict, *, hook=None, poll_s: float = POLL_S, grace_s: float = GRACE
             return finish(0, "active")
         if not _alive(state.get("claude_pid")):
             return finish(0, "host_gone")
-        if not enabled():
+        if not enabled(seat):
             return finish(0, "disabled")
         if _now() - start > lifetime_s:
             return finish(0, "expired")
