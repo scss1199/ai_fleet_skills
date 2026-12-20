@@ -44,7 +44,7 @@
         },
         {
           "id": "no-operator-zct-waste",
-          "rule": "【operator 2026-06-24 鐵律】禁止問 operator 機械活:git commit/push、部署、編譯、套件升級、要不要設排程、權限/oauth。一律 ZCT 自己跑:git→git_smart.py commit-push .;deploy→ship-queue.py request <repo>或fleet-ztm-ship.py(背景HubClock ship-dispatch@2m兜底);build→py_compile/npm build;週期/高頻→HubClock register-rider 提案寫SUBMIT(arming=operator);憑證→auth_check.py+vault(互動式 OAuth 登入=operator)。問=浪費 operator 時間=P=0。路由表:_registry/ztm-task-routes.json;python ztm-task-router.py。",
+          "rule": "【operator 2026-06-24 鐵律】禁止問 operator 機械活:git commit/push、部署、編譯、套件升級、要不要設排程、權限/oauth。一律 ZCT 自己跑:git→git_smart.exe commit-push .;deploy→ship-queue.exe request <repo>或fleet-ztm-ship.py(背景HubClock ship-dispatch@2m兜底);build→py_compile/npm build;週期/高頻→HubClock register-rider 提案寫SUBMIT(arming=operator);憑證→auth_check.py+vault(互動式 OAuth 登入=operator)。問=浪費 operator 時間=P=0。路由表:_registry/ztm-task-routes.json;python ztm-task-router.py。",
           "source": [
             "operator 2026-06-24",
             "_registry/ztm-task-routes.json",
@@ -108,11 +108,11 @@
         },
         {
           "id": "no-modal-popup",
-          "rule": "前端零彈窗(總禁令,operator 2026-06-16,全 fleet,非僅 claude.html):任何 agent 出貨的前端 UI 一律 inline、非阻塞——嚴禁 alert()/confirm()/prompt() 與 window.open() 及任何搶焦點的模態或彈出視窗。確認動作用就地兩段式按鈕(arm→再點 confirm),圖片用頁內 lightbox 而非 window.open,通知用非阻塞 inline toast(pointer-events 關閉、自動淡出)。機器強制:zt-popup-gate.py(已接 ship-queue.py,違規 exit 1 擋 push);各 agent 另須把同道閘加進自家 ship 流程。違反即停。",
+          "rule": "前端零彈窗(總禁令,operator 2026-06-16,全 fleet,非僅 claude.html):任何 agent 出貨的前端 UI 一律 inline、非阻塞——嚴禁 alert()/confirm()/prompt() 與 window.open() 及任何搶焦點的模態或彈出視窗。確認動作用就地兩段式按鈕(arm→再點 confirm),圖片用頁內 lightbox 而非 window.open,通知用非阻塞 inline toast(pointer-events 關閉、自動淡出)。機器強制:zt-popup-gate.exe(已接 ship-queue.exe,違規 exit 1 擋 push);各 agent 另須把同道閘加進自家 ship 流程。違反即停。",
           "source": [
             "_registry/rules-blueprint.json#zero-foreground",
-            "_skill/engines/zt-popup-gate.py",
-            "_skill/engines/ship-queue.py",
+            "_skill/engines/zt-popup-gate.exe",
+            "_skill/engines/ship-queue.exe",
             "operator 2026-06-16"
           ]
         },
@@ -297,7 +297,7 @@
         },
         {
           "id": "automation",
-          "rule": "任何在時鐘上的(週期/高頻/watchdog/feed/清理/@HH:MM)=HubClock rider(skill hubclock),絕不新開 OS 排程/schtasks/HKCU Run/FileSystemWatcher/while-sleep;想背景推不阻塞=auto-ship(ship-queue.py request <repo>);EVENT(session/turn/Write)=對應 hook。arming rider 為 operator-gated。",
+          "rule": "任何在時鐘上的(週期/高頻/watchdog/feed/清理/@HH:MM)=HubClock rider(skill hubclock),絕不新開 OS 排程/schtasks/HKCU Run/FileSystemWatcher/while-sleep;想背景推不阻塞=auto-ship(ship-queue.exe request <repo>);EVENT(session/turn/Write)=對應 hook。arming rider 為 operator-gated。",
           "source": [
             "_skill/technique_output/50-techniques/hub-time-automation-map.md",
             "master directive 2026-06-13"
@@ -321,7 +321,7 @@
         },
         {
           "id": "cli-first-hub-ops",
-          "rule": "hub 對外 I/O 一律 ZCT engine/CLI,不為 hub 內任務掛 MCP server(工具 schema=K_MAINTAIN 稅)。GitHub→gh+git_status.py/git_smart.py/gh_ci.py;網搜/抓頁→websearch.py/distill-url.py;字幕→fetch-youtube-transcript.py;檔案搜→local-find.py/prework.py;下載→download.py。動工前先 GREP CAPABILITIES.md。寬泛探索才用 subagent(MTD);登入牆/SSO 才用 Chrome MCP(最後手段,同 web-ops 階梯)。",
+          "rule": "hub 對外 I/O 一律 ZCT engine/CLI,不為 hub 內任務掛 MCP server(工具 schema=K_MAINTAIN 稅)。GitHub→gh+git_status.py/git_smart.exe/gh_ci.py;網搜/抓頁→websearch.py/distill-url.py;字幕→fetch-youtube-transcript.py;檔案搜→local-find.py/prework.py;下載→download.py。動工前先 GREP CAPABILITIES.md。寬泛探索才用 subagent(MTD);登入牆/SSO 才用 Chrome MCP(最後手段,同 web-ops 階梯)。",
           "source": [
             "_registry/mtd-ztm-contract.json",
             "_skill/technique_output/CAPABILITIES.md",
@@ -330,10 +330,10 @@
         },
         {
           "id": "fleet-git-push",
-          "rule": "里程碑可交付後同一 turn 執行 python %AI_WORKSPACE%\\_skill\\engines\\git_smart.py commit-push .；禁止問「要不要 commit/push」。有 live site 的 agent 另跑 ship.ps1 或 fleet-ztm-ship.py scan→ship（見 fleet-ztm-ship-mandate）。git-only agent 只 commit-push。",
+          "rule": "里程碑可交付後同一 turn 執行 %AI_WORKSPACE%\\_skill\\engines\\git_smart.exe commit-push .；禁止問「要不要 commit/push」。有 live site 的 agent 另跑 ship.ps1 或 fleet-ztm-ship.py scan→ship（見 fleet-ztm-ship-mandate）。git-only agent 只 commit-push。",
           "source": [
             "bus directive fleet-git-push-20260623",
-            "_skill/engines/git_smart.py"
+            "_skill/engines/git_smart.exe"
           ]
         },
         {

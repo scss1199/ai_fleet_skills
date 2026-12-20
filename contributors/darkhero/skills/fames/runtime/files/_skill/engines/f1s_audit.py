@@ -66,7 +66,7 @@ DETACH = "mcp__ccd_session_mgmt__detach_session"
 SITE_SKILL = ((re.compile(r"instagram\.com|threads\.(com|net)"), "social-read"), (re.compile(r"linkedin\.com/jobs"), "linkedin-jobs"))
 SEAT_PATH = re.compile(r"ai_workspace[\\/]+(ai_[A-Za-z0-9_]+|jci_taipei|sdnext[A-Za-z0-9_]*)[\\/]", re.I)
 SLEEP = re.compile(r"(^|[;&|\s])(sleep\s+([3-9]\d|\d{3,})\b|Start-Sleep\s+(-Seconds\s+)?([3-9]\d|\d{3,})\b)")
-TEST_COMMIT = re.compile(r"pytest\b.*(&&|;|\|\|).*(git\s+(-C\s+\S+\s+)?commit|git_smart\.py\s+commit)", re.S)
+TEST_COMMIT = re.compile(r"pytest\b.*(&&|;|\|\|).*(git\s+(-C\s+\S+\s+)?commit|git_smart\.(?:py|exe)\s+commit)", re.S)
 RAW_PUSH = re.compile(r"(^|[;&|\s])git\s+(-C\s+\S+\s+)?push\b")
 TEST_FILE = re.compile(r"(^|[\\/])(test_[^\\/]*\.py|[^\\/]*_test\.(py|go)|[^\\/]*\.(test|spec)\.[cm]?[jt]sx?)$", re.I)
 TEST_OFF = re.compile(r"pytest\.(mark\.)?(skip|xfail)|unittest\.skip|\b(it|test|describe)\.(skip|todo)\b|\bx(it|describe)\(|\bt\.Skip\(")
@@ -101,7 +101,7 @@ TEXT = {
     "workflow.retry_same_error": "two different commands died with the same error: the error names the cause; fix that before the next command, or stop",
     "workflow.sleep_poll": "foreground sleep holds the turn: use a background waiter that exits on the condition",
     "workflow.test_commit_chain": "test and commit in one command: run the test, read it, then commit",
-    "workflow.raw_git_push": "git push outside git_smart: python %AI_WORKSPACE%\\_skill\\engines\\git_smart.py commit-push <repo> --files PATH..., or git_smart.py push <repo> once committed",
+    "workflow.raw_git_push": "git push outside git_smart: %AI_WORKSPACE%\\_skill\\engines\\git_smart.exe commit-push <repo> --files PATH..., or git_smart.exe push <repo> once committed",
     "wake.short_background": "background run for a seconds-long command: its notification re-reads the whole chat; run it in the foreground",
     "wake.machine_run": "4+ machine wakes in a row: wait on all of them with one waiter, and leave rider results for when you need them",
     "verify.test_weakened": "this edit drops checks from a test file or switches a test off: a test changed until it passes proves nothing (reward hacking). Fix the code under test; if the check itself was wrong, name the dropped check and the reason in the report",

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "id": "FAMES",
-  "version": "1.45.542",
+  "version": "1.45.543",
   "updated": "2026-09-23",
   "full_en": "First-principles Adaptive Minimal-token Evidence-aligned Self-consistency",
   "purpose": "Fleet-wide umbrella and standalone trigger for the complete FP, MTM, SCF, AEX, and SEAL contract.",
@@ -2531,12 +2531,12 @@
       "environment": [
         "### Fleet hub (F1S)",
         "**Hub layout**: C:\\ai_workspace is the hub; every seat is a sibling ai_* folder (ai_trader, ai_darkhero, ...) with its own git repository and GitHub remote; _skill/ holds the shared engines and fleet skills, _registry/ the machine-readable SSOT, _inbox/ the seat-to-seat mail; ai_darkhero is the curator seat.",
-        "**Source control**: each seat pushes only its own repository through _skill/engines/git_smart.py and never force-pushes; the F1S package travels through the carrier repo scss1199/ai_fleet_skills; hub changes ship through _skill/engines/ship-f1s.py.",
+        "**Source control**: each seat pushes only its own repository through _skill/engines/git_smart.exe and never force-pushes; the F1S package travels through the carrier repo scss1199/ai_fleet_skills; hub changes ship through _skill/engines/ship-f1s.py.",
         "**Secrets**: _secrets/, every .env, *.pfx, cookie and token file belongs to the operator; schema and counts may be read, values are never printed, echoed into chat, logged or committed.",
         "**Background work**: periodic work runs only as HubClock riders (_registry/hosts.json) registered with operator authorization, never as Windows scheduled tasks; hidden child processes only through pythonw, CREATE_NO_WINDOW or wscript SW_HIDE, never through the PowerShell hidden-window-style switch (a console still flashes and takes focus).",
         "**Protected processes**: Logi Options+ (logioptionsplus*.exe, OptionsPlusUpdaterService) is protected operator input; nothing stops, disables or degrades it unless the operator names it in the same instruction.",
         "**Deletion**: permanent deletion is the operator's act; sessions move files to _delete/ or rename them with a .MIGRATED-bak suffix and leave the final removal to the operator.",
-        "**Front ends**: every shipped UI is inline and non-blocking; no alert, confirm, prompt, window.open or focus-stealing modal (zt-popup-gate.py blocks the push).",
+        "**Front ends**: every shipped UI is inline and non-blocking; no alert, confirm, prompt, window.open or focus-stealing modal (zt-popup-gate.exe blocks the push).",
         "**Global Claude settings**: ~/.claude/settings.json and ~/.claude/CLAUDE.md change only through the F1S package writer (sync-cursor-hooks.py, bootstrap_machine.py) or by the operator; _registry/rules-blueprint.json T1 and _skill/technique_output are read-only for every seat but the curator.",
         "**Models at runtime**: seats run on free-tier APIs or CPU-only local models; paid models only for architecture upgrades; nothing adds load to the A770 GPU."
       ],

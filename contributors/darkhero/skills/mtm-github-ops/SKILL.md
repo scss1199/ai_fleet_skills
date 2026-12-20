@@ -20,7 +20,7 @@ parent_skill: aex-agent-evolution
 # mtm-github-ops — MTM GitHub 機械先行
 
 > **對齊 fracdigi**：`git-token-guard.ps1` 阻擋 raw `git diff`/`gh --log`；本 skill 用 **結構指紋** 取代全文 diff。  
-> **ship 慣例**：`git_smart.py commit-push` + `ship-queue.py`（見 `ztm-git-ship`）。  
+> **ship 慣例**：`git_smart.exe commit-push` + `ship-queue.exe`（見 `ztm-git-ship`）。  
 > **CITE:** `_registry/mtm-protocol.json` · `mtm_github_lib.py` · `fracdigi mfoMeta.ts`
 
 ## 何時用（強制於 TRN 前）

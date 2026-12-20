@@ -97,7 +97,7 @@ Highlights: 21 seats hit web/auth/api patterns; Google SSO common on product fac
 
 - Vercel env sync scripts under each `*/scripts/vercel-env-sync.py`
 - After env change: **new** `vercel deploy --prod` then **alias** canonical host（redeploy alone may leave alias on old dpl）
-- ship: `python %AI_WORKSPACE%\_skill\engines\ship-queue.py request <repo_dir>`
+- ship: `%AI_WORKSPACE%\_skill\engines\ship-queue.exe request <repo_dir>`
 
 ## Anti-patterns（scan-derived）
 

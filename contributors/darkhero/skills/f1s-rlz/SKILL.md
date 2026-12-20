@@ -39,7 +39,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 3. 重工作（cargo build/test、大型 pytest）一律包
    `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner <cwd>/rlz --step 40 -- <cmd>`，cargo 加 `-j 4`，
    同時間只跑一個；A770 負載要經 load_grant（A310 才是斷電原因，2026-12-14）；前景必須順暢。
-4. 測試綠燈 → `git_smart.py commit-push` → 重量指標 → `curator_orders.py answer <cwd> <n> --evidence commit:<sha> --note "<前> -> <後>; …"`。
+4. 測試綠燈 → `git_smart.exe commit-push` → 重量指標 → `curator_orders.py answer <cwd> <n> --evidence commit:<sha> --note "<前> -> <後>; …"`。
    做不了就 `--cannot "<逐項原因>"`，不要沉默。
 
 ## 移植輪（RLZ）

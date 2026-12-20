@@ -44,7 +44,7 @@ usage:
                                                                                    change with no commit; unchanged metric = no round)
 
 Self-driving (operator 2026-11-22 「不是應該你的架構自己推進?」): until then nothing called round, so every pair moved
-only when the operator pasted the next step.  Now git_smart.py starts `tick` after each commit: yin judges the
+only when the operator pasted the next step.  Now git_smart.exe starts `tick` after each commit: yin judges the
 committing seat's OPEN/REJECT pairs on that commit, and once none is in progress the next queued goal opens and is
 ordered to the seat (an order file its main chat loads).  A next step goes into `queue`, never into a suggestion for the operator.
 
@@ -622,7 +622,7 @@ def _issue(seat: str, mod, pair: str, title: str, text: str):
 
 def _reject_text(seat: str, pair: str, commit: str, why: str) -> str:
     return (f"Yin-yang pair {seat}/{pair}: commit {commit[:10]} was judged REJECT ({why}).\n"
-            "The next round is yours: fix it and commit through git_smart.py (the tick re-judges). A second REJECT in a "
+            "The next round is yours: fix it and commit through git_smart.exe (the tick re-judges). A second REJECT in a "
             "row STOPs the pair (R3); if the goal is wrong, queue a better one with `f1s_yinyang.py queue`.")
 
 
@@ -697,7 +697,7 @@ def _order_text(seat: str, q: dict, baseline) -> str:
     return (f"Yin-yang pair {seat}/{q.get('pair') or 'main'} opened by itself (the previous pair closed).\n"
             f"Goal: {q['goal']}\nVerifier (yin, zero tokens): {q['verify']}\nMetric: /{q['metric']}/ "
             f"{'higher' if q.get('higher_better') else 'lower'} is better, baseline {baseline}.\n"
-            "Work toward it and commit through git_smart.py: every commit re-runs the verifier and records "
+            "Work toward it and commit through git_smart.exe: every commit re-runs the verifier and records "
             "ACCEPT/REJECT/STOP in runtime/f1s-yinyang.jsonl without you calling round. When you see the next "
             "goal, queue it with `f1s_yinyang.py queue` instead of writing it as a suggestion.")
 
@@ -803,7 +803,7 @@ def cmd_tick(a) -> int:
                 _issue(seat, mod, n, f"yin-yang {n}: verifier BROKEN {a.commit[:9]}",
                        f"Yin-yang pair {seat}/{n}: the verifier `{pair['verify']}` exited {last.get('exit')} and printed no "
                        f"metric /{pair['metric']}/ on commit {a.commit[:10]}. The work was not judged. Fix the verifier "
-                       "(or queue the goal with a working one) and commit through git_smart.py.")
+                       "(or queue the goal with a working one) and commit through git_smart.exe.")
         if any(in_progress(seat, n) for n in pair_names(seat)):
             return 0
         if not q:

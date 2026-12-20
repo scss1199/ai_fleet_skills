@@ -294,7 +294,7 @@ def scan_code(files: list[str], use: dict, corpus: dict, commits: collections.Co
             age = 0.0
         row = {"file": _rel(path), "chats": u["chats"], "cwds": u["cwds"], "calls": u["calls"],
                "code_refs": sum(1 for q in refs if _kind(q) == "code"), "doc_refs": sum(1 for q in refs if _kind(q) == "doc"),
-               # a test under another name still tests it: git_smart.py was listed first of "198 untested" while
+               # a test under another name still tests it: git_smart.exe was listed first of "198 untested" while
                # test_git_smart_scope.py loads it (2026-11-11)
                "test": ("test_" + mod + ".py") in tests or ("test_" + stem + ".py") in tests
                or any(os.path.basename(q).startswith("test_") for q in refs), "commits60": commits.get(base, 0),

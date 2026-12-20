@@ -117,7 +117,7 @@ API 端加 `Cache-Control: private, stale-while-revalidate=<秒>`。範例：`jc
 
 ## 紅線
 
-- 零彈窗：不准 alert/confirm/prompt/window.open（`zt-popup-gate.py gate <repo>` 出貨前跑）。
+- 零彈窗：不准 alert/confirm/prompt/window.open（`zt-popup-gate.exe gate <repo>` 出貨前跑）。
 - 不碰別人的正式環境（技能 browser-login-handoff 第 0 步）；部署走該 repo 的 ship 流程。
 - 外部設計檔只取 MIT／Apache 授權的內容，並在檔頭註明來源。
 

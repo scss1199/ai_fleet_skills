@@ -24,9 +24,9 @@ parent_skill: aex-agent-evolution
 
 ```powershell
 cd C:\ai_workspace\fracdigi\GitHub\new.messages.fracdigi.com
-python C:\ai_workspace\_skill\engines\zt-popup-gate.py gate C:\ai_workspace\fracdigi\GitHub\new.messages.fracdigi.com
+C:\ai_workspace\_skill\engines\zt-popup-gate.exe gate C:\ai_workspace\fracdigi\GitHub\new.messages.fracdigi.com
 powershell -File ship.ps1 -DryRun   # 先 dry-run
-python C:\ai_workspace\_skill\engines\ship-queue.py request .
+C:\ai_workspace\_skill\engines\ship-queue.exe request .
 ```
 
 ## PFKT

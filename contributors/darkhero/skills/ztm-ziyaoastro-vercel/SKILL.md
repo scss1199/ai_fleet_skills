@@ -29,7 +29,7 @@ parent_skill: aex-agent-evolution
 
 ```powershell
 cd C:\ai_workspace\ai_ziyaoastro
-python C:\ai_workspace\_skill\engines\zt-popup-gate.py gate ai_ziyaoastro
+C:\ai_workspace\_skill\engines\zt-popup-gate.exe gate ai_ziyaoastro
 # preflight
 cd frontend; npm run build; cd ..
 python -m compileall -q backend

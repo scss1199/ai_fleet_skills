@@ -90,7 +90,7 @@ WRITERS = (  # longest matching prefix wins; extend when a new producer is found
     ("_registry/fames-runtime-receipts", "_skill/fleet-skills/fames/scripts/runtime_release.py _persist_receipt"),
     ("_registry/fames-runtime-build-backups", "_skill/fleet-skills/fames/scripts/runtime_release.py _apply"),
     ("_registry/fleet-skill-export-backups", "_skill/engines/mtm-fleet-skill-github.py export"),
-    ("_registry/ship-queue", "_skill/engines/ship-queue.py (queue retirement + per-run logs)"),
+    ("_registry/ship-queue", "_skill/engines/ship-queue.exe (queue retirement + per-run logs)"),
     ("_registry/fleet-learning-local", "ai_darkhero/fleet-learning/scripts/fleet_learning.py cmd_fetch"),
     ("_temp/aex-loop", "_skill/engines/aex-loop-exec.py (per-job files)"),
     ("_temp/fleet-job-dispatch", "_skill/engines/fleet-job-dispatch.py (uuid worktree/prompt staging)"),

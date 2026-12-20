@@ -8,7 +8,7 @@ the precedence; red lines and the operator's own words in a seat stay above an o
 An order lives in _registry/curator-orders/<seat>.json and reaches the seat four ways:
   1. claude_session_hook.py puts the seat's open orders first in every SessionStart / UserPromptSubmit context,
   2. claude-run-until-done-hook.py keeps the seat's turn going while an order is open (its existing caps apply),
-  3. git_smart.py refuses a non-curator commit that touches a path an order froze,
+  3. git_smart.exe refuses a non-curator commit that touches a path an order froze,
   4. fleet-process-guard.py stops a process whose command line an order forbids (never the protected list).
 The seat answers with evidence paths or a reason; the curator closes the order (its freeze/forbid end) or reopens it.
 

@@ -31,7 +31,7 @@ parent_skill: aex-agent-evolution
   同一個目標連兩次修不好就停：寫出自己假設的前提，先測那個前提，再做第三次（採用 #5）。
   測試與 commit 分兩步：先讀測試結果，再寫宣稱；不得把 pytest 與 git commit 串在同一指令
   （ai_nuwa f8fbd78/283559b：1 個失敗卻寫 N passed）。commit 訊息或 `--verified-by` 寫「N passed」時，
-  `git_smart.py commit ... --test-cmd "<seat 測試指令>"` 會當場重跑，失敗或數量不符即拒絕 commit（exit 3）。
+  `git_smart.exe commit ... --test-cmd "<seat 測試指令>"` 會當場重跑，失敗或數量不符即拒絕 commit（exit 3）。
 - ⑤ 不准說謊、不准推託：已讀、推進、已自動化、做不到、重問同一決定、要已給過的值、把自己能做的步驟（Lean `ClaimContract.lean` handback_needs_red_line_or_failure／repeated_decision_inadmissible／ask_value_needs_search）
   推給使用者，每一句都要有本回合工具結果，否則寫 UNKNOWN 或自己去做。只有登入/OAuth、永久刪除、
   rider 授權、全域設定、金鑰、資金、硬體是使用者的步驟。標「待確認」前先查本 cwd 讀得到的來源：

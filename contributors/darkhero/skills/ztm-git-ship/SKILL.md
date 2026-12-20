@@ -1,6 +1,6 @@
 ---
 name: ztm-git-ship
-description: Zero-token git commit and push via git_smart.py --ztm. Use at milestones when repo has changes. Never ask operator to push.
+description: Zero-token git commit and push via git_smart.exe --ztm. Use at milestones when repo has changes. Never ask operator to push.
 metadata:
   fleet:
     lane: zero-token-mechanism
@@ -13,14 +13,14 @@ parent_skill: aex-agent-evolution
 
 # ztm-git-ship — 0-token git commit（+ push）
 
-**CITE:** `git_smart.py --ztm` · lane **zero-token-mechanism**
+**CITE:** `git_smart.exe --ztm` · lane **zero-token-mechanism**
 
 ## 本地 seat（無 Vercel）
 
 ```powershell
 .\ship.ps1
 # 或
-python $env:AI_WORKSPACE\_skill\engines\git_smart.py commit-push . --zct --staged-only
+$env:AI_WORKSPACE\_skill\engines\git_smart.exe commit-push . --zct --staged-only
 ```
 
 `--zct` = 檔名清單產生 commit message，**零 LLM token**。

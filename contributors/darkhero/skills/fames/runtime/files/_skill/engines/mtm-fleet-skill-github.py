@@ -16,7 +16,7 @@ SSOT: _registry/fleet-skill-github.json
   python mtm-fleet-skill-github.py tick [--node NODE]
   python mtm-fleet-skill-github.py receipt [--json]   # package_contract.receipt_rule, fleet-wide
 
-CITE: fleet-skill-sync.py · git_smart.py · fleet-skill-github.json
+CITE: fleet-skill-sync.py · git_smart.exe · fleet-skill-github.json
 """
 from __future__ import annotations
 

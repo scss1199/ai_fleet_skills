@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repo detection that survives linked worktrees.
 
-`git_smart.py` gates on `os.path.isdir(os.path.join(repo, ".git"))`. In a linked
+`git_smart.exe` gates on `os.path.isdir(os.path.join(repo, ".git"))`. In a linked
 worktree created by `git worktree add`, `.git` is a FILE holding `gitdir: <path>`,
 not a directory, so that gate answers "not a git repo" for a perfectly valid
 checkout — measured 2026-08-17 against
@@ -12,7 +12,7 @@ git itself uses, so a normal repo, a linked worktree, a detached-HEAD worktree a
 a subdirectory of any of them all resolve, while a path outside every repo still
 fails closed.
 
-Contract role: called by git_smart.py's `main()` in place of the isdir gate, and
+Contract role: called by git_smart.exe's `main()` in place of the isdir gate, and
 by ship flows that must push a named branch from a detached-HEAD worktree.
 """
 

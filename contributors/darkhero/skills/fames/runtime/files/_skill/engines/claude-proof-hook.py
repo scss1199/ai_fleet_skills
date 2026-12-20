@@ -818,7 +818,7 @@ def _junk_writer_gate(doc: dict, tool: str, ti: dict) -> dict | None:
 # Blast radius gate (2026-11-13, from the Claude Code Mods "Blast Radius" example, card cbaf56ee1d4af72c):
 # a shell command that would destroy work is denied BEFORE it runs, and the denial names what it would
 # have hit.  The red lines it enforces already existed (permanent deletion is the operator's act; pushes go
-# through git_smart.py, never --force; _registry working copies carry live uncommitted state) but nothing
+# through git_smart.exe, never --force; _registry working copies carry live uncommitted state) but nothing
 # checked them at PreToolUse: the auto-mode classifier rows do not run under bypass permissions.
 # Fail-open on any error.  Kill switch: _registry/proof.json classes.blast_radius_gate=false.
 # ---------------------------------------------------------------------------------------------
@@ -828,7 +828,7 @@ BLAST_DELETE_EXEMPT = re.compile(
     r"tmp|temp|scratchpad|pytest-of-[^\\/]*|\.git[\\/]worktrees)([\\/]|$)|[\\/]AppData[\\/]Local[\\/]Temp([\\/]|$)")
 BLAST_GIT_RULES = [
     ("force-push", re.compile(r"\bgit\b[^\n;&|]*\bpush\b[^\n;&|]*\s(?:--force(?:-with-lease|-if-includes)?(?:=\S*)?|-f|-[a-eg-zA-Z]*f[a-zA-Z]*)(?=\s|$)"),
-     "a force push rewrites the remote (red line: pushes go through git_smart.py, never --force)"),
+     "a force push rewrites the remote (red line: pushes go through git_smart.exe, never --force)"),
     ("reset-hard", re.compile(r"\bgit\b[^\n;&|]*\breset\b[^\n;&|]*\s--hard\b"),
      "git reset --hard discards every uncommitted change in the tree"),
     ("git-clean", re.compile(r"\bgit\b[^\n;&|]*\bclean\b[^\n;&|]*\s-[a-zA-Z]*[fxX][a-zA-Z]*(?=\s|$)"),
@@ -841,7 +841,7 @@ BLAST_CMD_RM = re.compile(r"(?i)(?<![\w.-])(?:rmdir|rd|del|erase)\s+(?P<args>[^\
 BLAST_PY_RMTREE = re.compile(r"shutil\.rmtree\(\s*(?:r|u|rb)?[\"']([^\"']+)[\"']")
 BLAST_REASON = (
     "PROOF blast radius: {what}. Red lines: permanent deletion is the operator's act (sessions move files into "
-    "_delete/ or use the migration rename); pushes go through git_smart.py and never --force; _registry working "
+    "_delete/ or use the migration rename); pushes go through git_smart.exe and never --force; _registry working "
     "copies are live uncommitted state. Use mv / Move-Item into _delete/, `git stash`, or name the exact files; "
     "nothing here was run. Kill switch: _registry/proof.json classes.blast_radius_gate=false."
 )
@@ -1332,7 +1332,7 @@ GIT_PUSH = re.compile(r"\bgit\b[^\n|;&]*\bpush\b|git[_-]smart(?:\.py)?\b[^\n]*\b
 GIT_COMMIT = re.compile(r"\bgit\b[^\n|;&]*\bcommit\b|git[_-]smart(?:\.py)?\b[^\n]*\bcommit", re.I)
 DEPLOY = re.compile(
     r"\bfly(?:ctl)?\s+deploy\b|\bwrangler\s+(?:deploy|publish|versions\s+upload)\b|\bvercel\b|"
-    r"opennextjs-cloudflare|ship-queue(?:\.py)?\s+request|fleet-ztm-ship\.py|\bnpm\s+run\s+deploy\b|"
+    r"opennextjs-cloudflare|ship-queue(?:\.py|\.exe)?\s+request|fleet-ztm-ship\.py|\bnpm\s+run\s+deploy\b|"
     r"\bgcloud\s+(?:run|app)\s+deploy\b|\bkubectl\s+apply\b", re.I,
 )
 GIT_FAIL = re.compile(r"(?im)^\s*(?:!\s+\[rejected\]|fatal:|error:|remote:\s*error|Permission denied)|nothing to commit|rejected")
