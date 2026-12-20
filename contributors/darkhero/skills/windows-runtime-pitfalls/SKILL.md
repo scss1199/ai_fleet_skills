@@ -33,7 +33,7 @@ parent_skill: ztm-verify-before-done
   沒在裝、「殺不掉」不等於當機：完成判定用目標目錄出現主程式＋版本檔、或 `%APPDATA%` 下的 profile 資料夾，逾時再回報
   UNKNOWN 附兩者路徑。（ai_trader 2026-10-29 mt5setup.exe /auto 約 6 分鐘無視窗；memory owner-fx-route-20261029）
 - **WMI 卡死時 `subprocess.run(capture_output=True, timeout=N)` 救不了你。** timeout 殺掉卡在 WMI RPC 的 powershell 只留下殭屍，pipe 不關，父程序在 communicate() 永遠等；2026-11-01 15:24 起全機 `Get-CimInstance` 不回，到 18:00 累積 129 個孤兒 powershell，連 import 期查開機時間的模組都卡死。做法：能不用 WMI 就不用（程序用 psutil／toolhelp、開機時間用 GetTickCount64、服務用 sc query）；非用不可就 Popen 配 stdout／stderr=DEVNULL、結果寫檔、wait(timeout) 後殺整棵程序樹。排程器 timeout 也要殺整棵樹，只殺 rider 會留下孫程序。（hub memory wmi-wedge-20261101）
-- **Playwright 不能直接在 pythonw 下啟動。** 它的 node driver 不帶 CREATE_NO_WINDOW，pythonw 沒有 console 可繼承，就會閃出視窗。放進 `python.exe` + CREATE_NO_WINDOW 的子程序跑（子孫繼承隱藏的 console），Chromium 加 `--disable-gpu` 不動 A770。（ai_darkhero line/social_session.py）
+- **Playwright 不能直接在 pythonw 下啟動。** 它的 node driver 不帶 CREATE_NO_WINDOW，pythonw 沒有 console 可繼承，就會閃出視窗。放進 `python.exe` + CREATE_NO_WINDOW 的子程序跑（子孫繼承隱藏的 console），Chromium 加 `--disable-gpu` 不動 A770。（ai_darkhero C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe social-read）
 - **pythonw 不准直接跑 pytest。** 在 pythonw rider 裡 `sys.executable` 就是 pythonw：GUI 程式沒有 console 給子孫繼承，CREATE_NO_WINDOW 也救不了，測試裡每個裸跑的 `git` 都各開一個可見視窗。這台新主控台委派給 Windows Terminal，所以看到的是 `WindowsTerminal.exe -Embedding`、標題是 `git.exe`（f1s-evolve 每次跑測試，2026-11-02 18:10:30 抓到）。子程序一律 `_subproc_win.python_exe()` + CREATE_NO_WINDOW；zt-foreground-guard 會抓 pytest 接 sys.executable。
 - **測視窗偵測不准開真視窗。** 要測 call watcher、meet_watch 這類看視窗標題的邏輯，對視窗列舉函式注入假資料；真視窗就算在畫面外、在 scratchpad，也會搶前景，沒有訊息迴圈還會變成「沒有回應」的 Ghost 視窗（jci_taipei fake_meet_window.py 2026-11-02 跑 5 次）。PROOF popup gate 的 create-window 規則連 scratch 和測試路徑一起擋，只有 ai_darkhero/tray 例外；flash_watch 另外記錄 1.5 秒內沒有輸入的前景切換（`_logs/flash-watch.log` 的 FOCUS-STEAL）。
 - **背景 python 會跳「應用程式錯誤」對話框**：CPython 3.12 的 `platform.*` 走 WMI COM thread，機器忙時崩潰 → csrss
@@ -264,7 +264,7 @@ parent_skill: ztm-verify-before-done
   其他 7200 s，到點結束整棵行程樹回 124。自己的測試套件用 `--max-s` 設成上次全綠耗時的約 3 倍（ai_theater 2026-11-28：
   全套 214 s 的 pytest 因單一測試一次送約 100 萬筆卡到 3600 s 上限；pytest-timeout 對卡在子行程的測試不會觸發）。
   全機控制權歸 ai_darkhero（operator 2026-11-11）：電源姿態 sleep/nap/awake、夜間佇列、tray、load grant 的設定只由
-  ai_darkhero 改；其他 seat 只用 `tray.exe load-grant wait/run` 與 `f1s_posture.py` 排隊申請，要改設定就向 ai_darkhero 提案，不自己動。
+  ai_darkhero 改；其他 seat 只用 `tray.exe load-grant wait/run` 與 `hk_res posture` 排隊申請，要改設定就向 ai_darkhero 提案，不自己動。
 - **斷電後要能接回來的工作，開跑時就登記，不是斷電後才想（darkhero，operator 2026-12-13 四天斷電 13 次）**：
   斷電不會先通知，所以可恢復清單必須在斷電前就存在。對話起的長背景工作（build、批次、長測試）開跑前
   `python C:/ai_workspace/ai_darkhero/tray/power_resume.py job add --owner <seat>/<task> --load light|heavy --cwd <dir> -- <cmd>`，
@@ -280,8 +280,8 @@ parent_skill: ztm-verify-before-done
   就用指令做完並用 `status` 驗證，不回報「等你到終端機按」；做不到的步驟回一行「哪一步、為什麼」。這個授權只限他點名的
   那件事，不延伸到其他 `~/.claude` 全域設定（T1 授權照舊）。
 - **「A770 現在有沒有負載／兩個模型一起跑會不會不穩」先讀紀錄，不做同時加壓測試**（sdnext_a770 2026-11-21）：
-  有沒有負載看 `python C:/ai_workspace/ai_darkhero/tray/scripts/a770_window.py status`（A770 W、CPU W、感測年齡），
-  斷電是否與 A770+CPU 同時重載有關看 `a770_window.py report`；另一個 seat 的 ollama「沒用 A770」要量到才算：
+  有沒有負載看 `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe a770-window status`（A770 W、CPU W、感測年齡），
+  斷電是否與 A770+CPU 同時重載有關看 `tray a770-window report`；另一個 seat 的 ollama「沒用 A770」要量到才算：
   `ollama ps` 的 PROCESSOR 欄是 `100% CPU`（API `/api/ps` 的 `size_vram` 為 0），且同一時段 A770 功率沒跟著升。
   量到它走了 GPU＝設定錯誤，修它的 num_gpu／裝置可見性，不是做相容測試。刻意讓 ollama 與 A770 工作同時起跑來
   「測穩定度」本身就是疊加負載（斷電紅線），不做；要比較只用既有紀錄的時段對照。

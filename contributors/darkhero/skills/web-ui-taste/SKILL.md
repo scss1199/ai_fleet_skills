@@ -49,7 +49,7 @@ Playwright CLI = `microsoft/playwright-cli`（Apache-2.0）。F1S 只取做法�
    隱藏（不刪資料、不刪程式），結案寫明隱藏了什麼、要哪個系統才能重新顯示，不交付仍然醜的版本。
 4. **機械規範檢查（0 token）**：
    ```bash
-   python %AI_WORKSPACE%\_skill\engines\ui-guideline-lint.py <changed files or app dir> --summary
+   C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe ui-lint <changed files or app dir> --summary
    ```
    規則是 Vercel Web Interface Guidelines 裡能從原始碼判定的部分（禁縮放、`transition: all`、拿掉 outline 沒補
    focus-visible、圖片沒 alt、div/span 當按鈕、表單欄位沒 label、純圖示按鈕沒 aria-label、擋貼上、動畫沒有
@@ -134,9 +134,9 @@ API 端加 `Cache-Control: private, stale-while-revalidate=<秒>`。範例：`jc
 ## 2026-10-16 全艦清零（「Bring fleet frontends to zero UI-guideline findings」）
 
 - lint 範圍只算出貨的 UI 原始碼：`fixtures`（擷取的第三方頁）、`_temp`、`.profiles`/`chrome-data`、`runtime`、`output`
-  （產生的報告與圖庫）不算。產生器產出的頁面要改產生器（例：入口網頁改 `_skill/engines/hub-portal-gen.py`、
+  （產生的報告與圖庫）不算。產生器產出的頁面要改產生器（例：入口網頁改 `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe portal gen`、
   lilith 頁改 `ai_metadata/person_page.py`），不只改產出檔。
-- `ui-guideline-lint.py --fix` 只做安全修正（連結 label、placeholder→aria-label、alt=""、恢復縮放、reduced-motion），
+- `hk_tool ui-lint --fix` 只做安全修正（連結 label、placeholder→aria-label、alt=""、恢復縮放、reduced-motion），
   其餘要人判斷；改完一定跑該 repo 的 tsc／build（2026-10-16 舊版 fixer 曾把 aria-label 寫進 JSX 的 `=>`，tsc 抓到，已修並加測試）。
 - 結果（前→後）：ai_metadata 32→0、ai_ziyaoastro 50→0、jci_taipei_website 31→0、ai_accountancy 68→0、
   入口網頁 ai_darkhero.html／ai_master.html 68→0、ai_heartlink 10→0、ai_theater 10→0、ai_eatery 7→0、ai_demo 1→0。
@@ -161,7 +161,7 @@ Dimensional Drawing＝`enesozturk/dimensional-drawing`（MIT）、Awwwards MCP�
 Oil UI＝`oil-oil/oil-ui`（MIT）、Emil Kowalski＝`emilkowalski/skills`（MIT）、Taste Skill 已在上面、design.how＝`arla6ka/design.how`（MIT）。
 照舊只取做法，不 `npx skills add`，不加 MCP。
 
-- **機械化的（進 `ui-guideline-lint.py`，三個來源都寫同一條才收）**：ease-in 不用在 UI 進出場（Emil：200ms ease-out 比 ease-in 覺得快）；
+- **機械化的（進 `hk_tool ui-lint`，三個來源都寫同一條才收）**：ease-in 不用在 UI 進出場（Emil：200ms ease-out 比 ease-in 覺得快）；
   cubic-bezier y 值出 0..1 會回彈；transition 超過 500ms（UI 300ms 內，modal／drawer 最多 500ms）；`:hover` 顯示東西要包
   `@media (hover: hover)`（觸控點一下會假 hover）；`height:100vh` 要有 dvh／svh 後備（手機瀏覽器列會蓋住底部，min-height 放行）；
   拿掉 tap highlight 就要有 `:active`／pressed 樣式；按鈕 pending 時不換字（`{saving ? "Saving…" : "Save"}`），字留著、加 spinner、設 `aria-busy`。

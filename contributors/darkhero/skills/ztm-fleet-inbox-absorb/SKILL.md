@@ -24,12 +24,12 @@ parent_skill: aex-agent-evolution
 | **hub-ztm-tick** | @2h | 鏈式含 absorb + skill-sync + portal |
 
 狀態檔：`_registry/fleet-inbox-absorb-state.json`  
-gate 讀 `last_absorb_at`（25m 內）→ **allow**，不需 operator 手打 `inbox.py pickup`。
+gate 讀 `last_absorb_at`（25m 內）→ **allow**，不需 operator 手打 `hk_comp inbox-pickup`。
 
 ## Agent 必做
 
 1. HubClock 已代讀 — 看 SessionStart 或 `_registry/fleet-pickup/<seat>.md`
-2. **執行 + ack** — `python $env:AI_WORKSPACE\_skill\engines\fleet-inbox-absorb.py ack <id>`
+2. **執行 + ack** — `C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe inbox absorb ack <id>`
 3. 有 skill 可推廣 → 見 **ztm-skill-submit**
 
 ## 手動 debug

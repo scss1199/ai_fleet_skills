@@ -39,7 +39,7 @@ python scripts/mtm_mgmq_xpu_queue.py --mt-drain --from 170 --to 1
 - Order: `configs/subtitle_queue_order.json` — MegamiParadise (mo/sm) → QueenMistress (queen-road) → rest; bible from AV01/hohoj
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\register-rider.py add HubClock metadata-subtitle-tick ^
+C:\ai_workspace\_skill\engines\register-rider.exe add HubClock metadata-subtitle-tick ^
   "C:\Python312\pythonw.exe C:\ai_workspace\ai_metadata\scripts\mtm_subtitle_tick.py --tick --limit 2" ^
   --cadence 15m ^
   --gate "C:\Python312\pythonw.exe C:\ai_workspace\ai_metadata\scripts\mtm_subtitle_tick.py --gate" ^

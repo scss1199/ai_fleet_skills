@@ -210,18 +210,18 @@ python $P\console_add_redirect.py sync --from-state --apply   # fleet write
 python $P\console_add_redirect.py sync --from-state --apply --only ai-busker
 ```
 
-Router entry: `ztm-task-router.py "redirect_uri_mismatch"` → route
+Router entry: `hk_tool task-router "redirect_uri_mismatch"` → route
 `oauth-redirect-uri` in `_registry/ztm-task-routes.json`. Every run writes
 `scripts/console_access_report.json` (per-client access, current URIs, outcome,
 screenshots). Exit 0 = all rows fine, 2 = a row failed or the UI did not match
 (nothing written), 3 = realm not signed in.
 
 **Seat copies are a discovery surface, not a second install.**
-`fleet-skill-sync.py deploy --skill ztm-oauth-redirect-fleet` puts this skill into
+`hub skill-sync deploy --skill ztm-oauth-redirect-fleet` puts this skill into
 33 seat roots (`<seat>/.claude/skills/…`) so every project can *find* it; the copies
 exist to be read, and the commands above deliberately point at the hub path. Those
 copies are **not** in git — every seat `.gitignore` excludes `.claude/`, so
-distribution is the `fleet-skill-sync-tick.py` rider in `_registry/hosts.json`
+distribution is the `hub skill-sync` rider in `_registry/hosts.json`
 (`@15m` per `_registry/aex-le-contract.json`), not a commit. After editing anything
 here, re-run `deploy` or the seats keep serving the previous version — measured
 2026-08-12: a seat copy deployed minutes before a hub edit still wrote its state
@@ -319,7 +319,7 @@ Shared-zone credentials **may** be used to log the internal browser in — via
 
 ```powershell
 python %AI_WORKSPACE%\_skill\engines\sso_browser.py list       # what realms exist
-python %AI_WORKSPACE%\_skill\engines\auth_check.py check console.cloud.google.com
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe auth-check check console.cloud.google.com
 ```
 
 Measured 2026-08-06: there was no Google realm. **Superseded 2026-08-12: there is
@@ -329,7 +329,7 @@ one.** `sso_browser.py list` now returns `google.cloud.console` (`mode=persisten
 `sso_browser.py check google.cloud.console` → `ok:true` and
 `console_add_redirect.py` closes the loop without the operator.
 
-`auth_check.py check console.cloud.google.com` still returns `UNKNOWN service` —
+`hk_tool auth-check check console.cloud.google.com` still returns `UNKNOWN service` —
 that is a gap in `auth_check`'s service table, **not** evidence that no session
 exists. Ask `sso_browser.py check` instead; it is the one that knows.
 

@@ -1,7 +1,7 @@
 ---
 name: f1s-rlz
 description: >-
-  F1S-RLZ: the Rust-port round and the cleanup round every cwd runs when rlz_chain.py hands it an order
+  F1S-RLZ: the Rust-port round and the cleanup round every cwd runs when hub rlz hands it an order
   (title starts with "RLZ" or "F1S-RLZ cleanup"). Covers porting one whole pure-compute Python path to Rust with
   byte-identical parity, and clearing the residue the round leaves or finds: unused git worktrees, untracked junk
   files, dead and duplicate functions. Parallel inside the cwd (Agent subagents) and across cwds (rlz_chain lanes
@@ -23,23 +23,23 @@ parent_skill: fames
 operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」、2026-11-29「如何處理無用worktree 廢檔案 無用程式碼的問題
 嚴格講RLZ的過程就可以順便處理掉」「將以上流程技能化且可平行 再依照算力讓各cwd開始照做」。
 
-誰發令、何時發：`C:/ai_workspace/_skill/engines/rlz_chain.py`（零模型呼叫；事件＋每 15 分鐘 tick）。
+誰發令、何時發：`C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe rlz`（零模型呼叫；事件＋每 15 分鐘 tick）。
 你不用自己排時間，令到了才做；沒有令就不要自己開一輪。
 
 | 令的標題 | 指標（驗收時重量） | 通過條件 |
 |---|---|---|
-| `RLZ: real Rust ports (rs_lines metric)` | `python C:/ai_workspace/_skill/engines/f1s_nonrust_count.py --share C:/ai_workspace/<cwd>` 的 rs_lines | rs_lines 增加，commit 已在 remote，Lean 檔過 comparator |
+| `RLZ: real Rust ports (rs_lines metric)` | `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_audit.exe nonrust --share C:/ai_workspace/<cwd>` 的 rs_lines | rs_lines 增加，commit 已在 remote，Lean 檔過 comparator |
 | `F1S-RLZ cleanup (residue metric)` | 殘留分數＝可安全清的 worktree＋殘留資料夾＋無人呼叫的函式＋重複函式組數＋就地退役的資料夾與備份副本＋（未追蹤檔超過 20 個時的個數） | 分數比發令時低 |
 
 ## 每一輪的固定順序
 
-1. `python C:/ai_workspace/_skill/engines/curator_orders.py claim <cwd> <n>`。
+1. `C:/ai_workspace/_skill/engines/curator_orders.exe claim <cwd> <n>`。
 2. 把工作切成互不相干的單位，同一波各開一個本對話的 Agent 子代理（不 start_session、不開子對話視窗）；主對話只整合與驗收。
    寫程式的和驗證的不能是同一個子代理。
 3. 重工作（cargo build/test、大型 pytest）一律包
    `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner <cwd>/rlz --step 40 -- <cmd>`，cargo 加 `-j 4`，
    同時間只跑一個；A770 負載要經 load_grant（A310 才是斷電原因，2026-12-14）；前景必須順暢。
-4. 測試綠燈 → `git_smart.exe commit-push` → 重量指標 → `curator_orders.py answer <cwd> <n> --evidence commit:<sha> --note "<前> -> <後>; …"`。
+4. 測試綠燈 → `git_smart.exe commit-push` → 重量指標 → `curator_orders answer <cwd> <n> --evidence commit:<sha> --note "<前> -> <後>; …"`。
    做不了就 `--cannot "<逐項原因>"`，不要沉默。
 
 ## 移植輪（RLZ）
@@ -58,12 +58,12 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 
 ## 清理輪（四個單位可平行）
 
-A. **worktree**：只動 `python C:/ai_workspace/_skill/engines/fleet-hygiene.py fleet` 列為 stale（已併入主線、沒有未提交修改、超過 7 天、
+A. **worktree**：只動 `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe fames hygiene fleet` 列為 stale（已併入主線、沒有未提交修改、超過 7 天、
    沒有活的鎖）或 orphan 的。整個資料夾搬到 `C:/ai_workspace/_delete/<日期>-worktrees/`，再 `git worktree prune`。
    有未提交修改、未併入 commit、或還有對話在用的，一個都不動，路徑寫進 `--note`。
 B. **未追蹤檔**：`git status --porcelain -- .` 的 `??` 逐項歸類——要留的 commit；執行期產物寫進 `.gitignore`；其餘搬到
    `C:/ai_workspace/_delete/<日期>-<cwd>-residue/`。
-C. **死碼與重複**：`python C:/ai_workspace/_skill/engines/f1s_prune.py scan --cwd C:/ai_workspace/<cwd>` 列的每一個，先全域搜尋名稱
+C. **死碼與重複**：`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_f1sb.exe prune scan --cwd C:/ai_workspace/<cwd>` 列的每一個，先全域搜尋名稱
    （字串呼叫、getattr、CLI 入口、排程、其他 cwd 的 import），確定沒人用才刪，連同只測它的測試；重複函式留一份、其餘改 import。
    改完跑自己的測試，做完重跑一次 scan 讓數字更新。
 
@@ -71,7 +71,7 @@ D. **就地退役**（operator 2026-11-29「為什麼有那麼多留不會再去
    資料夾與 `.bak`／`.orig`／`.MIGRATED-bak`／`*_old.*` 副本（含 cwd 在資料夾外的資料目錄）整個搬到 `_delete/<日期>-<cwd>-residue/`，
    再把寫出它們的分支拿掉：引擎「過期就搬 `_old`」「改之前先留 `.bak`」改成直接覆寫同名檔，中間檔（影格、裁切、試跑輸出）改寫到 `%TEMP%`。
    只搬不修寫入端，下一輪數字會回來。成因：「session 永不自刪」被解成「留在原地最安全」；正解是 git 追蹤的檔直接改、重做的結果覆寫、
-   其餘才搬 `_delete/`（T1 `deletion`；`f1s_audit.py` 的 `residue.*` 三條在每一步提示）。
+   其餘才搬 `_delete/`（T1 `deletion`；`hk_audit audit` 的 `residue.*` 三條在每一步提示）。
 
 紅線：一律搬到 `_delete/`，永久刪除只有 operator 做；別人的 worktree 與 `G:` 不碰；不為了讓分數下降而把該留的檔案塞進 `.gitignore`。
 
@@ -80,8 +80,8 @@ D. **就地退役**（operator 2026-11-29「為什麼有那麼多留不會再去
 operator 2026-11-29：「RLZ」「rustleanize」「rust-lean化」三個詞同義。問「各 cwd 的 rust-lean化 還缺多少」＝跑下面第一行，照它的輸出回答，不另外估。
 
 ```bash
-python C:/ai_workspace/_skill/engines/rlz_chain.py status     # 移植接力：每個 cwd 的輪次與 rs_lines
-python C:/ai_workspace/_skill/engines/rlz_chain.py residue    # 清理線：每個 cwd 的分數、閒置多久、為什麼還沒輪到
+C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe rlz status     # 移植接力：每個 cwd 的輪次與 rs_lines
+C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe rlz residue    # 清理線：每個 cwd 的分數、閒置多久、為什麼還沒輪到
 ```
 
 ## 排程規則（curator 維護，其他 cwd 只需知道）
@@ -89,5 +89,5 @@ python C:/ai_workspace/_skill/engines/rlz_chain.py residue    # 清理線：每�
 - 清理線的同時輪數＝電腦餘裕：`load_grant.recent_power` 低於 210 W 才發，每多 40 W 餘裕多一條，最多 4 條；每 5 分鐘最多起一輪。
 - 只挑安靜的 cwd：20 分鐘內沒有任何對話寫入、沒有已認領的令、沒有進行中的移植輪；最久沒動的先。
 - 驗收通過後還有殘留，隔 24 小時再發下一輪；`cannot`、三次驗收不過、沒人認領，隔 7 天再問。
-- operator 點名的清理輪：`rlz_chain.py residue start [cwd…]`（不寫＝全部 cwd）。不等安靜、不等冷卻，未追蹤檔每一個都算分（部署進來的技能副本 `.claude|.cursor|.agents/skills` 不算）；令裡會要求先 `goal_compact.py park <cwd>`、只讀零模型指令輸出、搬檔交給 Sonnet 子代理。
-- 開關：`rlz_chain.py residue off|on`；整條接力的開關是 `_registry/rlz-chain.json` 的 `enabled`。
+- operator 點名的清理輪：`hub rlz residue start [cwd…]`（不寫＝全部 cwd）。不等安靜、不等冷卻，未追蹤檔每一個都算分（部署進來的技能副本 `.claude|.cursor|.agents/skills` 不算）；令裡會要求先 `hk_misc goal-compact park <cwd>`、只讀零模型指令輸出、搬檔交給 Sonnet 子代理。
+- 開關：`hub rlz residue off|on`；整條接力的開關是 `_registry/rlz-chain.json` 的 `enabled`。

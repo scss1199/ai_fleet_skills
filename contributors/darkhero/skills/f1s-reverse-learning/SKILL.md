@@ -51,19 +51,19 @@ operator 2026-10-16：「把他們各自用到的所有技能 經驗 系統 api 
 | system | 預設整合成「工具目錄」（`tools` 查詢＋mtm-mto-first 規則：寫新工具前先查），`cycle` 自動結案並註明「未搬進 hub」；真正與座位無關、多座位會用的才搬進 `_skill/engines/`（附測試） |
 | api | 由 `catalog` 一次整合，`cycle` 自動結案；接新外部服務前先 `api <service>` 看誰接過、參考哪段程式 |
 
-出貨照 F1S：`f1s_audit.py` 加對應列（check_text 綁新文字）→ `ship-f1s.py`。
+出貨照 F1S：`hk_audit audit` 加對應列（check_text 綁新文字）→ `hub fames ship`。
 
 ## 週期與上行
 
 - 其他座位不用做事：它們寫的 memory、技能、工具，下次 `cycle` 就會被收到。
-- `propose --n 5` 會把最高分目標用 `inbox.py send ai_darkhero <seat> --kind task "F1S: …"` 送進上行路徑，
+- `propose --n 5` 會把最高分目標用 `hk_comp inbox-send ai_darkhero <seat> --kind task "F1S: …"` 送進上行路徑，
   由 f1s-evolve 自動整合（T1 不可改、Lean 稽核與測試全綠才出貨）。
 - 週期：HubClock rider `f1s-harvest`（operator 2026-10-16 核准）每天 03:40 跑 `cycle --triage-limit 120 --propose 3`，
   max_runtime 3600；新目標自動送進 f1s-evolve。
 
-## 橫向：座位之間互相套用強化（`f1s-mesh.py`，operator 2026-10-27）
+## 橫向：座位之間互相套用強化（`hk_misc mesh`，operator 2026-10-27）
 
-`f1s-harvest` 只往上收；被判 `seat-specific` 的經驗從此卡在原座位，同能力的其他座位用不到。`_skill\engines\f1s-mesh.py run`
+`f1s-harvest` 只往上收；被判 `seat-specific` 的經驗從此卡在原座位，同能力的其他座位用不到。`C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_misc.exe mesh run`
 一次跑完一個回合，處理完畢自動封存：
 
 | 階段 | 做什麼 |
@@ -76,7 +76,7 @@ operator 2026-10-16：「把他們各自用到的所有技能 經驗 系統 api 
 | CLOSE → ARCHIVE | 每條邊都到終態、每則訊息檔都在才結案，收據移到 `_registry/f1s-mesh/archive/<round>.json`；缺件就留在 `rounds/` 並寫原因 |
 
 **收到 `F1S mesh:` inbox 的座位**：逐條讀來源，適用就套用，然後
-`python C:\ai_workspace\_skill\engines\f1s-mesh.py adopt <edge> --evidence "<路徑或 commit>"`；不適用就
+`C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_misc.exe mesh adopt <edge> --evidence "<路徑或 commit>"`；不適用就
 `reject <edge> --reason "<為什麼>"`。`status` 看回合與邊數，`tiers` 依任務意圖判斷付費／免費／無模型能否套用到他座位，
 `render` 從狀態重產 `ai_darkhero/f1s-projects-ai-map.html`（數字不手寫）。
 SkillSpector 在 Windows 不能用 `--output`（Safe file output unsupported）→ 讀 stdout；`--recursive` 有 aggregate 上限（56 個只回 32 個），

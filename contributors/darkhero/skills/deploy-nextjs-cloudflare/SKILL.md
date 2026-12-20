@@ -15,7 +15,7 @@ Produce a working public URL, not a placeholder page. Preserve the application's
 
 ## Hard gates
 
-- Use this canonical shared skill at `%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare`. Treat copied per-agent installations as discovery mirrors, never as the editable source of truth. Copies are overwritten by `fleet-skill-sync.py`.
+- Use this canonical shared skill at `%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare`. Treat copied per-agent installations as discovery mirrors, never as the editable source of truth. Copies are overwritten by `hub skill-sync`.
 - Read the repository `AGENTS.md` before acting.
 - If `%AI_WORKSPACE%\_skill\engines` exists, run MTO prework and task routing, then mint a PFKT fragment whose verification command checks the final public URL.
 - Never edit a dirty user worktree. Copy the deployable application or create an isolated worktree, recursively excluding every `.env*` and `.secrets` path plus `.next`, `.open-next`, `.vercel`, `.wrangler`, `.firebase`, `node_modules`, `test-results`, verification screenshots, and build caches. `scripts/preflight.py` reports `dirty_worktree_use_isolated_copy`.

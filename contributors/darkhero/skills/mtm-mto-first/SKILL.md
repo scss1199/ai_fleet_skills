@@ -10,7 +10,7 @@ metadata:
     scheduler: session
     token_budget: zero
     required: true
-    engine: _skill/engines/mtm-token-waste-scan.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_scan.exe token-waste-scan
     registry: _registry/mtm-protocol.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -65,7 +65,7 @@ parent_skill: aex-agent-evolution
   idle sweeper commit。（ai_darkhero tray 2026-10-23：動作 42→25、-3924 行、PowerShell 子程序 13→0／120 s；
   `_delete/2026-10-23-tray-retired/MANIFEST.jsonl`）
 - 鷹架退場（模型換代時，例 Opus 5.5）：提醒類規則（hot_directive 片段、技能 nudge、f1s_audit 通知、PROOF 類別）是補
-  舊模型的鷹架，模型自己會做就該刪。①在新模型的對話上重跑既有量測：`claude-proof-hook.py sweep`、`f1s_audit.py
+  舊模型的鷹架，模型自己會做就該刪。①在新模型的對話上重跑既有量測：`hubw proof-hook run sweep`、`hk_audit audit
   sweep`、`audit-session-tax.py --replay`，逐規則數「觸發情境出現次數」與「違規次數」；②提醒還在時違規≈0 不代表模型
   自己會做，觸發情境出現太少（<20 次）也不算數，只列為候選；③候選用規則自己的開關（如 `_registry/proof.json`
   classes）做限期關閉試驗，同一批情境比關前關後違規率，回升就立刻開回；④T1 紅線（零彈窗、零前景、刪除、密鑰、
@@ -91,7 +91,7 @@ parent_skill: aex-agent-evolution
 - 瀏覽器：能預先排好的 2 步以上動作合成一次 `browser_batch` 或一段 `javascript_exec`；平行的 agent 各用自己的分頁，不動使用者正在看的分頁。
 - 換模型或 effort 只在新對話的邊界做，不在對話中途換（思考區塊與快取綁定原本的模型與 context）；不把會變的資料（日期、狀態）塞進 system prompt。
   使用者要「開一個 <模型> 來接手／重新統整」時（ai_ziyaoastro 2026-11-14「把 ledger 那步也做完 然後開一個fable5.2…你自己就封存」）：
-  先把手上做到一半的那步做完並讀回，再 `goal_compact.py park`，把新對話開在點名的模型上、帶 park 摘要與剩下的步驟，
+  先把手上做到一半的那步做完並讀回，再 `hk_misc goal-compact park`，把新對話開在點名的模型上、帶 park 摘要與剩下的步驟，
   確認新對話已收到後才 `archive_session` 自己；不在舊對話裡換模型續跑，也不把交接留給使用者按。
 - 無人看管的 xhigh／max 長跑，先寫明 token 或回合上限再開始。
 - 大型工具輸出（log、清單、截圖）留在檔案，只把路徑和摘要帶進 context。
@@ -103,7 +103,7 @@ parent_skill: aex-agent-evolution
 ### 1 CONSUME — prework
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\prework.py "<task keywords>" --agent <seat>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe prework "<task keywords>" --agent <seat>
 ```
 
 有 `[ZTM]` hit → **用引擎，禁止重造**。
@@ -111,7 +111,7 @@ python %AI_WORKSPACE%\_skill\engines\prework.py "<task keywords>" --agent <seat>
 ### 2 ROUTE — task-router
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\ztm-task-router.py "<keywords>"
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe task-router "<keywords>"
 ```
 
 有 route → **只跑 cmd**，不在 chat 裡試探。
@@ -123,7 +123,7 @@ router 也會印 `playbook[<type>]` 種子步驟（bug-fix/feature/refactor/rese
 | 禁止 (TRN) | 改用 (TR1) |
 |------------|------------|
 | 整檔 Read | `Grep` INDEX → `Read offset/limit` |
-| @codebase | `prework` + `local-find.py` |
+| @codebase | `prework` + `hk_tool find` |
 | 重複 Read 同檔 | park 指標 + 5 行 stash |
 
 ### 4 PFKT — 多步/並行前
@@ -170,12 +170,12 @@ python %AI_WORKSPACE%\_skill\engines\pfkt-wave.py plan --stamp <STAMP>
 ## 自測
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-token-waste-scan.py --agent <seat> --brief
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe token-waste-scan --agent <seat> --brief
 ```
 
 ## CITE
 
-`_registry/mtm-protocol.json` · `prework.py` · `ztm-task-router.py`
+`_registry/mtm-protocol.json` · `hk_tool prework` · `hk_tool task-router`
 
 ## 查呼叫關係：CodeGraph（2026-11-05 實測）
 
@@ -186,4 +186,4 @@ python %AI_WORKSPACE%\_skill\engines\mtm-token-waste-scan.py --agent <seat> --br
 
 ## 子對話平行（預設，operator 2026-11-19）
 
-主對話接任務後，若可拆成多個獨立單元：`f1s_parallel.py plan`，每個 unit 都要標 `kind`／`files`／`cwd`（檔案重疊的會自動排成先後）→ `run`（有驗證器的交免費池；claude_sub 依 kind 交 station、Sonnet 或 Opus 子對話，照它印出的 `start_session` brief 直接開）→ `close --evidence --session --fact k=v`（越界改檔會被拒）→ `merge --verify "<cmd>" --strict`（事實矛盾、越界或驗證失敗＝NOT MERGED）。判斷與整合留主對話。細節見 skill `token-preflight`。
+主對話接任務後，若可拆成多個獨立單元：`hk_f1sb parallel plan`，每個 unit 都要標 `kind`／`files`／`cwd`（檔案重疊的會自動排成先後）→ `run`（有驗證器的交免費池；claude_sub 依 kind 交 station、Sonnet 或 Opus 子對話，照它印出的 `start_session` brief 直接開）→ `close --evidence --session --fact k=v`（越界改檔會被拒）→ `merge --verify "<cmd>" --strict`（事實矛盾、越界或驗證失敗＝NOT MERGED）。判斷與整合留主對話。細節見 skill `token-preflight`。

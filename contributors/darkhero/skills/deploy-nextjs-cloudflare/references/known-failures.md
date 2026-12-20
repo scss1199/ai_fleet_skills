@@ -859,7 +859,7 @@ those hosts finds nothing to fix. Worse, re-running the generators pushed the LI
 and `calendar_portal.json` were rewritten back to the vercel host by their own producers.
 
 **Root cause** - Two different shapes of the same defect, both at the generator, not the data.
-1. **Synthesis.** `hub-portal-gen.py:_canonical_vercel_url()` built
+1. **Synthesis.** `hub portal gen:_canonical_vercel_url()` built
    `"https://%s.vercel.app/" % agent.replace("_","-")` as the fallback whenever no registry
    supplied an explicit canonical. Nothing anywhere needs to *contain* the dead host for the
    generator to emit it, so no amount of registry rewriting can ever converge.
@@ -956,15 +956,15 @@ assertion could never have shown.
 **Symptom** - `mtm-claude-quarantine.py --apply` moved 39 Claude remnants (38 of them redeployed
 skill copies under `ai_master/.cursor/skills/`) into `_delete/claude-remnant-20260808/` with a SHA
 manifest, and `mtm-claude-sweep.py` confirmed `remaining_hits: 0`. Immediately afterwards
-`fleet-skill-sync.py verify` returned `VERIFY FAIL missing=27`, every row `ai_master
+`hub skill-sync verify` returned `VERIFY FAIL missing=27`, every row `ai_master
 .cursor/skills/<name>`, and `verify --seats-only` returned the **identical** 27 rows.
 
-**Root cause** - two independent defects in `_skill/engines/fleet-skill-sync.py`. (1) `SKIP_SEATS`
+**Root cause** - two independent defects in `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe skill-sync`. (1) `SKIP_SEATS`
 (line 110, containing `ai_master`) was consulted only by `_seats()`, which feeds `deploy
 --seats-only`. The all-folders path `_all_deploy_roots()` builds its root set by walking the
 `_projects` matrix and never looked at `SKIP_SEATS`, so it kept `ai_master`. `cmd_tick()` calls
 `cmd_deploy(all_folders=True)`, and `cmd_tick` is what the `fleet-skill-pulse` HubClock rider
-(`_registry/hosts.json`, cadence 15m, `fleet-skill-sync-tick.py`) executes - so the next tick
+(`_registry/hosts.json`, cadence 15m, `hub skill-sync`) executes - so the next tick
 would have re-written all 38 quarantined skill files and reversed the quarantine within 15
 minutes, with no error anywhere. (2) `cmd_verify(all_folders=..., only=...)` accepted
 `all_folders` and never read it; the body always called `_all_deploy_roots()`. That is why

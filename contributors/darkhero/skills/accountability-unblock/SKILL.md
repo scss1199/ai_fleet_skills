@@ -29,13 +29,13 @@ BLOCKED 原文：
 2. `python %AI_WORKSPACE%\_skill\engines\accountability-unblock.py plan --agent <Agent>`
 3. **完成 plan 內所有未完成工作**（inbox pickup→執行→ack、result-field evidence、schtasks 清理等）
 4. `python %AI_WORKSPACE%\_skill\engines\accountability-unblock.py remediate --agent <Agent> --execute --clear --by curator-unblock`
-5. `python %AI_WORKSPACE%\_skill\engines\accountability_enforce.py --agent <Agent>` 確認 level≠suspended
+5. `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe accountability-enforce --agent <Agent>` 確認 level≠suspended
 6. SUBMIT `_inbox/from_projects/ai_darkhero/accountability-unblock-<agent>-<date>.md`
 ```
 
 ## 紅線
 
-- 禁止假寫 result-field（evidence 必須可複驗）（checker：`accountability_enforce.py` fake-delivery deny；`result-field.py` evidence 欄）
+- 禁止假寫 result-field（evidence 必須可複驗）（checker：`hk_comp accountability-enforce` fake-delivery deny；`hk_tool result-field` evidence 欄）
 - suspended clear 僅在 inbox/stuck 已處理或 curator 已補完工作後
 - 回覆繁體中文；BLOCKED 原因用 fixes_en（英文）避免亂碼
 

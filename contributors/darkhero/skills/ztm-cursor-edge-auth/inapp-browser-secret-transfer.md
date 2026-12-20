@@ -67,7 +67,7 @@ return JSON.stringify({ ok: true, len: tok.length, bytes: line.length, clicked: 
 回傳只有 `{"ok":true,"len":84,"bytes":113,"clicked":true}` —— 長度與 byte 數是**驗證用的
 形狀**，不是值。
 
-**行文法**（`token-onboard.py:_parse_line`）：`<provider> <token> [--account-id <id>]`。
+**行文法**（`hk_keys token-onboard:_parse_line`）：`<provider> <token> [--account-id <id>]`。
 結尾多一個裸字會噴 "unexpected extra words"，所以字串在頁面裡就要組對。
 
 ### 3. 找檔（第一次 poll 可能還沒到）
@@ -93,13 +93,13 @@ Remove-Item $src -Force
 ### 5. ingest 前先做**形狀檢查**，再 verify
 
 ```powershell
-python $env:AI_WORKSPACE\_skill\engines\token-onboard.py ingest
-python $env:AI_WORKSPACE\_skill\engines\token-onboard.py verify <provider>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe token-onboard ingest
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe token-onboard verify <provider>
 ```
 
 > `$env:AI_WORKSPACE` 在 darkhero **沒有設**。要帶路徑的地方一律寫死 `C:\ai_workspace`。
 
-**形狀檢查是有血的教訓**：`token-onboard.py capture` 讀的是 OS 剪貼簿，而面板裡的複製
+**形狀檢查是有血的教訓**：`hk_keys token-onboard capture` 讀的是 OS 剪貼簿，而面板裡的複製
 根本沒到 OS 剪貼簿，結果它把上一輪留在剪貼簿的哨兵字串 `SENTINEL-NOT-A-TOKEN-8814`
 當成金鑰存進 api-matrix（回 `HTTP 400 Incorrect API key provided` 才發現）。
 **ingest 前先確認前綴與長度**（xai = `xai-` + 84 字元），不要盲存。
@@ -162,7 +162,7 @@ python $env:AI_WORKSPACE\_skill\engines\token-onboard.py verify <provider>
 ```
 需要一把新的／輪替的 API key？
  ├─ 能不能不開 UI？（provider CLI / management API / 既有 vault token）
- │    → 先 auth_check.py check <provider>；能就走，0 browser token
+ │    → 先 hk_tool auth-check check <provider>；能就走，0 browser token
  ├─ 只能從 console UI 拿？
  │    → in-app 瀏覽器：登入狀態由 operator 提供 → agent 按 Create + 設定 →
  │      **download route**（第 1~5 步）→ ingest → verify
@@ -175,4 +175,4 @@ python $env:AI_WORKSPACE\_skill\engines\token-onboard.py verify <provider>
 ## CITE
 
 `oauth-verify-ledger.md`（2026-08-14 console.x.ai）· `_registry/token-onboard.json` ·
-`_skill/engines/token-onboard.py`（`_parse_line` / `POOL_KINDS = ("llm","stt")`）
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_keys.exe token-onboard`（`_parse_line` / `POOL_KINDS = ("llm","stt")`）

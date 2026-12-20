@@ -14,7 +14,7 @@ metadata:
     required: false
     concept_id: AWARE
     parent_skill: aex-agent-evolution
-    engine: _skill/engines/aware-field.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hj_light.exe aware-field
     registry: _registry/aware-protocol.json
 ---
 
@@ -31,9 +31,9 @@ metadata:
 ## 命令
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\aware-field.py scan
-python %AI_WORKSPACE%\_skill\engines\aware-field.py tick
-python %AI_WORKSPACE%\_skill\engines\aware-field.py show
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe aware-field scan
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe aware-field tick
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe aware-field show
 ```
 
 HubClock rider：`aware-field-tick` @15m → `_registry/aware-state.json`

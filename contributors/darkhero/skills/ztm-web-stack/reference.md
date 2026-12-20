@@ -15,8 +15,8 @@ Paths are exemplars — always CONSUME live files; do not copy secrets.
 | Theme JS | `_skill/static/fleet-theme-toggle.js` |
 | Theme inject | `_skill/engines/fleet_theme_toggle.py` |
 | Router | `_registry/web-stack-matrix.json` |
-| Auth probe | `_skill/engines/auth_check.py` |
-| Key schema | `_skill/engines/key-health.py` |
+| Auth probe | `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe auth-check` |
+| Key schema | `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_keys.exe key-health` |
 | SSO verify | `_skill/engines/mtm-portal-sso-verify.py` |
 
 ## Google SSO — clone & env

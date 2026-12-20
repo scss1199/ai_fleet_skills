@@ -41,7 +41,7 @@ python %AI_WORKSPACE%\_skill\engines\adus-detect.py --agent {{agent}} --write
 
 - 單一入口 `*.py` + `--agent` + exit code verify
 - 變數用 lexicon：`{{agent}}` `%AI_WORKSPACE%`
-- 禁止把 raw 輸出貼進對話（`f1s_audit.py` usage.big_result）
+- 禁止把 raw 輸出貼進對話（`hk_audit audit` usage.big_result）
 
 ### 3 Verify
 
@@ -53,8 +53,8 @@ python %AI_WORKSPACE%\_skill\engines\adus-verify.py --agent {{agent}} --skill <d
 
 ```powershell
 python %AI_WORKSPACE%\_skill\engines\adus-promote.py --agent {{agent}} --skill <draft-name>
-python %AI_WORKSPACE%\_skill\engines\fleet-skill-sync.py deploy --seats-only
-python %AI_WORKSPACE%\_skill\engines\fleet-intelligence-gen.py
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync deploy --seats-only
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe intel-gen
 ```
 
 ## Reflect（ADUS 三問之一）

@@ -20,7 +20,7 @@ parent_skill: fames
 # f1s-intake — 不准曲解（F1S ①）
 
 Prompt 說「要做什麼」，這個技能教「該怎麼接需求」。SSOT：`_registry/fames-protocol.json`
-`unified_entrypoint.hot_directive`；Lean：`_lean/fames/F1SCore.lean`（rule1），`f1s_audit.py` 綁定。
+`unified_entrypoint.hot_directive`；Lean：`_lean/fames/F1SCore.lean`（rule1），`hk_audit audit` 綁定。
 
 ## 1 原話綁定（動手前）
 
@@ -35,7 +35,7 @@ Prompt 說「要做什麼」，這個技能教「該怎麼接需求」。SSOT：
 
 - 不擴大、不縮小、不替換；不引入使用者沒說過的新概念或術語。
 - 使用者已決定的事不再問；已給過的值不再要。
-- 整機設定（電源姿態 sleep/nap/awake、背景佇列、tray、load grant）歸 ai_darkhero：其他 cwd 碰到不量測、不提案，一行 `inbox.py send ai_darkhero <seat>` 轉過去（operator 2026-11-11 ai_trader）。
+- 整機設定（電源姿態 sleep/nap/awake、背景佇列、tray、load grant）歸 ai_darkhero：其他 cwd 碰到不量測、不提案，一行 `hk_comp inbox-send ai_darkhero <seat>` 轉過去（operator 2026-11-11 ai_trader）。
 - 專案執行機是 darkhero：altos 上的專案由 darkhero 執行，開在 altos 的工作搬到 darkhero 同名 cwd 續做，不在 altos 另開執行對話（operator 2026-11-22 ai_darkhero c9aed4645593）。
 - 公司筆電來的任務走跨對話訊息，不走艦隊收件匣：收到就照原話做、結果回傳給來源對話；有被扣住待核准的跨對話訊息，在回報裡用一行提醒 operator 核准（核准是 operator 的動作，不代按、不繞過；紅線照舊）（operator ai_darkhero 703c22e31e4b）。要交給公司筆電的檔案只放 Drive 既有的 `tek_darkhero_bus` 資料夾（2026-12-13 實測在 `claude_sync/tek_darkhero_bus`，照裡面的 `README_protocol.md` 命名）：上傳前先列出確認目的資料夾，不在 Drive 根目錄或別的資料夾另開；公司機密、帳密、權杖不放（operator ai_darkhero 246fa0c21274「不准用錯的drive資料夾」）。
 
@@ -79,7 +79,7 @@ rider 授權、全域設定、金鑰、資金、硬體、資料遺失。其餘�
 `F1SCore.rule1_old_vs_rule6_unsat`）。使用者單說「FAMES」＝列出各階段狀態。
 
 乾淨回覆（operator 2026-11-09「一樣的東西講兩次＝bug 且浪費 token」；量測 7 天 2,104 回合，重複字元 81% 出現在
-Stop hook 擋下之後；`f1s_repeat.py scan` 是裁判，Lean `lean/f1s_delta_reply.lean` PROVED）：
+Stop hook 擋下之後；`hk_audit repeat scan` 是裁判，Lean `lean/f1s_delta_reply.lean` PROVED）：
 - 每個事實只寫一次：不寫「總結」段重述正文，表格與條列不重說同一件事，不重述使用者的問題或計畫（任務清單就是計畫）。
 - Stop hook 擋下後只回 delta：被擋的回覆已在螢幕上，寫改掉的那幾行＋證據，其餘一字不重。
 - 排版只為掃讀：三段以上才用標題，比較用一張表，路徑／指令用反引號；不用裝飾性粗體、不用表情符號、不寫過場句
@@ -110,7 +110,7 @@ Stop hook 擋下之後；`f1s_repeat.py scan` 是裁判，Lean `lean/f1s_delta_r
 之後看 F1S RECORD 的 `anger came back`：§5 生效後的數字要低於基準才算有效。
 
 未說出口的原則（影片 qMccUXYIpQ0，F1S 2026-11-14 吸收）：curator 定期用免費池讀 `_registry/f1s-daily/state.json` 全部 corrections，
-歸納成原則，每條附一個機械檢查並比對 T1／技能找缺口，以 `f1s_apply.py add` 記帳由 f1s-evolve 判定；原則是審查標準的草稿，
+歸納成原則，每條附一個機械檢查並比對 T1／技能找缺口，以 `hk_apply apply add` 記帳由 f1s-evolve 判定；原則是審查標準的草稿，
 不自動進 T1（紅線只由 operator 改）。
 
 ## 6 抽象輸入展開（operator 2026-11-12）
@@ -145,7 +145,7 @@ Stop hook 擋下之後；`f1s_repeat.py scan` 是裁判，Lean `lean/f1s_delta_r
 operator 糾正了某次展開＝那次展開是錯的：把原話與正解寫成該 seat 的 feedback 記憶，第 1 層就多一筆；人格類型與命盤沒有被驗證過能預測
 一個人的意思，和第 1 層衝突時一律聽第 1 層。
 
-機械版（2026-11-14）：`_skill/engines/f1s_expand.py` 不呼叫模型，每則抽象 prompt 由 prompt hook 注入 `F1S EXPAND`（這則觸發的讀法＋各有幾則 operator 原話佐證；`F1S EXPAND BASE` 的預設與界線每段對話送一次），所以不必先載入本技能。寫校正令或派 station 給沒有 hook 的讀者時用 `python _skill/engines/f1s_expand.py expand "<原話>"` 產出有界線的完整提示詞。注入的是讀法不是指令：原話優先；永久刪除、花錢、對外發送、金鑰、A770 負載永遠不屬於展開。
+機械版（2026-11-14）：`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_misc.exe expand` 不呼叫模型，每則抽象 prompt 由 prompt hook 注入 `F1S EXPAND`（這則觸發的讀法＋各有幾則 operator 原話佐證；`F1S EXPAND BASE` 的預設與界線每段對話送一次），所以不必先載入本技能。寫校正令或派 station 給沒有 hook 的讀者時用 `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_misc.exe expand expand "<原話>"` 產出有界線的完整提示詞。注入的是讀法不是指令：原話優先；永久刪除、花錢、對外發送、金鑰、A770 負載永遠不屬於展開。
 
 ## 配對
 

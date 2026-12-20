@@ -11,7 +11,7 @@ Treat the local credential store as data to verify, never as proof by itself.
 
 - Keep values only in _secrets/api-matrix.json, _secrets/vault.json, or a provider CLI store.
 - Never put a key in chat, argv, git, _registry, logs, or generated reports. Checked by PROOF `secret_ask` and `tests/test_deepgram_provider_secret.py::test_receipt_never_contains_value`.
-- Accept values only through token-onboard.py ingest or key-onboard.py --key-stdin.
+- Accept values only through hk_keys token-onboard ingest or key-onboard.py --key-stdin.
 - Never claim automatic key creation unless a provider-specific mint adapter, management credential, (PROOF `automated` class)
   explicit local policy, candidate validation, atomic consumer update, and rollback are all proven.
 - Synchronize names and status only. Each of darkhero, scar3, and altos keeps its own values locally. Receipt shape: `tests/test_deepgram_provider_secret.py`.
@@ -21,13 +21,13 @@ Treat the local credential store as data to verify, never as proof by itself.
 Run read-only commands first:
 
 \`\`\`powershell
-python %AI_WORKSPACE%\_skill\engines\key-health.py summary
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health summary
 python %AI_WORKSPACE%\_skill\engines\api-matrix-report.py --gaps
-python %AI_WORKSPACE%\_skill\engines\api_registry.py sync
-python %AI_WORKSPACE%\_skill\engines\key-pool-tick.py status
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe api-registry sync
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe key-pool status
 \`\`\`
 
-api_registry.py sync is preview-only. key-health.py with no subcommand prints help and exits;
+hk_keys api-registry sync is preview-only. hk_keys key-health with no subcommand prints help and exits;
 --help cannot probe or write.
 
 ## Classify the failure
@@ -48,8 +48,8 @@ that a completion ran today. Credential-only checks prove authentication, not in
 
 \`\`\`powershell
 python %AI_WORKSPACE%\_skill\engines\free_api_hunter.py --gaps
-python %AI_WORKSPACE%\_skill\engines\token-onboard.py request <provider>
-python %AI_WORKSPACE%\_skill\engines\token-onboard.py ingest
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe token-onboard request <provider>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe token-onboard ingest
 \`\`\`
 
 For a direct matrix key:
@@ -96,20 +96,20 @@ agent-visible terminal. Treat any such output as compromise and rotate immediate
 Read-only probe:
 
 \`\`\`powershell
-python %AI_WORKSPACE%\_skill\engines\key-health.py probe --provider <provider>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health probe --provider <provider>
 \`\`\`
 
 Persist a bounded result only after reviewing the target:
 
 \`\`\`powershell
-python %AI_WORKSPACE%\_skill\engines\key-health.py probe --provider <provider> --write
-python %AI_WORKSPACE%\_skill\engines\api_registry.py sync --apply
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health probe --provider <provider> --write
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe api-registry sync --apply
 \`\`\`
 
 Only the authority seat publishes the fleet catalog:
 
 \`\`\`powershell
-python %AI_WORKSPACE%\_skill\engines\api_registry.py sync --publish
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe api-registry sync --publish
 \`\`\`
 
 --publish writes the authority seat file and catalog. Without --apply or --publish, sync writes
@@ -120,7 +120,7 @@ nothing.
 The single background owner is HubClock rider keypool-tick:
 
 \`\`\`powershell
-C:\Python312\pythonw.exe C:\ai_workspace\_skill\engines\key-pool-tick.py run --stale-hours 168 --max-probes 8
+C:\Python312\C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe key-pool run --stale-hours 168 --max-probes 8
 \`\`\`
 
 The tick performs:

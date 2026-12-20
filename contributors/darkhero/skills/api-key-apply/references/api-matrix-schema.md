@@ -36,7 +36,7 @@ probe engine has a matching adapter; presence in JSON is not proof of support.
 }
 ```
 
-The health object is written only by an explicit key-health.py probe --write:
+The health object is written only by an explicit hk_keys key-health probe --write:
 
 - evidence=inference with result=ok proves a provider returned an inference result.
 - evidence=credential with result=auth-ok proves authentication only.
@@ -65,12 +65,12 @@ A second key in the same account does not replenish quota or remove an organizat
 ## Safe commands
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\key-health.py summary
-python %AI_WORKSPACE%\_skill\engines\key-health.py probe --provider <provider>
-python %AI_WORKSPACE%\_skill\engines\key-health.py probe --provider <provider> --write
-python %AI_WORKSPACE%\_skill\engines\api_registry.py sync
-python %AI_WORKSPACE%\_skill\engines\api_registry.py sync --apply
-python %AI_WORKSPACE%\_skill\engines\api_registry.py sync --publish
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health summary
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health probe --provider <provider>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health probe --provider <provider> --write
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe api-registry sync
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe api-registry sync --apply
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe api-registry sync --publish
 ```
 
 No arguments and --help never probe. Probe is read-only unless --write is explicit. Bare registry

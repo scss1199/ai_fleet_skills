@@ -28,14 +28,14 @@ parent_skill: aex-agent-evolution
 - 探索陌生 repo / 跨 seat 比較架構
 - 進 ship 前快速靜態檢查（syntax / scripts / lockfile drift）
 - Curator 全艦 GitHub 健康掃描
-- **禁止**：未跑本 skill 就 `Read` 整個 repo / `@codebase` / raw `git diff`（`f1s_audit.py` usage.big_result）
+- **禁止**：未跑本 skill 就 `Read` 整個 repo / `@codebase` / raw `git diff`（`hk_audit audit` usage.big_result）
 
 ## MTO 工作流（arch → static → diff）
 
 ### 0 CONSUME
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\prework.py "github repo diff architecture" --agent <seat>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe prework "github repo diff architecture" --agent <seat>
 ```
 
 ### 1 架構快照 — TR0

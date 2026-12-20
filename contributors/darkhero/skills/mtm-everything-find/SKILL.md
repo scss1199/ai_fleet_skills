@@ -13,7 +13,7 @@ metadata:
     scheduler: on-demand
     token_budget: zero
     required: false
-    engine: _skill/engines/mtm-everything-find.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe everything-find
     companion_engine: _skill/engines/mtm-system-remnant.py
     registry: _registry/mtm-audit/
     seat: ai_darkhero
@@ -23,13 +23,13 @@ parent_skill: aex-agent-evolution
 
 # mtm-everything-find
 
-> **One-liner:** `python %AI_WORKSPACE%\_skill\engines\mtm-everything-find.py name "<query>" -n 50`
-> **殘留稽核（兩半都要跑）:** file 半 = `mtm-everything-find.py` · 非 file 半 = `mtm-system-remnant.py scan <keyword>`
+> **One-liner:** `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find name "<query>" -n 50`
+> **殘留稽核（兩半都要跑）:** file 半 = `hk_tool everything-find` · 非 file 半 = `mtm-system-remnant.py scan <keyword>`
 
 ## 何時用（強制）
 
 - 要在整台機器找檔案 / 副檔名 / 目錄 → **先用本技能，禁止 Grep 全盤掃**（TRN token 黑洞）（`everything-bg.py`）
-- 卸載某工具後要證明「清乾淨了」→ 必須跑**兩半**，只跑 Everything 不算證據（`mtm-everything-find.py claude-audit`）
+- 卸載某工具後要證明「清乾淨了」→ 必須跑**兩半**，只跑 Everything 不算證據（`hk_tool everything-find claude-audit`）
 - 有人（含 operator）說「我用 everything.exe 掃過了，乾淨」→ 那句話只覆蓋檔案系統，見下方紅線
 - 找 hub 內檔案 → 一樣用本技能（`-path C:\ai_workspace` 收窄）
 
@@ -37,9 +37,9 @@ parent_skill: aex-agent-evolution
 
 ```powershell
 cd C:\ai_workspace\ai_darkhero
-python %AI_WORKSPACE%\_skill\engines\prework.py "everything file find" --agent ai_darkhero
-python %AI_WORKSPACE%\_skill\engines\ztm-task-router.py "find file everything"
-python %AI_WORKSPACE%\_skill\engines\mtm-everything-find.py doctor
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe prework "everything file find" --agent ai_darkhero
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe task-router "find file everything"
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find doctor
 ```
 
 `doctor` 綠燈 = `Everything.exe` + `es.exe` + tray process 都在。紅燈就別掃，先修索引。
@@ -48,7 +48,7 @@ python %AI_WORKSPACE%\_skill\engines\mtm-everything-find.py doctor
 
 - **前景** = operator 自己用的 Everything（原廠設計：設定 `%APPDATA%\Everything`、資料庫 `%LOCALAPPDATA%\Everything`）。agent **不查、不關、不改**它。
 - **背景** = F1S 專用具名實例 `claude`：`es.exe -instance claude`，設定與資料庫在 `%LOCALAPPDATA%\Everything-claude`，無托盤、低優先權，經 `service_pipe_name=\\.\PIPE\Everything Service` 共用已安裝的服務（不需提權）。
-- 所有 agent 搜尋都經 `local-find.py::_everything_paths`，自動走背景實例；F1S SessionStart 鉤子會隱藏預熱它。
+- 所有 agent 搜尋都經 `hk_tool find::_everything_paths`，自動走背景實例；F1S SessionStart 鉤子會隱藏預熱它。
 - 管理：`python %AI_WORKSPACE%\_skill\engines\everything-bg.py status|ensure|stop`（status 的 `cpus` 必須是全核，被綁單核會餓死）。
 - 自己寫腳本直接叫 es.exe 時一律帶 `-instance claude`，不准打前景實例。（`everything-bg.py` 固定該實例）
 
@@ -56,8 +56,8 @@ python %AI_WORKSPACE%\_skill\engines\mtm-everything-find.py doctor
 
 ```powershell
 # file 半：Everything query syntax（ext: / folder: / path: 都吃）
-python %AI_WORKSPACE%\_skill\engines\mtm-everything-find.py name "ext:py verify" -n 50
-python %AI_WORKSPACE%\_skill\engines\mtm-everything-find.py name "folder:codex_" --write
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find name "ext:py verify" -n 50
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find name "folder:codex_" --write
 
 # 非 file 半：12 個 Everything 看不到的表面
 python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py scan codex --brief --write --emit-script
@@ -71,12 +71,12 @@ python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py surfaces
 
 | Step | Engine | 成功準則 |
 |------|--------|----------|
-| Health | `mtm-everything-find.py doctor` | `[OK] es.exe` + tray running |
-| File locate | `mtm-everything-find.py name "<q>" [-path] [-n] [--write]` | 路徑列表；0 hit 且 doctor 綠 = 真的沒有 |
-| File remnant (Claude) | `mtm-everything-find.py claude-audit --brief --write` | `verdict: ABSORBED` |
+| Health | `hk_tool everything-find doctor` | `[OK] es.exe` + tray running |
+| File locate | `hk_tool everything-find name "<q>" [-path] [-n] [--write]` | 路徑列表；0 hit 且 doctor 綠 = 真的沒有 |
+| File remnant (Claude) | `hk_tool everything-find claude-audit --brief --write` | `verdict: ABSORBED` |
 | Non-file remnant | `mtm-system-remnant.py scan <kw> --brief --write` | `verdict: CLEAN`、`errors: {}` |
 | Removal plan | `mtm-system-remnant.py scan <kw> --emit-script` | `.ps1` dry-run 可未提權跑過 |
-| grep/edit 內容 | `local-find.py grep\|replace\|edit` | 內容層才用；檔名層一律 Everything |
+| grep/edit 內容 | `hk_tool find grep\|replace\|edit` | 內容層才用；檔名層一律 Everything |
 
 ## 12 個非 file 表面（Everything 結構性看不到）
 
@@ -114,12 +114,12 @@ python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py surfaces
 ## 全艦套用（curator）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\fleet-skill-sync.py deploy --seats-only
-python %AI_WORKSPACE%\_skill\engines\sync-cursor-hooks.py
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync deploy --seats-only
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe sync-hooks
 ```
 
 ## CITE
 
-`_skill/engines/mtm-everything-find.py` · `_skill/engines/mtm-system-remnant.py` ·
-`_skill/engines/local-find.py` · bundled CLI `_skill/engines/bin/es.exe` ·
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe everything-find` · `_skill/engines/mtm-system-remnant.py` ·
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe find` · bundled CLI `_skill/engines/bin/es.exe` ·
 輸出 `_registry/mtm-audit/` · 姊妹技能 `mtm-claude-remnant-cleanup`

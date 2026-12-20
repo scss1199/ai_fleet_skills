@@ -58,7 +58,7 @@ before making access or completeness claims.
 ## Acquire linked social content
 
 For the installed kyloren autonomous reader, use the existing seat's
-`line/knowledge_intake.py status` and `line/knowledge_search.py` before rescanning
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe knowledge-intake status` and `line/knowledge_search.py` before rescanning
 Drive. Operational details are in `line/KYLOREN-ZT-KNOWLEDGE.md`. Read back the
 finished worker and artifact identities; a spawned process or corpus statistics
 is not absorption. Keep unprocessed attachments, failed sources and upstream
@@ -80,7 +80,7 @@ Extract URLs deterministically with `--include-urls`, then pass each approved UR
 to the shared engine:
 
 ```powershell
-python C:\ai_workspace\_skill\engines\distill-url.py "https://example.com/item" --json
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-url "https://example.com/item" --json
 ```
 
 For public Instagram posts/reels or Threads share links, use the deterministic
@@ -116,26 +116,26 @@ zero total compute.
 
 ```powershell
 python -m unittest discover -s scripts -p "test_*.py"
-python C:\ai_workspace\_skill\engines\fleet-skill-sync.py verify
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync verify
 ```
 
-Note (2026-08-13): `fleet-skill-sync.py verify` replaced the skill-creator front-matter validator that
+Note (2026-08-13): `hub skill-sync verify` replaced the skill-creator front-matter validator that
 lived in the Codex user profile, which operator instruction removed from this machine (quarantined copy:
 `_delete/2026-08-13-codex-purge/userprofile/.codex/skills/.system/skill-creator/scripts/quick_validate.py`).
 The sync verify checks that this skill still resolves on every surface, which is the part that can break.
 
 ## IG / Threads：主要傳文章的通道（operator 2026-11-02）
 
-操作者從 scss1199 轉傳到 sssc1219（顯示名 seth1199），帳號固定。第三個 root `ai_darkhero/_registry/kyloren-knowledge-social/`，由 `ai_darkhero/line/social_session.py` 的 `DmSource` 讀 IG 與 Threads 私訊，走與 LINE 相同的 Queue、讀取、卡片與 article_relay；curate-tick 每 10 分鐘一次，沒有新 rider。
+操作者從 scss1199 轉傳到 sssc1219（顯示名 seth1199），帳號固定。第三個 root `ai_darkhero/_registry/kyloren-knowledge-social/`，由 `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe social-read` 的 `DmSource` 讀 IG 與 Threads 私訊，走與 LINE 相同的 Queue、讀取、卡片與 article_relay；curate-tick 每 10 分鐘一次，沒有新 rider。
 - 只收設定中 owner 傳的訊息；其他人的對話不解析、不存。唯讀，不送訊息。
 - 任何通道來的 Instagram 連結都用登入 session 讀（說明文字＋圖上文字 OCR＋語音），Threads 公開頁被擋時用登入瀏覽器讀；其他網站維持公開、不帶 cookie。
-- 瀏覽器一律在 `python.exe` + CREATE_NO_WINDOW 的子程序裡跑，`--disable-gpu`；不要在 pythonw 下直接啟動 Playwright（node driver 會閃 console）。（閃窗探針：`zt-foreground-guard.py`）
+- 瀏覽器一律在 `python.exe` + CREATE_NO_WINDOW 的子程序裡跑，`--disable-gpu`；不要在 pythonw 下直接啟動 Playwright（node driver 會閃 console）。（閃窗探針：`hj_guard`）
 - 主題分流：`article_relay.social_seat` 把量化／交易內容交 ai_trader，其他交 ai_darkhero。
 - session 失效時看 ledger meta 的 `source_error`、`channel_errors`；更新 cookie 走 ai_metadata 的 `cm cookies-import`。
 
 ## Drive kyloren_inbox 丟檔：依子資料夾分座位（operator 2026-12-06）
 
-操作者從手機丟進 Drive `kyloren_inbox` 的檔案由 `ai_darkhero/line/kyloren_drop_absorb.py` 收（curate-tick 每 15 分，0 模型呼叫）：
+操作者從手機丟進 Drive `kyloren_inbox` 的檔案由 `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe kyloren-drop-absorb` 收（curate-tick 每 15 分，0 模型呼叫）：
 
 - 放根目錄＝給 ai_darkhero 當 knowledge（轉文字、存 `drop/`、逐字稿回 kyloren_outbox）。
 - 放 `kyloren_inbox/<座位名>/…`＝只複製到 `<座位>/_inbox/from_kyloren/<子路徑>`：不進 knowledge、不自動轉文字、不上傳；用途由該座位決定，更深一層資料夾只是標籤。該資料夾自帶 `.gitignore`，不會被自動 commit／push。

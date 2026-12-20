@@ -11,7 +11,7 @@ metadata:
     token_budget: zero
     required: true
     concept_id: FLEET_INTEL
-    engine: _skill/engines/fleet-intelligence-gen.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_scan.exe intel-gen
     registry: _registry/skill-taxonomy.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -31,7 +31,7 @@ Curator 用最少 token 維護 SSOT → Cloudflare Workers 被動散播 → 各 
 ### 機器開著
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\prework.py "<task>" --agent {{agent}}
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe prework "<task>" --agent {{agent}}
 type %AI_WORKSPACE%\_registry\fleet-passive-absorb.json
 ```
 
@@ -45,8 +45,8 @@ Fetch（browser 或 curl，**只取 JSON 不貼 chat**）：
 ## Curator 維護（ai_darkhero only）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\fleet-skill-sync.py tick
-python %AI_WORKSPACE%\_skill\engines\fleet-intelligence-gen.py
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync tick
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe intel-gen
 powershell -File C:\ai_workspace\ai_darkhero\ship.ps1
 ```
 
@@ -69,4 +69,4 @@ HubClock `hub-ztm-tick` 已鏈 `fleet-skill-sync deploy` + `hub-portal-gen`；sh
 
 ## CITE
 
-`_registry/skill-taxonomy.json` · `fleet-intelligence-gen.py` · `fleet-passive-absorb.json`
+`_registry/skill-taxonomy.json` · `hk_scan intel-gen` · `fleet-passive-absorb.json`

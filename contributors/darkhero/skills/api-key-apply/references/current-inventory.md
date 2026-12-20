@@ -5,7 +5,7 @@ state.
 
 ```powershell
 python %AI_WORKSPACE%\_skill\engines\api-matrix-report.py
-python %AI_WORKSPACE%\_skill\engines\key-pool-tick.py status
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe key-pool status
 ```
 
 ## Independently reproduced counts
@@ -66,7 +66,7 @@ Names and availability can federate. Values cannot:
 The 2026-08-18 corrected pass used:
 
 ```powershell
-python key-health.py probe --provider cerebras --provider nvidia-nim --provider sambanova --provider deepgram --provider xai --max-probes 11 --write
+hk_keys.exe key-health probe --provider cerebras --provider nvidia-nim --provider sambanova --provider deepgram --provider xai --max-probes 11 --write
 ```
 
 The engine emitted provider/row/result/evidence only. It emitted no key or account identifier.

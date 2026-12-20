@@ -44,8 +44,8 @@ parent_skill: aex-agent-evolution
 ## Step 0 — TR0 route（先跑）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\auth_check.py check <service>
-python %AI_WORKSPACE%\_skill\engines\key-health.py
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe auth-check check <service>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health
 ```
 
 Keywords examples: `google sso vercel` · `line webhook fly` · `meta oauth` · `groq gemini llm` · `maps foodie`

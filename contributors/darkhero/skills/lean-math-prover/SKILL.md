@@ -14,7 +14,7 @@ metadata:
     scheduler: on-demand
     token_budget: zero
     required: false
-    engine: _lean/leanctl.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl
     registry: _lean/evidence/
     seat: ai_darkhero
 ladder_ref: _registry/fleet-token-ladder.json
@@ -23,7 +23,7 @@ parent_skill: aex-agent-evolution
 
 # lean-math-prover
 
-> **One-liner:** `python C:/ai_workspace/_lean/leanctl.py check --file proof.lean --out receipt.json`
+> **One-liner:** `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl check --file proof.lean --out receipt.json`
 > Full contract: `C:/ai_workspace/_lean/README.md`. No PATH, elan or environment setup is needed;
 > any agent with a shell can call it (Claude Code, Codex, Cursor, DSH local models, scripts).
 
@@ -34,12 +34,12 @@ prove it.
 ## Commands
 
 ```
-python C:/ai_workspace/_lean/leanctl.py check --file proof.lean [--out receipt.json]
-python C:/ai_workspace/_lean/leanctl.py check --stdin < proof.lean
-python C:/ai_workspace/_lean/leanctl.py --ascii check --file proof.lean    # cp950 / legacy consoles
-python C:/ai_workspace/_lean/leanctl.py info                                # versions, Mathlib readiness
-python C:/ai_workspace/_lean/leanctl.py selftest --require-mathlib          # 31 live controls
-python C:/ai_workspace/_lean/leanctl.py exec --cwd C:/path/proj lake -- build
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl check --file proof.lean [--out receipt.json]
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl check --stdin < proof.lean
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl --ascii check --file proof.lean    # cp950 / legacy consoles
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl info                                # versions, Mathlib readiness
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl selftest --require-mathlib          # 31 live controls
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl exec --cwd C:/path/proj lake -- build
 ```
 
 Write the source to a **UTF-8 file** and pass it with `--file`. Avoid `--code` and avoid piping
@@ -103,7 +103,7 @@ still shows what the file declares — none of it is proved. At most 40 theorems
   `CHECKED` included, proves nothing. Never paraphrase a failed run as "mostly verified".
 - **State each result as a named `theorem`. `example` is refused even when correct**: it leaves
   nothing to audit or cite.
-- **Never "fix" a failing proof with `sorry`, a new `axiom`, `native_decide`, a `debug.*` option (`leanctl.py` receipt)
+- **Never "fix" a failing proof with `sorry`, a new `axiom`, `native_decide`, a `debug.*` option (`hk_lean leanctl` receipt)
   or `#guard_msgs`.** The checker refuses all of them. Report the failure instead.
 - **`PROVED` covers the Lean statement, not your informal claim.** Read the statement back from
   `audit.theorems[]` (section above). Traps: `ℕ` subtraction truncates (`2 - 3 = 0`), `/` on
@@ -115,7 +115,7 @@ still shows what the file declares — none of it is proved. At most 40 theorems
 - The checker guards against sloppy or hallucinated proofs, not against a source that ships its
   own macros or metaprograms (`text_flags` lists those keywords). Do not write them to get a pass.
 - `_lean/` is shared by the whole fleet: do not edit the toolchain, `hubmath/` or `state/` from
-  a task. Upgrades go through `install_lean.py` + `setup_mathlib.py` (curator lane).
+  a task. Upgrades go through `hk_lean install` + `setup_mathlib.py` (curator lane).
 
 ## AI and formal mathematics — what the public record says (read 2026-10-20)
 
@@ -136,8 +136,8 @@ Facts read on 2026-10-20 from the pages named; quote them, do not improve them.
 
 Rules this adds to the skill:
 
-- A `PROVED` receipt is a statement about one kernel build: always report the toolchain line from (`leanctl.py` receipt toolchain field)
-  `leanctl.py info` next to the verdict, and re-run the file after any Lean upgrade before repeating the
+- A `PROVED` receipt is a statement about one kernel build: always report the toolchain line from (`hk_lean leanctl` receipt toolchain field)
+  `hk_lean leanctl info` next to the verdict, and re-run the file after any Lean upgrade before repeating the
   claim. "Kernel accepted" is not "sound under every kernel".
 - A natural-language proof graded by humans (the 2025 route) and a kernel-checked proof (this skill) are
   different evidence classes; name which one you have. Never upgrade a model's prose proof to "verified".
@@ -148,7 +148,7 @@ Rules this adds to the skill:
 
 When a seat fact-checks a speaker's numbers (lot size × point value, stop-loss × loss count, fees), recompute
 each figure exactly instead of re-reading it: `#eval ((1:Rat)/100 * 100000 / 100000)` in a UTF-8 file
-through `leanctl.py check` returns the exact rational with verdict `CHECKED` (computed, not proved);
+through `hk_lean leanctl check` returns the exact rational with verdict `CHECKED` (computed, not proved);
 the hub Python also has sympy 1.14 / scipy 1.18 for symbolic and numeric work (probed 2026-11-03).
 Formulas and default parameters fetched by the free pool (`mtm-api-pool-offload`) are drafts: cite the
 source page, then recompute before using them. Sort each claim into fact OK / number corrected /
@@ -198,7 +198,7 @@ corresponding `claim_lines` entry and its `evidence_lines` marker. An arbitrary 
 with a valid marker is refused: a proof of `True` does not establish an unrelated assertion.
 
 ```
-python C:/ai_workspace/_lean/fames/lean_gate.py attest --file proof.lean
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl attest --file proof.lean
 # -> claim_lines plus evidence_lines (copy the matching pair without paraphrasing)
 ```
 
@@ -210,7 +210,7 @@ includes executable/DLL hashes and dependency metadata; compiled import bytes an
 prose equivalence are not attested. If you could not prove it, state it as UNKNOWN.
 `evidence_ok` in the
 gate is a Lean-proved decision (`Fames.mathOk`) and the running Python is bound to that Lean model
-by `fames/conformance.py`. Full contract: `_lean/README.md` ("fames/" section).
+by `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe conformance`. Full contract: `_lean/README.md` ("fames/" section).
 
 ## Cost
 
@@ -220,5 +220,5 @@ each maps several GB of `.olean` files. Default timeout 600 s.
 
 ## CITE
 
-`_lean/leanctl.py` · `_lean/README.md` · `_lean/tests/test_leanctl.py` (offline verdict tests) ·
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl` · `_lean/README.md` · `_lean/tests/test_leanctl.py` (offline verdict tests) ·
 `_lean/evidence/selftest.json` (live controls) · Lean v4.34.0 + Mathlib `v4.34.0`

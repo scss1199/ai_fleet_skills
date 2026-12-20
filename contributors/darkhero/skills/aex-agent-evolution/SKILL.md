@@ -12,7 +12,7 @@ metadata:
     token_budget: zero
     required: true
     concept_id: AEX
-    engine: _skill/engines/fleet-token-ladder.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_comp.exe ladder
     registry: _registry/fleet-token-ladder.json
     lexicon: _registry/fleet-lexicon.json
 ---
@@ -26,14 +26,14 @@ metadata:
 ## 命令
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\fleet-token-ladder.py show --brief
-python %AI_WORKSPACE%\_skill\engines\fleet-token-ladder.py aex cycle
-python %AI_WORKSPACE%\_skill\engines\fleet-token-ladder.py aex iterate --agent <seat>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe ladder show --brief
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe ladder aex cycle
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe ladder aex iterate --agent <seat>
 ```
 
 `aex iterate` → `solver` + `phases_this_cycle` + `R_aex`/`kappa`/`sigma` + **Periodic Pulay**（`scf_numerics`）。
 
-艦隊雙場：**AWARE** → Skill `aware-dual-field` / `aware-field.py`（ψ_hub ↔ ψ_seat）。
+艦隊雙場：**AWARE** → Skill `aware-dual-field` / `hj_light aware-field`（ψ_hub ↔ ψ_seat）。
 
 ## 循環
 

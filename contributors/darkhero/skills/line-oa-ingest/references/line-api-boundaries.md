@@ -33,5 +33,5 @@
   receives and normalizes LINE webhook events.
 - `%AI_WORKSPACE%\_skill\fleet-fly-hooks\src\core\drive-inbox-darkhero.js`
   persists raw JSON plus a newest-200 `inbox_manifest.json`.
-- `%AI_WORKSPACE%\_skill\engines\distill-url.py` routes captured social URLs
+- `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-url` routes captured social URLs
   through deterministic acquisition and the hub free provider pool.

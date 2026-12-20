@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-20T11:48:53Z",
-  "manifest_sha": "26b1a673a400a78c",
+  "generated_at": "2026-12-20T12:02:24Z",
+  "manifest_sha": "f7e558096377c556",
   "required": [
     "fames",
     "independent-review",
@@ -26,12 +26,12 @@
   "skills": [
     {
       "name": "accountability-unblock",
-      "sha": "45268a29b46cf80d",
+      "sha": "9afa38301edeecfc",
       "required": false,
       "lane": "MTD",
-      "package_sha": "4bc05ccd7cfda38971d678ee74e8f0f92e36e5d90f81f048b6388fc7c61d8f63",
+      "package_sha": "e1b096eba9edf92762f11c02e3c9f4a850fe98a94ef9b57552d7aa1f91fb935e",
       "files": {
-        "SKILL.md": "7b0f06e9afff1b03467dc815354fc790dacc225544979e3539542e70ff61fae8"
+        "SKILL.md": "425a62fd5b3b3ec4772152ebc2cec96ed6b16d0587ac7db4f72a63e9915eaef7"
       }
     },
     {
@@ -46,45 +46,45 @@
     },
     {
       "name": "aex-agent-evolution",
-      "sha": "4a9c3001cffd495a",
+      "sha": "ecba3ff3327d07a9",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "494cc8b0af44e5ec2bc4a55b3528c42f38e266716d50fcb35773ca6ead15a3dd",
+      "package_sha": "346621e8219022c92c4a8ccc8049fdd3f03b84b930df0b038ec3e2fa7a38bb06",
       "files": {
-        "SKILL.md": "4a9c3001cffd495aeeff2b4c7976aa48cf40451533e564cd7c9bcca52b9531ae"
+        "SKILL.md": "ecba3ff3327d07a900c658b1aacf52aa30e92aa27f4a071bd0dc5f6de1032b35"
       }
     },
     {
       "name": "agc-auto-goal-compact",
-      "sha": "07ad66ab795b9e79",
+      "sha": "9356f3d7f90b5c24",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "572e08b79ffe4db12aec7443e337cae95a30c0c0302342de06411ebd36e10f5f",
+      "package_sha": "1b5df148958f2df1694ff29a163578c346a6eaa2c296d55b4fed9660b9112057",
       "files": {
-        "SKILL.md": "ae9d8d15d1241e0996878727670f45bfeb717ebeae7bd3be1b5c7db403c60981"
+        "SKILL.md": "3eb814e80fc97a0c8f9d5a13c984f8c579db7b6c854907934072aba427609733"
       }
     },
     {
       "name": "api-key-apply",
-      "sha": "563290fc4f3be0ba",
+      "sha": "d41534e054a8bf0f",
       "required": false,
       "lane": null,
-      "package_sha": "3e506ad62a5d10bad1c9f3bd0627234a42f537a73b0ce6a30225d8110b02b0ce",
+      "package_sha": "b5035ccf46ba78ab805f00cc308f2763d616554b59ea0f1618d5f28f2d60750d",
       "files": {
-        "SKILL.md": "a669ca81995db998366eb8095d4618a03b3662c3e3355124165b0589a6a9cc39",
+        "SKILL.md": "6c52138b69d5bd84d681bcd4ad9c1749e6d0206927377983ab8db977de6227f8",
         "agents/openai.yaml": "ef1d9d6f4ccc3e291101cce0f335140d5fc3db7120651f1e8743b227a88918a8",
-        "references/api-matrix-schema.md": "911b0be27961d1bd09b6d16849f7be0cb5b7421d4bf6efef03cee5006e1ee3da",
-        "references/current-inventory.md": "18648d13bb39886ddc9117a682c4480fd10740b25479e182eff7672e77dae8ac"
+        "references/api-matrix-schema.md": "e6589511f860389539b4a0c480ab665c6cafe36a25116cf5d9bbbf46cfcfc08a",
+        "references/current-inventory.md": "53c541d24ac7b4d99eeacd5fa0e9e9cc8243df918fe59797e0539b96d4769e95"
       }
     },
     {
       "name": "aware-dual-field",
-      "sha": "e5b37ed9fb12c9b8",
+      "sha": "118c29cd14b5abd8",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "7f2708eb9387d60d7bf10ec8ea213e4056c7ad89ab5abbd973d92609ccd4afcb",
+      "package_sha": "ce68c367134bda9d21b9c4747bdcf509e43007929b29d34323931d8717d76136",
       "files": {
-        "SKILL.md": "028821f7cc214924d202bc03b44bfa8f843d97f22f2272ffb11fb2e36dc090bc"
+        "SKILL.md": "e9f998271c6338c054669713276562a52182b9689e52efb4e28995634dd7e6a2"
       }
     },
     {
@@ -119,16 +119,16 @@
     },
     {
       "name": "deploy-nextjs-cloudflare",
-      "sha": "2262f0fc0a843dcb",
+      "sha": "a68962ad1a4903d2",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "91563f1f7021558e03b63a5bc1310f6f7f3a78c29f771a563e74646cb3334a8e",
+      "package_sha": "b71b91e3affa55838b5c87e9ebe0194476f1ee907f3f0d3c10a6f19ccef7efd3",
       "files": {
-        "SKILL.md": "21f55c624a3724fbb4e423b543a6580898cae8c1f7279040c80540eaf350e6f3",
+        "SKILL.md": "0dee47aba4dcdf5a02ed5c56f9b4ae2ee0870fdeb7ba94e0419a24eca6ae78aa",
         "agents/openai.yaml": "138a80cd1780892c6b4f1f1b9395e3a601f80790782a4b8681deae98eadf5f39",
         "assets/claude-cloudflare-migration-prompt.md": "7b1ae8438ea664637a75f107c1797f2a0b5af89c710493bf572d2e35873dd5a9",
         "assets/fames-ship-receipt.template.json": "865456a3bd3511c884334446579f1f92bfef78106126830fb25162e0cf91681f",
-        "references/known-failures.md": "3031a420972242c5c0fc2f8071dbceb646a89c8681d8199d42bcaad6acfe86e7",
+        "references/known-failures.md": "d1462bff3b4cd7b5e07a6fbffd57106dc9f51008d6718262e7e966773d26bfb3",
         "scripts/fames_ship_gate.py": "195386185ebb55434c31bf5e5c4479887d5b0dc8677d6c41bbf208c1061973b1",
         "scripts/local_smoke.py": "2bfd81c2c7c8a3940083b21a39cd850fd957111800afa34e6c527c4684155320",
         "scripts/preflight.py": "437740c989ea5b8db53186d9caaecd98d299938890aa2fe53ca2969e58b2ece2",
@@ -140,32 +140,32 @@
     },
     {
       "name": "f1s-intake",
-      "sha": "02100ca485dd9876",
+      "sha": "cb0afbf24858a603",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "0fd80fd7eeddbd54eaa0443b861e20ef8b92519a9dc97f38d6a70ed88d407ab5",
+      "package_sha": "b7be2f32cf5b7afb797b6ca653b171c33da1ec4584dbf704c3610224ee6bb56d",
       "files": {
-        "SKILL.md": "0dde858f2aa5b97d170e98174aac057055203fd5e75c2c0f45b669ecbed97080"
+        "SKILL.md": "0a3fa68cfd87ee6754de7a7a606c4decafaa783e02f5aa593effc806c1f3d638"
       }
     },
     {
       "name": "f1s-reverse-learning",
-      "sha": "a252f239a13a880c",
+      "sha": "eae2f3e2d8c7de23",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "5fb976361cf2e87f4a0f8b0c47c1e61b1ebc76f602ee3a3cd337f936ac59e6fa",
+      "package_sha": "3d1c8e14d6fe7676625042c61cf9075017ca066ea4b62d0683e52cd170b65ac8",
       "files": {
-        "SKILL.md": "ff63a78a51f83af8709419782c0a03cf460a7b2eddb51d5d2c12549fd31e97da"
+        "SKILL.md": "fe4ce9f72fc7e13ed85f84ecebc5601fd4ad12ab3daef11b28cb3f95f77ce816"
       }
     },
     {
       "name": "f1s-rlz",
-      "sha": "87f4ef6fe833a663",
+      "sha": "33ac4df2822fb74d",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "c70e3445ff8aa796f6ca74822aee57500a9b4c97bb0485288ddaa6a5cef23850",
+      "package_sha": "e1bfa8d3acb450354619b8ebd2f4d75c7912257105caebb068ab69ccb0ce5b88",
       "files": {
-        "SKILL.md": "87f4ef6fe833a663ffcc91dd51fe5b4a3ed1a82b14e70aa2c74ec6b0739b0f8c"
+        "SKILL.md": "33ac4df2822fb74d12c17b18778043a114d4d262ad52831ae70d303d43b17050"
       }
     },
     {
@@ -204,12 +204,12 @@
     },
     {
       "name": "hubpulse-ops",
-      "sha": "027c97f97d8fafde",
+      "sha": "166ea6e328e9502e",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "2651cb9dfcddb18cf58cb762e62c63bd9f32ff0c716bb6f709c614cd4510be64",
+      "package_sha": "2b67245e318bc18697b6e935d95e03c9e637a91f0382137dbbe510b71b515665",
       "files": {
-        "SKILL.md": "b26977fa4d197cf23d90916a2f80cd16eba01f2ad9cfba443c8baf0209c2faf7"
+        "SKILL.md": "c0bdf6967a4672c72596493858637346d2eb537a328a0f86f6c6260fae8d8666"
       }
     },
     {
@@ -244,12 +244,12 @@
     },
     {
       "name": "lean-math-prover",
-      "sha": "09f4e8b93876fe0b",
+      "sha": "65399d9111a2a670",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "ad8ed96817bafbb91daad0007d5d8ecaef1650a976487cf448b215538b88f2f0",
+      "package_sha": "47ac98428fdf4c7c0066d04acf6d77e397dd73f185eb0c5489fc3ab6d7030cb4",
       "files": {
-        "SKILL.md": "b54002a51652af540c28774d41998898fd0b378746597926e503c6935a03f8c8"
+        "SKILL.md": "6e751bf850d4458106db17cb08b0d64535b6d9b36ca7bf45fc0e18313b890b95"
       }
     },
     {
@@ -264,14 +264,14 @@
     },
     {
       "name": "line-oa-ingest",
-      "sha": "027f5cf3a38ed17b",
+      "sha": "d921e5ea8f101676",
       "required": false,
       "lane": null,
-      "package_sha": "2e276ae817d71e1c942dae57f75cdf1cb241fea92dbafed829d7274f83b0e92b",
+      "package_sha": "57009c49dc43eeb2622e9f3482205099b85494a05fb43845d683bac0b288427d",
       "files": {
-        "SKILL.md": "854402f0f2f02d2256e06c2e776fac2aa67cce7f57777cdc603578c41c7258e9",
+        "SKILL.md": "92e8ce44262a0427009f10cb533b3474e9680ccd0a5f5bdc85bb093536ebff37",
         "agents/openai.yaml": "3b3a5bb4f3fc5b43bd8242ef17dec4e8503111acc39ca46ef8c6019f83342002",
-        "references/line-api-boundaries.md": "c5f8bb100756aa34dd2266601caf25bd16bcd339dbc96858602f000895e4d516",
+        "references/line-api-boundaries.md": "f165a2fa847e02cd25551540c8f267689ba2580ce9188b4d71efdbde7a1b03d7",
         "scripts/fetch_public_social.mjs": "00181a1a3e0a2d2020990ff9fd6ae2a0a14e64b189aa75dd3b22d94323374e0a",
         "scripts/inspect_line_inbox.py": "0995288b720536bbdb7fb8ae6b47f2c2f0e1ac9490f52d1885496fc8b484e6d2"
       }
@@ -309,83 +309,83 @@
     },
     {
       "name": "mtm-api-pool-offload",
-      "sha": "a3a091a0c4fd51f7",
+      "sha": "2466fcbf45ff054b",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "ebeaa56d72779ba51dcd28e2c83d7ad6d0c832c491234e9aaafd877d9bea7d12",
+      "package_sha": "557b37e2448e2ad7b683178f935bfc940bfc4ff7f5d33e0de4ca4d12379d55b6",
       "files": {
-        "SKILL.md": "2296ceaf38962da50ee3c468caa797aa34723d9340a39400cda2c283c8352e44"
+        "SKILL.md": "1caff606d352d177dc380d20fcff45b7ddc966a31611da86917c5081c5392ce7"
       }
     },
     {
       "name": "mtm-claude-remnant-cleanup",
-      "sha": "5986833afac28330",
+      "sha": "2c7d8e804953b132",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "990ea35a81ad4bbbe92bee2d5f7704067b20e564132ed391dc30aff8436b8f63",
+      "package_sha": "2d9b687cf9798305237192cc0050bba458afc16554b5aa63371c63a8d96a0e1c",
       "files": {
-        "SKILL.md": "a5a762979d550f503cbc713b6284b47db7b40c7381ac90fd17069e269da32139"
+        "SKILL.md": "c0c61fb47712dd6207269d6cc79ea7f847e28be428226639add58a9760b30e1e"
       }
     },
     {
       "name": "mtm-everything-find",
-      "sha": "13ef61bd5a837612",
+      "sha": "53a2e4b0947568aa",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "ba325f655613673ea5e66d904a32cae9da73e7d4d10aff49d1ee6894ffb886ed",
+      "package_sha": "8cd2af038ebe0f223ca2435971a291a4eeed2857be4fa6c7a777983bca82e9e3",
       "files": {
-        "SKILL.md": "d2e4e6427bb5135814709519d7648c2a8413e6a6410d42680a88dbcc486b3ed9"
+        "SKILL.md": "74113476faed54010dc29c9d67cabd99d6017b7af69496e68c6859fef7062606"
       }
     },
     {
       "name": "mtm-fleet-audit",
-      "sha": "0bab5bc9ef67f1f6",
+      "sha": "b9b94a64de85948f",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "4cbac27ce6fe4cc563a6ef7e4e55d0a007a33af2233164e92ce83ebb773cb33e",
+      "package_sha": "1350a97c1a09b1394d6729f86e3995d88a9d7035197ffb1bd0d66a8dc8699b8a",
       "files": {
-        "SKILL.md": "1c17e6d0736f03d0db115da0ea9afbc572aee27f05c01b5184ccbb8a679dc8a3"
+        "SKILL.md": "a2ed8221f6f2fb4fda996ae9853a46863d11ba77214d10c3177b84721a088407"
       }
     },
     {
       "name": "mtm-fleet-skill-github",
-      "sha": "cb640652089b4e69",
+      "sha": "e2ef900eda1a54cb",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "9bac2d9c6d1ccd6ba648423b6e96493b827380a9ccd982e039d647f7ec78d945",
+      "package_sha": "ecc7a38f316f723d2521289f09d02a4fc33964fbe8a165a24b96b5315532763a",
       "files": {
-        "SKILL.md": "49919b6bb82671bbe3b49d21de520cb1e0e01ba5f96c4a899619ee4a9e3a23b2"
+        "SKILL.md": "c41cb9006fc233caebd60451548dbaedc3d4227d413fee9b0a8b39d797acaad4"
       }
     },
     {
       "name": "mtm-github-ops",
-      "sha": "259cbd10c59dc356",
+      "sha": "be607f78fb393fe8",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "8d62e635565306e96c41422fadadc147d80236da2012d85fab30fe98f79dc3af",
+      "package_sha": "efc83a9bde0d29492d22cdaf06fe9350a4eec7983bb3c7091b2945b096b34957",
       "files": {
-        "SKILL.md": "de0fdf8a3ab11ef5fff0b1731e0d96663bf5f2994aa7fe0b827a9b2e54cc6f53",
+        "SKILL.md": "d2ffc368a2559894e559163331bb049569e96a13c0a12e9507dd18cd674a4b84",
         "scripts/quick_validate.py": "0544c8efc19d9467af6ad679ee0f02e58c94a6dba0592aed110d701e3db7149a"
       }
     },
     {
       "name": "mtm-mte-mint",
-      "sha": "cfea5106cbbc5cf4",
+      "sha": "88a9d5542b9ece64",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "3e7845147dba1fc4b262984219d91036ec43e1cb62e2084233f5e732bc0b0f01",
+      "package_sha": "7cf61c47556ae9f458a7eba556ab0b25646b57996240cc71d43033c008be5f3e",
       "files": {
-        "SKILL.md": "a7c83e6f81d69706a067f470ad6915361d23c1087e71e991ae0187dfcde833fa"
+        "SKILL.md": "621838a2bdf9ad45d4f571991e678d3f521a49b810224a02138f0c96f5b845a1"
       }
     },
     {
       "name": "mtm-mto-first",
-      "sha": "2bf23e88c1ec64cb",
+      "sha": "dcd3f6243e843978",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "a3b16a77b1f642f4684e891bab30df0ad6e29c2344c16d2f7427af69cf8438f1",
+      "package_sha": "80dbd57defb2f69599c9ad5e47203fe129db81ee540f787ba31028b5b4e5ef8c",
       "files": {
-        "SKILL.md": "41cfba15f91b0c02d5bde862d7b60e5281deab4c928904f3b588e04c3f7b3c68"
+        "SKILL.md": "dc93847271d419a5212d0ff5fd48f6383b5b850d84282e5b2328d72ff5da5cbd"
       }
     },
     {
@@ -400,12 +400,12 @@
     },
     {
       "name": "mtm-subtitle-two-phase",
-      "sha": "c2056f1516ad13f2",
+      "sha": "29a41c275f049248",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "844d504a1f033bf83c0f9287929f1508e2976db3afb0669fe6cfc9d12a4672f7",
+      "package_sha": "3af6d9b8ba81e7c6e24d5e4f3f385a801926993920bd48bbaa7479c38b92239d",
       "files": {
-        "SKILL.md": "3543df9d11e7df1568d619fb6e5de644fbdaf7ba04503a5684b5179305ad5637"
+        "SKILL.md": "86555df9d7b2346ba9e22f5c55ecd5e5d3f458c5dade105cfe1bae5f9ee7498e"
       }
     },
     {
@@ -434,12 +434,12 @@
     },
     {
       "name": "pfkt-auto-unblock",
-      "sha": "032be854df30ee70",
+      "sha": "d219e068b5de4f5b",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "efa5d13fdb555e14b24ce04cfa92b7eb48db728bfaba20dd3cc4ac32bd9619bf",
+      "package_sha": "defe43633d997dbae682a24c2ac2239ecb1aecdd7e9c288469e51efe5e3028d3",
       "files": {
-        "SKILL.md": "3e8de4ff0d74b32c2457fe7893483ccdb62813bcebda8d96331220518a36b337"
+        "SKILL.md": "b32d6b408dbd265028ae2e992008d8887a31d4a146d7fbd6c00f890392a61168"
       }
     },
     {
@@ -474,33 +474,33 @@
     },
     {
       "name": "social-read",
-      "sha": "22461c34a62752f4",
+      "sha": "b0df4a53f2b6c457",
       "required": false,
       "lane": null,
-      "package_sha": "fdeadee6b4af893e74c03ee6dc3aa5a250acfb5865e653dc9f3605cf547c9c8b",
+      "package_sha": "7d4cba9fb904de7173d263764eaecc043494c51a8d75eefccce5d43ccfead7dd",
       "files": {
-        "SKILL.md": "89784552b5bb5e75b1a55ee28230cbd055d70ce9a4ffb3b3bab6b5fe76f6d75e"
+        "SKILL.md": "b909be071c9f2fee25225d8b85191c53273a8cff2ae6de3dcfaf3f4983382dc3"
       }
     },
     {
       "name": "sso-browser-session",
-      "sha": "0b52a9362e5b571c",
+      "sha": "673b870b5b4ba065",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "8f738d665bd096a191129cd67b33a6acc78acc4abdb1a834e437c2dc26e338a3",
+      "package_sha": "13574467784979ac36c7bb9dbc4c1ac68b4a4761d6f1ab1372c13ac46ec29369",
       "files": {
-        "SKILL.md": "0b52a9362e5b571c54df203ea02e8ee522a5a4ac38f06870e41505756490140d",
+        "SKILL.md": "673b870b5b4ba065a5ebbaa5214eb5902af244eead41aeb78614573a35298f0e",
         "references/known-failures.md": "e69fe868d4db006fbacd14a46cdb7ef8db84ec1230483c15e5ae086931ffb804"
       }
     },
     {
       "name": "token-preflight",
-      "sha": "555c0afc5e501f8a",
+      "sha": "3d55bf64e932359c",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "8bf3f05050631597b298bf5e46dd62c0b151aad2c24a5a8d855be18d47b9e918",
+      "package_sha": "55a097cb1bb5146659d57a8c599f4311dc792d20c91d5d41b4e93881ddb13fdb",
       "files": {
-        "SKILL.md": "18d7bfd51925294fc3de88fa0cf57a1f37cb26be81bd192e7e99f650958c0767",
+        "SKILL.md": "5c878b754a1f97accf45120f477ac31c2c16964a2879a49c7a965d57ca608ec7",
         "agents/openai.yaml": "3e6775a97aeefe019b1c41ea53d1801934988be12922960e7eb2a345b6c92265",
         "references/concept-map.md": "889f919398e94745d31314ca9835ed21758d193e6c351e0e4fc512ade6499044",
         "scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6"
@@ -541,22 +541,22 @@
     },
     {
       "name": "web-ui-taste",
-      "sha": "98ebd6e92187de6b",
+      "sha": "70edd2bd0ba7a91d",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "9eb15396aee4e44d702d9f9f5decae08ef87fe038cd3c0478f272bbc62b4c9c0",
+      "package_sha": "1b9d634f385878487fec0a666d69ff3665de40ae2a03c5c0e5e75f0666604f25",
       "files": {
-        "SKILL.md": "2cc4a6ddf2541f553ce6945ce84ec3cf64acf50b96fb7ab45faefeb42afc64ae"
+        "SKILL.md": "25a21f22656b637fe426df08c47e764adbd538ced11695f1a9a5d6c05a34d9f5"
       }
     },
     {
       "name": "windows-runtime-pitfalls",
-      "sha": "52889829f8050ee9",
+      "sha": "b664c57779aba3b5",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "9e15f286bba895fc87a18e43f097e4a12c592364aa652648d67fc7f0e69f8504",
+      "package_sha": "5eaf5edbd6bc6fc9a7ed86faebfb6676fe42888086e31693f561029126882849",
       "files": {
-        "SKILL.md": "0dd4b0405dde1b209c7b4edd334a8eb036b71f0db47ff5572c3f82c5d19a82e7"
+        "SKILL.md": "32282e18f3da06f028c7aa5f6057a0194be8e239aec668e2d901ae3b86d167ba"
       }
     },
     {
@@ -574,30 +574,30 @@
       "sha": "53e12b1cbda22cd8",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "dd9f4492fa837b828575b881450298dddc76b515d3531b1ffdd70b912e9c0818",
+      "package_sha": "edc4ae6a0f9d6c0026ec461e28deed0de98f503010b4847422480968a2e63e89",
       "files": {
         "SKILL.md": "0877e3cd4ce6931369de0c57637082608f9706ea8ce47c3249ea66121012f8bf",
-        "inapp-browser-secret-transfer.md": "a1f9b6a1f4f0a6283b296dc64e36a253e8528c796338477cbd44090336682af8"
+        "inapp-browser-secret-transfer.md": "ed2bd4cf8fcf7b57e1f1e8e48b9acaaaa3496c908fd1be89fea48d3d0d1d7e11"
       }
     },
     {
       "name": "ztm-fleet-inbox-absorb",
-      "sha": "472799b82807ea19",
+      "sha": "24959f3494920e11",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "9991e49216b3ea108e54fea917295e971568b5c273882237c4409445b8d13a7c",
+      "package_sha": "032b921c9ee7727f20a23e01ac13c6122c6b25830dfa790b470276deed88ed10",
       "files": {
-        "SKILL.md": "6367311d5ef68235e7d9ad8e596b1da4cdffeb4cd6ead1997591b426b0248d11"
+        "SKILL.md": "43b038fe2cdab1719f4b6d345cc2cdb0b282c14c48cb5d1a12b9c968e4f52330"
       }
     },
     {
       "name": "ztm-fleet-intelligence",
-      "sha": "b8bc0e79083ed8ef",
+      "sha": "69d8857a8dab950c",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "005347f8772353f503880f93309357c422c934ed927bc499143a1c093fe45820",
+      "package_sha": "98aa9310d5096110d5758dccd8656ee7ea9e283a6e3b5d70ee617b3362a520d4",
       "files": {
-        "SKILL.md": "2401ad12ef05ccc980cbee208c078d3d0811b6441cd85b55f93302284d7cce17"
+        "SKILL.md": "9a778dc0167884e0c210fe6d152a4e5ce2fc5f46fae32d920b8b6f33ce880077"
       }
     },
     {
@@ -632,12 +632,12 @@
     },
     {
       "name": "ztm-oauth-redirect-fleet",
-      "sha": "38482e844475ac22",
+      "sha": "2d9d57e003041a71",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "d54fa8603de1387967fd79b96a10bb9a9899f5c74db4f8f73dd49ca3fd12affc",
+      "package_sha": "01890924dc9bf714df1e66c0756bd4368243c898fc799c4c6d11ac9c34233cdc",
       "files": {
-        "SKILL.md": "38482e844475ac22a161e19fc2841d2aa73770c6b07b82dc26bd0cdb92c7f3bd",
+        "SKILL.md": "2d9d57e003041a7169bbaa47166a1278fdce8f147ca5f51b69940df585f2a67e",
         "references/known-failures.md": "fa595164adf25da421eb54a9615e53cde6d7232833820e69f85ed891a179e74c",
         "scripts/console_add_redirect.py": "96776d8d1ea26e54277327cdd60c4bedf1bcaa555de823e22e1ffaf40b5841e0",
         "scripts/inventory.json": "6a14f1c5d34b7af1c445ad5d864c402058474118195b0a8ffd974074852d112b",
@@ -668,12 +668,12 @@
     },
     {
       "name": "ztm-verify-before-done",
-      "sha": "1783c290c404f708",
+      "sha": "715811f4d44d80a4",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "1ba32aa7f811abaaa5c218e37c84683e2db9d254ca01244f18b2ea6496e87525",
+      "package_sha": "4b78d696127a0afedc7345f26355cf36687d7bd82c3726574c2125dfc7b73ad6",
       "files": {
-        "SKILL.md": "174fb1a076a91f68449a82a2bb550dac8a7189a5ce653b067be6f1fa6d72165b"
+        "SKILL.md": "f3ec12231869bac34b82b9ea7ce9fb3e15d41d4a35d8582790191ae50be9e2bb"
       }
     },
     {
@@ -681,23 +681,23 @@
       "sha": "700520ffa7f74f40",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "45f256a4a39b9a4cfb9e503693b140c4213cccaada6f29d0f7afc536bef4914c",
+      "package_sha": "34963d030117d4315f73633c3173247338f625f113e46c705ab8dba2634dae64",
       "files": {
         "SKILL.md": "f62e988a05a142db8bc0fbc60529c93da309e55f5c523a660f85c37cc03be4be",
         "host-adapter-contract.md": "1723252087a9129ee17f87f4222f72743ef11d77f87ae9d809402a88b11728d6",
         "oauth-verify-ledger.md": "00b3e5aa744e3fbcf1f622b125af4524982e9282906e598d2a561afa356f2302",
-        "reference.md": "0f890af0f5e9acb38e12f6dcf6ebaaa5be868ce0cda1e0c1b099a044d093a9d6"
+        "reference.md": "60203171a83bcc098732394732600730539ae35fb705657a202fe15c51c0a018"
       }
     },
     {
       "name": "ztm-web-stack",
-      "sha": "4c1435729340f216",
+      "sha": "5effd5f81cdec83b",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "0c4d3f8c25373df857adf5c7d25143d40de725df93acb9d7d0da8d5c1ee9dbb4",
+      "package_sha": "60b9044b263860e7090e429c482f8ad39bb4772b4d68d861b61756142a3d1b0a",
       "files": {
-        "SKILL.md": "2cf31e46b05f76dac0ce1325a430ce4dd03d858de99b8fa78daea7aa98d193a0",
-        "reference.md": "95fb178c899c25928385a740854e6023e5ae1ca6a988efb89fc428150e1cd4e2"
+        "SKILL.md": "ee1eefd02f7a028438c1cebc842bb6019224aca1ecec7c4c2161a9a47bbbbdca",
+        "reference.md": "73e9e8f5434e9a1edf8a3093a2ab2e003c70d4883a236bb7925e9b8996a7971e"
       }
     },
     {

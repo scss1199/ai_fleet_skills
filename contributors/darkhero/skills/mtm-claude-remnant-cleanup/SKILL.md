@@ -33,8 +33,8 @@ parent_skill: aex-agent-evolution
 
 ```powershell
 cd C:\ai_workspace\ai_darkhero
-python %AI_WORKSPACE%\_skill\engines\prework.py "claude remnant cleanup" --agent ai_darkhero
-python %AI_WORKSPACE%\_skill\engines\ztm-task-router.py "claude cleanup"
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe prework "claude remnant cleanup" --agent ai_darkhero
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe task-router "claude cleanup"
 python %AI_WORKSPACE%\_skill\engines\lexicon-resolve.py MTM_Claude_Cleanup
 ```
 
@@ -57,7 +57,7 @@ python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --absorb-only --brief
 | Absorb | `mtm-claude-absorb.py --write --brief` | `stable:true` 連續 2 輪 |
 | Quarantine | `mtm-claude-quarantine.py --apply` | manifest in `_delete/claude-remnant-<date>/` |
 | Sweep | `mtm-claude-sweep.py --write --brief` | `remaining_hits: 0` |
-| Verify | `fleet-skill-sync.py verify`（允許預存 nested 失敗） |
+| Verify | `hub skill-sync verify`（允許預存 nested 失敗） |
 
 ## 分類語意
 
@@ -76,8 +76,8 @@ python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --absorb-only --brief
 ## 全艦套用（curator）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\fleet-skill-sync.py deploy --seats-only
-python %AI_WORKSPACE%\_skill\engines\sync-cursor-hooks.py
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync deploy --seats-only
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe sync-hooks
 ```
 
 ## CITE

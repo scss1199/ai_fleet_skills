@@ -21,7 +21,7 @@ parent_skill: aex-agent-evolution
 # pfkt-auto-unblock — gate remediation（ZT）
 
 > pfkt-v4（2026-09-30）：PFKT 不再是逐 prompt 的 gate。`pfkt-prompt-gate.py` 對每個 prompt 都回 `allow`，
-> 只在點名平行工作時建議開 work graph（`pfkt_work_graph.py`）。v2 的 PFKT HARD DENY 與其 remediation chain
+> 只在點名平行工作時建議開 work graph（`hk_tool work-graph`）。v2 的 PFKT HARD DENY 與其 remediation chain
 > （`pfkt_session_ensure` / `pfkt_wave_plan` / `pfkt_set_active_fid`）已退役，見
 > `_registry/auto-gate-protocol.json#retired_remediation_chains` 與 `_registry/pfkt-protocol.json`。
 > 技能名稱保留給仍引用它的 seat；實際處理的是 A2A 與 accountability。
@@ -61,7 +61,7 @@ PFKT 沒有 chain：若 PFKT deny 重新出現，它會保持為可見的 block�
 
 ## PFKT 現在怎麼用（v4）
 
-- 多個可獨立驗證的交付或明確平行工作：`pfkt_work_graph.py open --plan <plan.json>` → `status` 取可派 wave →
+- 多個可獨立驗證的交付或明確平行工作：`hk_tool work-graph open --plan <plan.json>` → `status` 取可派 wave →
   `close-node --node <id> --evidence <path>` → `closure` 交 SEAL。
 - graph OPEN / UNKNOWN 時 SEAL 擋完成宣稱；OPEN 逾 24h = `pfkt-graph-stale` 合規 flag。
 - `pfkt-fragment.py` / `pfkt-wave.py` 仍是 v2 manifest 的手動工具，非必要。
@@ -79,4 +79,4 @@ PFKT 沒有 chain：若 PFKT deny 重新出現，它會保持為可見的 block�
 
 ## CITE
 
-`_registry/auto-gate-protocol.json` · `_registry/pfkt-protocol.json` · `auto-gate-unblock.py` · `pfkt_work_graph.py`
+`_registry/auto-gate-protocol.json` · `_registry/pfkt-protocol.json` · `auto-gate-unblock.py` · `hk_tool work-graph`

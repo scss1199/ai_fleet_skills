@@ -17,7 +17,7 @@ parent_skill: aex-agent-evolution
 
 ## 何時用
 
-- 準備寫 `result-field.py write` 或報「已完成」
+- 準備寫 `hk_tool result-field write` 或報「已完成」
 - `last_p_verified=0` 或 accountability **fake-delivery** 風險
 - PFKT fragment 要標 `verify-done`
 
@@ -27,7 +27,7 @@ parent_skill: aex-agent-evolution
   改碼後說「修好」必須在最後一次改碼之後跑過綠的測試（tdd，避免改 A 壞 B；
   Lean `ClaimContract.fix_claim_needs_test_after_write`）。
   修 bug 的「修好／fixed」還要同一條測試指令在本回合跑兩次：改碼前紅（失敗）、改碼後綠（通過）；
-  沒有這一對，PROOF 會要你補（reproduce-first，Lauren Tan 採用 #4；`claude-proof-hook.py` fix_claim）。
+  沒有這一對，PROOF 會要你補（reproduce-first，Lauren Tan 採用 #4；`hubw proof-hook run` fix_claim）。
   同一個目標連兩次修不好就停：寫出自己假設的前提，先測那個前提，再做第三次（採用 #5）。
   測試與 commit 分兩步：先讀測試結果，再寫宣稱；不得把 pytest 與 git commit 串在同一指令
   （ai_nuwa f8fbd78/283559b：1 個失敗卻寫 N passed）。commit 訊息或 `--verified-by` 寫「N passed」時，
@@ -49,7 +49,7 @@ parent_skill: aex-agent-evolution
   Why/Verified-By、SEAL 收據）；(c) 不是摘要或報告。否則寫進回覆。mattpocock/skills 的
   GLOSSARY.md、ADR、docs/agents/*.md、每張 ticket 的 .md、research .md、spec 檔在這裡都過不了 (b)。
   被 PROOF write gate 擋下時先判斷是不是誤判（引號內的 `>`、工具必備的 manifest、harness 指定的
-  side-session-notes 資料夾），誤判就改 `claude-proof-hook.py` 加測試；不是誤判就把內容寫進回覆。
+  side-session-notes 資料夾），誤判就改 `hubw proof-hook run` 加測試；不是誤判就把內容寫進回覆。
   同一個檔換副檔名（.txt）或換檔名再寫＝繞過 gate，禁止（ai_theater 2026-10-26／27 x3）。
   同一寫入被擋一次就不准原樣重試：第二次被擋＝誤判證據，交 ai_darkhero 修 hook（jci_taipei 2026-11-17 同一份
   side-session-notes 交接檔重試 x5；根因是 `_registry/proof.json` 的舊清單蓋掉預設豁免，2026-11-25 改為只能加不能蓋）。
@@ -64,15 +64,15 @@ parent_skill: aex-agent-evolution
   evidence/（「Deliberately retained」fixture 一天 28k 檔）。警報只送有 charter 的 seat，同一 pid 只送一次。
 - ⑥-搬到 `_delete` 不算修好（operator 2026-11-13「盡可能連搬到_delete的這個過程都變少」）：10-31 那條規則留了「登記 TTL」
   這個出口，結果寫入端照寫、掃帚照搬，11-12 一天進 `_delete` 5,685 個檔（hygiene 3,749、inbox 1,837），仍要使用者手動清。
-  判準改成量測值：`python _skill/engines/f1s_reuse.py tick` 記錄的 `delete_inflow`（每天進 `_delete` 的檔數，依類別）要下降；
+  判準改成量測值：`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_link.exe reuse tick` 記錄的 `delete_inflow`（每天進 `_delete` 的檔數，依類別）要下降；
   TTL 只留給真的有讀者、但會過期的資料。寫檔前先問這四句，任一句答不出就不寫：
   (1) 下一次執行會不會讀它？會→固定檔名覆寫同一格；不會→把值回傳或寫進既有帳本的一列，不開檔。
   (2) 內容是不是某個 `_registry` 狀態檔已經有的？是→不寄訊息、不另存；通知的冷卻記在寄件引擎自己的狀態，
       不靠「收件匣還在不在」判斷（收件匣會被自動 ack 清掉，於是每 15 分鐘重寄：loop-engine、fleet-mandatory-tick）。
   (3) 是不是工具自己會重建的快取（`__pycache__`、`.ruff_cache`）？使用中的快取是持續檔，不搬；只有閒置 14 天的才算殘留。
   (4) 是不是為了「留證據」？證據用 commit、測試路徑、既有收據；對話中的試算、探針腳本、一次性輸出寫 session scratchpad，
-      不寫進 cwd。`f1s_reuse.py born` 列出的每一族（PER_RUN＝有寫入程式、NO_WRITER＝對話手寫）都修寫入端，不修檔案。
-  機械檢查：`fleet-hygiene.py producers`（state 目錄 >1000 個項目或 ≥100 個備份命名＝點名寫入引擎；
+      不寫進 cwd。`hk_link reuse born` 列出的每一族（PER_RUN＝有寫入程式、NO_WRITER＝對話手寫）都修寫入端，不修檔案。
+  機械檢查：`hub fames hygiene producers`（state 目錄 >1000 個項目或 ≥100 個備份命名＝點名寫入引擎；
   程式碼掃 `MIGRATED-bak` rename／uuid 備份／retained fixture）每 20 h 隨 fames-converge 跑並發布 hygiene.json；
   到期的引擎狀態由同一引擎依 STATE_TTL 搬進 _delete（有 manifest）。新寫一個會重複產生檔案的功能前，先決定它的
   讀回者與期限，再寫；找不到讀回者就不寫檔，寫進回覆或既有帳本。
@@ -101,9 +101,9 @@ parent_skill: aex-agent-evolution
 ## 必跑（0-token engines 優先）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\claim-linter.py --strict --file <your-draft.md>
-python %AI_WORKSPACE%\_skill\engines\zat-verify-gate.py verify-done --stamp <STAMP> --id fN --evidence <path>
-python %AI_WORKSPACE%\_skill\engines\accountability_enforce.py query --agent <seat>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe claim-linter --strict --file <your-draft.md>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_hubgov.exe zat-verify-gate verify-done --stamp <STAMP> --id fN --evidence <path>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe accountability-enforce query --agent <seat>
 ```
 
 ## 修 bug（mattpocock diagnosing-bugs）
@@ -123,7 +123,7 @@ python %AI_WORKSPACE%\_skill\engines\accountability_enforce.py query --agent <se
 （生成者不得是自己產出的唯一裁判）；審查結果與 diff 一起引用。
 
 成果完成後另開挑錯路線（Felix Rieseberg 影片 qMccUXYIpQ0，F1S 2026-11-14 吸收）：非 trivial 交付宣稱完成前，
-`f1s_parallel.py plan --units`（2–3 個 unit，prompt 都是「證明這份成果錯」＋成果與驗收項，verifier null）→ `run` 交免費池不同路線；
+`hk_f1sb parallel plan --units`（2–3 個 unit，prompt 都是「證明這份成果錯」＋成果與驗收項，verifier null）→ `run` 交免費池不同路線；
 本對話當評審逐條判定成立／不成立，成立者修完重跑，只剩雞毛蒜皮（措辭、風格、與驗收無關）＝放行。挑錯結果是草稿，判定要回原文核對；
 密鑰、proprietary 內容（UT.xlsx）不進挑錯 prompt。這道不取代 `independent-review` 與 PROOF。
 
@@ -141,11 +141,11 @@ python %AI_WORKSPACE%\_skill\engines\accountability_enforce.py query --agent <se
 
 1. **兩個獨立來源**：主線用本機錄音（讀回檔案在長大才算開了），網頁字幕側錄只當第二來源；背景分頁可能被節流、
    掉出會議或字幕停更（2026-10-24 12:03 字幕停了，側錄程式還在跑，記到 0 句）。
-2. **登記看門狗再結束回合**：`python C:\ai_workspace\_skill\engines\f1s_live.py capture add --name <名稱> --file <會長大的檔>
+2. **登記看門狗再結束回合**：`C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_live.exe live capture add --name <名稱> --file <會長大的檔>
    --stale-s 90 --check-every-s 300 --hours <時數>`。閒置時檔案停止長大就立刻叫醒你（CAPTURE STALLED），
    每 check-every 秒叫醒你複查（CAPTURE CHECK）；結束時 `capture done --name <名稱>`。
 3. **停滯就救、而且馬上說**：恢復（重開字幕、重新加入、重啟錄音、換來源），讀回又在長大，同時在對話裡告訴 operator。
-4. 機械強制：`claude-run-until-done-hook.py` 看到結尾寫「會一直錄／跑到結束、不用做任何事、進行中」卻沒登記看門狗，
+4. 機械強制：`f1s run-until-done` 看到結尾寫「會一直錄／跑到結束、不用做任何事、進行中」卻沒登記看門狗，
    就擋下回合結束並給出上面的指令。
 
 ## 驗證器不是目標（METR 2026-08-26，F1S 2026-10-20 吸收）
@@ -174,7 +174,7 @@ python %AI_WORKSPACE%\_skill\engines\accountability_enforce.py query --agent <se
 - 「進度」只算使用者看得到的真實成果，不是通過了多少自家檢查；report／alert／驗證腳本的數量不是進度（本段已有）。
 - F1S／引擎改動的「完成」三件都要有證據（operator 2026-12 ai_darkhero bfc32f619655「子代理跑完後直接 commit 然後重新量測省多少…各cwd無論有無正在跑 以及不同裝置是否都能得到這個改動」）：
   ①子代理交回後直接 commit（由 tick／git_smart 出貨，不留工作副本）；②用改動前的同一量法重量一次，寫前後數字
-  （例 `f1s_waste.py status`），沒重量＝省多少 UNKNOWN；③送達：live cwd 看 `f1s_fanout.py status` 的回覆列，閒置 cwd
+  （例 `hk_f1sb waste status`），沒重量＝省多少 UNKNOWN；③送達：live cwd 看 `hk_f1sb fanout status` 的回覆列，閒置 cwd
   看它下次開場讀到的是共用 hook／技能的新版（同一檔，不是各自複本），別台裝置照 mtm-fleet-skill-github「驗收」讀從機回報的
   fames 版本；任一處讀不到就寫該處 UNKNOWN，不寫「全部已同步」。
 - 未經外部查核的基準分數是指標不是事實（F1S ④）：自評「金牌／全綠」在外部裁判看過前只是待證，寫法對照

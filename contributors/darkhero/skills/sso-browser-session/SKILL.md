@@ -13,7 +13,7 @@ metadata:
 
 # sso-browser-session — 模組化瀏覽器 SSO（全 hub 共用）
 
-> **父 skill（必讀）**：`ztm-web-auth-ops` — 任何網頁登入前先跑 `auth_check.py check`。
+> **父 skill（必讀）**：`ztm-web-auth-ops` — 任何網頁登入前先跑 `hk_tool auth-check check`。
 
 **CITE:** `auth-strategies-for-browsers.md` · `pywebview-login-flow.md` · `chrome-dpapi-cookies-2025.md`
 

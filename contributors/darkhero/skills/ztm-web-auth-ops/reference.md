@@ -170,10 +170,10 @@
 
 | 引擎 | 用途 |
 |------|------|
-| `_skill/engines/auth_check.py` | 登入前 0-token 閘 |
+| `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe auth-check` | 登入前 0-token 閘 |
 | `_skill/engines/sso_browser.py` | realm persistent/cookie/cdp |
 | `_skill/engines/social-login.py` | IG/X cookie 擷取 |
-| `_skill/engines/fleet-skill-sync.py` | 全艦 skill 部署 |
+| `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe skill-sync` | 全艦 skill 部署 |
 | `_registry/auth-inventory.json` | 已授權服務 SSOT |
 | `_registry/sso-realms.json` | 瀏覽器 realm SSOT |
 | `_registry/login-debt.json` | 待 operator 一次性 consent |

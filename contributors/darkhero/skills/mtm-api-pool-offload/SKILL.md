@@ -22,7 +22,7 @@ parent_skill: aex-agent-evolution
 
 # 免費池背景查資料（POOL）
 
-**四層優先序（operator 2026-11-04，`pool_tiers.py`，所有 `_llm.Pool` 呼叫都經過）：** ①自己 cwd 的任務 ②跨 cwd 重要程度（`_registry/pool-tiers.json` 的 `seat_rank`）③資料蒐集 ④剩餘流量測試。自己的任務不用改任何東西，也不會被拒絕。大量蒐集的腳本要宣告第 3 層：`pool.tier = 3` 或 `F1S_POOL_TIER=3`，並把 `__ERR__ tier-hold` 當「晚點再做」，不算失敗。`python pool_tiers.py status` 看用量與實測上限。
+**四層優先序（operator 2026-11-04，`hub tiers`，所有 `_llm.Pool` 呼叫都經過）：** ①自己 cwd 的任務 ②跨 cwd 重要程度（`_registry/pool-tiers.json` 的 `seat_rank`）③資料蒐集 ④剩餘流量測試。自己的任務不用改任何東西，也不會被拒絕。大量蒐集的腳本要宣告第 3 層：`pool.tier = 3` 或 `F1S_POOL_TIER=3`，並把 `__ERR__ tier-hold` 當「晚點再做」，不算失敗。`hub.exe tiers status` 看用量與實測上限。
 
 operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋、語音辨識、光學辨識…靠 f1s 技能化然後全自動綁定」。
 免費模型較笨、較慢，所以只交給它「量大、固定、不需頂級推理」的工作；判斷與決策留給本對話的模型。
@@ -31,10 +31,10 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 
 | 需求 | 指令 | 跑在哪 |
 |---|---|---|
-| 網路搜尋＋讀前幾名網頁＋摘要 | `python %AI_WORKSPACE%\_skill\engines\distill-url.py --search "<query>" [--n 5] --json` | DuckDuckGo 免金鑰＋免費池 |
+| 網路搜尋＋讀前幾名網頁＋摘要 | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-url --search "<query>" [--n 5] --json` | DuckDuckGo 免金鑰＋免費池 |
 | IG／Threads 貼文（登入讀原文、圖上字、語音）；已收文章查詢 | `%AI_WORKSPACE%\ai_darkhero\rust\target\deploy\hk_hubcur.exe social-read <url>`；`--search "<主題>"` | 本機 cookie＋OCR＋ASR，0 模型呼叫（技能 social-read） |
-| 單一網址（網頁、YouTube）摘要 | `python %AI_WORKSPACE%\_skill\engines\distill-url.py <url> --json` | 依網址自動選路 |
-| 影片／音檔 → 逐字稿 | `python %AI_WORKSPACE%\_skill\engines\distill-media.py <file> --engine local [--digest]` | 本機 whisper，不外送 |
+| 單一網址（網頁、YouTube）摘要 | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-url <url> --json` | 依網址自動選路 |
+| 影片／音檔 → 逐字稿 | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-media <file> --engine local [--digest]` | 本機 whisper，不外送 |
 | 圖片 → 文字（OCR） | `python %AI_WORKSPACE%\ai_darkhero\line\image_ocr.py <image>` | 免費 Gemini |
 | 大量文件分類／比對 | `_skill/engines/_llm.py` 的 `Pool().chat(...)` | 免費池（gemini、nvidia-nim…） |
 
@@ -50,8 +50,8 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | `bulk` 大量分類比對 | gemini | nvidia super-vl → openrouter → OmniRoute `ddgw/gpt-5.4-mini` → `auto/coding` | 2026-11-18 拿掉 gemini：改前 auto/coding 7.4 秒，改後 super-vl 1.1 秒（nvidia 的 JSON 任務不送 `response_format`，否則 `[...]` 會被壓成只剩第一個物件）。舊紀錄： | ai_trader 2026-10-18 40 則標題純 JSON 標註：ddgw 2.0／1.6／2.3 秒每次可解析、與 gemini 一致 88/120；`auto/coding`、`auto/reasoning` 回散文、閘道 gemini-2.5-flash 截斷、`cfp/zai-org/glm-5.2` 54 秒。ddgw 上游免金鑰、會 503「Failed to acquire VQD token」（curator 同夜實測），所以 `auto/coding` 留作末位（同夜 chat/completions 4.2 秒回合法 JSON） |
 | `translate` 翻譯（日→繁中等） | gemini | nvidia `nemotron-3-ultra-550b` → nvidia super-vl → openrouter → `ddgw/gpt-5.4-mini` → `cfp/zai-org/glm-5.2` → `auto/reasoning` | 2026-11-18 拿掉 gemini：改前 21.8 秒落到 cfp glm-5.2，改後 ultra 1.2 秒、譯對；nvidia `glm-5.3-flash` 斷路器開著，已移出路由 |
 | OCR 圖片讀字 | gemini 視覺（`image_ocr.py`） | 反白／低對比標題（白字灰底）：裁出該欄＋反相＋autocontrast 的暫存副本再讀一次，原檔不動 | 合成簽到圖逐字正確、2.7 秒；整頁圖述漏讀反白標題首字（「林國仲」讀成「國仲」），裁欄反相後盲測 3/5→5/5（ai_zonghe 2026-11-06 `images/_tools/caption.py`） |
-| 語音轉文字 日／中 | 本機 faster-whisper（`distill-media.py --engine local --lang ja`） | Deepgram（`--engine deepgram`，音檔會外送）、`medium` 重試 | 日文合成音逐字正確、30 秒 |
-| 網路搜尋 | r.jina.ai 讀 DuckDuckGo → r.jina.ai 讀 Bing（免 key，間隔 3.2 秒） | gemini Google 搜尋 → Google News RSS → DuckDuckGo／Bing 直連 → Wikipedia API；全失敗看 `websearch.LAST_ERRORS`／stderr（429＝額度用完，不是查無結果）。`distill-url.py --search ... --no-digest` 只回結果不叫模型；有摘要時只用一次 `chat_for("extract")` | 2026-11-18「Tzuyu TWICE height」：jina-DDG 0.6 秒 20/20 相關、jina-Bing 3.4 秒 10/10、gemini 全 429、News RSS 6/6、DDG html 10/10、DDG lite 0、Bing 直連 0/10 相關、Wikipedia 1 筆；`fetch_text` 直連失敗或頁面 <400 字改走 r.jina.ai，Wikipedia 網址走 API（0.5 秒） |
+| 語音轉文字 日／中 | 本機 faster-whisper（`hk_media distill-media --engine local --lang ja`） | Deepgram（`--engine deepgram`，音檔會外送）、`medium` 重試 | 日文合成音逐字正確、30 秒 |
+| 網路搜尋 | r.jina.ai 讀 DuckDuckGo → r.jina.ai 讀 Bing（免 key，間隔 3.2 秒） | gemini Google 搜尋 → Google News RSS → DuckDuckGo／Bing 直連 → Wikipedia API；全失敗看 `websearch.LAST_ERRORS`／stderr（429＝額度用完，不是查無結果）。`hk_media distill-url --search ... --no-digest` 只回結果不叫模型；有摘要時只用一次 `chat_for("extract")` | 2026-11-18「Tzuyu TWICE height」：jina-DDG 0.6 秒 20/20 相關、jina-Bing 3.4 秒 10/10、gemini 全 429、News RSS 6/6、DDG html 10/10、DDG lite 0、Bing 直連 0/10 相關、Wikipedia 1 筆；`fetch_text` 直連失敗或頁面 <400 字改走 r.jina.ai，Wikipedia 網址走 API（0.5 秒） |
 | embeddings 向量 | OmniRoute `gemini/gemini-embedding-001`（`/v1/embeddings`） | — | 3072 維、0.5 秒 |
 | 語音合成 TTS | 本機 edge-tts（技能 `zh-tts-narrate`） | Windows SAPI | — |
 | 文生圖／圖生影片 | 本機 SD.Next A770（`sdnext_a770`） | — | OmniRoute flux／aihorde 逾時或排隊 >1000 秒 |
@@ -66,7 +66,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 |---|---|---|---|
 | NVIDIA NIM（build.nvidia.com） | IG reel De1UihACGPs；Threads「GLM 5.3 Flash」 | 33 個模型；17 個文字模型 ×4 任務：13 個能答。4/4 對：nemotron-3.5-super-vl-120b 0.7–3.4 秒、nemotron-3-nano-omni-30b 1.1–2.2、nemotron-3-ultra-550b 0.9–4.5、kimi-k3.1-pro 2.1–7.1、nemotron-3.5-lightning 1.6–7.1、step-5-preview 2.6–52.7、gemma-4-31b 13.7–16.2、muse-glimmer-30b 17.6–46.1、minimax-m3.1-flash 25.9–35.4（6 路並發下）。laguna-xs-2.1、nemotron-3.5-bolt-e4b 算術錯；riva-translate-4b 只會翻譯 | 已接 `chat_for` 五個任務（super-vl／nano-omni／ultra／minimax）；每個模型自己的斷路器 |
 | NVIDIA 死模型 | 同上 | glm-5.3-flash 斷路器開、gpt-oss-20b 183 秒逾時 ×4、mistral-large-4 2/4 逾時、gemma-3-12b-it／gemma-3-4b-it 404 | 不路由 |
-| OpenRouter `:free` | Threads（25+ 免費模型） | 金鑰表寫 quota0，實測又能用（`key-health.py probe --provider openrouter --write` 改回 ok）；列出 14 個 `:free`，抽取＋翻譯雙對 9 個，取最快 8 個（1.0–6.1 秒；dots-3-note 翻譯 12.4 秒沒收）；gemma-4-26b／31b `:free` 429、lfm-3-1.7b 第二次 429、nemotron-3.5-lightning:free 空回、inkling-2-small 403（只限 agent 工具） | 已接（`Pool.OPENROUTER_FREE` 實測名單排在金鑰表名單前），排在 nvidia 之後 |
+| OpenRouter `:free` | Threads（25+ 免費模型） | 金鑰表寫 quota0，實測又能用（`hk_keys key-health probe --provider openrouter --write` 改回 ok）；列出 14 個 `:free`，抽取＋翻譯雙對 9 個，取最快 8 個（1.0–6.1 秒；dots-3-note 翻譯 12.4 秒沒收）；gemma-4-26b／31b `:free` 429、lfm-3-1.7b 第二次 429、nemotron-3.5-lightning:free 空回、inkling-2-small 403（只限 agent 工具） | 已接（`Pool.OPENROUTER_FREE` 實測名單排在金鑰表名單前），排在 nvidia 之後 |
 | OpenCode Zen 免費模型 | Threads（15 個免費、Muse Spark、Beam、LongCat） | 金鑰可列 50 個模型；8 個 `*-free` 全回 429 `FreeUsageLimitError`（免費額度只在 OpenCode 客戶端內） | 不路由（死：免費額度綁客戶端） |
 | Kilo Code | Threads（5 個免費模型） | 模型清單免 key 可讀（200）；推論要帳號 token，金鑰表沒有 | 不路由（要 operator 開帳號） |
 | Vercel AI Gateway | Threads（Beam 限時免費） | 模型清單免 key 可讀（200）；推論要 key＋綁卡，金鑰表沒有 | 不路由（要 operator 開帳號） |
@@ -89,7 +89,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | Gemini 新模型（AI Studio 免費層） | 2026-11-14 Hydrogen 文章（「free tier in AI Studio」）、Gemini Decision 1 文章 | 同 3 把 gemini key，4 任務：gemini-3.5-flash-lite 4/4 0.9–1.5 秒、gemini-3.8-flash 3/4 4.5–6.0 秒（1 次 503）、gemini-4-hydrogen 3/4 19–63 秒（1 次 503）、gemini-decision-1 免費層 404 | 已接：`Pool.GEMINI_FREE`，金鑰表模型 429/503/404 時同 key 換下一個模型（強制 404 實測 0.9 秒回答）；hydrogen 太慢不列 |
 | OpenRouter `openrouter/free` 路由器 | 2026-10-18 OpenRouter 免費模型文章 | 清單有列（共 15 個 free id）；4 任務全 429「free-models-per-day」 | 不另接：與 `:free` 名單共用同一個每日額度，不增加容量 |
 | DeepSeek API | 多篇（V4 免費開源） | `/user/balance`：granted 0.00、topped_up −0.22 USD、is_available=False；開源權重免費但 API 是儲值計費 | 不路由（付費） |
-| Cloudflare Workers AI | F1S 文章帳本（free quota 用完照常運作） | 2026-11-18 token（Workers AI 範本）＋account_id 入金鑰表，`key-health.py probe --provider cf_ai --write` → ok；帳號 0 筆付費訂閱（免費方案，每日 10k neurons 用完即停、不計費）；預設 llama-3.1-8b 410 已下架；4 任務：mistral-small-3.1-24b 4/4 0.4–1.2 秒、gpt-oss-120b 4/4 0.8–2.2 秒、llama-3.3-70b-fp8-fast 4/4 0.7–8.0 秒、gemma-4-26b 4/4 1.8–11.5 秒、qwen3-30b 3/4、glm-4.7-flash 2/4；`chat_via("cf_ai")` extract 0.8 秒、translate 0.9 秒 | 已接：五個任務路由都排在 openrouter 前 |
+| Cloudflare Workers AI | F1S 文章帳本（free quota 用完照常運作） | 2026-11-18 token（Workers AI 範本）＋account_id 入金鑰表，`hk_keys key-health probe --provider cf_ai --write` → ok；帳號 0 筆付費訂閱（免費方案，每日 10k neurons 用完即停、不計費）；預設 llama-3.1-8b 410 已下架；4 任務：mistral-small-3.1-24b 4/4 0.4–1.2 秒、gpt-oss-120b 4/4 0.8–2.2 秒、llama-3.3-70b-fp8-fast 4/4 0.7–8.0 秒、gemma-4-26b 4/4 1.8–11.5 秒、qwen3-30b 3/4、glm-4.7-flash 2/4；`chat_via("cf_ai")` extract 0.8 秒、translate 0.9 秒 | 已接：五個任務路由都排在 openrouter 前 |
 | Zhipu GLM（z.ai／bigmodel） | 中國模型文章、z.ai 網域 4 篇 | 金鑰表與 token-onboard 都沒有；GLM 經 NVIDIA 已測（glm-5.3-flash 斷路器開） | 待 operator 開帳號；沒有 recipe |
 | fal.ai | infinite-tv 文章 | 金鑰表沒有；影片／圖像付費點數 | 不路由（沒有 key、非文字池） |
 | Moonshot Kimi、Liquid LFM、Cohere、Baidu ERNIE、StepFun | 多篇 | 已經由 NVIDIA（kimi-k3.1-pro、step-5-preview）或 OpenRouter `:free`（cohere/north-mini-code、liquid/lfm-3-1.7b、baidu/ernie-5.5-flash-preview）實測 | 已涵蓋（不另開 provider） |
@@ -98,7 +98,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | ElevenLabs、Kaggle、Colab、Firecrawl | 多篇 | ElevenLabs 文章講的是本機開源替代；Kaggle／Colab 是互動筆記本 GPU；Firecrawl 要帳號（讀網頁已有 r.jina.ai） | 不路由 |
 
 全文掃描：`python _skill/engines/free_pool_sweep.py sweep`（0 模型 token；kyloren-knowledge*、`_wiki/articles`、f1s-sources、f1s-apply 技巧行）。
-`article_relay.py tick` 每輪跑增量掃描，表上沒有的池名出現在 curator 回合的「FREE POOL CANDIDATES」行；實測後把列補進本表即消失。
+`hk_art article-relay tick` 每輪跑增量掃描，表上沒有的池名出現在 curator 回合的「FREE POOL CANDIDATES」行；實測後把列補進本表即消失。
 
 不路由（2026-10-16 實測失敗）：OmniRoute 的 `/v1/ocr`、`/v1/web/fetch`、`/v1/audio/speech`、`/v1/audio/transcriptions`、
 `/v1/rerank`（缺 provider 憑證或 404）、OmniRoute 視覺（gemini／gemma 90 秒逾時，`zc/*` spawn zcode 失敗）、
@@ -106,7 +106,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 `cerebras/*`（403）、nvidia `deepseek-v4-*`（已下架，410）。
 **不是免費、永不路由**：`dva/*`、`cxa/*`、`aug/*`、`no-think/*`（轉接付費訂閱的 Claude／GPT）。
 Claude Max 方案附的 Anthropic API 月額度同樣屬付費訂閱、不進免費池：超額即計費，連結 Console 組織與設上限是 operator 的帳務決定。
-其他 provider 的金鑰狀態看 `python _skill\engines\key-health.py summary`；新金鑰可用後重跑實測再改標籤。
+其他 provider 的金鑰狀態看 `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health summary`；新金鑰可用後重跑實測再改標籤。
 
 ## 各座位任務 → 免費池對應（2026-10-16 掃描）
 
@@ -118,7 +118,7 @@ Claude Max 方案附的 Anthropic API 月額度同樣屬付費訂閱、不進免
 | ai_career | 即時面試語音轉文字、英／日→繁中翻譯 | 本機 whisper、`translate` |
 | ai_accountancy | 收據 OCR → JSON | gemini（GAS 內）；單一 provider，配額吃緊時沒有備援 |
 | ai_eatery、ai_trader | 貼文／文章 → JSON 卡片 | `extract` |
-| ai_zonghe、ai_ut、ai_trader | 背景網路搜尋與真假辯證 | `distill-url.py --search`、`reasoning` |
+| ai_zonghe、ai_ut、ai_trader | 背景網路搜尋與真假辯證 | `hk_media distill-url --search`、`reasoning` |
 | ai_ziyaoastro | 占卜解讀、照片 → JSON、語音 → 文字 | `summary`／`reasoning`、gemini 視覺、gemini 多模態 |
 | ai_demo、sdnext_a770、ai_hgame | 語音合成、文生圖、放大 | 本機（edge-tts、SD.Next、ESRGAN） |
 
@@ -168,7 +168,7 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 - 輸出留在指令的 JSON 或既有收據，只把摘要與來源網址帶進對話，不新開 .md/.json。
 - 免費池回空或全部 provider 失敗：照實回報，再改用本對話的工具，不要編。
   `__ERR__ <provider> circuit-open` 是斷路器自己計時（`_registry/free-api-health.json` 的 `open_until`：連錯退避 60 秒起、上限 15 分；402 預算用完鎖 24 小時），不要請 curator「重設」——重設只會再打一輪 429／402。
-  先看 `key-health.py summary`：`restricted`／`quota0`／`ratelimited` 是帳號端狀態，照 `api-key-apply` 狀態表處理（不在同一帳號狂換 key），不是本機能修（ai_nuwa 2026-11-07：groq restricted、cerebras quota0、gemini ratelimited、mistral 402，同時 nvidia-nim／openrouter 退避中，30 分後 nvidia-nim 已自己關回）。研究稿要能等就把 `__ERR__` 那幾題排晚點重跑。
+  先看 `hk_keys key-health summary`：`restricted`／`quota0`／`ratelimited` 是帳號端狀態，照 `api-key-apply` 狀態表處理（不在同一帳號狂換 key），不是本機能修（ai_nuwa 2026-11-07：groq restricted、cerebras quota0、gemini ratelimited、mistral 402，同時 nvidia-nim／openrouter 退避中，30 分後 nvidia-nim 已自己關回）。研究稿要能等就把 `__ERR__` 那幾題排晚點重跑。
 - 穿戴中的身體渲染圖／照片（如鞋款試穿圖）屬私密圖，不送任何外部 API（含 `image_ocr.py` 的 gemini）；本機目前沒有視覺模型（2026-11-07 `ollama` :11434／:11436 皆無），所以這類圖只能在本對話自己看，沒有免費路線。純文字、草圖、不含身體的產品圖照常走 `image_ocr.py`。要加本機 CPU 視覺模型是 load_grant 配置決定，向 curator 提案，不得放上 A770。
 - 確認一個資料源時一併記下：免金鑰與否、歷史深度（每類別第一天）、每日量與每頁耗時（決定節奏與總時數），以及
   同題試過失敗的來源和錯誤碼，讓別的座位不再重探；原始 JSON 按日落地並把 sha256 寫進 pull_log。
@@ -222,7 +222,7 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 
 查百科、人物、事件背景時，單一來源常被擋，別因為第一條失敗就回報查無：
 
-- 百度百科：`distill-url.py` 與 WebFetch 常回 403／安全驗證殼；改用內建瀏覽器 `get_page_text`（本回合這樣讀到嚴弘森、
+- 百度百科：`hk_media distill-url` 與 WebFetch 常回 403／安全驗證殼；改用內建瀏覽器 `get_page_text`（本回合這樣讀到嚴弘森、
   中新網 2014 汪正揚專訪全文）。
 - 維基百科：直接猜的消歧義標題會 404（本回合 `汪正揚_(黑客)` 404）；改用 MediaWiki API 先搜標題再取全文——
   `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=<詞>&format=json`，再
@@ -236,7 +236,7 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 
 ## 驗收（2026-10-15 實測）
 
-- `distill-url.py --search "微型臺指期貨 保證金 期交所 2026"`：7 秒，回傳來源網址與摘要；保證金 35,050 元和期交所數字一致。
+- `hk_media distill-url --search "微型臺指期貨 保證金 期交所 2026"`：7 秒，回傳來源網址與摘要；保證金 35,050 元和期交所數字一致。
 - `image_ocr.py <截圖>`：正確讀出側欄標題。
 - OmniRoute：健康，可路由 1102 個模型，只綁 127.0.0.1。
 
@@ -247,7 +247,7 @@ F1S 的「Jev 只在挑選或排序時建議」有引擎了：`_skill/engines/je
 化 JSON，不產生文字。預設 `--provider pool` 在免費池上跑（`_llm.Pool.chat_for("extract", jsonmode=True)`，機率會正規化、
 信心會夾在 0–1，缺答或壞 JSON 一律 `type:"unknown"`、不補造）；`--provider typesafe` 走真正的 Jev
 （`POST https://api.typesafe.ai/v1/systemone`，模型釘 `jev-1.14.0`，輸入 $0.042/Mtok、輸出免費，無免費層），本機沒有
-金鑰時回 UNKNOWN，不會偷換成池的答案；金鑰照 token-onboard.py 上線，`--provider auto` 有鑰走 Jev、無鑰走池。
+金鑰時回 UNKNOWN，不會偷換成池的答案；金鑰照 hk_keys token-onboard 上線，`--provider auto` 有鑰走 Jev、無鑰走池。
 用法：要在幾個車道／候選／版本之間挑一個，或替一批候選排序時，先把現況寫成 state、把選項寫成 choice，讀回機率再決定；
 機率是建議不是證據（F1S ④），verdict 仍要本回合證據。官方技能 `typesafe-jev`（typesafe-ai/skills，MIT）已過
 fleet-skill-vet 的 SkillSpector 閘進 canon，寫 state／questions 的手法看它。

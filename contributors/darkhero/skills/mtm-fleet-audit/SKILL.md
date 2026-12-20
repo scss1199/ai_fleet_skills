@@ -12,7 +12,7 @@ metadata:
     scheduler: session
     token_budget: zero
     required: false
-    engine: _skill/engines/mtm-fleet-audit.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_scan.exe fleet-audit
     registry: _registry/mtm-protocol.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -27,7 +27,7 @@ parent_skill: aex-agent-evolution
 
 - Curator 開局前：一眼看各 seat 該進 skill / 該優化 / 該平行 / PFKT 是否合規
 - 月 token 燒太快（session budget warn）
-- **禁止**把 `agent-transcripts/*.jsonl` 貼進 chat — 用本引擎離線收割（`mtm-fleet-audit.py`）
+- **禁止**把 `agent-transcripts/*.jsonl` 貼進 chat — 用本引擎離線收割（`hk_scan fleet-audit`）
 
 ## 熱套用（不重開 session）
 
@@ -43,13 +43,13 @@ python %AI_WORKSPACE%\_skill\engines\mtm-hot-apply.py
 
 ```powershell
 # 可選：先 sync Cursor transcripts → scorecards
-python %AI_WORKSPACE%\_skill\engines\mtm-fleet-audit.py --sync-first --brief
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe fleet-audit --sync-first --brief
 
 # 單 seat
-python %AI_WORKSPACE%\_skill\engines\mtm-fleet-audit.py --agent ai_hr --brief
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe fleet-audit --agent ai_hr --brief
 
 # 持久化（給 portal / 下一輪 chat @ 檔）
-python %AI_WORKSPACE%\_skill\engines\mtm-fleet-audit.py --write --json
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe fleet-audit --write --json
 ```
 
 輸出：`_registry/mtm-audit/latest.json` + 終端 `brief` markdown（≤6KB）。
@@ -77,7 +77,7 @@ python %AI_WORKSPACE%\_skill\engines\mtm-fleet-audit.py --write --json
 |----|-----------|---------|
 | ZTM | **MTM** | `zero-token-mechanism` |
 | ZCT | **MTO** | 同 lane |
-| ZAT | MTO 交付單元 | `zat-verify-gate.py` 引擎名不變 |
+| ZAT | MTO 交付單元 | `hk_hubgov zat-verify-gate` 引擎名不變 |
 
 ## Curator 對話內用法
 
