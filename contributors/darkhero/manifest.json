@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-20T11:18:55Z",
-  "manifest_sha": "1c43f7b011de983b",
+  "generated_at": "2026-12-20T11:48:53Z",
+  "manifest_sha": "26b1a673a400a78c",
   "required": [
     "fames",
     "independent-review",
@@ -69,13 +69,12 @@
       "sha": "563290fc4f3be0ba",
       "required": false,
       "lane": null,
-      "package_sha": "694875d83a5d2a9fe054608a5309329dc776cd4023ed712288e164e7fe455101",
+      "package_sha": "3e506ad62a5d10bad1c9f3bd0627234a42f537a73b0ce6a30225d8110b02b0ce",
       "files": {
         "SKILL.md": "a669ca81995db998366eb8095d4618a03b3662c3e3355124165b0589a6a9cc39",
         "agents/openai.yaml": "ef1d9d6f4ccc3e291101cce0f335140d5fc3db7120651f1e8743b227a88918a8",
         "references/api-matrix-schema.md": "911b0be27961d1bd09b6d16849f7be0cb5b7421d4bf6efef03cee5006e1ee3da",
-        "references/current-inventory.md": "18648d13bb39886ddc9117a682c4480fd10740b25479e182eff7672e77dae8ac",
-        "scripts/line-provider-token.py": "1c9eaea58bcce09e2a08391b47937954451db942e60a77ad3942a543ffb52320"
+        "references/current-inventory.md": "18648d13bb39886ddc9117a682c4480fd10740b25479e182eff7672e77dae8ac"
       }
     },
     {
@@ -499,13 +498,12 @@
       "sha": "555c0afc5e501f8a",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "a8752ba7b64563faae35921a24459b812e09d6eee2377c8c6da6a1f196ebef8e",
+      "package_sha": "8bf3f05050631597b298bf5e46dd62c0b151aad2c24a5a8d855be18d47b9e918",
       "files": {
         "SKILL.md": "18d7bfd51925294fc3de88fa0cf57a1f37cb26be81bd192e7e99f650958c0767",
         "agents/openai.yaml": "3e6775a97aeefe019b1c41ea53d1801934988be12922960e7eb2a345b6c92265",
         "references/concept-map.md": "889f919398e94745d31314ca9835ed21758d193e6c351e0e4fc512ade6499044",
-        "scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6",
-        "scripts/preflight.py": "969d214be3867a61d8d58c5ec73d5b9173358d41efbadc9396a8adc090c23437"
+        "scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6"
       }
     },
     {
