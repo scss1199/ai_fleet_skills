@@ -22,7 +22,7 @@ parent_skill: aex-agent-evolution
 
 # 免費池背景查資料（POOL）
 
-**四層優先序（operator 2026-11-04，`hub tiers`，所有 `_llm.Pool` 呼叫都經過）：** ①自己 cwd 的任務 ②跨 cwd 重要程度（`_registry/pool-tiers.json` 的 `seat_rank`）③資料蒐集 ④剩餘流量測試。自己的任務不用改任何東西，也不會被拒絕。大量蒐集的腳本要宣告第 3 層：`pool.tier = 3` 或 `F1S_POOL_TIER=3`，並把 `__ERR__ tier-hold` 當「晚點再做」，不算失敗。`hub.exe tiers status` 看用量與實測上限。
+**四層優先序（operator 2026-11-04，`hub tiers`，所有 `hk_pool` 呼叫都經過）：** ①自己 cwd 的任務 ②跨 cwd 重要程度（`_registry/pool-tiers.json` 的 `seat_rank`）③資料蒐集 ④剩餘流量測試。自己的任務不用改任何東西，也不會被拒絕。大量蒐集的腳本要宣告第 3 層：`pool.tier = 3` 或 `F1S_POOL_TIER=3`，並把 `__ERR__ tier-hold` 當「晚點再做」，不算失敗。`hub.exe tiers status` 看用量與實測上限。
 
 operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋、語音辨識、光學辨識…靠 f1s 技能化然後全自動綁定」。
 免費模型較笨、較慢，所以只交給它「量大、固定、不需頂級推理」的工作；判斷與決策留給本對話的模型。
@@ -36,9 +36,9 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | 單一網址（網頁、YouTube）摘要 | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-url <url> --json` | 依網址自動選路 |
 | 影片／音檔 → 逐字稿 | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-media <file> --engine local [--digest]` | 本機 whisper，不外送 |
 | 圖片 → 文字（OCR） | `python %AI_WORKSPACE%\ai_darkhero\line\image_ocr.py <image>` | 免費 Gemini |
-| 大量文件分類／比對 | `_skill/engines/_llm.py` 的 `Pool().chat(...)` | 免費池（gemini、nvidia-nim…） |
+| 大量文件分類／比對 | `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_pool.exe chat` | 免費池（gemini、nvidia-nim…） |
 
-## 免費模型能力標籤（2026-10-16 本機實測；文字任務綁定在 `_llm.Pool.chat_for(task, messages)`）
+## 免費模型能力標籤（2026-10-16 本機實測；文字任務綁定在 `hk_pool llm chat_for(task, messages)`）
 
 免費池＝本機 OmniRoute 閘道（127.0.0.1:20128，1106 個模型）＋ hub 金鑰表的免費 provider＋本機引擎。
 
@@ -85,7 +85,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | AssemblyAI | IG／Threads 多篇 | 無 key 打 `api.assemblyai.com/v2/transcript` 回 401（2026-11-20）；金鑰表沒有；音檔會外送 | 不路由（本機 faster-whisper 不外送，Deepgram 已 ok:4 為雲端備援） |
 | OpenVINO（本機 ASR／OCR 加速） | 卡片 kyloren-knowledge-social cards/bc6c9753b20673d7（Apache-2.0） | 2026-11-24 未安裝（`import openvino` ModuleNotFoundError），未量測 | 不路由，ASR 照舊 faster-whisper；要試只准 `device="CPU"`（`AUTO`／`GPU` 會挑到 A770＝紅線），先 `load_grant` 再量，同逐字稿且 CPU 秒數較低才接 |
 | Codex | 多篇 | 本機 2026-08-13 起隔離（_delete/2026-08-13-codex-purge），不可呼叫 | 拒絕（隔離，永不路由） |
-| Qwen DashScope（阿里百煉） | 2026 文章（free-pool 候選） | 無 key：key-health 與 api-matrix 都沒有 dashscope；2026-11-23 未註冊、未呼叫 | 不路由（no key, needs operator onboarding；有 key 後再用 _llm.py openai 端點探測） |
+| Qwen DashScope（阿里百煉） | 2026 文章（free-pool 候選） | 無 key：key-health 與 api-matrix 都沒有 dashscope；2026-11-23 未註冊、未呼叫 | 不路由（no key, needs operator onboarding；有 key 後再用 hk_pool openai 端點探測） |
 | Gemini 新模型（AI Studio 免費層） | 2026-11-14 Hydrogen 文章（「free tier in AI Studio」）、Gemini Decision 1 文章 | 同 3 把 gemini key，4 任務：gemini-3.5-flash-lite 4/4 0.9–1.5 秒、gemini-3.8-flash 3/4 4.5–6.0 秒（1 次 503）、gemini-4-hydrogen 3/4 19–63 秒（1 次 503）、gemini-decision-1 免費層 404 | 已接：`Pool.GEMINI_FREE`，金鑰表模型 429/503/404 時同 key 換下一個模型（強制 404 實測 0.9 秒回答）；hydrogen 太慢不列 |
 | OpenRouter `openrouter/free` 路由器 | 2026-10-18 OpenRouter 免費模型文章 | 清單有列（共 15 個 free id）；4 任務全 429「free-models-per-day」 | 不另接：與 `:free` 名單共用同一個每日額度，不增加容量 |
 | DeepSeek API | 多篇（V4 免費開源） | `/user/balance`：granted 0.00、topped_up −0.22 USD、is_available=False；開源權重免費但 API 是儲值計費 | 不路由（付費） |
@@ -97,7 +97,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | Windsurf、Copilot、Kiro、Qoder、Gemini CLI、LM Arena | 工具／排行榜文章 | 免費額度綁客戶端或網頁（同 OpenCode Zen），沒有可呼叫的 API | 不路由 |
 | ElevenLabs、Kaggle、Colab、Firecrawl | 多篇 | ElevenLabs 文章講的是本機開源替代；Kaggle／Colab 是互動筆記本 GPU；Firecrawl 要帳號（讀網頁已有 r.jina.ai） | 不路由 |
 
-全文掃描：`python _skill/engines/free_pool_sweep.py sweep`（0 模型 token；kyloren-knowledge*、`_wiki/articles`、f1s-sources、f1s-apply 技巧行）。
+全文掃描：`hk_apply sweep sweep`（0 模型 token；kyloren-knowledge*、`_wiki/articles`、f1s-sources、f1s-apply 技巧行）。
 `hk_art article-relay tick` 每輪跑增量掃描，表上沒有的池名出現在 curator 回合的「FREE POOL CANDIDATES」行；實測後把列補進本表即消失。
 
 不路由（2026-10-16 實測失敗）：OmniRoute 的 `/v1/ocr`、`/v1/web/fetch`、`/v1/audio/speech`、`/v1/audio/transcriptions`、
@@ -122,13 +122,12 @@ Claude Max 方案附的 Anthropic API 月額度同樣屬付費訂閱、不進免
 | ai_ziyaoastro | 占卜解讀、照片 → JSON、語音 → 文字 | `summary`／`reasoning`、gemini 視覺、gemini 多模態 |
 | ai_demo、sdnext_a770、ai_hgame | 語音合成、文生圖、放大 | 本機（edge-tts、SD.Next、ESRGAN） |
 
-```python
-import sys; sys.path.insert(0, r"C:\ai_workspace\_skill\engines"); import _llm
-_llm.Pool().chat_for("summary", [{"role": "user", "content": "..."}])
+```bash
+echo '{"method":"chat_for","task":"summary","tier":1,"seat":"<seat>","drop":[],"msgs":[{"role":"user","content":"..."}],"json":false,"max_tokens":1500}' | C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_pool.exe llm
 ```
 
 Claude Code 本身的額度用完時，`claude-remote-exec` 的 auto lane 另外走本機 OmniRoute 閘道
-（`omniroute-gateway.py status` 檢查，127.0.0.1:20128）。
+（`hk_pool omniroute status` 檢查，127.0.0.1:20128）。
 
 ## 三層分工：固定撈零模型、量大免費池、思考才用高智能
 
@@ -138,17 +137,16 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 | 層 | 工作 | 怎麼跑 | ai_trader 實例（2026-10-16 回報） |
 |---|---|---|---|
 | 1 零模型 | 已確認有效的網站，固定格式定期撈 | 背景腳本（pythonw／CREATE_NO_WINDOW）或既有 rider；新的週期 rider 仍要 operator 授權（T1） | `scripts/news_archive_pull.py` 撈 cnyes 免金鑰新聞檔，13 category-day/分、0 token；收據 `sinopac-trading-system/runtime/data/news_archive/pull_log.jsonl` |
-| 2 免費池 | 量大、固定格式的標註／抽取／分類 | `_llm.Pool().chat_for("bulk" 或 "extract", ..., jsonmode=True)`：要 JSON 就開 `jsonmode`，散文回覆才會被當失敗換路 | 40 則標題語氣標註 0.9 秒（gemini 路由），比字典法多標出 25/40；gemini 共享日配額讓 10-16 的標註在 15 天停下、之後每天約 200 秒，10-18 改 ddgw 先行（`news_tone_label.py` `GATEWAY_MODELS`，收據 `news_archive/labels/label_log.jsonl`） |
+| 2 免費池 | 量大、固定格式的標註／抽取／分類 | `hk_pool llm chat_for("bulk" 或 "extract", ..., jsonmode=True)`：要 JSON 就開 `jsonmode`，散文回覆才會被當失敗換路 | 40 則標題語氣標註 0.9 秒（gemini 路由），比字典法多標出 25/40；gemini 共享日配額讓 10-16 的標註在 15 天停下、之後每天約 200 秒，10-18 改 ddgw 先行（`news_tone_label.py` `GATEWAY_MODELS`，收據 `news_archive/labels/label_log.jsonl`） |
 | 3 高智能 | 推理、判斷、決定 | 本對話模型；本對話額度用完→`claude-remote-exec` auto lane（`_registry/claude-remote-probe.json` 10-16 probe ok） | 期望值題 48 秒答對 |
 
-第 2 層會自己停：每次 `chat_for` 都寫一列到 `_logs/api-usage/<seat>.jsonl`（`api_budget.py`；provider 層級、只有次數，沒有金鑰值），
-429 自動停用該 provider 15 分鐘，實測 rpd 用完就在呼叫前跳過。`python _skill\engines\api_budget.py show` 看今日用量，
-`learn --write` 從 429 回推每個 provider 的實測上限；背景標註不必等 key-health 的 ok／quota0 才知道額度沒了。
+第 2 層會自己停：每次 `chat_for` 都寫一列到 `_logs/api-usage/<seat>.jsonl`（`hk_pool`；provider 層級、只有次數，沒有金鑰值），
+429 自動停用該 provider 15 分鐘，實測 rpd 用完就在呼叫前跳過。今日用量直接看該 jsonl；背景標註不必等 key-health 的 ok／quota0 才知道額度沒了。
 
 ## 並行派發（operator 2026-10-27「時間最貴…叫不同的免費模型去執行足夠簡單的任務」）
 
 一批互不依賴、格式固定的簡單工作（分類、抽取、改寫、逐條判讀）不要一條一條叫，用
-`_llm.Pool().fan_out([messages, ...], task="extract", jsonmode=True, workers=4)`：每條工作輪流分給不同的免費供應者同時跑
+`hk_pool llm fan_out([messages, ...], task="extract", jsonmode=True, workers=4)`：每條工作輪流分給不同的免費供應者同時跑
 （各家額度並行消耗），失敗或 jsonmode 回散文的那條自動退回 `chat_for(task)`；回傳順序同輸入。永不派 ollama
 （本機模型可能落在 A770，斷電紅線）。結果仍是草稿：關鍵事實回原文核對。
 
@@ -186,7 +184,7 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
   FRED `fredgraph.csv?id=<id>`（一次一個 id，多 id 回 zip）、IMF WEO DataMapper `api/v1/<indicator>`（全經濟體 1980–2031）、
   World Bank api v2（`per_page=20000`，一指標一頁）、OECD SDMX（CLI 用 `DSD_STES@DF_CLI`，`format=csvfilewithlabels`）、
   BIS stats api v2（`WS_CBPOL` 政策利率 36 區含 TW）、ECB data-api（`FM.B.U2.EUR.4F.KR.MRR_FR.LEV`）。stooq 對每個代號都回
-  robots 頁，不要路由過去。這些不需金鑰，`f1s-harvest.py api` 查不到是正常的（它只登記金鑰／API host）。
+  robots 頁，不要路由過去。這些不需金鑰，`hj_daily harvest api` 查不到是正常的（它只登記金鑰／API host）。
 - 長錄音轉文字（ai_trader 2026-10-29，4 小時餐廳錄音，faster-whisper medium int8 CPU）：
   兩支不同手機的錄音先比 PCM（ffmpeg 解成 16k 單聲道逐點相減，max|A−B|=0 就是同源，只轉一支；sha256 不同、大小相同不代表不同聲音）。
   單程序 4 執行緒約 2.7 倍即時，8 程序並行加總卻沒有線性放大（記憶體頻寬飽和；run_log 24 塊、約 14,493 秒音訊花約 2.5 小時，
@@ -240,17 +238,8 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 - `image_ocr.py <截圖>`：正確讀出側欄標題。
 - OmniRoute：健康，可路由 1102 個模型，只綁 127.0.0.1。
 
-## Jev 車道：挑選／排序時用型別化問題，不用自由文字（2026-10-31）
+## Jev 車道：挑選／排序時用型別化問題，不用自由文字
 
-F1S 的「Jev 只在挑選或排序時建議」有引擎了：`_skill/engines/jev_systemone.py`。它照 TypeSafe System One 的介面問
-型別化問題——`choice`（選項索引＋每個選項的機率＋信心）、`score`（0–1＋信心）、`noul`（陳述為真的機率）——答案是結構
-化 JSON，不產生文字。預設 `--provider pool` 在免費池上跑（`_llm.Pool.chat_for("extract", jsonmode=True)`，機率會正規化、
-信心會夾在 0–1，缺答或壞 JSON 一律 `type:"unknown"`、不補造）；`--provider typesafe` 走真正的 Jev
-（`POST https://api.typesafe.ai/v1/systemone`，模型釘 `jev-1.14.0`，輸入 $0.042/Mtok、輸出免費，無免費層），本機沒有
-金鑰時回 UNKNOWN，不會偷換成池的答案；金鑰照 hk_keys token-onboard 上線，`--provider auto` 有鑰走 Jev、無鑰走池。
-用法：要在幾個車道／候選／版本之間挑一個，或替一批候選排序時，先把現況寫成 state、把選項寫成 choice，讀回機率再決定；
-機率是建議不是證據（F1S ④），verdict 仍要本回合證據。官方技能 `typesafe-jev`（typesafe-ai/skills，MIT）已過
-fleet-skill-vet 的 SkillSpector 閘進 canon，寫 state／questions 的手法看它。
-hub 既有的 Jev 顧問（`_harness/runtime/jev_skill_advisor.py`、`jev_phase_advisor.py`、`jev_turn_router.py`，2026-09-22 起）只認 TypeSafe 憑證、沒鑰就走本機路由；它們的 transport 可注入，`jev_systemone.pool_transport(request)` 用 TypeSafe 的線路格式回答，讓同一套顧問無鑰也能在免費池上建議（池答不出就 raise，顧問記 provider error，不補造）。
-`python _skill/engines/jev_systemone.py probe` 看哪個 provider 可答；
-`python _skill/engines/jev_systemone.py ask --state '{...}' --choice lane "a770|cpu|free pool" --noul idle "the machine is idle"`。
+要在幾個車道／候選／版本之間挑一個，或替一批候選排序時，先把現況寫成 state、把選項寫成 choice，用 `hk_pool chat` 的 JSON
+模式問選項機率與信心，缺答或壞 JSON 一律 UNKNOWN、不補造；機率是建議不是證據（F1S ④）。state／questions 的手法看技能
+`typesafe-jev`。（Python 引擎 jev_systemone 已於 2026-12-20 退役。）

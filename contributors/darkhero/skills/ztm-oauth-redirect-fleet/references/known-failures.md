@@ -130,9 +130,9 @@ the service dropped Google SSO by design, and make it prove that.
 
 ---
 
-## `fleet-skill-vet.py` reports `base64-exec` on this skill — accepted, not fixed
+## `hk_util skill-vet` reports `base64-exec` on this skill — accepted, not fixed
 
-**Symptom.** `fleet-skill-vet.py scan ztm-oauth-redirect-fleet` →
+**Symptom.** `hk_util skill-vet scan ztm-oauth-redirect-fleet` →
 `FAIL hits=1 frontmatter=True / base64-exec: base64.b64decode` (2026-08-09).
 
 **Root cause.** `DANGER_PATTERNS` matches the bare string `base64.b64decode` to

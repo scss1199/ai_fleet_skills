@@ -1178,7 +1178,7 @@ copy". The same asymmetry applies to `package.json` and `next.config.ts`: the de
 extra `cf:build`/`cf:deploy` scripts and the `@opennextjs/cloudflare` + `wrangler` devDependencies, so
 mirroring them from the work tree dismantles the build.
 
-**Safe fix** - `_skill/engines/cf-deploy-sync.py`: a DELTA sync, work tree -> deploy copy, never the
+**Safe fix** - `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_seat.exe cf-deploy-sync`: a DELTA sync, work tree -> deploy copy, never the
 reverse, never deleting. Build-config filenames sit in `PINNED` and are reported rather than copied;
 deploy-only paths are listed as `deploy_only`; `sync` re-runs its own plan afterwards and prints
 `residual after sync: N`, returning 0 only at 0 residual, so the sync verifies itself.

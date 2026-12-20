@@ -71,7 +71,7 @@ Playwright CLI = `microsoft/playwright-cli`（Apache-2.0）。F1S 只取做法�
 宣稱完成前先跑（headless Chromium，手機 390x844 加桌面 1366x900，不寫檔、不呼叫模型）：
 
 ```bash
-python C:\ai_workspace\_skill\engines\web-runtime-probe.py <local or deployed url> [--json]
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_util.exe web-probe <local or deployed url> [--json]
 ```
 
 - 回報 console 錯誤、pageerror、>=400 請求、TTFB／load、LCP、CLS、手機橫向溢位，每個網址加 viewport 一行 green／yellow／red。

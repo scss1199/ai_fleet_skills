@@ -62,7 +62,7 @@ caller 與 receipt freshness；三份 contributor manifest 缺一即不是 full 
 - `fames-converge`（15m）：把 F1S／FAMES 套件收斂到 GitHub 上的最新版。
 - `fleet-job-dispatch`（5m）：`hj_ops job-dispatch tick`，處理 `jobs/<host>/` 的探測。主機名與 host 不同時要加 `--host`。
 - `fleet-skill-github-sync`（30m）：技能同步。
-- `omniroute-ensure`（10m）：`omniroute-gateway.py start`。新機器第一次先跑 `omniroute-gateway.py setup`（只用本機金鑰，金鑰只走 stdin）。
+- `omniroute-ensure`（10m）：`hk_pool omniroute start`。新機器第一次先跑 `hk_pool omniroute setup`（只用本機金鑰，金鑰只走 stdin）。
 
 HubClock 本身要開機自啟（pythonw 或 wscript，禁止 -WindowStyle Hidden）。rider 命令裡的引號由 hubclock
 `_parse_rider_argv` 處理（1.45.30 起每個參數都會去引號）。

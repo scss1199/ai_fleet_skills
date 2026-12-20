@@ -34,7 +34,7 @@ Read [references/concept-map.md](references/concept-map.md) only when changing f
 
 ## Session fan-out and merge (operator 2026-10-28)
 
-Two habits, mechanised by `_skill/engines/session-consolidate.py`:
+Two habits (the Python session-consolidate engine retired 2026-12-20; `hub.exe tiers status` carries the state):
 
 **operator 2026-12-04 supersedes this fan-out text and child-conversation paragraph above:** one conversation per cwd, no resident child chats; independent units run as this conversation's Agent subagents or as `hk_f1sb station` stations; an order is a file and nothing is sent with `send_message`; the SPAWN QUEUE line is no longer injected.
 
@@ -50,14 +50,8 @@ Two habits, mechanised by `_skill/engines/session-consolidate.py`:
    results back in after reading the child's commit, tests or files. Topic hub (jci_taipei 2026-11-18 元月刊、
    tpejc): once the operator names a chat as the hub for a topic, every ask on that topic goes into that chat; the
    hub compares state, opens the child, reads its evidence back, and never opens a second chat for the same topic.
-   `session-consolidate.py wip` lists every repo's
-   uncommitted / unpushed / unmerged-branch work as such suggestions, routed to the owning seat (cwd basename);
-   `plan --seat <seat>` turns them plus the seat's pending sessions into briefs.
-2. **Merge.** At session open, line "6. SESSIONS/WIP" of the ZCT plan reports the seat's idle sessions (from
-   `_registry/session-consolidate/<seat>.json`). `session-consolidate.py absorb --seat <seat>` writes each idle
-   session's purpose, state, files, commits and next step into the stash the cwd's main chat loads (zero tokens, also
-   every 30 minutes with `due`); then `archive_session` only those `hub.exe tiers status` marks 可封存. Unfinished work
-   waits there: `hk_misc goal-compact absorbed <seat>`. The engine never archives anything itself.
+2. **Merge.** Write each idle session's purpose, state, files, commits and next step into the stash the cwd's main chat loads; then `archive_session` only those `hub.exe tiers status` marks 可封存. Unfinished work
+   waits there: `hk_misc goal-compact absorbed <seat>`.
 3. **Children do, not ask (ai_nuwa, operator 2026-11-11 「子對話就不要問以下這種問題 就直接做…平行做完並檢驗」).**
    A child session that finds the next approach for its own brief runs it: no `own_initiative` card, no operator
    question. Independent per-item units inside the brief run as parallel background pipelines; a reviewer starts on

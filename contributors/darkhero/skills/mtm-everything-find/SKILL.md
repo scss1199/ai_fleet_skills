@@ -28,7 +28,7 @@ parent_skill: aex-agent-evolution
 
 ## 何時用（強制）
 
-- 要在整台機器找檔案 / 副檔名 / 目錄 → **先用本技能，禁止 Grep 全盤掃**（TRN token 黑洞）（`everything-bg.py`）
+- 要在整台機器找檔案 / 副檔名 / 目錄 → **先用本技能，禁止 Grep 全盤掃**（TRN token 黑洞）（`hk_util everything-bg`）
 - 卸載某工具後要證明「清乾淨了」→ 必須跑**兩半**，只跑 Everything 不算證據（`hk_tool everything-find claude-audit`）
 - 有人（含 operator）說「我用 everything.exe 掃過了，乾淨」→ 那句話只覆蓋檔案系統，見下方紅線
 - 找 hub 內檔案 → 一樣用本技能（`-path C:\ai_workspace` 收窄）
@@ -49,8 +49,8 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find docto
 - **前景** = operator 自己用的 Everything（原廠設計：設定 `%APPDATA%\Everything`、資料庫 `%LOCALAPPDATA%\Everything`）。agent **不查、不關、不改**它。
 - **背景** = F1S 專用具名實例 `claude`：`es.exe -instance claude`，設定與資料庫在 `%LOCALAPPDATA%\Everything-claude`，無托盤、低優先權，經 `service_pipe_name=\\.\PIPE\Everything Service` 共用已安裝的服務（不需提權）。
 - 所有 agent 搜尋都經 `hk_tool find::_everything_paths`，自動走背景實例；F1S SessionStart 鉤子會隱藏預熱它。
-- 管理：`python %AI_WORKSPACE%\_skill\engines\everything-bg.py status|ensure|stop`（status 的 `cpus` 必須是全核，被綁單核會餓死）。
-- 自己寫腳本直接叫 es.exe 時一律帶 `-instance claude`，不准打前景實例。（`everything-bg.py` 固定該實例）
+- 管理：`C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_util.exe everything-bg status|ensure|stop`（status 的 `cpus` 必須是全核，被綁單核會餓死）。
+- 自己寫腳本直接叫 es.exe 時一律帶 `-instance claude`，不准打前景實例。（`hk_util everything-bg` 固定該實例）
 
 ## 一鍵管線（優選）
 

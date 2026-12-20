@@ -73,16 +73,16 @@ parent_skill: aex-agent-evolution
   （Threads @justin_hsieh_：同一題每代模型重測、模型會了就刪提醒；
   `ai_darkhero/_registry/kyloren-knowledge-social/artifacts/875f1c26…/full.txt`）
 - 「最後才自動化」的門檻：同一件手工操作做到第三次才寫成腳本或技能；寫之前先查別的座位做過沒：
-  `python %AI_WORKSPACE%\_skill\engines\f1s-harvest.py tools "<關鍵字>"`（全艦工具與技能）、`api <service>`（外部 API）
+  `C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_daily.exe harvest tools "<關鍵字>"`（全艦工具與技能）、`api <service>`（外部 API）
   （反向學習自 ai_metadata aex-mtm-loop-metadata）。
 - 爆紅工具的接法（使用者從 IG／LINE 轉來的 GitHub 技能包、agent 工具、瀏覽器）：①先認正牌：同名 repo 常不只一個，
   `gh repo view <owner>/<repo> --json licenseInfo,createdAt,stargazerCount,pushedAt`（或 search API）看授權、建立日、星數，
   沒授權或認不出正牌就停在這一步；②只讀不裝：`gh api -H "Accept: application/vnd.github.raw" repos/<owner>/<repo>/contents/<path>`
   讀腳本本體，不裝 plugin、不跑它的安裝腳本（`irm … | iex`、`curl … | sh` 一律不執行）；③查本座位有沒有同等功能
-  （`f1s-harvest.py tools`、grep）；④沒有就用自己的資料把方法重做成本地模組＋測試，接進既有報告當 report block
+  （`hj_daily harvest tools`、grep）；④沒有就用自己的資料把方法重做成本地模組＋測試，接進既有報告當 report block
   （fail-open，不是 gate），模擬結果一律標「模擬不是勝率」；⑤真的要裝二進位或套件才能比（無頭瀏覽器、索引器）：
-  先過 SkillSpector／供應鏈檢查；啟用 plugin 前先量每對話固定成本 `fleet-skill-vet.py plugin-cost <plugin>`
-  （≥2000 tok＝blocked-risk，ecc@ecc 量到 ~44834；輸出的 inject_hooks＝每 prompt／工具呼叫都注入的 hook，啟用後跑 `audit-session-tax.py --replay`，比座位現值多 >200 tok/prompt 就停用），新 skill 看 `fleet-skill-vet.py scan` 的 always_on；只裝到專案範圍（不改 ~/.claude 全域設定，那要使用者授權），語意／LLM pass 不得
+  先過 SkillSpector／供應鏈檢查；啟用 plugin 前先量每對話固定成本 `hk_util skill-vet plugin-cost <plugin>`
+  （≥2000 tok＝blocked-risk，ecc@ecc 量到 ~44834；輸出的 inject_hooks＝每 prompt／工具呼叫都注入的 hook，啟用後跑 `audit-session-tax.py --replay`，比座位現值多 >200 tok/prompt 就停用），新 skill 看 `hk_util skill-vet scan` 的 always_on；只裝到專案範圍（不改 ~/.claude 全域設定，那要使用者授權），語意／LLM pass 不得
   動用付費模型；換掉現役工具只憑同一批輸入的 A/B 量測（成功數不低於現役、記憶體或 token 差距寫進收據），量不到或
   輸的就記下數字與不採用原因，不換。（反向學習自 ai_trader first-touch-sim-20261028，commit 5f4d0a02c）
 

@@ -76,4 +76,4 @@ Hook 會跑 `auto-gate-unblock` → `pfkt_session_ensure` + `pfkt_wave_plan`。
 
 ## CITE
 
-`_registry/pfkt-protocol.json` · `parallel-dag.py` · `pfkt-prompt-gate.py`
+`_registry/pfkt-protocol.json` · `hk_tool work-graph`

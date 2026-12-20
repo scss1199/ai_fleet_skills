@@ -37,7 +37,7 @@ parent_skill: aex-agent-evolution
   rider 授權、全域設定、金鑰、資金、硬體是使用者的步驟。標「待確認」前先查本 cwd 讀得到的來源：
   逐字稿認不出的人名先翻會議主題對應的名冊／工作計畫／人員表（同音字多半在那裡），查到才改；都沒有才標，
   並寫明查過哪幾處（jci_taipei operator 2026-12-01「你不會去翻1月見習的講師名單嗎？」）。Anthropic 額度用完不是停下的理由：
-  `claude-remote-exec` auto lane 改走本機 OmniRoute 免費池（`omniroute-gateway.py`）。
+  `claude-remote-exec` auto lane 改走本機 OmniRoute 免費池（`hk_pool omniroute`）。
   目標本身是持續迴路（監控→依回饋調整，例：模擬策略、調參、巡檢）時，交付一次結果不算完成：回報要逐段點名
   三段各自的執行者——誰在定期量（rider／引擎，`hosts.json` 可查）、回饋寫到哪個檔、最近一次依回饋改了什麼（日期＋改動）；
   缺哪一段就寫「迴路缺：<段>」並補上或送 rider 提案，不等使用者問「為什麼沒有持續…」。只會關掉壞項（停損開關）不算調整段

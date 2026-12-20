@@ -7,16 +7,16 @@ description: Send text, any file (PDF, docx, zip, …) or an image to the operat
 
 One engine, one credential path. Never write a new push script and never read
 `LINE_BOT_CHANNEL_ACCESS_TOKEN` yourself: the dotenv value is dead (401 since
-2026-08-21). `_line_auth.LineToken` reuses a valid token or mints a short-lived one,
+2026-08-21). `hk_seat line-media` reuses a valid token or mints a short-lived one,
 verifies it belongs to kyloren_bot, and revokes it after the push.
 
 ```bash
-E=C:/ai_workspace/_skill/engines/line-oa-send-media.py
-python $E text "訊息內容"                                   # text
-python $E file "C:/path/report.pdf" --text "說明一行"       # any file -> private Drive link
-python $E link "C:/path/report.pdf" --text "說明一行"       # any file -> one-shot private link (no Drive, nothing public)
-python $E send "C:/path/chart.png" --text "說明一行"        # image shown inline in chat
-python $E verify                                            # token + media gate probes
+E="C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_seat.exe line-media"
+$E text "訊息內容"                                   # text
+$E file "C:/path/report.pdf" --text "說明一行"       # any file -> private Drive link
+$E link "C:/path/report.pdf" --text "說明一行"       # any file -> one-shot private link (no Drive, nothing public)
+$E send "C:/path/chart.png" --text "說明一行"        # image shown inline in chat
+$E verify                                            # token + media gate probes
 ```
 
 `--to` defaults to `owner` (first id in `LINE_ALLOWED_USER_IDS`); pass a LINE user or
