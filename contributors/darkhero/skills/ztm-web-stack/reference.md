@@ -14,7 +14,7 @@ Paths are exemplars — always CONSUME live files; do not copy secrets.
 | Browser mandate | `_registry/fleet-browser-auth-mandate.json` |
 | Theme JS | `_skill/static/fleet-theme-toggle.js` |
 | Theme inject | `_skill/engines/fleet_theme_toggle.py` |
-| Router | `_skill/engines/web-stack-route.py` |
+| Router | `_registry/web-stack-matrix.json` |
 | Auth probe | `_skill/engines/auth_check.py` |
 | Key schema | `_skill/engines/key-health.py` |
 | SSO verify | `_skill/engines/mtm-portal-sso-verify.py` |

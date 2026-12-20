@@ -48,15 +48,9 @@ python %AI_WORKSPACE%\_skill\engines\mtm-github-arch.py --path C:\ai_workspace\a
 
 輸出：top dirs、manifests、languages（`gh api` 或本地推斷）、entry points、git branch/dirty。
 
-### 2 Source inventory and syntax — TR0
+### 2 Source inventory and syntax
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-github-static.py --seat <seat> --py-limit 0 --report <inventory.json>
-```
-
-- Python: parse/compile only; report parsed, discovered and unchecked counts. The default limit is 80; `--py-limit 0` covers all eligible Python sources. (`mtm-github-static.py --py-limit`)
-- JS/TS: bounded package script metadata only. No repository execution, installer or automatic `tsc`; syntax and runtime need separate evidence. (`mtm-github-static.py`)
-- Add `--baseline <previous-inventory.json>` to compare same-root source hashes. Read the compact summary; retain the full inventory cold. Unchanged but unreviewed code stays pending. Incomplete coverage returns UNKNOWN and a nonzero exit code.
+Use `rg --files` for the inventory and the project's own build (`cargo check`, `npm run build`) for syntax.
 
 ### 3 結構 diff — 僅需要時
 
@@ -83,7 +77,7 @@ python %AI_WORKSPACE%\_skill\engines\mtm-github-fleet-scan.py --write --brief
 | 整 repo Read | `mtm-github-arch.py --max-chars N` |
 | raw `git diff` | `mtm-github-diff.py` 或 `git diff --stat` |
 | `gh run view --log` | `gh_ci.py` 或 `--log-failed \| head` |
-| 逐檔探索 entry | `mtm-github-static.py` + project-matrix `entry` |
+| 逐檔探索 entry | project-matrix `entry` |
 
 ## fracdigi 對齊
 

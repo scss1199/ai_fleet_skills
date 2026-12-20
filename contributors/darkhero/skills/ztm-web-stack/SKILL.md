@@ -12,7 +12,6 @@ metadata:
     token_budget: low
     required: false
     concept_id: WEBSTACK
-    engine: _skill/engines/web-stack-route.py
     registry: _registry/web-stack-matrix.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -45,8 +44,6 @@ parent_skill: aex-agent-evolution
 ## Step 0 — TR0 route（先跑）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\web-stack-route.py "<keywords>"
-python %AI_WORKSPACE%\_skill\engines\web-stack-route.py --list
 python %AI_WORKSPACE%\_skill\engines\auth_check.py check <service>
 python %AI_WORKSPACE%\_skill\engines\key-health.py
 ```
@@ -105,4 +102,4 @@ See `reference.md`（exemplar paths · LLM env names · webhook shapes）.
 
 ## CITE
 
-`web-stack-route.py` · `web-stack-matrix.json` · `ztm-web-auth-ops` · scan `2026-07-15`
+`web-stack-matrix.json` · `ztm-web-auth-ops` · scan `2026-07-15`

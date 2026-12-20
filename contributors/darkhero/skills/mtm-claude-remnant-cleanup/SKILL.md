@@ -57,7 +57,7 @@ python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --absorb-only --brief
 | Absorb | `mtm-claude-absorb.py --write --brief` | `stable:true` 連續 2 輪 |
 | Quarantine | `mtm-claude-quarantine.py --apply` | manifest in `_delete/claude-remnant-<date>/` |
 | Sweep | `mtm-claude-sweep.py --write --brief` | `remaining_hits: 0` |
-| Verify | `lexicon-sync.py --brief` · `fleet-skill-sync.py verify`（允許預存 nested 失敗） |
+| Verify | `fleet-skill-sync.py verify`（允許預存 nested 失敗） |
 
 ## 分類語意
 

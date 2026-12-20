@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-20T10:41:45Z",
-  "manifest_sha": "d562c9fa2aeab209",
+  "generated_at": "2026-12-20T11:03:53Z",
+  "manifest_sha": "a7ca1b8b3b52e6dd",
   "required": [
     "fames",
     "independent-review",
@@ -120,28 +120,23 @@
     },
     {
       "name": "deploy-nextjs-cloudflare",
-      "sha": "ee1feef4cebefc02",
+      "sha": "2262f0fc0a843dcb",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "8f8cad3eb72695f137bb5e97350f71e6057107faa808ee44fad0be0fbc6d5e83",
+      "package_sha": "91563f1f7021558e03b63a5bc1310f6f7f3a78c29f771a563e74646cb3334a8e",
       "files": {
-        "SKILL.md": "cf4d16ef7d8ea19e5dacc99bc91d075b65f0bffe0a81f24ec170c15784733590",
+        "SKILL.md": "21f55c624a3724fbb4e423b543a6580898cae8c1f7279040c80540eaf350e6f3",
         "agents/openai.yaml": "138a80cd1780892c6b4f1f1b9395e3a601f80790782a4b8681deae98eadf5f39",
         "assets/claude-cloudflare-migration-prompt.md": "7b1ae8438ea664637a75f107c1797f2a0b5af89c710493bf572d2e35873dd5a9",
         "assets/fames-ship-receipt.template.json": "865456a3bd3511c884334446579f1f92bfef78106126830fb25162e0cf91681f",
-        "references/known-failures.md": "cb19875c353acb729da91f9673255127d98e06764e2caed983db1fe4786b92d8",
-        "scripts/cf_secret_push.py": "afd757faa3a589acc41581ee80368e1f7dbb423ba7bc5fdcdd99aa33df930f42",
+        "references/known-failures.md": "3031a420972242c5c0fc2f8071dbceb646a89c8681d8199d42bcaad6acfe86e7",
         "scripts/fames_ship_gate.py": "195386185ebb55434c31bf5e5c4479887d5b0dc8677d6c41bbf208c1061973b1",
         "scripts/local_smoke.py": "2bfd81c2c7c8a3940083b21a39cd850fd957111800afa34e6c527c4684155320",
         "scripts/preflight.py": "437740c989ea5b8db53186d9caaecd98d299938890aa2fe53ca2969e58b2ece2",
         "scripts/prepare_project.py": "b7120579ebb77eae3bd8f53a0f314493cf1c4114de5ded92b1328d624f2da2ec",
         "scripts/quick_validate.py": "be293b71b766dcade8a380c867a325fed1a1f7a494d88e5fc37c804f5afae96c",
         "scripts/record_failure.py": "87723a5609f6c0ef135da94d6208535c0784a0c2a38663a806f989bfd35a9d11",
-        "scripts/selftest_fames_ship_gate.py": "1e3e783c5acc0a84ce9a42d50f3cac29305a8928aeccf3aad5f6abb7597436ce",
-        "scripts/selftest_quick_validate.py": "41d345f312b0737b9df9e45fb0acb4eb4233c28c460214cd3810e349cfebd503",
-        "scripts/selftest_verify_ztm_recipe.py": "c9e401560018acdfb7cf2ee3da1ef3f173abf725a279d664c9392f15d43c6686",
-        "scripts/verify_deployment.py": "439d3953a43f0be49458aedb6f843665cece19faeb0538a173ead740e807fd37",
-        "scripts/verify_ztm_recipe.py": "1a84a4184da614a525434ec8e4b450e0288ec4c284e369997e66ac4a47a5f4b2"
+        "scripts/verify_deployment.py": "439d3953a43f0be49458aedb6f843665cece19faeb0538a173ead740e807fd37"
       }
     },
     {
@@ -220,24 +215,22 @@
     },
     {
       "name": "human-gated-batch-run",
-      "sha": "508c6239203c8010",
+      "sha": "aa37773bacb19126",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "5f96feaca6f89af8ee444618816789e57fb5c30bc04697ce0ac12b850cc05d6b",
+      "package_sha": "ece58803a40973c68df9c26c4f11d7b834dcb5abf81d5ee620f264b7f4c04fd8",
       "files": {
-        "SKILL.md": "508c6239203c8010dc826e6a91583e99d3b105324766207d3271f2dc96c7bff1",
-        "scripts/date_gate.py": "97cd13a945f62c2b3688cd886cc5068ab74d16b927fca8716b2d2efbbb61d8d7"
+        "SKILL.md": "aa37773bacb19126c395b62f549876aab95a296827016c07f1bceaaf4a57a174"
       }
     },
     {
       "name": "independent-review",
-      "sha": "5bb2326276fda629",
+      "sha": "8f38d82cdc240e9b",
       "required": true,
       "lane": null,
-      "package_sha": "45364add24a3fc88b721022147c53846cec816bf62242ca3c030a01f6f28f962",
+      "package_sha": "0428f3e56752df150d9ff0b78fe0afb03dfdec2b65baeb153a3377cce9e0efa9",
       "files": {
-        "SKILL.md": "78cb9b1b67152df268dd896a8826daf61984d4a52ae8eeaba47a3123fb6dab52",
-        "scripts/verify_bundle.py": "f4420d52b0e5c62c0734524075ece408d005f6861d5dcd950cc18d252e66c5fe"
+        "SKILL.md": "8b53bb7e13e73d9a0a389ed51c610c9cab8d4b1227760a608bfd8e038b9e2502"
       }
     },
     {
@@ -328,12 +321,12 @@
     },
     {
       "name": "mtm-claude-remnant-cleanup",
-      "sha": "fe3b8f63d34e4a21",
+      "sha": "5986833afac28330",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "4d7744aa03600ba70991bbd2061c27119b535724e3d0375825beb8f7458ef699",
+      "package_sha": "990ea35a81ad4bbbe92bee2d5f7704067b20e564132ed391dc30aff8436b8f63",
       "files": {
-        "SKILL.md": "3409e8238d7519a9b3ebeffa3b0f7e8d7d6877027d81277904b5ae5b123135b3"
+        "SKILL.md": "a5a762979d550f503cbc713b6284b47db7b40c7381ac90fd17069e269da32139"
       }
     },
     {
@@ -368,12 +361,12 @@
     },
     {
       "name": "mtm-github-ops",
-      "sha": "bd7e9888e77151a8",
+      "sha": "259cbd10c59dc356",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "22491c38887adcc0e55c1ae18b841e6d70ffcd046f47e08fe7010d27f9da1a35",
+      "package_sha": "8d62e635565306e96c41422fadadc147d80236da2012d85fab30fe98f79dc3af",
       "files": {
-        "SKILL.md": "3b662a299c93999f3ad93426cd422d47d9128c54671456c9245615b284365622",
+        "SKILL.md": "de0fdf8a3ab11ef5fff0b1731e0d96663bf5f2994aa7fe0b827a9b2e54cc6f53",
         "scripts/quick_validate.py": "0544c8efc19d9467af6ad679ee0f02e58c94a6dba0592aed110d701e3db7149a"
       }
     },
@@ -625,11 +618,9 @@
       "sha": "baa78af70a2d24bd",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "6d28984bdf58ec8cb9892a5e1b2e910cff01308bbd880d4ff583ad8ce5753c42",
+      "package_sha": "0e2afc2f69f68d473dd61852019114f9030bed9d60777bcec9ca6cd45e6d9528",
       "files": {
-        "SKILL.md": "988955d5e72d0a4e22edb236d88ccab3aee97a04dc358fdf03d6e50948e18714",
-        "engines/git_repo_detect.py": "a4fa2d23789217b5a0969deffcca09135b2d6e6ae2779614395f0d78d43fe5e6",
-        "tests/test_git_repo_detect.py": "84966608e5bf9e1f32127a44654e77c38b25586478aa4e64099235eb3012aeff"
+        "SKILL.md": "988955d5e72d0a4e22edb236d88ccab3aee97a04dc358fdf03d6e50948e18714"
       }
     },
     {
@@ -690,28 +681,26 @@
     },
     {
       "name": "ztm-web-auth-ops",
-      "sha": "ff1a0df077e2873f",
+      "sha": "700520ffa7f74f40",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "eb8ff234ac3263988e9be66c5796988922df7823d5d0376401c90c16767eb088",
+      "package_sha": "45f256a4a39b9a4cfb9e503693b140c4213cccaada6f29d0f7afc536bef4914c",
       "files": {
-        "SKILL.md": "5567bef449f9402e14f72c0e86f0c1eb140a876a049adf80dd6386c1ae5c10bd",
+        "SKILL.md": "f62e988a05a142db8bc0fbc60529c93da309e55f5c523a660f85c37cc03be4be",
         "host-adapter-contract.md": "1723252087a9129ee17f87f4222f72743ef11d77f87ae9d809402a88b11728d6",
         "oauth-verify-ledger.md": "00b3e5aa744e3fbcf1f622b125af4524982e9282906e598d2a561afa356f2302",
-        "reference.md": "0f890af0f5e9acb38e12f6dcf6ebaaa5be868ce0cda1e0c1b099a044d093a9d6",
-        "scripts/auth-surface-resolver.py": "146c2fc8897df79185cc6ee6fd69fe8400cb9a37f5b33a36b30ee6cf4898dfc2",
-        "tests/test_auth_surface_resolver.py": "4fd45bd99a4885528cd370d85d1c04a276898ceab6faee69059cf9b62070d995"
+        "reference.md": "0f890af0f5e9acb38e12f6dcf6ebaaa5be868ce0cda1e0c1b099a044d093a9d6"
       }
     },
     {
       "name": "ztm-web-stack",
-      "sha": "b05562e8536c43dc",
+      "sha": "4c1435729340f216",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "57424fb32dd9e78d5a16af8190b3c8cc04672fdb85b25021090a17f07c1cd8c1",
+      "package_sha": "0c4d3f8c25373df857adf5c7d25143d40de725df93acb9d7d0da8d5c1ee9dbb4",
       "files": {
-        "SKILL.md": "7e87c834b0e247cd23f89425b70ecc1059ac7d0e630cb87105a2d10f13cf5960",
-        "reference.md": "64c23148742952f39f9e8f63d1ba021ecbb3404fcb95cd0fcfa2ba0ffd69463a"
+        "SKILL.md": "2cf31e46b05f76dac0ce1325a430ce4dd03d858de99b8fa78daea7aa98d193a0",
+        "reference.md": "95fb178c899c25928385a740854e6023e5ae1ca6a988efb89fc428150e1cd4e2"
       }
     },
     {

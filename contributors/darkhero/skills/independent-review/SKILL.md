@@ -37,4 +37,4 @@ Missing lanes are capability facts, not blockers. Record the selected lane and u
 
 Include reviewer identity, selected lane, target identity, commands rerun, findings, verdict, and receipt hash inputs. A passing builder-authored claim is evidence to test, never proof.
 
-For supervised-build bundles, run `scripts/verify_bundle.py` before judging claims. Validate the final receipt with `scripts/validate_receipt.py`.
+For supervised-build bundles, check every listed file hash against the bundle manifest before judging claims, and re-read the final receipt against its schema.

@@ -15,22 +15,21 @@ metadata:
 
 Use when automation cannot be fully unattended (government SSO, SMS OTP, "submit" buttons the operator must bless).
 
-## Shape (4 small scripts, all stdlib Python, run by one HubClock tick)
+## Shape (one Rust subcommand per step, run by one HubClock tick; no Python)
 
-1. `date_gate.py` — exit 0 only on configured run days (default from a `run_days` list in a local gitignored
-   preferences file, with a hard-coded fallback). Use an explicit timezone (`zoneinfo`, fall back to a fixed offset).
-   The bundled `scripts/date_gate.py` is the generic version: `python date_gate.py --days 1,2,21,22 --tz Asia/Taipei`.
-2. `notify_prompt.py` — non-blocking inline notification (toast/portal item). Never `alert()`/modal windows.
-3. `confirm.py` — operator action writes `state/confirm.flag` (JSON with `confirmed_at`). Absence = status
+1. `date-gate` — exit 0 only on configured run days (default from a `run_days` list in a local gitignored
+   preferences file, with a hard-coded fallback). Use an explicit timezone offset.
+2. `notify` — non-blocking inline notification (toast/portal item). Never `alert()`/modal windows.
+3. `confirm` — operator action writes `state/confirm.flag` (JSON with `confirmed_at`). Absence = status
    `awaiting_confirm`, tick exits 0.
-4. `tick.py` (rider entry) — order: already-ran-today? -> date gate -> notify -> confirm flag present? -> run.
+4. `tick` (rider entry) — order: already-ran-today? -> date gate -> notify -> confirm flag present? -> run.
 
 ## Rules that made it safe
 
 - **Idempotent per day**: `state/run_state.json` -> `runs[YYYY-MM-DD] = {status, detail, ts}`; status `completed`
   short-circuits the tick; `--force` overrides. Statuses: `awaiting_confirm`, `confirmed`, `completed`, `failed`.
 - **Consume the confirm flag** at run start so one confirmation authorises one run.
-- Register as a HubClock rider with `--cadence @HH:MM --gate "python date_gate.py"`; propose, do not arm without
+- Register as a HubClock rider with `--cadence @HH:MM --gate "<exe> date-gate"`; propose, do not arm without
   operator authorisation. No Windows Task Scheduler.
 - When login needs an SMS code, fetch it through skill `otp-relay-handoff`; browser profile handling is in
   `sso-browser-session`.

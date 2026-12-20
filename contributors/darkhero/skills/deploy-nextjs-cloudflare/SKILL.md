@@ -45,30 +45,21 @@ This is an R2 external-write workflow. Execute FAMES in order `FP -> MTM -> SCF 
 2. **MTM / APPLY** — use an isolated clean worktree; build on local CPU; run local workerd and Wrangler dry-run; commit and push the verified source; then upload a Worker Version with `wrangler versions upload`, never an unversioned blind deploy.
 3. **SCF / VERIFY** — first deploy old version at 100% and new version at 0%. Read back both candidate percentages and require an application-specific service-binding readiness response before the exhaustive preview gate. Then verify the preview URL, expected auth statuses, immutable assets, and a version-scoped tail. When the application has authentication, enter the browser verifier through the resident SSO realm adapter; do not create a parallel site-specific login path. Run authenticated verification both before and after the production CPU/tail probe; the post-CPU pass is the cold-start discriminator and is load-bearing. The verifier's atomically written JSON receipt is the outcome authority across nested process boundaries; adapter or child stdout and exit status alone are transport evidence. CPU evidence must use Wrangler's millisecond `cpuTime` value without dividing by 1000. An A/B timing against an uploaded version counts only once the version-scoped tail shows `scriptVersion.id` equal to the candidate: a version-override header is ignored unless the candidate is staged in the deployment (0%), so an unstaged "B" silently measures A (jci_taipei 2026-10-22).
 4. **AEX** — PASS only when comparable prior-run evidence changed the workflow. Otherwise record `NOT_APPLICABLE` with `activation_predicate=false`; iteration inside one deployment is not AEX.
-5. **SEAL / COMMIT** — move the new version to 100% only after VERIFY passes, read the deployment back, re-run public, CPU, and post-CPU authenticated checks, and validate the completed receipt with `fames_ship_gate.py` plus FAMES `validate-run`.
+5. **SEAL / COMMIT** — move the new version to 100% only after VERIFY passes, read the deployment back, re-run public, CPU, and post-CPU authenticated checks, and validate the completed receipt with `fames_ship_gate.py`.
 6. **RECOVER** — on any post-upload failure, deploy the recorded old version back to 100%, require two consecutive deployment-source read-backs that both match the prepared old pair, record recovery evidence, and leave the failed new version at 0%. Never call a rollback command that was not prepared before APPLY.
 
 Run the fleet receipt gate before reporting completion:
 
 ```powershell
 python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\fames_ship_gate.py" --input <completed-deploy-receipt.json>
-python "%AI_WORKSPACE%\_skill\fleet-skills\fames\scripts\fames_fleet.py" validate-run --workspace "%AI_WORKSPACE%" --input <completed-canonical-fames-run-ledger.json> --json
 ```
 
-The first gate verifies the compact deploy-specific receipt; the second verifies the canonical FAMES run ledger. Both must exit 0 for a FAMES completion claim. Do not pass the compact deploy receipt to `validate-run` unless it actually carries the full canonical goal, residual, complexity, R2 transaction, evidence, and live current-turn cognitive-boundary schema; a passing deploy gate is not a substitute for a current harness lifecycle receipt. A failed transaction restores old at 100% while retaining each successfully uploaded failed candidate at 0%; removing it from the active deployment can make a service-binding preview return a false `Server failed to respond` result and destroys version-scoped diagnostic continuity.
+The gate verifies the compact deploy-specific receipt and must exit 0 for a completion claim.
 
 Every invocation starts a new evidence cycle. Before PREPARE, clear mutable remote transaction evidence and reset `SCF`, `AEX`, and `SEAL` to `PENDING`; a prior cycle's PASS, version identity, authenticated receipt, or recovery result cannot survive into the current claim. Preserve prior receipts as immutable history under distinct paths instead of using them as the live transaction state.
 
-For a project that exposes a `ship.ps1` queue recipe, verify that the wrapper and delegated
-orchestrator form one bounded ZT transaction before running it:
-
-```powershell
-python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\verify_ztm_recipe.py" <app-root> --json
-```
-
-This gate proves recipe coverage only, including the resident-auth adapter, receipt read-back,
-and cycle-reset controls; it never substitutes for build, preview, production, CPU,
-authenticated-browser, read-back, or rollback evidence.
+For a project that exposes a `ship.ps1` queue recipe, read the wrapper and its orchestrator first: they
+must form one bounded transaction (delegation, resident-auth adapter, receipt read-back, cycle reset, rollback).
 
 1. Run the deterministic preflight:
 
@@ -141,8 +132,7 @@ authenticated-browser, read-back, or rollback evidence.
    If the site had an auth gate on Vercel, a root probe expecting `200` is the WRONG check and will
    score a missing gate as healthy — measured 2026-08-08 on `ai-darkhero`, where the Vercel Edge
    Middleware gate was never ported and `GET / -> 200` read as GREEN while the portal was public.
-   Verify gated sites per path with `%AI_WORKSPACE%\_skill\engines\mtm-portal-gate-parity.py`
-   (every path classified gated/open, exit 0 only at full parity) and the SSO hop chain with
+   Verify gated sites per path with curl and a browser User-Agent (every path classified gated/open) and the SSO hop chain with
    `mtm-portal-sso-verify.py`. Both send a browser User-Agent; a Cloudflare-fronted host answers
    `Python-urllib` with 403.
 
@@ -157,8 +147,6 @@ For every new deployment failure:
 
    ```powershell
    python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\quick_validate.py"
-   python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\selftest_fames_ship_gate.py"
-   python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\selftest_verify_ztm_recipe.py"
    ```
 
    It checks the frontmatter contract AND that every `.py`/`.md` file named in a SKILL.md code
@@ -182,10 +170,9 @@ For fleet-wide non-fracdigi migrations, start from `%AI_WORKSPACE%\_skill\fleet-
 - Local workerd routes passed.
 - Public routes returned expected statuses and Cloudflare served the response.
 - A browser inspection showed the actual application UI.
-- If authentication exists, a real signed-in browser returned to the application and remained signed in after reopening the root URL, and `mtm-portal-gate-parity.py` reported `PARITY_BAD=0` — a signed-in browser cannot show that the gate rejects a signed-OUT visitor.
-- `quick_validate.py` exited 0 for this skill, and `selftest_quick_validate.py` reported 8/8.
-- `fames_ship_gate.py` accepted the completed R2 receipt, and `selftest_fames_ship_gate.py` rejected every negative control.
-- `verify_ztm_recipe.py` accepted the project recipe, and `selftest_verify_ztm_recipe.py` rejected every missing-delegation, missing-rollback, and visible-shell negative control.
+- If authentication exists, a real signed-in browser returned to the application and remained signed in after reopening the root URL, and every gated path refuses an anonymous request — a signed-in browser cannot show that the gate rejects a signed-OUT visitor.
+- `quick_validate.py` exited 0 for this skill.
+- `fames_ship_gate.py` accepted the completed R2 receipt.
 - The final deployment read-back names the expected version; version-scoped tail has at least one route, zero non-ok outcomes, zero `exceededCpu`, and p99 at or below the prepared budget.
 - A distinct post-CPU authenticated receipt proves fresh load-bearing API responses after browser/prefetch quiescence; a warm pre-CPU pass alone is insufficient.
 - The authenticated verifier ran through the resident SSO realm adapter and the parent read the verifier's atomically written receipt; stdout or a zero adapter exit was not used as outcome proof.

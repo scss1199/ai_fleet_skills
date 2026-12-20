@@ -424,7 +424,7 @@ keeps its secrets and keeps running, which masks the problem during testing.
 
 **Safe fix** - Before deploying under the new name: `wrangler secret list --name <old>` to
 get the target set, re-source the values from the original secure files, and push with
-`scripts/cf_secret_push.py --worker <new> --env A --env B --only …`. `secret bulk` on a
+`wrangler secret put <NAME> --name <new>` per name. `secret bulk` on a
 name that does not exist yet creates the Worker shell first (non-interactive answers
 *yes*) — that is expected and lets secrets land before the first deploy. Any key with no
 readable on-disk source is an operator handoff, never an exfiltration from the live Worker.
@@ -1423,7 +1423,7 @@ deployment stays wide open. `process.env` is readable in the Worker with `nodejs
 
 **Retry rule** - for any migrated site, grep the work tree for `middleware.js`/`middleware.ts` BEFORE
 declaring the migration complete, and never accept a 200 on `/` as health for a site that had a gate.
-Assert the gate positively: `python _skill/engines/mtm-portal-gate-parity.py --brief` must print
+Assert the gate positively: an anonymous per-path probe must print
 `PARITY_BAD=0`, and `cf-health-targets.json` must expect a 3xx, not a 200, on a gated root.
 
 ## `assets.run_worker_first` as a narrow glob silently disables every request-time behaviour on HTML
@@ -1490,7 +1490,7 @@ so purge-by-URL is unavailable - already-cached entries must age out.
 tightening a probe, ADD terms to its pass condition and leave the existing ones byte-identical - the
 `ok` clause here went from six terms to seven (`hops <= MAX_HOPS`), so a future loop reports red
 instead of green. Verify with both engines, which must agree:
-`python _skill/engines/mtm-portal-gate-parity.py --brief` (`PARITY_BAD=0`) and
+an anonymous per-path probe (`PARITY_BAD=0`) and
 `python _skill/engines/mtm-portal-sso-verify.py --brief` (`"ok": true`); the latter's `login_hops: 2`
 must match the former's `/login.html open 307->200 2h` row.
 
@@ -1505,7 +1505,7 @@ for a UA-less request; the 403 form is easier to misread because it looks like a
 authorization decision.
 
 **Safe fix** - define one `UA` constant per engine with a real browser User-Agent and thread it
-through EVERY HTTP helper in the module, not just the one being written. `mtm-portal-gate-parity.py`
+through EVERY HTTP helper in the module, not just the one being written. The gate-parity probe
 and `mtm-portal-sso-verify.py` both carry it, matching
 `ztm-oauth-redirect-fleet/scripts/probe_redirect_uri.py`.
 

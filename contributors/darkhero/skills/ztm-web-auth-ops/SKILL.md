@@ -34,13 +34,8 @@ Always forbid `agent_password_entry`, `captcha_bypass`, `cookie_extraction`,
 
 Resolve the smallest capable surface:
 
-```powershell
-python scripts/auth-surface-resolver.py --input <names-only-inventory.json> --json
-```
-
-The resolver ranks eligible adapters by lower risk, lower interaction cost, higher declared
-priority, then inventory order. Adapter identifiers are labels only and never affect eligibility or
-score.
+Rank eligible adapters by lower risk, lower interaction cost, higher declared
+priority, then inventory order. Adapter identifiers are labels only.
 
 ## Execution flow
 
