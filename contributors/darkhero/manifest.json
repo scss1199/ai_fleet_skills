@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-20T12:02:24Z",
-  "manifest_sha": "f7e558096377c556",
+  "generated_at": "2026-12-20T12:48:54Z",
+  "manifest_sha": "6115c04607f95b32",
   "required": [
     "fames",
     "independent-review",
@@ -362,10 +362,9 @@
       "sha": "be607f78fb393fe8",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "efc83a9bde0d29492d22cdaf06fe9350a4eec7983bb3c7091b2945b096b34957",
+      "package_sha": "a769480e780ad7b29bd4b545702e48d09e4c2d38254a5013becf083987796ff6",
       "files": {
-        "SKILL.md": "d2ffc368a2559894e559163331bb049569e96a13c0a12e9507dd18cd674a4b84",
-        "scripts/quick_validate.py": "0544c8efc19d9467af6ad679ee0f02e58c94a6dba0592aed110d701e3db7149a"
+        "SKILL.md": "d2ffc368a2559894e559163331bb049569e96a13c0a12e9507dd18cd674a4b84"
       }
     },
     {
@@ -498,12 +497,11 @@
       "sha": "3d55bf64e932359c",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "55a097cb1bb5146659d57a8c599f4311dc792d20c91d5d41b4e93881ddb13fdb",
+      "package_sha": "bbb1cf215105023d8642daca55ccb052f5b3b20b96c7f3ba1aca1bfb326a8c53",
       "files": {
         "SKILL.md": "5c878b754a1f97accf45120f477ac31c2c16964a2879a49c7a965d57ca608ec7",
         "agents/openai.yaml": "3e6775a97aeefe019b1c41ea53d1801934988be12922960e7eb2a345b6c92265",
-        "references/concept-map.md": "889f919398e94745d31314ca9835ed21758d193e6c351e0e4fc512ade6499044",
-        "scripts/claude_session_hook.py": "34be64b03029bbfa5d6d134c1e6a0801037e0f1c0ce57146c8294c7da9a91fb6"
+        "references/concept-map.md": "889f919398e94745d31314ca9835ed21758d193e6c351e0e4fc512ade6499044"
       }
     },
     {
@@ -533,10 +531,9 @@
       "sha": "90319970874327bb",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "b22ab75787303b549b85167f7a694eb167913ac703da4a841e54d7803a1cc777",
+      "package_sha": "eec281aa79b1c6d631dc95681dd4be8e9d818560652b58d6cbf7a7d65d9d1cf3",
       "files": {
-        "SKILL.md": "90319970874327bb7f1ad3af6fccdc3b5525401dda5f7dc82f7ae3fa4633c3bd",
-        "scripts/atlas.py": "25b243c2e7b9fe96233505408f5f67a43fe0a8d04503a751ac5f99098c71a214"
+        "SKILL.md": "90319970874327bb7f1ad3af6fccdc3b5525401dda5f7dc82f7ae3fa4633c3bd"
       }
     },
     {
