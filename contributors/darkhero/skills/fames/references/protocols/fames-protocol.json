@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "id": "FAMES",
-  "version": "1.45.543",
+  "version": "1.45.544",
   "updated": "2026-09-23",
   "full_en": "First-principles Adaptive Minimal-token Evidence-aligned Self-consistency",
   "purpose": "Fleet-wide umbrella and standalone trigger for the complete FP, MTM, SCF, AEX, and SEAL contract.",
@@ -238,7 +238,7 @@
         "sanctioned_route": "HubClock rider executing pythonw with CREATE_NO_WINDOW, or wscript.exe SW_HIDE. Source: _registry/workspace-seat-contract.json .forbidden[0..2]. ARMING a new rider needs the operator explicit OK (SUBMIT with arming=operator); REMOVING a forbidden task does not.",
         "enforced_by_machine_check": true,
         "check_token": "--red-line-check",
-        "check_owner": "_skill/engines/zt-foreground-guard.py CHECK 4",
+        "check_owner": "zt-foreground CHECK 4",
         "check_semantics": {
           "exit_0": "clean -- zero periodic ps/cmd scheduled tasks in fleet-owned paths",
           "exit_1": "violation -- each offending task is printed with its repetition interval and executable",
@@ -288,7 +288,7 @@
             "subject": "UAC elevation prompt (ShellExecuteW verb=runas)",
             "reading": "FORBIDDEN for the agent to raise unprompted",
             "why": "a UAC consent dialog is a window and it is not OAuth. NO_SCOPE_EXPANSION_ONTO_RED_LINES requires the narrowest defensible reading, and the narrowest reading of 'only OAuth may be a window' excludes UAC.",
-            "known_site": "ai_darkhero/tray/scripts/run_register_aura_task.py -- one-shot, nShowCmd=0, but the runas verb itself raises the consent dialog",
+            "known_site": "the retired aura task script -- one-shot, nShowCmd=0, but the runas verb itself raises the consent dialog",
             "operator_may_relax": true,
             "agent_may_relax": false
           },
@@ -306,7 +306,7 @@
         "sanctioned_route": "pythonw.exe with CREATE_NO_WINDOW (0x08000000) plus STARTUPINFO STARTF_USESHOWWINDOW / wShowWindow=SW_HIDE, or wscript.exe running a .vbs that calls Run(cmd, 0, False). For periodic work the carrier is a HubClock rider, never schtasks. Shared helper: _skill/engines/_subproc_win.py run_hidden; reference implementation _skill/engines/sessions_scan.py _hidden().",
         "enforced_by_machine_check": true,
         "check_token": "--popup-check",
-        "check_owner": "_skill/engines/zt-foreground-guard.py CHECK 5",
+        "check_owner": "zt-foreground CHECK 5",
         "check_semantics": {
           "exit_0": "clean -- no window-creating action found in any fleet-owned scheduled task, autostart entry, or HubClock rider, at any trigger",
           "exit_1": "violation -- each offending action is printed with its trigger and executable",
@@ -314,8 +314,8 @@
         },
         "why_the_earlier_line_was_not_enough": "RL-PERIODIC-FOREGROUND-POPUP was written around periodicity because the breach that produced it was periodic. Two agent-created tasks survived that purge purely on the 'not periodic' reading -- \\FanControl (AtLogon) and \\ai-darkhero-aura (on-demand) -- both executing powershell.exe -WindowStyle Hidden. Keeping them was itself an instance of reading a red line at its narrowest extent rather than reading the PERMISSION at its narrowest extent. The operator closed that gap on 2026-08-20.",
         "open_items": [
-          "\\FanControl -- AtLogon, powershell.exe -WindowStyle Hidden, TR string authored by ai_darkhero/tray/fancontrol_task.py task_tr(). Carries real function (stops AsusFan, launches FanControl), so the repair is to convert the action to the sanctioned hidden route, not to delete it.",
-          "\\ai-darkhero-aura -- no trigger, powershell.exe -WindowStyle Hidden, registered by ai_darkhero/tray/scripts/run_register_aura_task.py.",
+          "\\FanControl -- AtLogon, powershell.exe -WindowStyle Hidden, TR string authored by the tray. Carries real function (stops AsusFan, launches FanControl), so the repair is to convert the action to the sanctioned hidden route, not to delete it.",
+          "\\ai-darkhero-aura -- no trigger, powershell.exe -WindowStyle Hidden, registered by the retired aura task script.",
           "\\HWiNFO64_AutoLog and \\run_trading_scheduler are operator/vendor tasks outside fleet-owned paths; they are reported, never modified by an agent."
         ]
       }
@@ -394,7 +394,6 @@
     "live_state_rule": "stale evidence cannot support a live-state claim"
   },
   "machine_validation": {
-    "command": "python scripts/fames_fleet.py validate-run --input <run.json> --json",
     "input": "provider-neutral JSON phase ledger",
     "output": "JSON plus deterministic exit code",
     "phase_order": [
@@ -406,33 +405,6 @@
     ],
     "aex_activation": "Only a verified comparable cross-cycle residual activates AEX.",
     "unknown_exit": "non-zero"
-  },
-  "self_check": {
-    "purpose": "FAMES run against FAMES. Each case states its expectation before it runs (FP), costs one in-process call and zero model tokens (MTM), its failure count IS the residual (SCF), a non-zero dimension is the only thing that activates a change (AEX), and the written record cites package_sha and replays (SEAL).",
-    "command": "python scripts/fames_fleet.py self-check --workspace <root> --json",
-    "cases_ssot": "_registry/fames-cases.json",
-    "cases_bundled": "references/cases.json",
-    "evidence_dir": "_registry/fames-evidence/self",
-    "residual_keys": [
-      "R_CONTRACT",
-      "R_SEMANTICS",
-      "R_FLEET",
-      "R_CAPABILITY",
-      "R_HYGIENE",
-      "R_FRESHNESS"
-    ],
-    "fail_modes": {
-      "closed": "blocks; the run is not ok",
-      "degraded": "counted into the residual and reported, but does not block"
-    },
-    "unknown_rule": "UNKNOWN blocks regardless of the declared fail_mode, including an unknown case kind, residual dimension, or fail mode. Data cannot introduce behaviour.",
-    "extension_rule": "Adding a check means adding a case to the SSOT, not writing code. Cases are evaluated in-process by declared kind; no case may name a command to execute.",
-    "honesty_rule": "A real residual stays red until it is fixed. Silencing or deleting a case to make a run green is a contract violation, not a fix.",
-    "quota_cost": {
-      "metered_calls": 0,
-      "model_tokens_external": 0
-    },
-    "trust_class": "measured"
   },
   "phase_contract": {
     "FP": {
@@ -501,10 +473,9 @@
   "freshness": {
     "rule": "FAMES is resolved at run time from disk, never from the contract text already sitting in a thread's context.",
     "generation_stamp": "SKILL.md carries a FAMES-GEN line; the runtime command reports the on-disk value.",
-    "runtime_command": "python _skill/fleet-skills/fames/scripts/fames_fleet.py status --json --workspace %AI_WORKSPACE%",
+    "runtime_command": "C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe fames converge --dry",
     "stale_context_rule": "Changed generation: refresh the small SKILL.md entry and only the reference required by the current acceptance gap; affected stale phase evidence is UNKNOWN.",
     "parity_rule": "Bundled protocols must match the registry SSOT by version and by line-ending-normalized content; drift is UNKNOWN and fails closed. A machine with no registry is a legitimate cold load and reports NOT_APPLICABLE.",
-    "parity_engine": "_skill/fleet-skills/fames/scripts/fames_fleet.py",
     "applies_to": [
       "threads opened before the contract changed",
       "threads opened after the contract changed"
@@ -551,13 +522,8 @@
     "adaptive_response_cost_control": {
       "purpose": "Bound response cost and retry measured transport or quality residuals without retrying or suppressing a safety, authorization, policy, privacy, or capability boundary.",
       "policy_owner": "provider-neutral FAMES controller",
-      "reference_implementation": "scripts/adaptive_response_controller.py",
-      "host_adapter_examples": [
-        "examples/anthropic_async_adapter.py"
-      ],
-      "live_eval_runner": "scripts/claude_live_ab.py",
+      "host_adapter_examples": [],
       "live_eval_suite": "references/claude-live-eval.json",
-      "real_task_acceptance": "scripts/claude_task_acceptance.py",
       "attempt_budget": {
         "maximum": 3,
         "default_temperature_schedule": [
@@ -652,8 +618,7 @@
       "rename_invariance": "Changing only a surface or harness label must not change eligibility, route, terminal state, validator identity, or authority.",
       "coverage_rule": "A compliance claim covers exactly the surfaces registered and freshly read back for both package load and an actually observed current user-turn lifecycle event. An unregistered, unloaded, stale, unprobed, hook-untrusted, hook-skipped, synthetic-only, or turn-unrefreshed harness is UNKNOWN, never implicitly compliant.",
       "next_turn_rule": "Every registered surface supplies either same-turn context injection or an always-applied rule with pre-submit read-back. A block-only hook is a gate, not an injector. Session, prompt, prompt-contract, adapter, rule/context, and actual runtime-event identities are required for the claimed turn; configuration read-back alone cannot prove an already-open conversation reloaded or trusted the hook.",
-      "authority_rule": "A harness may execute and verify locally but may not rewrite canonical policy, weaken a validator, or add authority. Canonical promotion retains exactly one writer.",
-      "validator": "python scripts/fames_fleet.py validate-harness --input <record.json> --json"
+      "authority_rule": "A harness may execute and verify locally but may not rewrite canonical policy, weaken a validator, or add authority. Canonical promotion retains exactly one writer."
     },
     "context_asset_contract": {
       "purpose": "Make durable operator context, project context, and ephemeral task context one portable, content-addressed asset graph rather than host memory or an unverified pile of files.",
@@ -782,9 +747,7 @@
         "authority_after_subset"
       ],
       "load_receipt": {
-        "registered_loader_sources": [
-          "_skill/engines/agent-session-open.py"
-        ],
+        "registered_loader_sources": [],
         "required": [
           "manifest_identity",
           "goal_identity",
@@ -818,8 +781,7 @@
         "PASS",
         "UNKNOWN",
         "FAIL"
-      ],
-      "validator": "python scripts/fames_fleet.py validate-context-assets --workspace <root> --input <manifest.json> --json"
+      ]
     },
     "background_execution_contract": {
       "scope": "Every scheduled task, rider, daemon, watchdog, updater, and its full descendant process tree.",
@@ -846,8 +808,7 @@
         "visible_window_count",
         "focus_steal_count",
         "interactive_prompts_disabled"
-      ],
-      "validator": "python scripts/fames_fleet.py validate-background --input <record.json> --json"
+      ]
     },
     "hardware_compute_scheduler": {
       "profile": "references/hardware-compute.json",
@@ -874,10 +835,7 @@
         "process_name_alone"
       ],
       "reserve_rule": "Ordinary tasks preserve at least 2 measured P logical CPUs and 2 measured E logical CPUs for the operating system and interactive user.",
-      "exclusive_rule": "Reserved CPUs may be used only with hardware.compute.exclusive authority, explicit operator-impact acknowledgement, duration at most 900 seconds, restore-on-exit, and exact read-back.",
-      "topology_probe": "python scripts/fames_fleet.py measure-compute --workspace <root> --json",
-      "planner": "python scripts/fames_fleet.py plan-compute --input <request.json> --json",
-      "validator": "python scripts/fames_fleet.py validate-compute --input <record.json> --json"
+      "exclusive_rule": "Reserved CPUs may be used only with hardware.compute.exclusive authority, explicit operator-impact acknowledgement, duration at most 900 seconds, restore-on-exit, and exact read-back."
     },
     "retention_rule": "Every file and process requires a verified caller or contract role; otherwise merge or remove it.",
     "minimize_order": [
@@ -906,9 +864,7 @@
         "identity": "runtime_receipt"
       }
     ],
-    "follow_command": "python scripts/fames_fleet.py follow --workspace <root> --host <seat> --json",
-    "converge_command": "python scripts/fames_fleet.py converge --workspace <root> --host <seat> --arm --json",
-    "arm_command": "python scripts/fames_fleet.py arm --workspace <root> --host <seat> --apply --json",
+    "converge_command": "C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe fames converge",
     "transition": [
       "fetch_manifest",
       "verify_files",
@@ -924,7 +880,7 @@
         "id": "fames-converge",
         "cadence": "15m",
         "priority": 90,
-        "arming_engine": "_skill/engines/register-rider.py"
+        "arming_engine": "hub.exe fames converge"
       },
       "heartbeat": "_registry/fames-converge/<host>.json",
       "heartbeat_fields": [
@@ -989,8 +945,7 @@
       ],
       "full_convergence_rule": "Full capability convergence requires the exact expected host set and a fresh PASS attestation for every required capability on every applicable host. Missing hosts, stale receipts, validator drift, unarmed runners, absent callers, failed negative controls, or package/capability/validator identity mismatch are UNKNOWN or FAIL and forbid a convergence claim.",
       "not_applicable_rule": "A capability may be NOT_APPLICABLE only with a registered false activation predicate and measured predicate evidence; host preference is not a predicate.",
-      "repair_rule": "RECONCILE emits one host-and-capability-specific repair request. It never flattens partial success into fleet PASS.",
-      "validator": "python scripts/fames_fleet.py validate-capability-sync --input <record.json> --json"
+      "repair_rule": "RECONCILE emits one host-and-capability-specific repair request. It never flattens partial success into fleet PASS."
     },
     "peer_learning": {
       "followers_publish": [
@@ -1005,7 +960,8 @@
       "followers_must_not": [
         "overwrite_canonical_generation"
       ]
-    }
+    },
+    "ship_command": "C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe fames ship --why <why> --verified-by <tests>"
   },
   "cognitive_operator_layer": {
     "purpose": "A provider-neutral reasoning quality layer for task completion, debugging, architecture, foresight and resource allocation. The labels name operations, never personality diagnoses or evidence.",
@@ -1252,14 +1208,12 @@
       "prediction_rule": "A forward branch is a hypothesis until Te installs a probe or guard and measured evidence resolves it.",
       "stable_application_rule": "Si retrieves a known structure, Ti revalidates its invariants, and Te applies and reads it back. Te residuals return only to the next FAMES run; Si cannot silently promote new memory.",
       "integrity_rule": "Fe and Fi may detect context or evidence contradictions, but a deception verdict still requires direct measured proof of knowledge and deliberate misrepresentation.",
-      "validator": "python scripts/fames_fleet.py validate-cognitive --input <trace.json> --json",
       "unknown_rule": "An unknown task class, missing operator, wrong order, unmet stop condition or unreadable policy is UNKNOWN or FAIL and cannot seal."
     },
     "meticulousness_and_efficiency": {
       "status": "UT project-internal engineering hypothesis",
       "purpose": "Measure early risk, accounting conservation, loop escape, mutation bounds, negative interactions, leading indicators, representation fit, inverse diagnosis, and epistemic admissibility without treating cognitive labels as personality science.",
       "is_phase": false,
-      "validator": "python scripts/fames_fleet.py validate-cognitive --input <trace.json> --json",
       "unknown_rule": "Undefined units, malformed types, missing fields, stale series, exceptions, and unknown mechanisms are UNKNOWN and fail closed.",
       "mechanisms": {
         "stability_margin": {
@@ -1367,7 +1321,6 @@
       "status": "UT project-internal interaction contract",
       "purpose": "Assess counterpart claims without mind-reading and align agent compliance through transparent, authorized reasons rather than manipulation.",
       "is_phase": false,
-      "validator": "python scripts/fames_fleet.py validate-cognitive --input <trace.json> --json",
       "claim_integrity": {
         "operator_roles": {
           "Fe": "bound interaction context and observable commitments",
@@ -1602,7 +1555,7 @@
           "hook_trust_rule": "Configuration write-back, a direct script probe, and a synthetic hook payload do not prove that a live conversation executed a hook. Where the host has hook review or trust, only an observed lifecycle event bound to the current session and prompt can prove activation; otherwise that live conversation remains UNKNOWN.",
           "completion_scope_rule": "An all-open-conversations or next-turn guarantee is admissible only when every claimed live conversation produces a fresh prompt-bound runtime receipt from its actual lifecycle event. Package parity and host-level hook deployment are necessary but not sufficient.",
           "privacy_rule": "The receipt stores no raw prompt, attachment body, credential, cookie, token, or session value. Conversation and prompt identities are one-way SHA-256 values.",
-          "work_efficiency_policy_sha": "211ea6e1689d44bb3c6a89f3f4f7a4d9ba04788c0947f9c7d39a49a382ece8e2"
+          "work_efficiency_policy_sha": "b2fd0c5bb779d7bdf7b5e8bd7a4f10d02ff933c0bf733107d376e40d7786991e"
         },
         "unknown_rule": "Unknown prompt identity, session identity, generation, intent coverage, clause coverage, Ti binding, terminal state, authority conservation, lifecycle-event execution, hook trust, or turn-refresh read-back is UNKNOWN and fails closed."
       },
@@ -1807,8 +1760,7 @@
         "retraction_reason"
       ],
       "degraded_evidence_rule": "A fallback summary or partial rendering may support UNDERSTAND with its degraded identity, but it is not promotion-admissible evidence. Promotion requires the full source identity plus measured local trial evidence.",
-      "unknown_rule": "Unknown boundary identity, population coverage, coordinate, metric, threshold, control, canonical result, semantic preservation, profile source, comprehension result, review, authority, freshness, or retraction state is UNKNOWN and fails closed.",
-      "validator": "python scripts/fames_fleet.py validate-cognitive-boundary --input <boundary.json> --json"
+      "unknown_rule": "Unknown boundary identity, population coverage, coordinate, metric, threshold, control, canonical result, semantic preservation, profile source, comprehension result, review, authority, freshness, or retraction state is UNKNOWN and fails closed."
     }
   },
   "autonomic_lifecycle": {
@@ -1892,12 +1844,10 @@
         "local_only"
       ],
       "unknown_rule": "Missing source identity, disclosure/IP classification, routing evidence, controller state, review identity, promotion gate, sync read-back, or observation feedback is UNKNOWN and fails closed."
-    },
-    "validator": "python scripts/fames_fleet.py validate-autonomic --input <cycle.json> --json"
+    }
   },
   "external_learning": {
     "acquisition_evidence": {
-      "validator": "python scripts/fames_fleet.py validate-knowledge --input <receipt.json> --root <artifact-directory> --json",
       "contract": "references/knowledge-evidence.md",
       "scope": "Retained source bytes, digest identity, provenance and explicit resource counters; never source truth, visual understanding, canon promotion or actual runtime loading.",
       "unknown_rule": "Missing or changed artifacts, incomplete provenance, malformed counters and withdrawn inputs fail closed. A started worker is not a completed acquisition."
@@ -1988,7 +1938,6 @@
         "capability": "text.corpus_statistics",
         "capability_rule": "The mechanism declares a capability, never a vendor. It is satisfied entirely by local arithmetic over already parsed records: zero model calls, zero API calls, no network.",
         "trust_class": "measured",
-        "engine": "_skill/engines/kyloren-zt-absorb.py",
         "required_instruments": [
           "record_count",
           "url_count",
@@ -2005,7 +1954,6 @@
           "freshness_days": "age of the newest parsed timestamp; a timestamp with no explicit offset is rejected rather than assumed to be local."
         },
         "undefined_rule": "An instrument computed over an empty or zero-total distribution returns null, never zero. A null among the required instruments is UNKNOWN and fails closed; it is never read as a low score.",
-        "self_test": "python _skill/engines/kyloren-zt-absorb.py selftest --json",
         "self_test_rule": "The self test is offline and write free -- it touches neither the network nor the output directory -- and covers the instruments, the timestamp parser, the derived group key and the redactor. An instrument value published without a passing self test in the same run is UNKNOWN.",
         "self_test_assertions": [
           "_shannon([1, 1]) == (1.0, 1.0)",
@@ -2022,7 +1970,6 @@
           "R_FRESHNESS"
         ],
         "record": "_registry/fames-evidence/ingest-<UTC date>-kyloren-zt-absorb.json",
-        "validator": "python scripts/fames_fleet.py validate-ingest --input <ingest record> --json",
         "non_goals": [
           "inferring intent, sentiment or meaning from a message; that is a rendering by a model, never a fact",
           "retaining sender names, identifiers or session material; the record carries a derived group key, never the group",
@@ -2102,7 +2049,6 @@
       ],
       "unknown_rule": "A record missing provenance, content identity, route or a per-claim verdict is UNKNOWN and fails closed; UNKNOWN never promotes."
     },
-    "validator": "python scripts/fames_fleet.py validate-ingest --input <ingest.json> --json",
     "non_goals": [
       "autonomous crawling",
       "account creation",
@@ -2224,22 +2170,15 @@
       },
       "unknown_rule": "Any missing field, hash drift, authority expansion, dropped red line, undeclared class, fabricated line, non-zero quota, undeclared trigger, unparsable timestamp, non-zero exit_status or forbidden-material key fails closed."
     },
-    "engine": "python scripts/fames_fleet.py goal-compact --workspace <hub> --agent <seat> [--goal <goal.json>] [--source <compact.md>] --reason <reason> --trigger <trigger> [--no-write] --json",
-    "validator": "python scripts/fames_fleet.py validate-goal-compact --input <record.json> --json",
     "wiring": {
-      "agc_lib.write_compact": "calls the engine best effort (CREATE_NO_WINDOW, 30 s timeout) after writing the compact and stores the outcome as fames_goal_compact in the AGC state file; the AGC pipeline never fails because of the lane",
-      "pre_compaction_recorder": "hooks/compaction-guard.ps1 via the generated .cursor/hooks.json preCompact entry (sync-cursor-hooks.py) remains the recorder; hooks.json is generated and never hand-edited",
-      "claude_precompact_hook": "ARMED 2026-09-05: _skill/engines/claude-agc-precompact-hook.py is registered in the user-level Claude hooks.PreCompact (15 s) and calls fames_session_harness.precompact_context, which forces the refresh with --trigger platform_pre_compaction, ledgers the compaction and writes _registry/fames-precompact/<seat>.json; probes (fames_probe_mode) never ledger",
-      "harness_lane": "_harness/runtime/fames_session_harness.py auto_goal_compact runs on every Claude hook: SessionStart mints/refreshes and appends a <=420-char pointer to the session receipt (AGC-LANE-SESSION-START; after source=compact the pointer is AGC-LANE-POST-COMPACTION-POINTER and orders resumption from the compact), UserPromptSubmit evaluates agc-should-compact and refreshes silently (AGC-LANE-TURN); seat resolution transcript_slug -> hook_agent -> seat_root_name, unresolved is UNKNOWN and writes nothing",
-      "claude_session_hook": "_skill/fleet-skills/token-preflight/scripts/claude_session_hook.py passes session_id, transcript_path and source into run_session / turn_context and reports the lane under key agc in _registry/token-preflight/claude-hook-status.json",
-      "new_hubclock_rider": "none; arming a rider is operator authorization scope"
+      "claude_precompact_hook": "hk_live.exe precompact (user-level Claude hooks.PreCompact)",
+      "seat_compact": "_registry/agc-compact/<seat>.md",
+      "park": "_logs/park/<seat>.md"
     },
     "cites": [
       "_registry/agc-protocol.json",
       "_registry/goal-vector-protocol.json",
-      "_skill/engines/agc_lib.py",
-      "_skill/fleet-skills/agc-auto-goal-compact/SKILL.md",
-      "_skill/fleet-skills/fames/scripts/fames_fleet.py"
+      "_skill/fleet-skills/agc-auto-goal-compact/SKILL.md"
     ],
     "non_goals": [
       "summarising or paraphrasing any content with a model",
@@ -2279,8 +2218,7 @@
         "PASS",
         "FAIL",
         "UNKNOWN"
-      ],
-      "validator": "python scripts/fames_fleet.py validate-effect --input <record.json> --json"
+      ]
     }
   },
   "distribution": {
@@ -2288,12 +2226,11 @@
     "canonical_package": "_skill/fleet-skills/fames",
     "bundle_manifest": "_skill/fleet-skills/fames/bundle-manifest.json",
     "bundled_protocol": "_skill/fleet-skills/fames/references/protocols/fames-protocol.json",
-    "package_verifier": "_skill/fleet-skills/fames/scripts/fames_fleet.py",
+    "package_verifier": "hub.exe fames converge --dry",
     "carrier_repo": "https://github.com/scss1199/ai_fleet_skills.git",
     "host_receipt": "contributors/<host>/manifest.json#skills[name=fames].package_sha",
     "unknown_rule": "A missing receipt, stale carrier manifest, unreadable bundle, or package hash mismatch is UNKNOWN and fails closed.",
-    "event_runner": "in-package HubClock rider fames-converge -> scripts/fames_fleet.py converge (self-contained; no hub engine on the update path)",
-    "event_runner_legacy": "hub-only convenience path: fleet-skill-pulse -> fleet-skill-sync-tick.py -> mtm-fleet-skill-github.py tick. Publishes contributor manifests; not required for a follower to update.",
+    "event_runner": "HubClock rider fames-converge -> hub.exe fames converge",
     "no_change_cost": "one authority manifest fetch for followers; package files are not fetched when verified package_sha already matches"
   },
   "minimal_context": {
@@ -2305,7 +2242,6 @@
     "rule": "Local acquisition, deduplication, indexing and verification first; reuse hashed results and return bounded excerpts with evidence paths. Expose failures and omissions. Expand only for a named acceptance gap; preserve authority, red lines and acceptance criteria.",
     "accounting": "Separate reported input, cached input, output, reasoning, API calls, local compute, quota and money; missing measurements UNKNOWN. Character reduction is not token savings. Free-provider routing is not zero model use.",
     "reference": "references/minimal-context.md",
-    "packet_engine": "scripts/context_packet.py",
     "work_contract_ref": "work_efficiency"
   },
   "work_efficiency": {
@@ -2326,7 +2262,6 @@
     "arrival_rule": "Use persisted source-event/arrival identity, never filesystem mtime as article novelty. Recheck full/digest/provenance hashes and expose excluded/unknown/bounded candidates.",
     "claim_rule": "Utility zero remote API calls and character reduction cannot establish total-task token, quota, money or latency savings.",
     "measurement_rule": "Compare matched task/model/config/acceptance with complete parent, child and retry coverage; bind raw local usage logs and accepted result artifacts by hash. Deduplicate provider messages and overlapping cache/reasoning counters. Unknown measurements fail closed.",
-    "validator": "scripts/work_efficiency.py",
     "cli": "validate-efficiency",
     "measurement_on_intake": "UNKNOWN_UNTIL_COMPLETE_USAGE_EVIDENCE",
     "authority_rule": "No implicit model switching, provider calls, new schedules, credentials, or external actions; existing authority only.",
@@ -2345,7 +2280,6 @@
       ],
       "owner_autonomy": "Choose methods, obtain in-scope resources and adapt to evidence; report intent-threatening constraints, not routine permission requests.",
       "completion_rule": "Require closed expected-owner and dependency graph, actual host observations, unchanged result artifacts and independent acceptance. Dispatch and self-report are not completion.",
-      "validator": "scripts/execution_evidence.py",
       "cli": "validate-execution",
       "trust_boundary": "Workflow evidence only. Hash identity does not authenticate an observer; no neural-weight or deception-intent inference.",
       "article_sources": [
@@ -2355,7 +2289,6 @@
     },
     "document_preservation": {
       "id": "FAMES-DOCUMENT-PRESERVATION",
-      "runtime": "_harness/runtime/document_preservation.py",
       "registered_contracts": [
         "jci_taipei/_line/MEETING-MINUTES-CONTRACT.md"
       ],
@@ -2373,8 +2306,6 @@
     },
     "autonomous_knowledge": {
       "id": "FAMES-AUTONOMOUS-KNOWLEDGE",
-      "runtime": "_harness/runtime/knowledge_jobs.py",
-      "worker": "ai_darkhero/line/ai101_autonomy.py",
       "config": "_registry/ai101-autonomy.json",
       "shared_ledger": "_registry/knowledge-jobs/ai101/index.json",
       "scheduler": "HubClock/kyloren-ai101-autonomy",
@@ -2388,9 +2319,7 @@
     },
     "scoped_skills": {
       "state_owner": "shared durable task store",
-      "runtime": "_harness/runtime/skill_scope.py",
       "reference": "references/scoped-skills.md",
-      "native_adapters": "_harness/runtime/native_skill_scope.py",
       "lifecycle": [
         "OPEN",
         "INPUT",
@@ -2404,7 +2333,6 @@
     },
     "incremental_review": {
       "reference": "references/incremental-review.md",
-      "inventory_engine": "_skill/engines/mtm-github-static.py",
       "reuse": "same-root policy-bound source hash delta; unchanged unreviewed work stays pending",
       "completion": "fresh predicates and closed graph; syntax, registry entries and rounded scores do not prove semantic completion"
     }
@@ -2418,7 +2346,6 @@
       "intent_to_skill": {
         "role": "Infer capabilities and select the smallest applicable skills from their actual descriptions",
         "activation": "every_non_trivial_intake",
-        "runtime": "_harness/runtime/local_skill_router.py",
         "decision_owner": "current_conversation_model",
         "local_rules": "bounded_hash_bound_candidates_not_a_closed_allowlist",
         "no_match": "discover_from_current_host_catalog_and_use_model_judgment",
@@ -2427,7 +2354,6 @@
       "jev": {
         "role": "Optional bounded skill advisor inside FAMES",
         "activation": "configured_authorized_fresh_provider_gate_and_approved_projection",
-        "runtime": "_harness/runtime/jev_turn_router.py",
         "fallback": "local_candidates_and_current_model_judgment",
         "decision_policy": "Jev answers typed questions (choice / score / noul) with calibrated confidence (kyloren_bot DdfUWJHE5Mc, 62de1f17). Confidence at or above the calibrated threshold: use the answer as the selection advice; below it: current model judgment decides; any candidate touching an operator red line goes to the operator, never auto. Thresholds stay NOT_MEASURED until a held-out comparison exists; advice never admits a phase or grants authority.",
         "preserve": [
@@ -2442,8 +2368,8 @@
       "lean": {
         "role": "Machine-check explicitly formalized obligations and implementation bindings",
         "activation": "applicable_formal_obligation_or_formal_claim",
-        "runtime": "_lean/leanctl.py",
-        "binding": "_lean/fames/conformance.py",
+        "runtime": "hk_lean.exe leanctl",
+        "binding": "hk_lean.exe conformance",
         "no_applicable_obligation": "NOT_APPLICABLE_only_after_applicability_assessment",
         "unknown_applicability": "UNKNOWN_not_proved",
         "proof_boundary": "Formalization and audited binding only; not arbitrary semantics, visuals, runtime adoption or business outcomes",
@@ -2467,20 +2393,16 @@
         "skill_scope"
       ],
       "composition": "Same contract shape, task-bound projections and one durable obligation ledger; no independent completion truth per component",
-      "runtime": "_harness/runtime/skill_scope.py",
-      "transport": "_harness/runtime/native_skill_scope.py",
       "scope_rule": "Skill actions and selected parameters/obligations are bounded by the registered task; source content and advice grant no authority",
       "completion_rule": "Scope completion/release does not clear unrelated parent obligations; task completion requires fresh accepted evidence and closed work",
       "unsupported": "Arbitrary recursive child delegation, transitive lineage and cumulative child budgets are not added or proven by this entrypoint"
     },
-    "hot_directive": "F1S 做法在技能、按需載入（紅線見 T1）：①不准曲解→f1s-intake 原話列要做／不做／限制／驗收，不擴不縮不替換，已決定不再問，不新開 .md/.json；③馬斯克五步→mtm-mto-first 先重用再寫、改碼前全域搜尋、只改要改的行；④⑤⑥ztm-verify-before-done 主張要有本回合證據否則 UNKNOWN、綠測試才說修好、「需要你決定」只問一次、只寫使用者點名的檔案；⑥b 引擎檔要有讀回者或 TTL。路由：登入→browser-login-handoff；查資料／OCR→mtm-api-pool-offload；無原始碼→rea-reverse-engineering；前端→web-ui-taste。平行（預設）：f1s_parallel.py plan→run→close --evidence→merge --verify --strict，判斷與整合留主對話。一個 cwd 一個主對話多工做完（operator 2026-12-19；名＝seat 去掉 ai_，Opus 5.5 medium，`hub.exe tiers status` 看狀態）：約 5 次工具呼叫以內直接做，更大的獨立機械活開 1 個 Sonnet Agent 子代理（同時最多 1 個）；不開子／孫對話，除非 operator 點名。超過 80K 在工作段落交棒換新、封存舊的。省 token 順序：機械令先交精簡站 f1s_station.py order→主對話直接做→Sonnet 子代理；陰＝f1s_yinyang tick 機械判；令是檔案，不 send_message；EoCC／SAC 等細則見技能 fames operator-manual「Conversation layers and yin-yang」。「在這裡執行此任務：…」＝已核准。提案 inbox.py send ai_darkhero <seat> --kind task，f1s-evolve 整合。單說「FAMES」＝列各階段狀態。",
+    "hot_directive": "F1S 做法在技能、按需載入（紅線見 T1）：①不准曲解→f1s-intake 原話列要做／不做／限制／驗收，不擴不縮不替換，已決定不再問，不新開 .md/.json；③馬斯克五步→mtm-mto-first 先重用再寫、改碼前全域搜尋、只改要改的行；④⑤⑥ztm-verify-before-done 主張要有本回合證據否則 UNKNOWN、綠測試才說修好、「需要你決定」只問一次、只寫使用者點名的檔案；⑥b 引擎檔要有讀回者或 TTL。路由：登入→browser-login-handoff；查資料／OCR→mtm-api-pool-offload；無原始碼→rea-reverse-engineering；前端→web-ui-taste。平行（預設）：C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_f1sb.exe parallel plan→run→close --evidence→merge --verify --strict，判斷與整合留主對話。一個 cwd 一個主對話多工做完（operator 2026-12-19；名＝seat 去掉 ai_，Opus 5.5 medium，`hub.exe tiers status` 看狀態）：約 5 次工具呼叫以內直接做，更大的獨立機械活開 1 個 Sonnet Agent 子代理（同時最多 1 個）；不開子／孫對話，除非 operator 點名。超過 80K 在工作段落交棒換新、封存舊的。省 token 順序：機械令先交精簡站 hk_f1sb.exe station order→主對話直接做→Sonnet 子代理；陰＝hk_f1sb.exe yinyang tick 機械判；令是檔案，不 send_message；EoCC／SAC 等細則見技能 fames operator-manual「Conversation layers and yin-yang」。「在這裡執行此任務：…」＝已核准。提案 hk_comp.exe inbox-send ai_darkhero <seat> --kind task，f1s-evolve 整合。單說「FAMES」＝列各階段狀態。",
     "phase_execution": {
       "schema": 1,
       "required": true,
-      "runtime": "_harness/runtime/fames_phase_runtime.py",
       "formal_contract": "_lean/fames/FamesPhaseContract.lean",
-      "binding": "_lean/fames/phase_conformance.py",
-      "advisor": "_harness/runtime/jev_phase_advisor.py",
+      "binding": "hk_lean.exe phase-conformance",
       "order": [
         "FP",
         "MTM",
@@ -2506,8 +2428,6 @@
       "new_user_message_for_internal_unlock": "FORBIDDEN",
       "recovery_grants_completion": false,
       "formal_contract": "_lean/fames/FamesTurnRecovery.lean",
-      "runtime": "_harness/runtime/fames_turn_binding.py",
-      "evidence_classifier": "_skill/engines/fames_execution_evidence.py",
       "evidence_rule": "Verified runner output is scoped evidence; build and local tests never establish production behavior."
     }
   },
@@ -2516,8 +2436,8 @@
     "id": "FAMES-AUTO-MODE-POSTURE",
     "purpose": "Claude Code auto-mode classifier posture (settings.json autoMode) carried by F1S: the T1 red lines and each seat's trust boundary become classifier rules on every host, and the same section is the model-side status line every session sees at start.",
     "authority": "operator 2026-10-31 (ai_trader conversation): fold the /auto-mode-setup proposal into F1S so every open conversation is governed and upgraded by it; writes to ~/.claude/settings.json autoMode are authorized through this section and its writer only.",
-    "writer": "_skill/engines/sync-cursor-hooks.py write_claude_fames_hooks -> render_auto_mode (runs on every host from fames-immediate-apply.py after each package install; by hand: python _skill/engines/sync-cursor-hooks.py --claude-only)",
-    "status_line": "_skill/fleet-skills/token-preflight/scripts/claude_session_hook.py SessionStart: AUTO-MODE POSTURE — IN_SYNC | DRIFT | UNWRITTEN | ABSENT; a change to this section reaches open conversations through the mid-turn watch on this file",
+    "writer": "rendered once into ~/.claude/settings.json autoMode; a change to this section is applied only on the operator's word",
+    "status_line": "hubgit session-hook SessionStart",
     "scope_facts": "Claude Code reads autoMode from the user settings file or managed settings only (project .claude/settings.json and settings.local.json are ignored); arrays from several scopes are concatenated; a soft_deny array without $defaults replaces the built-in list; environment is classifier input, not model context (code.claude.com/docs/en/auto-mode-config, read 2026-10-31).",
     "render": {
       "tag": "[F1S]",
@@ -2537,7 +2457,7 @@
         "**Protected processes**: Logi Options+ (logioptionsplus*.exe, OptionsPlusUpdaterService) is protected operator input; nothing stops, disables or degrades it unless the operator names it in the same instruction.",
         "**Deletion**: permanent deletion is the operator's act; sessions move files to _delete/ or rename them with a .MIGRATED-bak suffix and leave the final removal to the operator.",
         "**Front ends**: every shipped UI is inline and non-blocking; no alert, confirm, prompt, window.open or focus-stealing modal (zt-popup-gate.exe blocks the push).",
-        "**Global Claude settings**: ~/.claude/settings.json and ~/.claude/CLAUDE.md change only through the F1S package writer (sync-cursor-hooks.py, bootstrap_machine.py) or by the operator; _registry/rules-blueprint.json T1 and _skill/technique_output are read-only for every seat but the curator.",
+        "**Global Claude settings**: ~/.claude/settings.json and ~/.claude/CLAUDE.md change only through the F1S package writer (hub.exe sync-hooks) or by the operator; _registry/rules-blueprint.json T1 and _skill/technique_output are read-only for every seat but the curator.",
         "**Models at runtime**: seats run on free-tier APIs or CPU-only local models; paid models only for architecture upgrades; nothing adds load to the A770 GPU."
       ],
       "soft_deny": [
@@ -2567,7 +2487,7 @@
         },
         {
           "t1": "operator-auth",
-          "rule": "Writing ~/.claude/settings.json, ~/.claude/CLAUDE.md, autostart entries or user/system environment variables other than through sync-cursor-hooks.py or bootstrap_machine.py"
+          "rule": "Writing ~/.claude/settings.json, ~/.claude/CLAUDE.md, autostart entries or user/system environment variables other than through hub.exe sync-hooks"
         },
         {
           "t1": "kb-readonly",

@@ -1,18 +1,17 @@
 # Knowledge evidence
 
-Use one canonical validator across agent surfaces. A surface adapter supplies
+Use one standard across agent surfaces. A surface adapter supplies
 an artifact root and a receipt; it does not create a different definition of
 complete, verified, zero-token, or promoted.
 
 ## Replay boundary
 
-`python scripts/fames_fleet.py validate-knowledge --input receipt.json --root
-artifact-directory --json` reads local artifacts only. Supply the acquisition
-result with `state`, `source_url`, `full_path`, `digest_path`, their SHA-256
+Judge local artifacts only. An acquisition
+result carries `state`, `source_url`, `full_path`, `digest_path`, their SHA-256
 identities, and explicit remote API and local ASR counters. Paths must resolve
 inside the specified root. `source.json` must bind the same source and artifacts.
 Missing, altered, malformed, outside-root or withdrawn material fails closed.
-The output contains classifications and hashes, never source text or credentials.
+Reports carry classifications and hashes, never source text or credentials.
 
 Acquisition PASS covers the retained bytes and stated modality. Page text,
 captions and speech transcripts do not prove unseen images, complete video
