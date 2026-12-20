@@ -6,7 +6,7 @@
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
   "generated_at": "2026-12-20T12:48:54Z",
-  "manifest_sha": "6115c04607f95b32",
+  "manifest_sha": "2e166bf10be9d3e0",
   "required": [
     "fames",
     "independent-review",
@@ -727,8 +727,8 @@
     ],
     "ok": 3,
     "total": 18,
-    "omniroute": "up",
+    "omniroute": "down",
     "package_sha": "4666b10b2f441ba51d3fccc5fa683f8a942fea89a2e0b363e094d1c1132edc75",
-    "observed_at": "2026-12-20T10:41:45Z"
+    "observed_at": "2026-12-20T13:33:55Z"
   }
 }
