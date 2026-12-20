@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-20T08:46:45Z",
-  "manifest_sha": "5e8b722dba7c7811",
+  "generated_at": "2026-12-20T10:15:43Z",
+  "manifest_sha": "8c7b1eb6be048735",
   "required": [
     "fames",
     "independent-review",
@@ -69,15 +69,13 @@
       "sha": "563290fc4f3be0ba",
       "required": false,
       "lane": null,
-      "package_sha": "8ba7b6b99acf321c477cb4cba737f63dbd9d6a8fa300f9e10aaf43bcaa35e564",
+      "package_sha": "694875d83a5d2a9fe054608a5309329dc776cd4023ed712288e164e7fe455101",
       "files": {
         "SKILL.md": "a669ca81995db998366eb8095d4618a03b3662c3e3355124165b0589a6a9cc39",
         "agents/openai.yaml": "ef1d9d6f4ccc3e291101cce0f335140d5fc3db7120651f1e8743b227a88918a8",
         "references/api-matrix-schema.md": "911b0be27961d1bd09b6d16849f7be0cb5b7421d4bf6efef03cee5006e1ee3da",
         "references/current-inventory.md": "18648d13bb39886ddc9117a682c4480fd10740b25479e182eff7672e77dae8ac",
-        "scripts/deepgram-provider-secret.py": "e1ff8a2cc554a9a092f5bd2d8dfb5c25e3306560328c37c1f6dca777359386bf",
-        "scripts/line-provider-token.py": "1c9eaea58bcce09e2a08391b47937954451db942e60a77ad3942a543ffb52320",
-        "tests/test_deepgram_provider_secret.py": "cb3c47637a1081f3f61f3da8501b0ea6835d3f546eb748c0677a42190402f829"
+        "scripts/line-provider-token.py": "1c9eaea58bcce09e2a08391b47937954451db942e60a77ad3942a543ffb52320"
       }
     },
     {
@@ -378,10 +376,9 @@
       "sha": "5bb2326276fda629",
       "required": true,
       "lane": null,
-      "package_sha": "f33a22bef41f86d0dfc40d65784f2222afc9c9b7376529619d93a29e8261966b",
+      "package_sha": "45364add24a3fc88b721022147c53846cec816bf62242ca3c030a01f6f28f962",
       "files": {
         "SKILL.md": "78cb9b1b67152df268dd896a8826daf61984d4a52ae8eeaba47a3123fb6dab52",
-        "scripts/validate_receipt.py": "b2743116c6105a0dc0cfe3f152e9fbc59877a5c69e0e1123dfa132dd01b05991",
         "scripts/verify_bundle.py": "f4420d52b0e5c62c0734524075ece408d005f6861d5dcd950cc18d252e66c5fe"
       }
     },
@@ -581,10 +578,9 @@
       "sha": "41e9ece68afa96ce",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "eeb07d4be5977d9fd8025db415ffd0350a21315f673bacf02555df14155ba82b",
+      "package_sha": "f28cb8ab70be132ad16f55673078b228ff8575ac655c83bd9b5bb9d3b28ce9b9",
       "files": {
-        "SKILL.md": "41e9ece68afa96ce6549c1d617b027b9116a618802a42242d70c69530c99d73a",
-        "scripts/otp_poll.py": "170d4c4352b4ba3b52ba785a5ff81b206def97e2305bbf2f0efaa78bbb456a02"
+        "SKILL.md": "41e9ece68afa96ce6549c1d617b027b9116a618802a42242d70c69530c99d73a"
       }
     },
     {
@@ -793,18 +789,14 @@
       "sha": "38482e844475ac22",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "d5ccb533ca7aad7a390cb238939c7176bb8b6625241fc68d81a885a5d7fce4fa",
+      "package_sha": "d54fa8603de1387967fd79b96a10bb9a9899f5c74db4f8f73dd49ca3fd12affc",
       "files": {
         "SKILL.md": "38482e844475ac22a161e19fc2841d2aa73770c6b07b82dc26bd0cdb92c7f3bd",
         "references/known-failures.md": "fa595164adf25da421eb54a9615e53cde6d7232833820e69f85ed891a179e74c",
         "scripts/console_add_redirect.py": "96776d8d1ea26e54277327cdd60c4bedf1bcaa555de823e22e1ffaf40b5841e0",
-        "scripts/control_redirect_uri.py": "bb3e971f9a236203154d5064acbb66da4c993a115e8b55d9da5affdbf9606e2c",
-        "scripts/gen_redirect_handoff.py": "73f71d691b44d60561f69e08401ec4f2dbee5c92935a0672f14337db3985ead6",
         "scripts/inventory.json": "6a14f1c5d34b7af1c445ad5d864c402058474118195b0a8ffd974074852d112b",
-        "scripts/probe_redirect_uri.py": "f2e2a892e5de7e7e39bdffe6efccb9e824211262f276c50e2686d919a1734610",
         "scripts/redirect_uri_fix_handoff.md": "eebde5add450a312fe295a4fb20ca7a8aba3e1a0aa1a3c395b558e79e55fe342",
-        "scripts/redirect_uri_state.json": "5aee1a8811232bfd0c64b74b89c6de0623bb2e2a7302a10660095627d8a12cd4",
-        "scripts/test_redirect_uri.py": "dcb79c421021d3a019a001c25006dfbd56889aadea65b72edfbbde3ec9144302"
+        "scripts/redirect_uri_state.json": "5aee1a8811232bfd0c64b74b89c6de0623bb2e2a7302a10660095627d8a12cd4"
       }
     },
     {
