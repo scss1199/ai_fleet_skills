@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-21T06:39:57Z",
-  "manifest_sha": "8b2e86fccf6adbf0",
+  "generated_at": "2026-12-21T06:48:02Z",
+  "manifest_sha": "c41146283e76df42",
   "required": [
     "fames",
     "independent-review",
@@ -22,7 +22,7 @@
     "ztm-fleet-intelligence",
     "token-preflight"
   ],
-  "skill_count": 65,
+  "skill_count": 64,
   "skills": [
     {
       "name": "accountability-unblock",
@@ -153,41 +153,31 @@
     },
     {
       "name": "f1s-rlz",
-      "sha": "6d826d06f5bd20de",
+      "sha": "6557fadc1b242dde",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "ef48c8b3bf8bde76abbed18c2441e53c0b7a2d2a8c1178f9374b44e1668d9f92",
+      "package_sha": "0c1f1d3e50beb2f12592e24ea71c123464b3393e4d9901f2bccd7cf1fa7cc70f",
       "files": {
-        "SKILL.md": "a25e51201ffbff746c56eabfc8f4d8411b2f7ab344465d29b0efad162e52b36a"
-      }
-    },
-    {
-      "name": "f1s-rlz-parity",
-      "sha": "881aad27e4dddc50",
-      "required": false,
-      "lane": "zero-token-mechanism",
-      "package_sha": "71f2c2eb795824b32dd47e115d41bbab0ee0721df589f542c99c1873b03fa0be",
-      "files": {
-        "SKILL.md": "b44e10d1fee992da9d596f09cdc35d9da8f5c495ed65981298f04413e0c72c4e"
+        "SKILL.md": "58adf9738f8c9402d835ced06f46ec82fa0f63827b754c88b0e71d99d7374072"
       }
     },
     {
       "name": "fames",
-      "sha": "e03fae86d05fa250",
+      "sha": "06be8e38490b4ab1",
       "required": true,
       "lane": null,
-      "package_sha": "76ba4f4c112af2dd7a53d36480d68e04361c97052e21db859af11a142a217203",
+      "package_sha": "1f41821f2cdc31a4363980bdb40c944635f3366d2ed76508d45539da0e57ab43",
       "files": {
         ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-        "SKILL.md": "e03fae86d05fa250f027e4c5c751d14310921ac7eea080fe78da1aebff20e2ff",
-        "bundle-manifest.json": "2185ea3f7fe1bd0a2e6ab6848ee9a4b636203ab45c4955d5b3cd34de0e85c66b",
+        "SKILL.md": "06be8e38490b4ab16d1ce5935dab9f4d28753d8873af9c59dcfbfe6640f51100",
+        "bundle-manifest.json": "202873ed432d5382d686e30552add39b8d80495331d585eecf65d319f394b0a5",
         "references/hardware-compute.json": "c0844c74eaebe3593596ae3f1ec94f8123271d7f8183115d9356dca2bd90f7e0",
         "references/incremental-review.md": "fdc66f07238cec0b936c52323daa47e2bc4bf548f0e3fde020c7672484a8b8d3",
         "references/knowledge-evidence.md": "8bede383b36e2fb5071a13c96ee68fb760d4df835569dcf5a39344481d782dac",
         "references/minimal-context.md": "427ee6fc29e9cd84d97d3d8f7d9f5e8dab58e0cf8c475f7d21ce4c357dc2e91f",
         "references/operator-manual.md": "e4764756203ab86aed6f28c163becc60bc71cb0e07e43841a968a06464917455",
         "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
-        "references/protocols/fames-protocol.json": "3a246129bf1908d411b28a91e26d70d782f45ba7d74563383d2961c60ab6fd57",
+        "references/protocols/fames-protocol.json": "50a26923dfd02232f00ba45d42e9c82b11ea8638754957b99d88bb9354469eb3",
         "references/protocols/fleet-token-ladder.json": "26e70aaf676c58721efe2e4d19eaf32d0338aa4fd60321fe96cf8d60f6c04dd7",
         "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
         "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -730,7 +720,7 @@
     "ok": 3,
     "total": 18,
     "omniroute": "up",
-    "package_sha": "76ba4f4c112af2dd7a53d36480d68e04361c97052e21db859af11a142a217203",
-    "observed_at": "2026-12-21T06:38:27Z"
+    "package_sha": "1f41821f2cdc31a4363980bdb40c944635f3366d2ed76508d45539da0e57ab43",
+    "observed_at": "2026-12-21T06:48:02Z"
   }
 }
