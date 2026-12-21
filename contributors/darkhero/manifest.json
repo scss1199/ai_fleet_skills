@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-21T06:38:27Z",
-  "manifest_sha": "dae66d39d1ae2bf8",
+  "generated_at": "2026-12-21T06:39:57Z",
+  "manifest_sha": "8b2e86fccf6adbf0",
   "required": [
     "fames",
     "independent-review",
@@ -22,7 +22,7 @@
     "ztm-fleet-intelligence",
     "token-preflight"
   ],
-  "skill_count": 64,
+  "skill_count": 65,
   "skills": [
     {
       "name": "accountability-unblock",
@@ -159,6 +159,16 @@
       "package_sha": "ef48c8b3bf8bde76abbed18c2441e53c0b7a2d2a8c1178f9374b44e1668d9f92",
       "files": {
         "SKILL.md": "a25e51201ffbff746c56eabfc8f4d8411b2f7ab344465d29b0efad162e52b36a"
+      }
+    },
+    {
+      "name": "f1s-rlz-parity",
+      "sha": "881aad27e4dddc50",
+      "required": false,
+      "lane": "zero-token-mechanism",
+      "package_sha": "71f2c2eb795824b32dd47e115d41bbab0ee0721df589f542c99c1873b03fa0be",
+      "files": {
+        "SKILL.md": "b44e10d1fee992da9d596f09cdc35d9da8f5c495ed65981298f04413e0c72c4e"
       }
     },
     {
