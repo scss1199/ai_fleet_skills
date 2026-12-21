@@ -2,12 +2,12 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-20T18:01:02+00:00",
+    "generated": "2026-12-21T00:01:02+00:00",
     "counts": {
       "total": 4643,
       "desktop": 655,
       "dispatched": 3988,
-      "active_48h": 58
+      "active_48h": 40
     },
     "rows": [
       {
@@ -16,8 +16,8 @@
         "seat": "ai_theater",
         "kind": "desktop",
         "first": "2026-12-20T16:26:46+00:00",
-        "last": "2026-12-20T18:01:01+00:00",
-        "state": "running"
+        "last": "2026-12-20T19:00:45+00:00",
+        "state": "idle"
       },
       {
         "id": "332a2907",
