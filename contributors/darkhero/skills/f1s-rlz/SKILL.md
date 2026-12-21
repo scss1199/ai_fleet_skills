@@ -49,6 +49,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
   每次呼叫重新配置、clone／to_vec、非 release 建置），找到真正吃時間的那一步；改一處、量一次、等價測試仍綠，
   邊改邊驗直到再改也量不到改善（收斂）才回報前後數字（sdnext_a770 operator 2026-12）。
 - 等價測試用真實輸入回放、byte-level 比對（ensure_ascii、浮點 repr、key 順序）；golden 檔用 sha256 鎖住，由另一個子代理驗證。
+  做法與工具見技能 `f1s-rlz-parity`（舊 Python 當 oracle、檢查點指紋、`rlz_parity asserts` 擋斷言弱化）；match_rate 未達 100% 不刪 Python。
 - 等價測試綠燈之後，**同一個 commit** 刪掉被取代的 Python 與只服務它的測試／輔助碼，不留兩份。
 - 移植期間凍結那段 Python 的功能變更。
 - 移植出的純計算 crate 若自己寫了 `unsafe`（指標、transmute、手寫記憶體配置），驗證子代理另跑一次

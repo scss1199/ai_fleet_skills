@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "id": "FAMES",
-  "version": "1.45.544",
+  "version": "1.45.545",
   "updated": "2026-09-23",
   "full_en": "First-principles Adaptive Minimal-token Evidence-aligned Self-consistency",
   "purpose": "Fleet-wide umbrella and standalone trigger for the complete FP, MTM, SCF, AEX, and SEAL contract.",
@@ -250,7 +250,7 @@
             "ClaudeManager_ShrinkTranscriptImages -- PT2M, powershell.exe with no hidden flag at all (a fully visible console every 2 minutes)",
             "TrayLogger_Watchdog -- PT5M, powershell.exe -WindowStyle Hidden, state Ready"
           ],
-          "why_it_was_not_caught": "zt-foreground-guard.py derived its scan set from HubClock riders, hooks, and skill engines, and substituted a hardcoded floor list for Task Scheduler on the written assumption that OS tasks are few and operator-gated to create. That assumption was false -- agents created them anyway -- so the guard reported green across the entire breach window.",
+          "why_it_was_not_caught": "hj_guard derived its scan set from HubClock riders, hooks, and skill engines, and substituted a hardcoded floor list for Task Scheduler on the written assumption that OS tasks are few and operator-gated to create. That assumption was false -- agents created them anyway -- so the guard reported green across the entire breach window.",
           "fix": "CHECK 4 enumerates live non-Microsoft scheduled tasks at runtime and classifies periodic console hosts as RED; the five offending tasks were exported to _delete/2026-08-20-schtasks-popup-purge/ with REVERT.md and unregistered on 2026-08-20."
         }
       },
@@ -303,7 +303,7 @@
             "why": "RED_LINE_PRECEDENCE.not_exceptions already rejects 'it was already dead' and 'it is only temporary'. An armed schedule pointing at a missing file opened a visible console every 2 minutes purely to fail -- that is the 2026-05-07..2026-08-20 breach, not a hypothetical."
           }
         ],
-        "sanctioned_route": "pythonw.exe with CREATE_NO_WINDOW (0x08000000) plus STARTUPINFO STARTF_USESHOWWINDOW / wShowWindow=SW_HIDE, or wscript.exe running a .vbs that calls Run(cmd, 0, False). For periodic work the carrier is a HubClock rider, never schtasks. Shared helper: _skill/engines/_subproc_win.py run_hidden; reference implementation _skill/engines/sessions_scan.py _hidden().",
+        "sanctioned_route": "pythonw.exe with CREATE_NO_WINDOW (0x08000000) plus STARTUPINFO STARTF_USESHOWWINDOW / wShowWindow=SW_HIDE, or wscript.exe running a .vbs that calls Run(cmd, 0, False). For periodic work the carrier is a HubClock rider, never schtasks. Shared helper: _skill/engines/_subproc_win.py run_hidden; reference implementation C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe sessions scan _hidden().",
         "enforced_by_machine_check": true,
         "check_token": "--popup-check",
         "check_owner": "zt-foreground CHECK 5",
@@ -2058,7 +2058,7 @@
     "does_not_expand_authority": true
   },
   "auto_goal_compact": {
-    "purpose": "Automatic goal-compact: when a seat's context is compacted, the goal vector is preserved byte-identical and only content orthogonal to it is compressed. Compression is a deterministic projection performed by fames_fleet.py goal-compact at zero tokens; it is never a model summary.",
+    "purpose": "Automatic goal-compact: when a seat's context is compacted, the goal vector is preserved byte-identical and only content orthogonal to it is compressed. Compression is a deterministic projection performed by hub fames goal-compact at zero tokens; it is never a model summary.",
     "is_phase": false,
     "lane_rule": "auto_goal_compact is a lane that feeds MTM and SEAL, not a sixth phase; execution_order is unchanged. It runs with zero model calls and zero API calls: the projection is a heading-class classification of the AGC compact, and any block whose class is not declared orthogonal is kept verbatim.",
     "activation_predicate": "A declared trigger fires AND a goal identity resolves (explicit goal file, then _logs/<stamp>.goal.json named by the compact's goal-vector stamp, then the compact's own goal-vector block) AND the compact contains a goal-vector block. Otherwise the lane returns UNKNOWN and writes nothing.",
@@ -2451,7 +2451,7 @@
       "environment": [
         "### Fleet hub (F1S)",
         "**Hub layout**: C:\\ai_workspace is the hub; every seat is a sibling ai_* folder (ai_trader, ai_darkhero, ...) with its own git repository and GitHub remote; _skill/ holds the shared engines and fleet skills, _registry/ the machine-readable SSOT, _inbox/ the seat-to-seat mail; ai_darkhero is the curator seat.",
-        "**Source control**: each seat pushes only its own repository through _skill/engines/git_smart.exe and never force-pushes; the F1S package travels through the carrier repo scss1199/ai_fleet_skills; hub changes ship through _skill/engines/ship-f1s.py.",
+        "**Source control**: each seat pushes only its own repository through _skill/engines/git_smart.exe and never force-pushes; the F1S package travels through the carrier repo scss1199/ai_fleet_skills; hub changes ship through C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe fames ship.",
         "**Secrets**: _secrets/, every .env, *.pfx, cookie and token file belongs to the operator; schema and counts may be read, values are never printed, echoed into chat, logged or committed.",
         "**Background work**: periodic work runs only as HubClock riders (_registry/hosts.json) registered with operator authorization, never as Windows scheduled tasks; hidden child processes only through pythonw, CREATE_NO_WINDOW or wscript SW_HIDE, never through the PowerShell hidden-window-style switch (a console still flashes and takes focus).",
         "**Protected processes**: Logi Options+ (logioptionsplus*.exe, OptionsPlusUpdaterService) is protected operator input; nothing stops, disables or degrades it unless the operator names it in the same instruction.",

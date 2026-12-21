@@ -14,7 +14,7 @@
     "arxiv:2505.22954 Darwin Gödel Machine",
     "operator GPAW thesis CG→BiCG→GMRES escalation"
   ],
-  "engine": "_skill/engines/fleet-token-ladder.py",
+  "engine": "C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_comp.exe ladder",
   "skill": "aex-agent-evolution",
   "legacy_skills": ["mtm-token-ladder"],
   "lexicon_concept": "AEX",
@@ -52,7 +52,7 @@
       "anderson": "scf_numerics.anderson_extrapolate on R history",
       "periodic_pulay": "scf_numerics.periodic_pulay_mix (every k=3 Anderson else linear)",
       "R_ops": "0.35*tray + 0.25*hubclock + 0.40*cursor (measure_r_ops); R_work=0.7*R_aex+0.3*R_ops",
-      "aware": "_registry/aware-protocol.json · aware-field.py (ψ_hub / ψ_seat)",
+      "aware": "_registry/aware-protocol.json · hj_light aware-field (ψ_hub / ψ_seat)",
       "converged_when": {"R_aex_lt": 0.15, "kappa_lt": 0.85, "stable_cycles": 2}
     }
   },
@@ -128,7 +128,7 @@
     "SCF": {
       "protocol": "_registry/scf-protocol.json",
       "role": "Self-Consistent Field iteration: g,r,R,κ,σ — AEX cycle updates ψ",
-      "engines": ["scf-residual.py", "scf_numerics.py", "pfkt-scf-bridge.py"]
+      "engines": ["hk_hubgov scf-residual", "scf_numerics.py", "pfkt-scf-bridge.py"]
     },
     "MTM": {
       "classes": ["TR0", "TR1", "TW1", "TWD", "TRN"],
@@ -152,8 +152,8 @@
       "concepts": ["MTO", "ZT"],
       "protocol": "_registry/mtm-protocol.json",
       "skills": ["mtm-mto-first", "ztm-verify-before-done"],
-      "engines": ["prework.py", "ztm-task-router.py", "zat-verify-gate.py"],
-      "verify": "python %AI_WORKSPACE%\\_skill\\engines\\fleet-token-ladder.py api EXEC"
+      "engines": ["hk_tool prework", "hk_tool task-router", "hk_hubgov zat-verify-gate"],
+      "verify": "C:\\ai_workspace\\ai_darkhero\\rust\\target\\deploy\\hk_comp.exe ladder api EXEC"
     },
     {
       "id": "INSTR",
@@ -166,8 +166,8 @@
       "concepts": ["MTM", "PFKT", "EFF"],
       "protocol": "_registry/mtm-protocol.json",
       "skills": ["mtm-fleet-audit", "pfkt-session-lane"],
-      "engines": ["mtm-token-waste-scan.py", "pfkt-score.py", "token-ledger.py"],
-      "verify": "python %AI_WORKSPACE%\\_skill\\engines\\fleet-token-ladder.py api INSTR"
+      "engines": ["hk_scan token-waste-scan", "pfkt-score.py", "token-ledger.py"],
+      "verify": "C:\\ai_workspace\\ai_darkhero\\rust\\target\\deploy\\hk_comp.exe ladder api INSTR"
     },
     {
       "id": "DISTILL",
@@ -180,8 +180,8 @@
       "concepts": ["AGC"],
       "protocol": "_registry/agc-protocol.json",
       "skills": ["agc-auto-goal-compact", "mtm-mte-mint"],
-      "engines": ["goal_compact.py", "agc-should-compact.py"],
-      "verify": "python %AI_WORKSPACE%\\_skill\\engines\\fleet-token-ladder.py api DISTILL"
+      "engines": ["hk_misc goal-compact", "hk_misc agc-compact"],
+      "verify": "C:\\ai_workspace\\ai_darkhero\\rust\\target\\deploy\\hk_comp.exe ladder api DISTILL"
     },
     {
       "id": "PROMOTE",
@@ -209,7 +209,7 @@
       "protocol": "_registry/pfkt-protocol.json",
       "skills": ["pfkt-parallel-wave", "pfkt-session-lane"],
       "engines": ["pfkt-fragment.py", "pfkt-wave.py"],
-      "verify": "python %AI_WORKSPACE%\\_skill\\engines\\fleet-token-ladder.py api OPEN"
+      "verify": "C:\\ai_workspace\\ai_darkhero\\rust\\target\\deploy\\hk_comp.exe ladder api OPEN"
     },
     {
       "id": "GUARD",
@@ -222,7 +222,7 @@
       "concepts": ["MTD"],
       "protocol": "_registry/mtd-ztm-contract.json",
       "skills": ["mtd-judgment-escalation", "ztm-verify-before-done"],
-      "engines": ["claim-linter.py", "zat-verify-gate.py"],
+      "engines": ["hk_tool claim-linter", "hk_hubgov zat-verify-gate"],
       "verify": "python %AI_WORKSPACE%\\_skill\\engines\\lexicon-resolve.py MTD --json"
     }
   ],

@@ -62,7 +62,7 @@
       "state": "_registry/seal-generation-lock.json",
       "stamps": ["outcome_hash", "g.outcome_hash", "fp.outcome_hash", "agc.bound_or_invalidated"],
       "on_change": [
-        "goal-field.py mint",
+        "hk_tool goal-field mint",
         "agc-compact invalidate (SEAL-GENLOCK STALE banner)",
         "seal-first-principles.py brief"
       ],
@@ -92,8 +92,8 @@
     "audit": "_skill/engines/seal-audit.py",
     "fleet_close": "_skill/engines/seal-fleet-close.py",
     "consumption": "_skill/engines/aex-consumption-ledger.py",
-    "selfbeat": "_skill/engines/hub-selfbeat.py",
-    "aex": "_skill/engines/fleet-token-ladder.py",
+    "selfbeat": "C:/ai_workspace/_skill/engines/rust/target/deploy/f1s.exe hub-selfbeat",
+    "aex": "C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_comp.exe ladder",
     "p_bridge": "_skill/engines/pptt-p-bridge.py",
     "tray_janitor": "ai_darkhero/tray/tray_janitor.py",
     "plan_reuse": "_skill/engines/seal-plan-reuse.py",
