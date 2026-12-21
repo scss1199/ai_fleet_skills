@@ -14,14 +14,14 @@ Run a metadata-only probe first. It prints counts and group names but no message
 text, sender name, LINE ID, group ID, or credential:
 
 ```powershell
-python scripts/inspect_line_inbox.py --env C:\path\to\line\.env --probe-bot
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_skill.exe line-inbox --env C:\path\to\line\.env --probe-bot
 ```
 
 Scan the manifest for one exact group and include only the content needed by the
 request:
 
 ```powershell
-python scripts/inspect_line_inbox.py --env C:\path\to\line\.env --group-name "Group name" --include-text --include-urls --limit 50
+C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_skill.exe line-inbox --env C:\path\to\line\.env --group-name "Group name" --include-text --include-urls --limit 50
 ```
 
 Add `--scan-raw` to inspect saved raw event files beyond the manifest's newest
@@ -30,7 +30,7 @@ Add `--scan-raw` to inspect saved raw event files beyond the manifest's newest
 
 Use `--source-type user` to count saved 1:1 inbound events. Keep text off unless
 the user explicitly requested those private messages. Use `--out` for a local
-JSON evidence artifact; the script never writes to Drive or LINE.
+JSON evidence artifact; the tool never writes to Drive or LINE.
 
 ## Interpret the result
 
@@ -58,7 +58,7 @@ before making access or completeness claims.
 ## Acquire linked social content
 
 For the installed kyloren autonomous reader, use the existing seat's
-`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe knowledge-intake status` and `line/knowledge_search.py` before rescanning
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe knowledge-intake status` before rescanning
 Drive. Operational details are in `line/KYLOREN-ZT-KNOWLEDGE.md`. Read back the
 finished worker and artifact identities; a spawned process or corpus statistics
 is not absorption. Keep unprocessed attachments, failed sources and upstream
@@ -115,13 +115,10 @@ zero total compute.
 ## Validate
 
 ```powershell
-python -m unittest discover -s scripts -p "test_*.py"
+cd C:\ai_workspace\ai_darkhero\rust; cargo test --offline --release --target-dir target_port -p hk_skill line_inbox
 C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync verify
 ```
 
-Note (2026-08-13): `hub skill-sync verify` replaced the skill-creator front-matter validator that
-lived in the Codex user profile, which operator instruction removed from this machine (quarantined copy:
-`_delete/2026-08-13-codex-purge/userprofile/.codex/skills/.system/skill-creator/scripts/quick_validate.py`).
 The sync verify checks that this skill still resolves on every surface, which is the part that can break.
 
 ## IG / Threads：主要傳文章的通道（operator 2026-11-02）
@@ -129,7 +126,7 @@ The sync verify checks that this skill still resolves on every surface, which is
 操作者從 scss1199 轉傳到 sssc1219（顯示名 seth1199），帳號固定。第三個 root `ai_darkhero/_registry/kyloren-knowledge-social/`，由 `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe social-read` 的 `DmSource` 讀 IG 與 Threads 私訊，走與 LINE 相同的 Queue、讀取、卡片與 article_relay；curate-tick 每 10 分鐘一次，沒有新 rider。
 - 只收設定中 owner 傳的訊息；其他人的對話不解析、不存。唯讀，不送訊息。
 - 任何通道來的 Instagram 連結都用登入 session 讀（說明文字＋圖上文字 OCR＋語音），Threads 公開頁被擋時用登入瀏覽器讀；其他網站維持公開、不帶 cookie。
-- 瀏覽器一律在 `python.exe` + CREATE_NO_WINDOW 的子程序裡跑，`--disable-gpu`；不要在 pythonw 下直接啟動 Playwright（node driver 會閃 console）。（閃窗探針：`hj_guard`）
+- 瀏覽器一律在 CREATE_NO_WINDOW 的隱藏子程序裡跑，`--disable-gpu`。（閃窗探針：`hj_guard`）
 - 主題分流：`article_relay.social_seat` 把量化／交易內容交 ai_trader，其他交 ai_darkhero。
 - session 失效時看 ledger meta 的 `source_error`、`channel_errors`；更新 cookie 走 ai_metadata 的 `cm cookies-import`。
 

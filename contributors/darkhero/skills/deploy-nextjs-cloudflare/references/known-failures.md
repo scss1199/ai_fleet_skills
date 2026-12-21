@@ -20,8 +20,8 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 
 - Symptom: OpenNext rebuild failed with EPERM while removing .open-next
 - Cause: Wrangler dev child workerd and esbuild processes survived parent-shell termination
-- Fix: run local smoke through local_smoke.py so the exact Wrangler process tree is terminated
-- Verify: `python scripts/local_smoke.py PROJECT --path /; npm run cf:build`
+- Fix: run local smoke through hk_skill cf smoke so the exact Wrangler process tree is terminated
+- Verify: `hk_skill cf smoke PROJECT --path /; npm run cf:build`
 
 ## 2026-08-04 — windows-wrangler-oauth
 
@@ -35,7 +35,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: protected API returned 401 after secrets enabled and the verifier marked deployment failed
 - Cause: the verifier assumed every healthy route must return 200
 - Fix: declare expected status per route and preserve the application authorization policy
-- Verify: `python scripts/verify_deployment.py --url URL --path / --expect /api/private=401`
+- Verify: `hk_skill cf verify --url URL --path / --expect /api/private=401`
 
 ## 2026-08-04 — google-oauth-cutover
 
@@ -49,7 +49,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: preflight crashed with UnicodeDecodeError when wrangler whoami emitted UTF-8 under a CP950 Python locale
 - Cause: subprocess.run text mode inherited the Windows locale decoder
 - Fix: decode subprocess output explicitly as UTF-8 with replacement for non-UTF-8 bytes
-- Verify: `run preflight.py --check-auth on a Traditional Chinese Windows host and confirm JSON output`
+- Verify: `run hk_skill cf preflight --check-auth on a Traditional Chinese Windows host and confirm JSON output`
 
 ## 2026-08-04 — isolated-copy
 
@@ -70,7 +70,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: routes that import Firebase Admin / Firestore return 500 in workerd with `EvalError: Code generation from strings disallowed for this context`, even with Firestore `preferRest: true`.
 - Cause: `google-gax` and `protobufjs` lazily compile reflection serializers on the first request. Cloudflare permits dynamic code generation during Worker startup, not while handling requests. OpenNext also embeds its own protobuf module inside the server-function bundle, so warming a separate copied `protobufjs` package does not affect the failing instance.
 - Fix: in a post-OpenNext build patch, warm the embedded handler's Firestore, GAX, status, and `protobufjs/google/protobuf/descriptor.json` roots at module startup; cache `Root.fromJSON` by serialized JSON; make OpenNext's top-level main-handler creation lazy; then statically import that patched handler from the Worker entrypoint. Keep the patch version-controlled and fail closed when expected OpenNext bundle markers change.
-- Verify: `npm run cf:build`; run `local_smoke.py` against one Firestore-backed route; require status 200; run `wrangler deploy --dry-run` and confirm gzip remains below the plan limit; deploy and require the same public route to return real Firestore data.
+- Verify: `npm run cf:build`; run `hk_skill cf smoke` against one Firestore-backed route; require status 200; run `wrangler deploy --dry-run` and confirm gzip remains below the plan limit; deploy and require the same public route to return real Firestore data.
 
 ## 2026-08-04 — custom domain belongs to another Cloudflare account
 
@@ -103,10 +103,10 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 
 ## 2026-08-04 — local workerd smoke (Git Bash)
 
-- Symptom: local_smoke.py aborts with http.client.InvalidURL: URL can't contain control characters. '/Program Files/Git/'
+- Symptom: hk_skill cf smoke aborts with http.client.InvalidURL: URL can't contain control characters. '/Program Files/Git/'
 - Cause: MSYS argument path conversion rewrites a bare '/' CLI argument into the Git installation path before Python sees it, so the probe path becomes a Windows directory string
 - Fix: Invoke the script from PowerShell, or export MSYS_NO_PATHCONV=1 / MSYS2_ARG_CONV_EXCL='*' before calling it from Git Bash
-- Verify: `python scripts/local_smoke.py http://127.0.0.1:8788 / (run from PowerShell)`
+- Verify: `hk_skill cf smoke http://127.0.0.1:8788 / (run from PowerShell)`
 
 ## 2026-08-04 — wrangler secret bulk
 
@@ -127,7 +127,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: CompileError: WebAssembly.compile(): Wasm code generation disallowed by embedder, thrown from .open-next/server-functions/default/handler.mjs on first request
 - Cause: A dependency imports the bare specifier 'undici' (e.g. @vercel/blob 2.x does import { fetch } from 'undici'); Next resolves it to next/dist/compiled/undici, whose llhttp parser boots through a runtime WebAssembly.compile(). workerd forbids dynamic Wasm compilation, so the module throws at import time and every route 500s.
 - Fix: Alias the specifier to the Workers-native global fetch. Add lib/undici-shim.ts re-exporting globalThis.fetch/Headers/Request/Response/FormData, then in next.config.ts set turbopack.resolveAlias = { undici: './lib/undici-shim.ts' } (Next 16 builds with Turbopack, so a webpack alias is ignored). Do NOT add the package to serverExternalPackages - that keeps the Wasm copy.
-- Verify: `Re-run cf:build, then grep .open-next/server-functions/default/handler.mjs for 'WebAssembly.compile' (must be absent), then local_smoke.py must return ok:true. After deploy, exercise a route that actually uses the dependency (for @vercel/blob: an API route that reads a blob) and require HTTP 200.`
+- Verify: `Re-run cf:build, then grep .open-next/server-functions/default/handler.mjs for 'WebAssembly.compile' (must be absent), then hk_skill cf smoke must return ok:true. After deploy, exercise a route that actually uses the dependency (for @vercel/blob: an API route that reads a blob) and require HTTP 200.`
 
 ## 2026-08-04 — secrets (wrangler secret bulk)
 
@@ -1758,7 +1758,7 @@ is a real finding - report it, do not escalate to another deletion API.
 - Symptom: local_smoke timed out on a project whose deployment target uses wrangler.workers-dev.jsonc
 - Cause: local_smoke always launched Wrangler with the default config and hid the log on startup timeout
 - Fix: accept --config, pass it to wrangler dev, and print the log tail for startup failures
-- Verify: `local_smoke.py . --config wrangler.workers-dev.jsonc --path /signin exits 0`
+- Verify: `hk_skill cf smoke . --config wrangler.workers-dev.jsonc --path /signin exits 0`
 
 ## 2026-08-24 — versioned-preview-readiness
 

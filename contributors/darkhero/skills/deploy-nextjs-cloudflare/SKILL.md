@@ -18,7 +18,7 @@ Produce a working public URL, not a placeholder page. Preserve the application's
 - Use this canonical shared skill at `%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare`. Treat copied per-agent installations as discovery mirrors, never as the editable source of truth. Copies are overwritten by `hub skill-sync`.
 - Read the repository `AGENTS.md` before acting.
 - If `%AI_WORKSPACE%\_skill\engines` exists, run MTO prework and task routing, then mint a PFKT fragment whose verification command checks the final public URL.
-- Never edit a dirty user worktree. Copy the deployable application or create an isolated worktree, recursively excluding every `.env*` and `.secrets` path plus `.next`, `.open-next`, `.vercel`, `.wrangler`, `.firebase`, `node_modules`, `test-results`, verification screenshots, and build caches. `scripts/preflight.py` reports `dirty_worktree_use_isolated_copy`.
+- Never edit a dirty user worktree. Copy the deployable application or create an isolated worktree, recursively excluding every `.env*` and `.secrets` path plus `.next`, `.open-next`, `.vercel`, `.wrangler`, `.firebase`, `node_modules`, `test-results`, verification screenshots, and build caches. `hk_skill cf preflight` reports `dirty_worktree_use_isolated_copy`.
 - Require an explicit Cloudflare account subdomain. A public URL is `https://<worker>.<account-subdomain>.workers.dev/`.
 - Require Worker names to match `[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?`; underscores are invalid.
 - Never print, commit, or place secret values in arguments. Logs may contain environment key names and counts only. (PROOF `secret_ask`)
@@ -45,13 +45,13 @@ This is an R2 external-write workflow. Execute FAMES in order `FP -> MTM -> SCF 
 2. **MTM / APPLY** — use an isolated clean worktree; build on local CPU; run local workerd and Wrangler dry-run; commit and push the verified source; then upload a Worker Version with `wrangler versions upload`, never an unversioned blind deploy.
 3. **SCF / VERIFY** — first deploy old version at 100% and new version at 0%. Read back both candidate percentages and require an application-specific service-binding readiness response before the exhaustive preview gate. Then verify the preview URL, expected auth statuses, immutable assets, and a version-scoped tail. When the application has authentication, enter the browser verifier through the resident SSO realm adapter; do not create a parallel site-specific login path. Run authenticated verification both before and after the production CPU/tail probe; the post-CPU pass is the cold-start discriminator and is load-bearing. The verifier's atomically written JSON receipt is the outcome authority across nested process boundaries; adapter or child stdout and exit status alone are transport evidence. CPU evidence must use Wrangler's millisecond `cpuTime` value without dividing by 1000. An A/B timing against an uploaded version counts only once the version-scoped tail shows `scriptVersion.id` equal to the candidate: a version-override header is ignored unless the candidate is staged in the deployment (0%), so an unstaged "B" silently measures A (jci_taipei 2026-10-22).
 4. **AEX** — PASS only when comparable prior-run evidence changed the workflow. Otherwise record `NOT_APPLICABLE` with `activation_predicate=false`; iteration inside one deployment is not AEX.
-5. **SEAL / COMMIT** — move the new version to 100% only after VERIFY passes, read the deployment back, re-run public, CPU, and post-CPU authenticated checks, and validate the completed receipt with `fames_ship_gate.py`.
+5. **SEAL / COMMIT** — move the new version to 100% only after VERIFY passes, read the deployment back, re-run public, CPU, and post-CPU authenticated checks, and validate the completed receipt with `hk_skill cf ship-gate`.
 6. **RECOVER** — on any post-upload failure, deploy the recorded old version back to 100%, require two consecutive deployment-source read-backs that both match the prepared old pair, record recovery evidence, and leave the failed new version at 0%. Never call a rollback command that was not prepared before APPLY.
 
 Run the fleet receipt gate before reporting completion:
 
 ```powershell
-python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\fames_ship_gate.py" --input <completed-deploy-receipt.json>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_skill.exe cf ship-gate --input <completed-deploy-receipt.json>
 ```
 
 The gate verifies the compact deploy-specific receipt and must exit 0 for a completion claim.
@@ -64,13 +64,13 @@ must form one bounded transaction (delegation, resident-auth adapter, receipt re
 1. Run the deterministic preflight:
 
    ```powershell
-   python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\preflight.py" <app-root> --worker-name <worker> --account-subdomain <subdomain> --check-auth
+   C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_skill.exe cf preflight <app-root> --worker-name <worker> --account-subdomain <subdomain> --check-auth
    ```
 
 2. Create an isolated copy, then prepare it:
 
    ```powershell
-   python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\prepare_project.py" <isolated-app-root> --worker-name <worker> --apply --install
+   C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_skill.exe cf prepare <isolated-app-root> --worker-name <worker> --apply --install
    ```
 
    The preparer queries the current OpenNext peer range. It may select a compatible patch release in the same Next.js minor line. Stop for major or minor upgrades.
@@ -88,21 +88,21 @@ must form one bounded transaction (delegation, resident-auth adapter, receipt re
 
 4. Handle environment values:
 
-   - Extract key names only from source and `.env` files. (`scripts/preflight.py` ENV_RE)
+   - Extract key names only from source and `.env` files. (`environment_keys` in the `hk_skill cf preflight` output)
    - Provide `NEXT_PUBLIC_*` values during the OpenNext build because Next.js may inline them.
    - Upload private runtime values with Cloudflare encrypted secrets. Confirm the target account and Worker immediately before transmission.
    - Do not embed secrets in `wrangler.jsonc`, source files, shell history, or chat.
-   - Update OAuth callbacks to the exact public URL only after the Worker itself passes public smoke tests. Smoke = `scripts/verify_deployment.py`.
+   - Update OAuth callbacks to the exact public URL only after the Worker itself passes public smoke tests. Smoke = `hk_skill cf verify`.
    - Select the OAuth provider client by the deployed runtime `GOOGLE_CLIENT_ID`; do not assume a preferred client named in repository metadata is active.
    - Inspect the redirect URI emitted by the deployed login button. For Firebase same-origin auth, register the hostname in Firebase Authentication `authorizedDomains` and add `https://<host>/__/auth/handler` to the matching Google web client. If the application also runs a server OAuth route, separately add its exact emitted callback such as `https://<host>/api/auth/google/callback`.
    - Do not trust a `prompt=none` or signed-out OAuth probe as final proof: Google may reach an account chooser and still reject the URI after account selection or while configuration propagates. Verify the exact URI is visible in the provider console, then run a secure authenticated browser flow through account selection and back to the application.
-   - Reaching the account chooser proves only the initial authorization request. Claim full SSO only after the browser returns to the application with a valid application session; if secure browser authentication is unavailable, report that boundary without requesting credentials in chat. Probe: `mtm-portal-sso-verify.py`.
+   - Reaching the account chooser proves only the initial authorization request. Claim full SSO only after the browser returns to the application with a valid application session; if secure browser authentication is unavailable, report that boundary without requesting credentials in chat.
    - Firebase Admin remote Auth operations may fail inside workerd even when the same service-account key succeeds locally. If `setCustomUserClaims`, `createSessionCookie`, or `verifySessionCookie(..., true)` fails after the OAuth callback, keep RSA signing local and call the documented Identity Toolkit REST endpoints with a short-lived service-account access token. Preserve security by verifying the session signature and checking `disabled` plus `validSince`; keep every verification step on; a login that only appears successful is not a fix. Recorded in `references/known-failures.md`.
 
 5. Run local workerd and verify real application routes. Prefer the process-safe wrapper so Windows child processes cannot retain `.open-next` locks:
 
    ```powershell
-   python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\local_smoke.py" <isolated-app-root> --port 18790 --path / --path /api/places
+   C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_skill.exe cf smoke <isolated-app-root> --port 18790 --path / --path /api/places
    ```
 
    When the deployment uses a non-default Wrangler target, pass its exact config
@@ -119,7 +119,7 @@ must form one bounded transaction (delegation, resident-auth adapter, receipt re
    ```powershell
    npx wrangler versions upload -c wrangler.jsonc --keep-vars
    npx wrangler versions deploy <old-version>@100 <new-version>@0 --name <worker> -y
-   python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\verify_deployment.py" --url https://<worker>.<account-subdomain>.workers.dev/ --path / --path /api/places --expect /api/private=401
+   C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_skill.exe cf verify --url https://<worker>.<account-subdomain>.workers.dev/ --path / --path /api/places --expect /api/private=401
    npx wrangler versions deploy <new-version>@100 <old-version>@0 --name <worker> -y
    ```
 
@@ -132,9 +132,8 @@ must form one bounded transaction (delegation, resident-auth adapter, receipt re
    If the site had an auth gate on Vercel, a root probe expecting `200` is the WRONG check and will
    score a missing gate as healthy — measured 2026-08-08 on `ai-darkhero`, where the Vercel Edge
    Middleware gate was never ported and `GET / -> 200` read as GREEN while the portal was public.
-   Verify gated sites per path with curl and a browser User-Agent (every path classified gated/open) and the SSO hop chain with
-   `mtm-portal-sso-verify.py`. Both send a browser User-Agent; a Cloudflare-fronted host answers
-   `Python-urllib` with 403.
+   Verify gated sites per path with curl and a browser User-Agent (every path classified gated/open) and follow the SSO hop
+   chain the same way; a Cloudflare-fronted host answers a default HTTP-library User-Agent with 403.
 
 ## Dynamic skill update
 
@@ -142,21 +141,18 @@ For every new deployment failure:
 
 1. Stop at the failed stage; do not skip or weaken it.
 2. Classify it as account/policy, source compatibility, build, runtime, secret, OAuth, or DNS.
-3. If the fix is deterministic and reusable, run `%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\record_failure.py` and patch the canonical shared skill or its scripts before retrying.
+3. If the fix is deterministic and reusable, run `hk_skill cf record-failure --stage … --symptom … --cause … --fix … --verify …` and patch the canonical shared skill or `ai_darkhero/rust/hk_skill/src/cf.rs` before retrying.
 4. Run the skill validator after every material change:
 
    ```powershell
-   python "%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\scripts\quick_validate.py"
+   C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_skill.exe cf validate
    ```
 
    It checks the frontmatter contract AND that every `.py`/`.md` file named in a SKILL.md code
-   span actually exists — this file itself was named in the completion evidence below for months
-   while no copy existed anywhere outside a quarantined `skill-creator` plugin, so the evidence
-   line asserted a run nobody could have performed. `scripts\selftest_quick_validate.py` mutates a
-   throwaway copy once per check and must stay at 8/8, otherwise a passing validator proves nothing.
+   span actually exists. Its own tests are `cargo test -p hk_skill cf::` in `ai_darkhero/rust`.
 5. Retry from the failed stage and preserve before/after evidence.
 
-For an in-place canonical upgrade, `ADUS --existing` accepts either a content-addressed FAMES bundle with a bumped manifest/generation or a generic skill with a passing `scripts/quick_validate.py` and a changed `SKILL.md` identity. The verifier binds rollback to the current Git `HEAD`; promotion must fail if the canonical file changes after verification.
+For an in-place canonical upgrade, `ADUS --existing` accepts either a content-addressed FAMES bundle with a bumped manifest/generation or a generic skill with a passing `hk_skill cf validate <skill-dir>` and a changed `SKILL.md` identity. The verifier binds rollback to the current Git `HEAD`; promotion must fail if the canonical file changes after verification.
 
 Read `%AI_WORKSPACE%\_skill\fleet-skills\deploy-nextjs-cloudflare\references\known-failures.md` for observed fixes. Add only reproducible facts; never store credentials.
 
@@ -171,8 +167,8 @@ For fleet-wide non-fracdigi migrations, start from `%AI_WORKSPACE%\_skill\fleet-
 - Public routes returned expected statuses and Cloudflare served the response.
 - A browser inspection showed the actual application UI.
 - If authentication exists, a real signed-in browser returned to the application and remained signed in after reopening the root URL, and every gated path refuses an anonymous request — a signed-in browser cannot show that the gate rejects a signed-OUT visitor.
-- `quick_validate.py` exited 0 for this skill.
-- `fames_ship_gate.py` accepted the completed R2 receipt.
+- `hk_skill cf validate` exited 0 for this skill.
+- `hk_skill cf ship-gate` accepted the completed R2 receipt.
 - The final deployment read-back names the expected version; version-scoped tail has at least one route, zero non-ok outcomes, zero `exceededCpu`, and p99 at or below the prepared budget.
 - A distinct post-CPU authenticated receipt proves fresh load-bearing API responses after browser/prefetch quiescence; a warm pre-CPU pass alone is insufficient.
 - The authenticated verifier ran through the resident SSO realm adapter and the parent read the verifier's atomically written receipt; stdout or a zero adapter exit was not used as outcome proof.

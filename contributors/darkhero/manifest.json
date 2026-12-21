@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-21T02:18:53Z",
-  "manifest_sha": "80cd945fc6c72747",
+  "generated_at": "2026-12-21T02:33:10Z",
+  "manifest_sha": "00ffa65fb3bdf2ed",
   "required": [
     "fames",
     "independent-review",
@@ -119,23 +119,16 @@
     },
     {
       "name": "deploy-nextjs-cloudflare",
-      "sha": "a68962ad1a4903d2",
+      "sha": "79fe685e91b6a80f",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "cf56c02a0782f8cf355bae7ca56f1e4e5919eacd8a016a86ccbcdd1740380873",
+      "package_sha": "68582b799ca8055fb47696fa14023d5ba1e40c79f7d214062f4088e68eee2cf6",
       "files": {
-        "SKILL.md": "0dee47aba4dcdf5a02ed5c56f9b4ae2ee0870fdeb7ba94e0419a24eca6ae78aa",
+        "SKILL.md": "99868aba76a11e1da582552c7116206b691fb6d9efd7236735e38c052640d985",
         "agents/openai.yaml": "138a80cd1780892c6b4f1f1b9395e3a601f80790782a4b8681deae98eadf5f39",
         "assets/claude-cloudflare-migration-prompt.md": "7b1ae8438ea664637a75f107c1797f2a0b5af89c710493bf572d2e35873dd5a9",
         "assets/fames-ship-receipt.template.json": "865456a3bd3511c884334446579f1f92bfef78106126830fb25162e0cf91681f",
-        "references/known-failures.md": "0f53872096d54009ab7c558dc586018e786fb8f043bf8833e55f68dad07a8e9e",
-        "scripts/fames_ship_gate.py": "195386185ebb55434c31bf5e5c4479887d5b0dc8677d6c41bbf208c1061973b1",
-        "scripts/local_smoke.py": "2bfd81c2c7c8a3940083b21a39cd850fd957111800afa34e6c527c4684155320",
-        "scripts/preflight.py": "437740c989ea5b8db53186d9caaecd98d299938890aa2fe53ca2969e58b2ece2",
-        "scripts/prepare_project.py": "b7120579ebb77eae3bd8f53a0f314493cf1c4114de5ded92b1328d624f2da2ec",
-        "scripts/quick_validate.py": "be293b71b766dcade8a380c867a325fed1a1f7a494d88e5fc37c804f5afae96c",
-        "scripts/record_failure.py": "87723a5609f6c0ef135da94d6208535c0784a0c2a38663a806f989bfd35a9d11",
-        "scripts/verify_deployment.py": "439d3953a43f0be49458aedb6f843665cece19faeb0538a173ead740e807fd37"
+        "references/known-failures.md": "8fd5081eb0899691cc2ec4d6e1caf3c52276e92747db1ff785f9b0cf496cf40f"
       }
     },
     {
@@ -264,16 +257,15 @@
     },
     {
       "name": "line-oa-ingest",
-      "sha": "d921e5ea8f101676",
+      "sha": "0d35e1b5702491a6",
       "required": false,
       "lane": null,
-      "package_sha": "57009c49dc43eeb2622e9f3482205099b85494a05fb43845d683bac0b288427d",
+      "package_sha": "e0956aa65afa4a7ccde60286a3529e5f0c1c7dde44e9c0788e716e2ca968bb43",
       "files": {
-        "SKILL.md": "92e8ce44262a0427009f10cb533b3474e9680ccd0a5f5bdc85bb093536ebff37",
+        "SKILL.md": "1fd08e6a4fe47a6db88f6f7efe2c6cbf6557abe1b04e2d2fe6c68a21c335045a",
         "agents/openai.yaml": "3b3a5bb4f3fc5b43bd8242ef17dec4e8503111acc39ca46ef8c6019f83342002",
         "references/line-api-boundaries.md": "f165a2fa847e02cd25551540c8f267689ba2580ce9188b4d71efdbde7a1b03d7",
-        "scripts/fetch_public_social.mjs": "00181a1a3e0a2d2020990ff9fd6ae2a0a14e64b189aa75dd3b22d94323374e0a",
-        "scripts/inspect_line_inbox.py": "0995288b720536bbdb7fb8ae6b47f2c2f0e1ac9490f52d1885496fc8b484e6d2"
+        "scripts/fetch_public_social.mjs": "00181a1a3e0a2d2020990ff9fd6ae2a0a14e64b189aa75dd3b22d94323374e0a"
       }
     },
     {
@@ -538,12 +530,12 @@
     },
     {
       "name": "web-ui-taste",
-      "sha": "45462419650e2338",
+      "sha": "4c73b3ee913b66f6",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "863e0f6ef4898c3044ce2393279be5820628577e04422767a23865e7d496fa25",
+      "package_sha": "db96d66ec7b03eabf8707e464e3d3265ce5f7a674965df47f45e98c02c46773d",
       "files": {
-        "SKILL.md": "228a7bbdcc6c090842c3ce04760e968fe86ded05d7235531e77909cc7b024445"
+        "SKILL.md": "672733805c10ffdce9f208e327f0a1c5200414840c3df5825b3cd5f941f41cea"
       }
     },
     {
@@ -629,14 +621,14 @@
     },
     {
       "name": "ztm-oauth-redirect-fleet",
-      "sha": "2d9d57e003041a71",
+      "sha": "a36b36d9ec8678b2",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "26d71dd943d38555ad82be84e5d86a94a5c97341cf53c4b49af7389c1fbde3c3",
+      "package_sha": "074ef66c363a140a8373caa593809ae72632c683705d65344cf6133aa944a4a6",
       "files": {
-        "SKILL.md": "2d9d57e003041a7169bbaa47166a1278fdce8f147ca5f51b69940df585f2a67e",
-        "references/known-failures.md": "9812d488561ed47d4de1e7c48c3a27a61ef1af6b00a798c337d745c16e800cd8",
-        "scripts/console_add_redirect.py": "96776d8d1ea26e54277327cdd60c4bedf1bcaa555de823e22e1ffaf40b5841e0",
+        "SKILL.md": "a36b36d9ec8678b2e6684cadc6a092d01f1cb2bea42512d07a478b67681b84bc",
+        "references/console-locate.js": "8b9a8de42679bfa88fd77c50345f3cd35277344d7075ab40d7ab4fba479441a8",
+        "references/known-failures.md": "903a3e04ffd0a23b7de0c966bf23bc43653c7df889f078f7a08610eb8d01259b",
         "scripts/inventory.json": "6a14f1c5d34b7af1c445ad5d864c402058474118195b0a8ffd974074852d112b",
         "scripts/redirect_uri_fix_handoff.md": "eebde5add450a312fe295a4fb20ca7a8aba3e1a0aa1a3c395b558e79e55fe342",
         "scripts/redirect_uri_state.json": "5aee1a8811232bfd0c64b74b89c6de0623bb2e2a7302a10660095627d8a12cd4"

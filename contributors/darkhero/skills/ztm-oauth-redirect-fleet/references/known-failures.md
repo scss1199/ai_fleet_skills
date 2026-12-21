@@ -1,5 +1,8 @@
 # ztm-oauth-redirect-fleet — known failures
 
+> The `.py` helpers named below were retired 2026-12-21; the lessons still apply to the curl + built-in-browser
+> procedure in SKILL.md.
+
 Rule 13 log. Every entry is a failure that was actually measured while running
 this skill, written as: symptom → root cause → safe fix → retry rule.
 
