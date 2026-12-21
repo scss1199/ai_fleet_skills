@@ -3,11 +3,11 @@ name: f1s-rlz
 description: >-
   F1S-RLZ: the Rust-port round and the cleanup round every cwd runs when hub rlz hands it an order
   (title starts with "RLZ" or "F1S-RLZ cleanup"). Covers porting one whole pure-compute Python path to Rust with
-  byte-identical parity, and clearing the residue the round leaves or finds: unused git worktrees, untracked junk
+  byte-identical parity, retiring all Python in a cwd (recorded I/O contract, PyTorch to Candle), and clearing the residue the round leaves or finds: unused git worktrees, untracked junk
   files, dead and duplicate functions. Parallel inside the cwd (Agent subagents) and across cwds (rlz_chain lanes
   sized by power headroom, issued only while the cwd is quiet). Use when an RLZ or F1S-RLZ cleanup order arrives,
   when asked to clean worktrees / junk files / dead code, or before answering such an order.
-  Keywords: RLZ, rustleanize, rust-lean化, Rust 移植, worktree 清理, 廢檔案, 無用程式碼, 死碼, 殘留分數, residue.
+  Keywords: RLZ, rustleanize, rust-lean化, Rust 移植, Python 轉 Rust, Candle, 去 Python, worktree 清理, 廢檔案, 無用程式碼, 死碼, 殘留分數, residue.
 metadata:
   fleet:
     lane: zero-token-mechanism
@@ -55,6 +55,37 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
   `cargo +nightly miri test`（包在 load_grant 裡，只測那個 crate）；Miri 報 UB 即不收。
   呼叫 Windows API／FFI 的 crate（tray 等）Miri 執行不了，不跑；沒有 `unsafe` 的 crate 也不跑。
 - 常駐程序（tray、daemon）的等價還包含它掛的每個週期 tick 與自動政策（例：手機離開→Sleep）：先列出 Python 主程式的 tick 清單，逐一在 Rust 主程式的 log 看到觸發，才退役 Python 主程式；少一個＝行為默默消失。
+
+### 全面去 Python（operator 2026-12-20「全部用rust改寫 所有python全部移到_delete」）
+
+範圍是整個 cwd 的 `.py`，不只純計算路徑。順序：先退役沒人呼叫的（搬走就好，不移植），再移植排程與 hook 會跑到的，最後才是手動工具。
+每條路徑照下面六步（查證自 Anthropic 2026-11-25〈Migrating our Messages API to Rust〉、google/skills `migrate-to-rust`、
+python2rust 與 depyler 的 README；`rust-anything` 原頁 403 讀不到，不引用）：
+
+1. **先錄合約再寫 Rust**：拿 Python 版跑真實輸入，存下 argv／stdin／環境、stdout／stderr／exit code、寫出的檔與 HTTP 請求。
+   每例跑兩次，兩次不同的欄位（時間、UUID）才准標成不比對；標了要寫明欄位名。
+2. **骨架**：沒有 FFI 的 crate 開頭放 `#![forbid(unsafe_code)]`；要叫 Windows API 的把 `unsafe` 收在一個模組。
+3. **照抄行為，不猜**：Python 的怪行為也照搬，讀不懂就去跑它。常見差異：JSON `ensure_ascii`、浮點 repr、銀行家捨入、
+   負數 `//` 與 `%`、字串以字元切片、dict 順序、換行轉換、`None` 印成字串。
+4. **比對要指出第一個分岔點**：分段比（解析→計算→輸出），回報哪一段、第幾個 byte、兩邊長度；同一種分岔歸成一個 bug 再修。
+   預設逐 byte 相同；只有浮點數值計算可用誤差上限，固定亂數種子、多個種子都過，上限寫進測試。
+5. **迴圈有上限**：`cargo test` 加 `cargo clippy` 最多修 5 輪，還不過就停下回報原因。不准放寬斷言、不准把預期輸出寫死進程式來過關
+   （該文稽核移植後的測試，找到一百多個被弱化的斷言）；驗證者要把新舊測試的斷言逐條對過。
+6. **切換**：測試全過不等於真實流量一致，排程／hook 先指到 Rust 版，看到一次真實執行 rc 0 且輸出正確，才把 Python 搬到
+   `C:/ai_workspace/_delete/<日期>-<cwd>/`。只讀不寫的路徑可以先兩版並跑比對；會發訊息、下單、寫雲端的不准跑兩次，改錄下回應重播。
+
+整條路徑一次換完，不做 Python 呼叫 Rust 的長期混合（該文先試局部改寫，CPU 只省 8–10%，邊界來回反而變複雜；整條換完約省 70%）。
+
+**轉譯器**：不列入流程。depyler 自報單次編譯成功率在 typed-cli 62.5%、演算法 47.5%；python2rust 自稱 Alpha、0 星、要 Python 3.14，
+且兩者只吃有型別註記的程式。沒有型別的程式直接改寫比較快。
+
+**PyTorch／Diffusers → Candle**：
+- 先看 `candle-transformers` 有沒有現成模型（Stable Diffusion 有官方範例），有就用，不重寫。
+- 權重只用 `.safetensors`。`__init__`→`new(vb)`、`forward`→`forward`；`Conv2d` 與 `Linear` 的權重照原形狀載入，不轉置。
+- 每一層存輸入與輸出張量當 fixture，從第一層往後比，找第一個分岔的層；FP32 對 FP32，誤差上限 `1e-5`。
+- 產生 fixture 前關掉 TF32（`torch.backends.cuda.matmul.allow_tf32=False`），否則誤差停在 `2e-3` 左右；半精度推論時
+  GroupNorm／LayerNorm 內部先升 FP32 再算。
+- 上面數值引自 rustineverything.app 的 L4 實測，本機未重測。A770 沒有 CUDA，Candle 能不能用它未驗證；在驗證前不要把 A770 生圖切過去。
 
 ## 清理輪（四個單位可平行）
 

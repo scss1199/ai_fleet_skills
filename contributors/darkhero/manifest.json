@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-20T14:48:53Z",
-  "manifest_sha": "838a798364390573",
+  "generated_at": "2026-12-21T02:18:53Z",
+  "manifest_sha": "80cd945fc6c72747",
   "required": [
     "fames",
     "independent-review",
@@ -160,12 +160,12 @@
     },
     {
       "name": "f1s-rlz",
-      "sha": "33ac4df2822fb74d",
+      "sha": "44df93c5641cfd25",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "e1bfa8d3acb450354619b8ebd2f4d75c7912257105caebb068ab69ccb0ce5b88",
+      "package_sha": "88e25cde38d8d52dcd8a429a2527dda172b310e55d091fd6b8b5c952c45e3b89",
       "files": {
-        "SKILL.md": "33ac4df2822fb74d12c17b18778043a114d4d262ad52831ae70d303d43b17050"
+        "SKILL.md": "44df93c5641cfd2592ef7d1d4bc3bf865d656a61269b8c45db62dfaf1bde2ea9"
       }
     },
     {
