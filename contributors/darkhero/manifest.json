@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-21T02:33:10Z",
-  "manifest_sha": "00ffa65fb3bdf2ed",
+  "generated_at": "2026-12-21T03:48:54Z",
+  "manifest_sha": "a2b818f0efa42611",
   "required": [
     "fames",
     "independent-review",
@@ -143,12 +143,12 @@
     },
     {
       "name": "f1s-reverse-learning",
-      "sha": "8cee4bded3468ba4",
+      "sha": "290fc710f3bdd289",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "09ed7c59ec2b9927a5d42bc5e775c3445aabe011e4677d877e04803e64dab7ef",
+      "package_sha": "17b07a0d7c006089d88de47172b833e8cb3c2e7d6812730b151ce42a0dbb370f",
       "files": {
-        "SKILL.md": "e6c97d80f0e87f7de2b7fb0621149ffceabda94680705805121ffe49c75df16e"
+        "SKILL.md": "609fbcda726e80fff00cd076ef3e5848794ee2d395506c50d72b2f6ae29fd4b8"
       }
     },
     {
