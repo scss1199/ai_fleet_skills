@@ -1,0 +1,11 @@
+{
+  "schema": "fleet-job/1",
+  "id": "20261221T063857Z-a817aad6",
+  "target_host": "altos",
+  "kind": "probe",
+  "seat": null,
+  "prompt": null,
+  "from": "ai_darkhero",
+  "created_at": "2026-12-21T06:38:57+00:00",
+  "expires_at": "2026-12-22T06:38:57+00:00"
+}
