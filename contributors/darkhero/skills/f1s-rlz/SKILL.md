@@ -86,17 +86,17 @@ python2rust 與 depyler 的 README；`rust-anything` 原頁 403 讀不到，不�
   不存內容；印 `verdict inputs counted matched match_rate` 與 `evidence` 列。`verdict=PASS` 才 exit 0；有差是 FAIL；`counted`
   （內容不重複、非空、走完最深一條檢查點的輸入數）少於 `--min-inputs`（預設 50）是 UNKNOWN，兩者都 exit 1。
   同一筆複製 50 份、空檢查點、舊程式在第一步就報錯的輸入都不算數；兩邊給同一個資料夾、檢查點是資料夾或讀不到，exit 2。
-  不准為了過關調低 `--min-inputs`；要調得寫理由進 commit 訊息。`evidence` 的 `paths=1` 表示所有輸入走同一條路，收據要寫明涵蓋哪些輸入類別。
+  不准為了過關調低 `--min-inputs`；要調得寫理由進 commit 訊息。完整深度看的是「有走到最後一步」，不是檔案數（同一步切成多個 piece 檔只算一步）。`evidence` 的 `paths=1` 表示所有輸入走同一條路，收據要寫明涵蓋哪些輸入類別。
   harness 不准截斷輸出（截斷兩邊一樣也會對上），檢查點寫完整 bytes。
 - `rlz_parity triage fp.tsv --ledger <cwd>/_logs/rlz_parity_ledger.tsv`：piece 裡的數字折成 `#` 分組；新種類 NEW、消失 GONE、
   消失又出現 REGRESSED，只有 NEW／REGRESSED 才 exit 3；餵錯檔或 ledger 讀不到就 exit 2，ledger 不動。每個 NEW 交一個子代理：只給它那一列，自己造觸發輸入、改 Rust 到對上、
   補一個舊 Rust 會掛的測試；修好主要的常會露出後面藏的種類，屬正常。被駁回的修法（例：用本機檔案冒充服務呼叫讓輸出對上）
   寫進該 cwd 的 CLAUDE.md／AGENTS.md 或 lint。
-- `rlz_parity asserts <base> [<head>] --repo <cwd>`：強斷言（`==`、`assertEqual`、`pytest.raises`、`assert_eq!`…）刪的比加的多，
+- `rlz_parity asserts <base> [<head>] --repo <cwd>`：強斷言（`==`、`assertEqual`、`pytest.raises`、`assert_eq!`…）刪的比加的多（字串和註解裡的運算子不算；`is None`／`is not None` 加了訊息仍是弱斷言；換行的 assert 合併最多 30 行，遇到下一個 assert 就停），
   或新增 `#[ignore]`／`pytest.skip`，exit 4（`debug_assert*!` 不算，release 會消失；換成它等於刪掉）。Python 只算測試檔、Rust 全算；同一個 commit 刪 Python 時 Rust 要補上同等強斷言。
   跨 repo 移植（Python 在 ai_workspace、Rust 在 ai_darkhero）兩邊各跑一次相加。
 - `rlz_parity mirror <base> [<head>] --map rlz_map.tsv --repo <cwd>`：每列 `py_prefix<TAB>rs_prefix`；移植期間 Python 改了
-  （純刪除不算）而 Rust 沒新增或修改 `.rs`（刪 Rust、改 README 不算），exit 5；確定不用跟的，每一個改到那段 Python 的
+  （純刪除不算）而 Rust 沒新增或修改 `.rs`（刪 Rust、改 README 不算），exit 5；看的是 base..head 的淨變更，改了又改回來的 Rust 不算，merge 解衝突時改到的 Python 也算；確定不用跟的，每一個改到那段 Python 的
   commit 都要加 `RLZ-Exempt: <理由>`，一個 commit 的豁免不會蓋掉另一個。
 - 驗收附 `diff` 前後的 verdict 與 match_rate、`triage` 的 NEW／GONE、`asserts` 與 `mirror` 結果列。verdict 不是 PASS 就不刪 Python。
 

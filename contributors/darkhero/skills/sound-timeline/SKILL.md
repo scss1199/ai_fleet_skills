@@ -2,9 +2,9 @@
 name: sound-timeline
 description: >-
   Turns a recording into a frequency-domain timeline on this machine: bell strikes that split a meeting into agenda
-  items, voices numbered 1..N, room sounds, relative near or far, and an isolated-voice track plus the rest. Also takes the computer's own sound out of a
-  microphone track. Use when a project needs only the human voice, needs to know who spoke when, or needs to cut a meeting recording by its bell.
-  Do not isolate the voice before speech-to-text; it measurably adds errors. Rust, CPU only, no audio leaves the machine.
+  items, voices numbered 1..N, room sounds, relative near or far, and an isolated-voice track plus the rest. Can also take the computer's own sound out of a
+  microphone track, for listening or for telling who spoke, not for transcripts. Use when a project needs only the human voice, needs to know who spoke when, or needs to cut a meeting recording by its bell.
+  Transcribe the original recording: isolating the voice first measurably adds errors, and removing speaker sound changed the words on real recordings. Rust, CPU only, no audio leaves the machine.
   Keywords: 語音隔離, 人聲, 降噪, 漏音, 回音, 分軌, Discord, Teams, 敲鐘, 鐘聲, 錄音切段, 說話者分離, 遠近場, 時間軸, 頻譜, voice isolation, denoise, diarization, bell.
 metadata:
   fleet:
@@ -34,9 +34,9 @@ operator 2026-12-22「只要是只要人聲那就是靠這個技能解決」「�
 | 用鐘聲切會議 | `sound_map cut 錄音` | 不需要模型。最可靠的一項 |
 | 只列敲鐘時間 | `sound_map bell 錄音` | 內建台北青商會議室那口鐘；別的鐘先 `learn` |
 | 誰在什麼時候說話 | `sound_map map 錄音 --models DIR` | 知道人數就加 `--people N` |
-| 麥克風軌裡混到電腦自己的聲音 | `sound_map unleak 麥克風軌 --app App軌 --out 只剩麥克風.wav` | 不需要模型。要有分軌錄音；**轉逐字稿前先做這步** |
+| 麥克風軌裡混到電腦自己的聲音 | `sound_map unleak 麥克風軌 --app App軌 --out 只剩麥克風.wav` | 不需要模型。要有分軌錄音。**只用來聽，或判斷哪句是電腦播的**；沒把握時整軌不動 |
 | 給人聽的乾淨人聲 | `sound_map isolate 錄音 --models DIR --out voice.wav --rest room.wav` | 兩軌相加和 16 kHz 原音逐點相同（Lean 已證明） |
-| **轉逐字稿** | **直接用原始錄音，不要先 isolate** | 先隔離再轉，兩套辨識引擎的錯字多半變多 |
+| **轉逐字稿** | **直接用原始錄音，不要先 isolate 或 unleak** | 先隔離再轉，錯字多半變多；真實錄音移掉漏音後，自己的話也大幅改變 |
 
 一定要先降噪才聽得清楚時用 `--limit 12`（最多只壓 12 dB），它對逐字稿的傷害最小，但也沒有穩定變好。
 
@@ -64,6 +64,8 @@ cargo build --release --no-default-features   # 只有 bell、learn、cut、unle
 - `voice or bell`：緊貼著鐘聲的短聲音，可能是餘音，也可能是有人短短應一聲，聽一下再決定。
 - `voice ?`：講不到 5 秒，不編號。編號只在同一段錄音內有效，照說話時間排，換一段會重排。
 - `overlap_s`：和別人重疊的秒數。重疊只抓得到約三分之一，而且會拉低編號的準確度。
+- 比較兩份逐字稿：辨識引擎本來就不穩，加進聽不出來的雜音，連續 4 字相同的比例就只剩 52% 到 88%。要判斷哪份比較對，
+  得有人聽過的對照文字，不能只看兩份差多少。
 - 敲鐘以外的房間聲音（掌聲、笑聲、音樂、車聲…）是模型猜的，沒有逐一驗證過，當線索用，不當證據。
 
 ## 多個裝置、電腦內部聲音、分軌
