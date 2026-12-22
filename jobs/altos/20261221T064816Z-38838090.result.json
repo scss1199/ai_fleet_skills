@@ -1,0 +1,10 @@
+{
+  "schema": "fleet-job-result/1",
+  "job": "20261221T064816Z-38838090",
+  "host": "altos",
+  "started_at": "2026-12-22T15:42:12+00:00",
+  "kind": "probe",
+  "ok": false,
+  "blocker": "expired",
+  "finished_at": "2026-12-22T15:42:12+00:00"
+}
