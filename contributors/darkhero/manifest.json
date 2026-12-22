@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-22T02:11:52Z",
-  "manifest_sha": "e1ed48e0fd170f8e",
+  "generated_at": "2026-12-22T03:09:18Z",
+  "manifest_sha": "a870db0975536617",
   "required": [
     "fames",
     "independent-review",
@@ -351,12 +351,12 @@
     },
     {
       "name": "mtm-fleet-skill-github",
-      "sha": "006a7df11fb32a2a",
+      "sha": "209f2bf06d733306",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "7912dd7b4b82e4ddf61180287231393ff47d9ec2a2c5fc45bc81ded0a4d2ced9",
+      "package_sha": "dc270ab929d6b569f58bf38551726c97469230a96b9b0590502c0261467508eb",
       "files": {
-        "SKILL.md": "144aed0b93d817b88d5497e1f39293d3605b00c4dfe78d0724cdb1c55df6d5fc"
+        "SKILL.md": "aedf510128e4782a0b640612ca9ff21c63047772235d05905756346c460cdb94"
       }
     },
     {
@@ -725,12 +725,13 @@
     "providers_ok": [
       "deepgram",
       "gemini",
-      "mistral"
+      "mistral",
+      "openrouter"
     ],
-    "ok": 3,
+    "ok": 4,
     "total": 18,
     "omniroute": "up",
     "package_sha": "96a8d7868c3c3eee7451b5c6cc690b8c173bf217593754c79102235b0aeba91c",
-    "observed_at": "2026-12-22T02:10:53Z"
+    "observed_at": "2026-12-22T03:09:18Z"
   }
 }

@@ -43,23 +43,23 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_link.exe skill-github push --n
 ## scar3
 
 ```powershell
-C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_link.exe skill-github sync --node ai_scar3
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe fames follow --host scar3
 ```
 
 pull 讀 `contributors/darkhero/`；每台主機只寫自己的 contributor 目錄。
 
-FAMES `converge` 會先跑本機正／負控制並寫
-`_registry/fames-capabilities/<seat>.json`，再由 FAMES 自帶 publisher 只更新
-`contributors/<host>/fames-capability.json`。這條能力 receipt 路徑不依賴本 engine
-是否已升級，也不會被「skills 沒變」的快路徑跳過。
-中央 `verify-fleet` 必須同時驗 package、capability set、validator set、runner、
-caller 與 receipt freshness；三份 contributor manifest 缺一即不是 full convergence。
+三台的實際狀態看 `hub.exe fleet-status push --dry`，或 Drive 的 `claude_sync/fleet_status/status.json`：只憑那台自己寫的
+回報判 in_sync／BEHIND，沒有回報就是 UNKNOWN。
+
+這個 repo 是公開的：專案間訊息與加密金鑰包放私有庫 `scss1199/ai_workspace` 的 `_registry/fleet-private/`，不准寫回
+`contributors/*/bus/` 或 `contributors/*/sealed/`（darkhero 的 tick 發現就搬回私有庫）。
 
 ## 從機自動升級（2026-10-15 scar3 驗證過的做法）
 
 從機（scar3、altos）的 HubClock 上要有這幾個 rider（用 `register-rider add HubClock …`；arming 要 operator
 在那台的 session 親自授權，peer 轉述的授權不算）：
-- `fames-converge`（15m）：把 F1S／FAMES 套件收斂到 GitHub 上的最新版。
+- `fames-converge`（15m）：`hub.exe fames follow --host <host>`，把 F1S／FAMES 套件收斂到 GitHub 上的最新版並回報。
+  第一次在那台跑 `hub.exe fames follow --host <host> --arm`；1.45.544 起套件不再附 fames_fleet.py，舊的 rider 會停住。
 - `fleet-job-dispatch`（5m）：`hj_ops job-dispatch tick`，處理 `jobs/<host>/` 的探測。主機名與 host 不同時要加 `--host`。
 - `fleet-skill-github-sync`（30m）：技能同步。
 - `omniroute-ensure`（10m）：`hk_pool omniroute start`。新機器第一次先跑 `hk_pool omniroute setup`（只用本機金鑰，金鑰只走 stdin）。
