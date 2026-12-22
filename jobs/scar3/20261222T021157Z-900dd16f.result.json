@@ -1,0 +1,110 @@
+{
+  "schema": "fleet-job-result/1",
+  "job": "20261222T021157Z-900dd16f",
+  "host": "scar3",
+  "started_at": "2026-12-22T14:30:18+00:00",
+  "kind": "probe",
+  "ok": true,
+  "probe": {
+    "hostname": "scar3",
+    "hub": "C:\\ai_workspace",
+    "collected_at": "2026-12-22T14:30:18+00:00",
+    "hub_commit": "b8348de4",
+    "hub_branch": "codex/scar3-tray-consolidation-20260810",
+    "fames": {
+      "version": "1.45.544",
+      "package_sha": "4666b10b2f441ba51d3fccc5fa683f8a942fea89a2e0b363e094d1c1132edc75"
+    },
+    "runtime_release": {
+      "generation": 552,
+      "state": "INSTALLED"
+    },
+    "receipt": {
+      "expected": "742bdd59159166213c67080127a493f150146c981e4e17289dda45763b4c50e1",
+      "nodes": {
+        "ai_darkhero": [
+          "UNKNOWN",
+          "742bdd59159166213c67080127a493f150146c981e4e17289dda45763b4c50e1"
+        ],
+        "ai_scar3": [
+          "UNKNOWN",
+          "eb6794c8557dfb6ccaeb472a4617505c874e9c65100b8637d609d586134267a9"
+        ],
+        "ai_altos": [
+          "UNKNOWN",
+          "387fe25e2fbb736d364715aa2b5f66cd3b4ed20c10c983481ef6b2f41e27ceb6"
+        ]
+      }
+    },
+    "riders": [
+      {
+        "id": "claude-app-health",
+        "enabled": null,
+        "cmd": "C:\\Python311\\pythonw.exe C:\\ai_workspace\\_skill\\engines\\claude-app-health-tick.py --workspace C:\\ai_workspace --host sca"
+      },
+      {
+        "id": "fleet-job-dispatch",
+        "enabled": null,
+        "cmd": "C:\\Python311\\pythonw.exe C:\\ai_workspace\\_skill\\engines\\fleet-job-dispatch.py tick"
+      },
+      {
+        "id": "fleet-skill-github-sync",
+        "enabled": null,
+        "cmd": "C:\\Python311\\pythonw.exe C:\\ai_workspace\\_skill\\engines\\mtm-fleet-skill-github.py sync"
+      },
+      {
+        "id": "fames-converge",
+        "enabled": null,
+        "cmd": "C:\\Python311\\pythonw.exe C:\\ai_workspace\\_skill\\fleet-skills\\fames\\scripts\\fames_fleet.py converge --workspace C:\\ai_wor"
+      }
+    ],
+    "claude_cli": {
+      "ready": false,
+      "blocker": "claude_auth_unverified",
+      "cli": "C:\\Users\\scss1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe\\claude.EXE"
+    },
+    "nested_hub_folder_present": false,
+    "hardware": {
+      "cpu_count": 12,
+      "ram_total_mb": 16233,
+      "ram_avail_mb": 9089,
+      "os": "Windows 10.0.26300",
+      "disk_free_mb": 200076,
+      "node": "24.15.0",
+      "omniroute_fit": {
+        "fit": true,
+        "reasons": [],
+        "needs": {
+          "node_min": "22.22.2 (22.x) or 24-26",
+          "ram_avail_mb": 1500,
+          "disk_free_mb": 4096
+        }
+      }
+    },
+    "claude_hooks": {
+      "Stop": [
+        "f1s.exe\" run-until-done",
+        "hubw.exe\" proof-hook run",
+        "hk_live.exe\" live wait",
+        "pythonw.exe"
+      ],
+      "SubagentStop": [
+        "hubw.exe\" proof-hook run",
+        "pythonw.exe"
+      ],
+      "SessionStart": [
+        "hk_hubgit.exe\" session-hook",
+        "hk_live.exe\" live start",
+        "pythonw.exe",
+        "pythonw.exe"
+      ],
+      "UserPromptSubmit": [
+        "hk_hubgit.exe\" session-hook",
+        "pythonw.exe"
+      ]
+    },
+    "has_claude_proof_hook": true,
+    "has_f1s": true
+  },
+  "finished_at": "2026-12-22T14:30:28+00:00"
+}
