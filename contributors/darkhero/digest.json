@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-22T12:07:38",
+  "generated": "2026-12-22T16:08:58",
   "required": [
     "fames",
     "independent-review",
@@ -36,6 +36,7 @@
     "library-bookmark-coverage",
     "line-oa-ingest",
     "line-oa-send",
+    "math-slides",
     "meta-data-deletion",
     "mtd-judgment-escalation",
     "mtm-api-pool-offload",

@@ -49,7 +49,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
   每次呼叫重新配置、clone／to_vec、非 release 建置），找到真正吃時間的那一步；改一處、量一次、等價測試仍綠，
   邊改邊驗直到再改也量不到改善（收斂）才回報前後數字（sdnext_a770 operator 2026-12）。
 - 等價測試用真實輸入回放、byte-level 比對（ensure_ascii、浮點 repr、key 順序）；golden 檔用 sha256 鎖住，由另一個子代理驗證。
-  比對用下面「機械化比對：rlz_parity」；match_rate 未達 100% 不刪 Python。
+  比對用下面「機械化比對：rlz_parity」；只有 `diff` 印 `verdict=PASS`（真實輸入至少 50 筆且 100% 對上）才准刪 Python，UNKNOWN 不算通過。
 - 等價測試綠燈之後，**同一個 commit** 刪掉被取代的 Python 與只服務它的測試／輔助碼，不留兩份。
 - 移植期間凍結那段 Python 的功能變更。
 - 移植出的純計算 crate 若自己寫了 `unsafe`（指標、transmute、手寫記憶體配置），驗證子代理另跑一次
@@ -83,17 +83,22 @@ python2rust 與 depyler 的 README；`rust-anything` 原頁 403 讀不到，不�
 - 檢查點：同一筆錄好的輸入，Python 與 Rust 各寫到 `<root>/<input_id>/<NN>_<step>[.<piece>]`（例 `01_parse`、`02_calc`、
   `03_out.rows.0`），內容是該段原始 bytes；檔名排序＝段落順序。外部呼叫只做一次，回應錄下讓 Rust 重播。
 - `rlz_parity diff <py_dir> <rs_dir> --out fp.tsv`：每筆比到第一個不同的檢查點就停，只記 `段落 piece 種類 第幾byte 兩邊長度`，
-  不存內容；印 `inputs/matched/match_rate`。exit 0 全對、1 有差。
+  不存內容；印 `verdict inputs counted matched match_rate` 與 `evidence` 列。`verdict=PASS` 才 exit 0；有差是 FAIL；`counted`
+  （內容不重複、非空、走完最深一條檢查點的輸入數）少於 `--min-inputs`（預設 50）是 UNKNOWN，兩者都 exit 1。
+  同一筆複製 50 份、空檢查點、舊程式在第一步就報錯的輸入都不算數；兩邊給同一個資料夾、檢查點是資料夾或讀不到，exit 2。
+  不准為了過關調低 `--min-inputs`；要調得寫理由進 commit 訊息。`evidence` 的 `paths=1` 表示所有輸入走同一條路，收據要寫明涵蓋哪些輸入類別。
+  harness 不准截斷輸出（截斷兩邊一樣也會對上），檢查點寫完整 bytes。
 - `rlz_parity triage fp.tsv --ledger <cwd>/_logs/rlz_parity_ledger.tsv`：piece 裡的數字折成 `#` 分組；新種類 NEW、消失 GONE、
-  消失又出現 REGRESSED，只有 NEW／REGRESSED 才 exit 3。每個 NEW 交一個子代理：只給它那一列，自己造觸發輸入、改 Rust 到對上、
+  消失又出現 REGRESSED，只有 NEW／REGRESSED 才 exit 3；餵錯檔或 ledger 讀不到就 exit 2，ledger 不動。每個 NEW 交一個子代理：只給它那一列，自己造觸發輸入、改 Rust 到對上、
   補一個舊 Rust 會掛的測試；修好主要的常會露出後面藏的種類，屬正常。被駁回的修法（例：用本機檔案冒充服務呼叫讓輸出對上）
   寫進該 cwd 的 CLAUDE.md／AGENTS.md 或 lint。
 - `rlz_parity asserts <base> [<head>] --repo <cwd>`：強斷言（`==`、`assertEqual`、`pytest.raises`、`assert_eq!`…）刪的比加的多，
-  或新增 `#[ignore]`／`pytest.skip`，exit 4。Python 只算測試檔、Rust 全算；同一個 commit 刪 Python 時 Rust 要補上同等強斷言。
+  或新增 `#[ignore]`／`pytest.skip`，exit 4（`debug_assert*!` 不算，release 會消失；換成它等於刪掉）。Python 只算測試檔、Rust 全算；同一個 commit 刪 Python 時 Rust 要補上同等強斷言。
   跨 repo 移植（Python 在 ai_workspace、Rust 在 ai_darkhero）兩邊各跑一次相加。
 - `rlz_parity mirror <base> [<head>] --map rlz_map.tsv --repo <cwd>`：每列 `py_prefix<TAB>rs_prefix`；移植期間 Python 改了
-  （純刪除不算）而 Rust 沒跟，exit 5；確定不用跟的在 commit 訊息加 `RLZ-Exempt: <理由>`。
-- 驗收附 `diff` 前後 match_rate、`triage` 的 NEW／GONE、`asserts` 與 `mirror` 結果列。真實輸入少於 50 筆時 match_rate 標 UNKNOWN。
+  （純刪除不算）而 Rust 沒新增或修改 `.rs`（刪 Rust、改 README 不算），exit 5；確定不用跟的，每一個改到那段 Python 的
+  commit 都要加 `RLZ-Exempt: <理由>`，一個 commit 的豁免不會蓋掉另一個。
+- 驗收附 `diff` 前後的 verdict 與 match_rate、`triage` 的 NEW／GONE、`asserts` 與 `mirror` 結果列。verdict 不是 PASS 就不刪 Python。
 
 **轉譯器**：不列入流程。depyler 自報單次編譯成功率在 typed-cli 62.5%、演算法 47.5%；python2rust 自稱 Alpha、0 星、要 Python 3.14，
 且兩者只吃有型別註記的程式。沒有型別的程式直接改寫比較快。

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "id": "FAMES",
-  "version": "1.45.548",
-  "skill_gen": "2026-12-22.2",
+  "version": "1.45.549",
+  "skill_gen": "2026-12-22.3",
   "execution_order": [
     "FP",
     "MTM",
@@ -21,17 +21,17 @@
     "references/hardware-compute.json": "_registry/fames-hardware-compute.json"
   },
   "source_git_commit": null,
-  "package_sha": "053dc6392a3acc013a8b6299f0151d30a8dc224fb53898714405781fd005f8bd",
+  "package_sha": "742bdd59159166213c67080127a493f150146c981e4e17289dda45763b4c50e1",
   "files": {
     ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-    "SKILL.md": "8c85c8f9991a014839285635937a5d24561cfcf2135d1ba00eabbe61cc5c9f81",
+    "SKILL.md": "6af08135be55efd2a45dc22d6bea63cb68b089db6601a3acedf117806f97637e",
     "references/hardware-compute.json": "f00c0141d48e90373efa32d84ece8712d996332fe1c2aeaacc69a69cb9d32e97",
     "references/incremental-review.md": "fdc66f07238cec0b936c52323daa47e2bc4bf548f0e3fde020c7672484a8b8d3",
     "references/knowledge-evidence.md": "8bede383b36e2fb5071a13c96ee68fb760d4df835569dcf5a39344481d782dac",
     "references/minimal-context.md": "427ee6fc29e9cd84d97d3d8f7d9f5e8dab58e0cf8c475f7d21ce4c357dc2e91f",
     "references/operator-manual.md": "e4764756203ab86aed6f28c163becc60bc71cb0e07e43841a968a06464917455",
     "references/production-web-delivery.json": "121d184785b83dc7917b864fba7e2ade98b7df4a6a6a8426cab18db0ef326592",
-    "references/protocols/fames-protocol.json": "e45d21c2add4b3a00e23fbaf80135679433c61e692044ead7edc19c24c228f2d",
+    "references/protocols/fames-protocol.json": "494a718a696305a21db4cf0b381d49d944f43b137cf5c7463a5caaaf403afe7a",
     "references/protocols/fleet-token-ladder.json": "26e70aaf676c58721efe2e4d19eaf32d0338aa4fd60321fe96cf8d60f6c04dd7",
     "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
     "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
