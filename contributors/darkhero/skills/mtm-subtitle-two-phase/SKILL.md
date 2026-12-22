@@ -14,6 +14,8 @@ metadata:
 
 # mtm-subtitle-two-phase
 
+> **2026-12-22:** the `ai_metadata/scripts/*.py` commands below no longer exist; subtitle work belongs to seat ai_theater (read its AGENTS.md for the current commands). The quality rules below still apply.
+
 ## Contract
 
 1. **JA = sole truth** — `Q:\_subtitle\by_code\CODE.ja.srt` + `.ja.json` sealed (`phase1_sealed` + sha256)

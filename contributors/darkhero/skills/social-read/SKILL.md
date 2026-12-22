@@ -33,21 +33,21 @@ E=C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_hubcur.exe
 
 ```bash
 cd C:/ai_workspace/ai_metadata
-G="python -m ai_metadata.gdl_ig_wrapper --cookies secrets/instagram/cookies.txt"   # 先 export PYTHONPATH=src
+G="rust/target/deploy/ai_metadata.exe gdl --cookies secrets/instagram/cookies.txt"
 $G -j "https://www.instagram.com/<帳號>/info" > "$TEMP/ig_info.json"              # 1 帳號狀態
-$G -g "https://www.instagram.com/stories/<帳號>/"                                  # 2 進行中的限動（有才跑）
+$G -j "https://www.instagram.com/stories/<帳號>/"                                  # 2 進行中的限動（有才跑）
 $G -j --range 1-60 "https://www.instagram.com/<帳號>/posts/" > "$TEMP/ig_posts.json"  # 3 貼文清單
 $G -D "$TEMP/ig_dl" "https://www.instagram.com/p/<shortcode>/"                    # 4 下載那一則
 ```
 
 1. `info`：只印 `is_private`、`latest_reel_media`、`media_count`、`friendship_status.following`。`is_private` 為真且沒追蹤＝到此為止，照實回報；不送追蹤請求去換內容。
-2. `latest_reel_media` 為 0＝目前沒有進行中的限動，跳過第 2 步。有的話 `-g` 會列出媒體；看限動會在對方的觀看名單留下 session 帳號。
+2. `latest_reel_media` 為 0＝目前沒有進行中的限動，跳過第 2 步。有的話 `-j` 會列出媒體；看限動會在對方的觀看名單留下 session 帳號。
 3. 貼文清單的 `description`（標題）、`post_date`、`post_shortcode` 對截圖上的字幕或品名；限動常是同帳號貼文的轉貼，標題用字會略有不同（截圖「今天吃土豆蝦球」對到貼文「簡單做一份土豆蝦球」）。
 4. 下載後驗證才算找到：`ffprobe` 看長度與解析度，`ffmpeg` 抽 3 格拼成一張圖，對截圖的字幕與畫面。對不上就寫「未確認是同一支」。
 - 結局三選一，照實寫：找到原片（附 shortcode 與檔案路徑）／帳號私人且未追蹤／貼文清單裡沒有對得上的（限動是轉貼別人的內容，寫 UNKNOWN 與已比對的則數）。
-- Cookie 檔只當參數傳，不讀、不印；`-g` 印出的網址帶簽章，回報時去掉 `?` 之後。JSON 含 emoji，讀檔的 Python 設 `PYTHONIOENCODING=utf-8`。
-- 每一步一次請求，不寫迴圈重試（sssc1219 在 2026-11-21 因自動流量被停權過）。包裝器回 `instagram paused`（結束碼 4）就停。
-- 包裝器報 `TypeError ... _pagination_graphql`＝gallery-dl 又改了參數，跑 `python -m pytest ai_metadata/tests/test_gdl_ig_wrapper.py`，告訴 ai_darkhero。
+- Cookie 檔只當參數傳，不讀、不印；`-j` 印出的網址帶簽章，回報時去掉 `?` 之後。JSON 含 emoji，讀檔的 Python 設 `PYTHONIOENCODING=utf-8`。
+- 每一步一次請求，不寫迴圈重試（sssc1219 在 2026-11-21 因自動流量被停權過）。程式回 `instagram paused`（結束碼 4）就停。
+- 回 `Unsupported URL`＝Rust 版沒收這種網址（收藏、追蹤名單、標籤頁、分享短網址），照實回報，告訴 ai_darkhero。
 - 成品放操作者拿得到的地方（例如 `C:/Users/sc/Downloads/<帳號>_<shortcode>_<名稱>.mp4`），中間檔留在 `%TEMP%`。
 
 ## 帳號分析（追蹤結構、首頁／探索頁組成、頭像清單）

@@ -17,6 +17,8 @@ metadata:
 
 # library-bookmark-coverage — 人物 × 平台 我的最愛全覆蓋
 
+> **2026-12-22:** ai_metadata is Rust-only. The commands and `tests/*.py` guards named below are retired and have no replacement gate; the rules (derive, fail closed, never list by hand) still apply. Routing now lives in `ai_metadata/rust/metadata/src/{routing,targets,bookmarks_sync}.rs`, the full pass is `ai_metadata.exe bookmarks sweep --execute`, and the rendered gaps page shows people without a working source.
+
 ## Outcome
 
 For every person reachable from `ai_library.html`, every bookmarked site of theirs has a

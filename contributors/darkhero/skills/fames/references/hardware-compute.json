@@ -84,7 +84,7 @@
   },
   "host_adapter_examples": [
     {"path": "ai_darkhero/rust/target/deploy/tray.exe", "role": "Windows topology/affinity adapter", "policy_authority": false},
-    {"path": "ai_metadata/src/ai_metadata/utils/windows.py", "role": "Windows CPU-tier application helper", "policy_authority": false}
+    {"path": "ai_metadata/rust/metadata/src/win_job.rs", "role": "Windows CPU-tier application helper", "policy_authority": false}
   ],
   "evidence_basis": [
     "Local measured topology via GetSystemCpuSetInformation.",
