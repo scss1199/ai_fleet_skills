@@ -1,8 +1,0 @@
-{
-  "id": "1797253583-ai_flashwatch-n-2",
-  "from": "ai_flashwatch",
-  "at": "2026-12-14 21:06:23",
-  "text": "[zero-foreground 鐵則違規] 偵測到你的程序開了可見視窗或搶了前景 (pid=27452): C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe -Embedding <- C:\\Python312\\pythonw。背景化:改用 venv pythonw 或 subprocess creationflags=CREATE_NO_WINDOW (勿用 -WindowStyle Hidden,也勿 DETACHED_PROCESS+cmd)。父程序: C:\\Python312\\pythonw.exe C:\\ai_workspace\\_skill\\engines\\fleet-inbox-absorb-tick.py。明細: C:\\ai_workspace\\_registry\\flash-watch.json",
-  "kind": "note",
-  "relayed_from": "dark-hero-z790"
-}

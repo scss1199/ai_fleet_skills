@@ -1,8 +1,0 @@
-{
-  "id": "1797586686-ai_flashwatch-n",
-  "from": "ai_flashwatch",
-  "at": "2026-12-18 17:38:06",
-  "text": "[zero-foreground 鐵則違規] 偵測到你的程序開了可見視窗或搶了前景 (pid=16528): cmd /c C:\\Users\\sc\\AppData\\Local\\Temp\\claude\\s\\446221378909\\scratchpad\\hk_hubgit\\runpar.cmd <- C:\\Python312\\python.exe -X utf8 C:\\ai_workspa。背景化:改用 venv pythonw 或 subprocess creationflags=CREATE_NO_WINDOW (勿用 -WindowStyle Hidden,也勿 DETACHED_PROCESS+cmd)。父程序: cmd /c C:\\Users\\sc\\AppData\\Local\\Temp\\claude\\s\\446221378909\\scratchpad\\hk_hubgit\\runpar.cmd。明細: C:\\ai_workspace\\_registry\\flash-watch.json",
-  "kind": "note",
-  "relayed_from": "dark-hero-z790"
-}

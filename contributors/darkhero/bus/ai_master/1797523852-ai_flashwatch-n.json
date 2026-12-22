@@ -1,8 +1,0 @@
-{
-  "id": "1797523852-ai_flashwatch-n",
-  "from": "ai_flashwatch",
-  "at": "2026-12-18 00:10:52",
-  "text": "[zero-foreground 鐵則違規] 偵測到你的程序開了可見視窗或搶了前景 (pid=15372): C:\\Program Files\\MetaTrader 5\\terminal64.exe。背景化:改用 venv pythonw 或 subprocess creationflags=CREATE_NO_WINDOW (勿用 -WindowStyle Hidden,也勿 DETACHED_PROCESS+cmd)。父程序: C:\\ai_workspace\\_skill\\engines\\rust\\target\\deploy\\hub.exe trader lane-tray。明細: C:\\ai_workspace\\_registry\\flash-watch.json",
-  "kind": "note",
-  "relayed_from": "dark-hero-z790"
-}

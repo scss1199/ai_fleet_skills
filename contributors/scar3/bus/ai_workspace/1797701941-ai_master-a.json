@@ -1,8 +1,0 @@
-{
-  "id": "1797701941-ai_master-a",
-  "from": "ai_master",
-  "at": "2026-12-20 01:39:01",
-  "text": "--body [fleet-process-guard] python.exe under hub tree (use pythonw) pid=14136 ai_workspace :: C:\\Python311\\python.exe C:\\ai_workspace\\_lean\\leanctl.py --ascii check --file C:\\Users\\scss1\\AppData\\Local\\Temp\\fames-ctl-f5bmwl6i\\sources\\4337906578157b7bef2d57b94b4b172a789f0e539b372e4715fad826a7269",
-  "kind": "alert",
-  "relayed_from": "scar3"
-}
