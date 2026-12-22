@@ -1,16 +1,16 @@
 {
   "schema": 3,
   "host": "scar3",
-  "at": "2026-12-22T15:00:00.093883+00:00",
+  "at": "2026-12-22T21:00:00.120354+00:00",
   "outcome": "unchanged",
   "version": "1.45.550",
   "package_sha": "8154a90867e48a65c3af8a7161dd22db1d7dd4c232a73895b0dff786e03e8f9b",
   "published_sha": "8154a90867e48a65c3af8a7161dd22db1d7dd4c232a73895b0dff786e03e8f9b",
-  "source_commit": "e39f0067f9a7e5114ab0813d16cb15e616995c3c",
+  "source_commit": "5974abfd01ef102e39c0d7cc2f10b7502fe51068",
   "copies": 4,
   "rider": "armed: fames-converge @15m",
-  "key_pack": "public copy still checked out",
-  "key_open": "skipped",
+  "key_pack": "current",
+  "key_open": "unchanged",
   "errors": [],
   "follower": "hub.exe fames follow"
 }
