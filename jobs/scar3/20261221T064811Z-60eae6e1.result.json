@@ -1,0 +1,10 @@
+{
+  "schema": "fleet-job-result/1",
+  "job": "20261221T064811Z-60eae6e1",
+  "host": "scar3",
+  "started_at": "2026-12-22T14:30:11+00:00",
+  "kind": "probe",
+  "ok": false,
+  "blocker": "expired",
+  "finished_at": "2026-12-22T14:30:11+00:00"
+}
