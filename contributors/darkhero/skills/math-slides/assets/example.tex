@@ -1,0 +1,97 @@
+% math-slides example. Copy this file and preamble.tex to a work folder, then:
+%   xelatex -interaction=nonstopmode example.tex   (run twice)
+% Expected: exit 0, no "!" and no "Overfull" in example.log, 9 pages.
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{preamble}
+\title{數學投影片範例}
+\subtitle{繁體中文公式投影片}
+\author{講者}
+\date{\the\year 年 \the\month 月 \the\day 日}
+\begin{document}
+
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{馬克士威方程組：微分與積分形式}
+「電磁學」的四條方程，\textbf{粗體重點}與\emph{強調文字}都要看得出來。
+\begin{align}
+\nabla\cdot\mathbf{E} &= \frac{\rho}{\varepsilon_0}, &
+\oiint_{\partial\Omega}\mathbf{E}\cdot\mathrm{d}\mathbf{S} &= \frac{1}{\varepsilon_0}\iiint_\Omega \rho\,\mathrm{d}V\\
+\nabla\times\mathbf{B} &= \mu_0\mathbf{J}+\mu_0\varepsilon_0\frac{\partial\mathbf{E}}{\partial t}, &
+\oint_{\partial\Sigma}\mathbf{B}\cdot\mathrm{d}\boldsymbol{\ell} &= \mu_0 I+\mu_0\varepsilon_0\frac{\mathrm{d}}{\mathrm{d}t}\iint_\Sigma\mathbf{E}\cdot\mathrm{d}\mathbf{S}
+\end{align}
+其中 $\rho$ 為電荷密度，$\mathbf{J}$ 為電流密度。
+\end{frame}
+
+\begin{frame}{量子力學與線性代數}
+\[ i\hbar\frac{\partial}{\partial t}\left|\psi(t)\right\rangle=\hat{H}\left|\psi(t)\right\rangle,\qquad
+\left\langle\phi\middle|\hat{A}\middle|\psi\right\rangle=\int_{-\infty}^{\infty}\phi^*(x)\,\hat{A}\,\psi(x)\,\mathrm{d}x \]
+\[ \sigma_y=\begin{pmatrix}0&-i\\ i&0\end{pmatrix},\quad
+\det(\mathbf{A}-\lambda\mathbf{I})=0,\quad
+f(x)=\begin{cases}x^2, & x\ge 0\text{（非負）}\\ -x, & x<0\text{（負數）}\end{cases} \]
+\[ \mathcal{L},\ \mathfrak{g},\ \mathbb{R}^n,\ \mathscr{F},\ \aleph_0,\ \hbar,\ \wp,\ \Re,\ \Im,\ \nabla,\ \therefore,\ \because,\ \lesssim,\ \rightleftharpoons,\ \varnothing,\ \vDash \]
+\end{frame}
+
+\begin{frame}{定理與證明}
+\begin{theorem}[高斯積分]
+對任意 $a>0$，\[\int_{-\infty}^{\infty}e^{-ax^2}\,\mathrm{d}x=\sqrt{\frac{\pi}{a}}.\]
+\end{theorem}
+\begin{proof}
+令 $I$ 為左式，改用極座標：$I^2=\int_0^{2\pi}\!\int_0^\infty e^{-ar^2}r\,\mathrm{d}r\,\mathrm{d}\theta=\frac{\pi}{a}$。
+\end{proof}
+\end{frame}
+
+\begin{frame}{化學式與單位}
+\ce{2H2 + O2 ->[\text{點火}] 2H2O}\qquad \ce{SO4^2- + Ba^2+ -> BaSO4 v}\qquad \ce{^{227}_{90}Th+}
+
+\medskip
+光速 \qty{2.998e8}{\metre\per\second}，電阻 \qty{4.7}{\kilo\ohm}，波長 \qty{532}{\nano\metre}，溫度 \qty{25}{\celsius}
+
+\medskip
+\begin{tabular}{lrr}
+\toprule
+物理量 & 數值 & 不確定度\\ \midrule
+普朗克常數 $h$ & \num{6.62607015e-34} & 精確值\\
+重力常數 $G$ & \num{6.67430e-11} & \num{1.5e-15}\\ \bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{文字裡直接打的符號}
+直接輸入：α β θ Ω μ ± × ÷ ≤ ≥ ≠ ≈ ∞ → ⇒ ∑ ∫ √ ∂ ∇ ∈ ℃ Å ℏ ² ₂ ①②
+
+\medskip
+中文標點：「引號」『雙引號』、頓號……刪節號——破折號，（全形括號）；《書名》
+
+\medskip
+少見字：臺灣、裡面、涔曦、堃、喆、珉、煊、峯、瑠公圳、犇、龘
+
+\medskip
+字形差異：直 角 骨 與 及 令 戶 遍 化（台灣與大陸字形不同）
+\end{frame}
+
+\begin{frame}{方框裡的長式子}
+\begin{block}{納維－斯托克斯方程}
+\[ \rho\left(\frac{\partial\mathbf{u}}{\partial t}+(\mathbf{u}\cdot\nabla)\mathbf{u}\right)=-\nabla p+\mu\nabla^2\mathbf{u}+\frac{1}{3}\mu\nabla(\nabla\cdot\mathbf{u})+\rho\mathbf{g}+\mathbf{f}_{\text{表面張力}}+\mathbf{f}_{\text{電磁力}}+\mathbf{f}_{\text{其他外力}} \]
+\end{block}
+方框外的說明文字。
+\end{frame}
+
+\begin{frame}{流程圖與曲線}
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,minimum width=2.2cm,minimum height=.8cm},>=Stealth]
+\node[box](a){輸入訊號 $x(t)$};\node[box,right=1.6cm of a](b){濾波器 $H(\omega)$};\node[box,right=1.6cm of b](c){輸出 $y(t)$};
+\draw[->,thick](a)--node[above]{\small 取樣}(b);\draw[->,thick](b)--node[above]{\small 卷積}(c);
+\end{tikzpicture}
+
+\bigskip
+\begin{tikzpicture}[scale=.7]
+\draw[->](-.2,0)--(6.6,0)node[right]{時間 $t$};\draw[->](0,-1.3)--(0,1.4)node[above]{振幅};
+\draw[thick,blue,domain=0:6.28,samples=80]plot(\x,{sin(\x r)});
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{標題裡有公式 $E=mc^2$ 與 α≤β}
+行內 $α≤β$、$x²$、正文 Δx→0；\texttt{code 中文} \emph{強調}
+\begin{definition}對稱矩陣滿足 $A^{\mathsf T}=A$。\end{definition}
+\begin{columns}[T]\column{.48\textwidth}\begin{itemize}\item 第一點\item 第二點 \qty{3}{\volt}\end{itemize}\column{.48\textwidth}\[ \begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}\]\end{columns}
+\end{frame}
+\end{document}

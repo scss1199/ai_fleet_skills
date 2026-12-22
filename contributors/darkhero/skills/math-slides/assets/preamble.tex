@@ -1,0 +1,53 @@
+% math-slides preamble: Traditional Chinese + heavy maths, XeLaTeX only.
+% Usage: \documentclass[aspectratio=169,11pt]{beamer} then \input{preamble}
+\tracinglostchars=3 % a missing glyph becomes an ERROR (exit 1) instead of a silent blank
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{theorems}[numbered]
+\usefonttheme[onlymath]{serif}
+
+\usepackage{amsmath,amssymb,mathtools,booktabs}
+\usepackage{mathrsfs,esint}            % \mathscr, \oiint
+\usepackage[version=4]{mhchem}         % \ce{...}
+\usepackage{siunitx}                   % \qty{..}{..}, \num{..}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% --- Traditional Chinese fonts: first one installed wins, none -> stop ---
+\usepackage{xeCJK}
+\newcommand{\MSsetCJK}[2][]{\setCJKmainfont{#2}[#1]\setCJKsansfont{#2}[#1]\setCJKmonofont{#2}[#1]}
+\IfFontExistsTF{Noto Sans CJK TC}{\MSsetCJK[BoldFont={* Bold}]{Noto Sans CJK TC}}{%  else "Black" may be picked
+\IfFontExistsTF{Noto Sans TC}{\MSsetCJK{Noto Sans TC}}{%
+\IfFontExistsTF{Microsoft JhengHei}{\MSsetCJK{Microsoft JhengHei}}{%
+  \PackageError{math-slides}{No Traditional Chinese font found}{Install Noto Sans CJK TC.}}}}
+\xeCJKDeclareCharClass{CJK}{"2460->"24FF} % circled numbers come from the CJK font
+
+% --- Symbols typed or pasted straight into text ---
+\usepackage{newunicodechar}
+\newcommand{\MSsym}[2]{\newunicodechar{#1}{\ensuremath{#2}}}
+\MSsym{α}{\alpha}\MSsym{β}{\beta}\MSsym{γ}{\gamma}\MSsym{δ}{\delta}\MSsym{ε}{\varepsilon}
+\MSsym{ζ}{\zeta}\MSsym{η}{\eta}\MSsym{θ}{\theta}\MSsym{κ}{\kappa}\MSsym{λ}{\lambda}
+\MSsym{μ}{\mu}\MSsym{ν}{\nu}\MSsym{ξ}{\xi}\MSsym{π}{\pi}\MSsym{ρ}{\rho}\MSsym{σ}{\sigma}
+\MSsym{τ}{\tau}\MSsym{φ}{\varphi}\MSsym{χ}{\chi}\MSsym{ψ}{\psi}\MSsym{ω}{\omega}
+\MSsym{Γ}{\Gamma}\MSsym{Δ}{\Delta}\MSsym{Θ}{\Theta}\MSsym{Λ}{\Lambda}\MSsym{Π}{\Pi}
+\MSsym{Σ}{\Sigma}\MSsym{Φ}{\Phi}\MSsym{Ψ}{\Psi}\MSsym{Ω}{\Omega}
+\MSsym{≤}{\le}\MSsym{≥}{\ge}\MSsym{≠}{\ne}\MSsym{≈}{\approx}\MSsym{≡}{\equiv}\MSsym{∝}{\propto}
+\MSsym{∞}{\infty}\MSsym{→}{\to}\MSsym{←}{\gets}\MSsym{↔}{\leftrightarrow}
+\MSsym{⇒}{\Rightarrow}\MSsym{⇔}{\Leftrightarrow}\MSsym{∑}{\sum}\MSsym{∏}{\prod}\MSsym{∫}{\int}
+\MSsym{√}{\surd}\MSsym{∂}{\partial}\MSsym{∇}{\nabla}\MSsym{∈}{\in}\MSsym{∉}{\notin}
+\MSsym{⊂}{\subset}\MSsym{⊆}{\subseteq}\MSsym{∪}{\cup}\MSsym{∩}{\cap}\MSsym{∅}{\varnothing}
+\MSsym{∀}{\forall}\MSsym{∃}{\exists}\MSsym{ℏ}{\hbar}
+\MSsym{²}{{}^{2}}\MSsym{³}{{}^{3}}\MSsym{₀}{{}_{0}}\MSsym{₁}{{}_{1}}\MSsym{₂}{{}_{2}}\MSsym{₃}{{}_{3}}
+
+% Chinese has no italic: \emph is a colour, otherwise it looks like plain text
+\renewcommand<>{\emph}[1]{{\color#2{structure.fg}\bfseries#1}}
+
+% Chinese theorem names
+\uselanguage{English}
+\deftranslation[to=English]{Theorem}{定理}
+\deftranslation[to=English]{Lemma}{引理}
+\deftranslation[to=English]{Corollary}{推論}
+\deftranslation[to=English]{Definition}{定義}
+\deftranslation[to=English]{Example}{例}
+\renewcommand{\proofname}{證明}
