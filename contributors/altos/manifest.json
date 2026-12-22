@@ -5,18 +5,18 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-22T15:55:39Z",
+  "generated_at": "2026-12-22T22:00:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "altos",
-    "at": "2026-12-22T15:55:39.776197+00:00",
+    "at": "2026-12-22T22:00:00.062165+00:00",
     "outcome": "unchanged",
     "version": "1.45.550",
     "package_sha": "8154a90867e48a65c3af8a7161dd22db1d7dd4c232a73895b0dff786e03e8f9b",
     "published_sha": "8154a90867e48a65c3af8a7161dd22db1d7dd4c232a73895b0dff786e03e8f9b",
-    "source_commit": "e981af31d8cc77d01b313d0d0aec9d775ba41ec1",
+    "source_commit": "4c5e0bb4dc46980044b3c4e23b029f0423a67af2",
     "copies": 1,
-    "rider": "armed: fames-converge @15m (command re-set)",
+    "rider": "armed: fames-converge @15m",
     "key_pack": "no private repo",
     "key_open": "skipped",
     "errors": [],
@@ -712,5 +712,5 @@
   "key_seal": {
     "state": "UNKNOWN"
   },
-  "manifest_sha": "2e02b7fbde499920"
+  "manifest_sha": "548678a26ecf7497"
 }
