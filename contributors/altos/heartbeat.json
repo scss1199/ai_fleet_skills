@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-23T08:30:00.055899+00:00",
+  "at": "2026-12-23T08:30:04.027678+00:00",
   "outcome": "error",
   "version": "1.45.553",
   "package_sha": "d672ad4e2b5c6af1a669f0a4af675706f9f08e2c5e4f3482a44b972b9577f83d",
@@ -89,7 +89,7 @@
     ]
   },
   "missing_paths": 77,
-  "hooks_repointed": 3,
+  "hooks_repointed": 0,
   "rider": "armed: fames-converge @15m",
   "key_pack": "no private repo",
   "key_open": "skipped",
