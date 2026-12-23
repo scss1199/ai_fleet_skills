@@ -1,17 +1,25 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-23T11:00:00.059970+00:00",
+  "at": "2026-12-23T13:00:00.065576+00:00",
   "outcome": "error",
-  "version": "1.45.556",
-  "package_sha": "03fc70607c51e381dd363ff63a0ae23a85843cf08262b2913ea6eee008c86c85",
-  "published_sha": "03fc70607c51e381dd363ff63a0ae23a85843cf08262b2913ea6eee008c86c85",
-  "source_commit": "e035d0226e91e8ed6d83872892e7ab5d7cfb2e50",
+  "version": "1.45.557",
+  "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
+  "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
+  "source_commit": "ea1e9c3d1c313eda76d1bd4001abba09f8d82d59",
   "copies": 1,
   "skills": {
-    "manifest": "1bbe2286d0abf33b",
-    "same": 65,
-    "updated": [],
+    "manifest": "5beaa16d563c321e",
+    "same": 58,
+    "updated": [
+      "burn-captions",
+      "chapter-compose",
+      "mtm-api-pool-offload",
+      "sso-browser-session",
+      "zh-tts-narrate",
+      "ztm-portal-google-sso-edge",
+      "ztm-web-auth-ops"
+    ],
     "added": [],
     "kept_local_edits": [
       "line-oa-ingest"
