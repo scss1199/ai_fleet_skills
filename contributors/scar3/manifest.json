@@ -5,25 +5,22 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T17:30:00Z",
+  "generated_at": "2026-12-23T18:30:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "scar3",
-    "at": "2026-12-23T17:30:00.084340+00:00",
+    "at": "2026-12-23T18:30:00.085033+00:00",
     "outcome": "changed",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "1ed75438b306f9cd3f6eb7fc29d07623530763e6",
+    "source_commit": "3b166a1fcde67914c76839336a85d85d0b18074f",
     "copies": 4,
     "skills": {
-      "manifest": "4b7ff9a8c200ac5d",
-      "same": 62,
+      "manifest": "fead9d546b1ea8fd",
+      "same": 65,
       "updated": [
-        "mtm-subtitle-two-phase",
-        "rea-reverse-engineering",
-        "token-preflight",
-        "web-ui-taste"
+        "burn-captions"
       ],
       "added": [],
       "kept_local_edits": [],
@@ -209,12 +206,12 @@
     },
     {
       "name": "burn-captions",
-      "sha": "5da9df1af9a31d9b",
+      "sha": "e2bcf7eb5f05e802",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "e5e7b4a8278e0bbb8f12ab9c7a08876900cf680525950eaeeb1219ede0ebc9a2",
+      "package_sha": "bbe4994fa5ce18faaffe1c4cbd8dfa601e8ba3c00d4bde4b8f7d3fbc3faf888b",
       "files": {
-        "SKILL.md": "5da9df1af9a31d9b6a54fed606cb010bb3a48b654276063fdfafaf9b971d0e0b"
+        "SKILL.md": "e2bcf7eb5f05e80270581faaf85dbbb7d43413473b615b00960fba652454143f"
       }
     },
     {
@@ -894,6 +891,6 @@
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
     "fingerprint": "SHA256:ruBnA8nOiuulxyyI7563BeLn+qObJZkoQsUy94gR8Rg"
   },
-  "skills_checked_at": "2026-12-23T17:30:00Z",
-  "manifest_sha": "2c4ff5f556a3fd33"
+  "skills_checked_at": "2026-12-23T18:30:00Z",
+  "manifest_sha": "55990561e2d7c3e7"
 }

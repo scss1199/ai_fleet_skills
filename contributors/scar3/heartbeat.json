@@ -1,21 +1,18 @@
 {
   "schema": 3,
   "host": "scar3",
-  "at": "2026-12-23T17:30:00.084340+00:00",
+  "at": "2026-12-23T18:30:00.085033+00:00",
   "outcome": "changed",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "1ed75438b306f9cd3f6eb7fc29d07623530763e6",
+  "source_commit": "3b166a1fcde67914c76839336a85d85d0b18074f",
   "copies": 4,
   "skills": {
-    "manifest": "4b7ff9a8c200ac5d",
-    "same": 62,
+    "manifest": "fead9d546b1ea8fd",
+    "same": 65,
     "updated": [
-      "mtm-subtitle-two-phase",
-      "rea-reverse-engineering",
-      "token-preflight",
-      "web-ui-taste"
+      "burn-captions"
     ],
     "added": [],
     "kept_local_edits": [],
