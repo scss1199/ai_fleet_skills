@@ -95,6 +95,12 @@ A→C→A），每一站都要看到真資料，不是只截首頁；沒驗到�
 route handler 只能用單參數 lambda；寫成兩個參數時 Playwright 會把 request 塞進第二個參數，goto 卡到逾時。
 （ai_metadata 0ef6ba3c cluster_engine.js：canvas 3→1，頁面錯誤 0）
 
+## 需要登入的本機版怎麼驗（ai_ziyaoastro 退場前挖出，2026-12-23）
+
+只有第三方登入的站，本機建置也會全部導去 /login。做法：在**本機開發資料庫**建一個 `…@example.invalid` 的測試使用者與一筆 session，
+把 session id 設成該分頁的 cookie，先確認 `/api/session/me` 回 200 再逐頁看；驗完把那筆 session 設成過期，不刪列。只准對本機資料庫做，
+正式站與正式資料庫不准。先確認「現在實際服務的主機」是哪一台（打 `/api/version` 比對 commit），舊文件寫的主機可能早就停了。
+
 ## 讀取速度（反向學習自 jci_taipei jci-web-fast-read，源頭 fracdigi psyncClientCache）
 
 資料多的後台頁一律「先畫、後驗、不清空」：① 先用 localStorage 裝置快取立刻畫面（帶版本 key 與 TTL）；

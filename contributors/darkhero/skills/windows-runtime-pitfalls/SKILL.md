@@ -72,6 +72,9 @@ parent_skill: ztm-verify-before-done
   有標題、非 tool 的他程視窗。通則：要替 OS 補一個它本來就有判定的行為（對齊、焦點、閒置），先量 OS 自己怎麼判、沿用它的模型，
   不要自創門檻。（ai_darkhero 68c2fa21 tray/window_snap.py + tray/tests/test_window_snap.py）
 
+- **原生模組崩潰（exit 139／access violation）會跳過 try/except**，`tail -1` 只看到一行堆疊、看不出測試沒跑完；測試與 commit
+  串成一行時，崩潰後照樣推出去。測試單獨跑、讀結束代碼，下一個指令才 commit。內嵌的 JS 引擎這類單執行緒執行環境，
+  連 import 都要在它專屬的那條執行緒上做，傳給它的設定用 JSON 字串而不是活物件。（ai_ziyaoastro 退場前挖出，2026-12-23）
 ## 重試、鎖、排程
 
 - **重試一定要有上限與冷卻**，而且要讀回執行證據：一條永遠到不了 DONE 的鏈被 watchdog 每 5 分鐘重跑，一天 50–65 次、

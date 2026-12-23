@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T00:52:30Z",
-  "manifest_sha": "f5c270d70bb0bbff",
+  "generated_at": "2026-12-23T03:24:11Z",
+  "manifest_sha": "9c6dee143e251a64",
   "required": [
     "fames",
     "independent-review",
@@ -324,12 +324,12 @@
     },
     {
       "name": "mtm-api-pool-offload",
-      "sha": "79a56c4128cb5b5a",
+      "sha": "71a80295f6494b09",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "bd90a0726da793a2c4b4a816c752c5fd534834c776d0ff3cefc7ee1cdc1fe914",
+      "package_sha": "cab469881506b80daa0fd21820b0abdfd351f2d9017d6cbebc672c8356335b4b",
       "files": {
-        "SKILL.md": "79a56c4128cb5b5abf2b3e68c4bf4d432f1d29ac8065dfbb009266be1e2de8bc"
+        "SKILL.md": "71a80295f6494b09e1065fabbcb498d3a45a2e7ee69fa51528ffe3c136841d24"
       }
     },
     {
@@ -566,22 +566,22 @@
     },
     {
       "name": "web-ui-taste",
-      "sha": "4c73b3ee913b66f6",
+      "sha": "ad63469a550b5e26",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "db96d66ec7b03eabf8707e464e3d3265ce5f7a674965df47f45e98c02c46773d",
+      "package_sha": "08c3a8e8ae757b38a54cbe50af8217048922d409cfca3a10f4bfdb480664141e",
       "files": {
-        "SKILL.md": "672733805c10ffdce9f208e327f0a1c5200414840c3df5825b3cd5f941f41cea"
+        "SKILL.md": "dec8a17bec4ea5dd572898230cc46c99a73be440f25d89b86c9afae549bb08e6"
       }
     },
     {
       "name": "windows-runtime-pitfalls",
-      "sha": "db4729c872f2b869",
+      "sha": "b896009426efbe22",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "5e4bbb93218855bf88467e0397017af9ab5d3cc893d4bc368f5087a1d40b9ee8",
+      "package_sha": "f5ffb24ec6e714a8ef591696d363b09a7e3af7725326a3f00a1559de59e4837e",
       "files": {
-        "SKILL.md": "acb6eac22085516fab7b2aa89cb815dc5cc6e244de79b23427a3dd59a91e3342"
+        "SKILL.md": "4bb1b639a68ec4cb7acdc46be9ec11cdf741a301fd2cdce201b93b18e5bc3343"
       }
     },
     {
