@@ -84,7 +84,7 @@ exit 0 是好結果，1 是其他結論，2 是根本沒檢查到（不能當通
 
 | 格子 | 要有什麼證據 |
 |---|---|
-| 證明過 `proved` | Aeneas 把這個 Rust 檔轉成 Lean，當場重轉和存檔一字不差，定理成立 |
+| 證明過 `proved` | Aeneas 把這個 Rust 檔轉成 Lean，當場重轉和存檔一字不差，定理成立。只算這個檔的程式和會失敗的地方，不算下表最後兩列和作業系統 |
 | 比對過 `compared` | 量測版 exe 在一次通過的 `--compare`／`--reference` 裡真的跑到它，而且把這個函式改壞時有測試會叫 |
 | 檢查過 `checked` | 通過的測試真的跑到它，同樣要改壞會叫；或迴圈跑的是標準函式庫的有限迭代器 |
 | 未涵蓋 `UNCOVERED` | 以上都沒有 |
@@ -95,7 +95,7 @@ exit 0 是好結果，1 是其他結論，2 是根本沒檢查到（不能當通
 | 溢位、索引、除法、`unwrap`、不在 `never_panics.txt` 的函式 | rustc 的 MIR | 改成不會當掉的寫法（`strip_prefix`、`checked_`、`saturating_`），最後才用測試 |
 | 型別轉換 `as` | MIR | 改用 `From`／`try_from` |
 | 讀檔、輸出、環境、行程、網路、時鐘 | MIR | `cover-tests.tsv` 指定一個讓它失敗的測試 |
-| 沒有盡頭：迴圈、遞迴 | MIR | 有限迭代器自動過；其他要測試或證明 |
+| 沒有盡頭：迴圈、遞迴 | MIR | 有限迭代器自動過；其他要測試或證明。遞迴逐個呼叫處算，測試要真的走過那個呼叫 |
 | 執行緒、鎖、`unsafe`、別的 crate、只在別的平台或 debug 才編的程式 | MIR 和原始碼 | 這個工具判斷不了，測試也不能放行：拿掉，或另外處理 |
 | 和原版答案相同、出貨的 release exe 也對 | 固定兩個 | `--reference`、`--shipped`，缺一就是漏洞 |
 
@@ -113,7 +113,7 @@ rlz_lean cover --manifest Cargo.toml --bin <名> --mutants mutants.out --ledger 
 裝到 operator 的電腦要先問。
 
 分類規則本身（`rlz_lean/src/partition.rs`）也用 Aeneas 證過：每個單位剛好一格、四格加起來等於總數、有任何一個未涵蓋就不給過、
-清單是空的也不給過。工具自己被 34 種漏洞攻擊過（`tests/attacks.rs`），Lean 端 16 種（`tests/cli.rs`），全部擋下才算數。
+清單是空的也不給過。工具自己被 45 種漏洞攻擊過（`tests/attacks.rs`），Lean 端 16 種（`tests/cli.rs`），全部擋下才算數。
 
 **和 PR #8 的 `rlz_parity` 怎麼接**：把它放進 `--reference "<用 {exe} 產出檢查點> && rlz_parity diff <原版> <新版>"`。
 `PASS` 才算「比對過」；`UNKNOWN`（真實輸入不夠）和 `FAIL`、讀檔錯誤一樣不算證據，那些單位留在「未涵蓋」，所以不能過，Python 也不能刪。
@@ -134,6 +134,7 @@ rlz_lean cover --manifest Cargo.toml --bin <名> --mutants mutants.out --ledger 
 | `never_panics.txt` 沒列錯 | 逐個查過函式庫原始碼；不在清單上的一律當成會當掉 |
 | 作業系統、硬體正常，記憶體夠，讀檔不會永遠卡住 | 不在這裡處理 |
 | 證據檔沒有人造假（變異測試結果、收據） | 收據寫明指令，任何人都能重跑 |
+| 測試執行時沒有去開 `src`、`tests`、`examples` 以外的資料檔（編進去的 `include_str!` 看得到） | 變異測試之後改了資料，`cover` 會要求重跑；別處的檔看不到，資料放在這三個資料夾 |
 
 ## 範例：f1s_streak（2026-12-22，收據 `_skill/engines/rust/f1s_streak/lean/receipt.txt`）
 
