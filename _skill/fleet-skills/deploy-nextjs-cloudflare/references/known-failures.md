@@ -20,8 +20,8 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 
 - Symptom: OpenNext rebuild failed with EPERM while removing .open-next
 - Cause: Wrangler dev child workerd and esbuild processes survived parent-shell termination
-- Fix: run local smoke through local_smoke.py so the exact Wrangler process tree is terminated
-- Verify: `python scripts/local_smoke.py PROJECT --path /; npm run cf:build`
+- Fix: run local smoke through hk_skill cf smoke so the exact Wrangler process tree is terminated
+- Verify: `hk_skill cf smoke PROJECT --path /; npm run cf:build`
 
 ## 2026-08-04 — windows-wrangler-oauth
 
@@ -35,7 +35,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: protected API returned 401 after secrets enabled and the verifier marked deployment failed
 - Cause: the verifier assumed every healthy route must return 200
 - Fix: declare expected status per route and preserve the application authorization policy
-- Verify: `python scripts/verify_deployment.py --url URL --path / --expect /api/private=401`
+- Verify: `hk_skill cf verify --url URL --path / --expect /api/private=401`
 
 ## 2026-08-04 — google-oauth-cutover
 
@@ -49,7 +49,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: preflight crashed with UnicodeDecodeError when wrangler whoami emitted UTF-8 under a CP950 Python locale
 - Cause: subprocess.run text mode inherited the Windows locale decoder
 - Fix: decode subprocess output explicitly as UTF-8 with replacement for non-UTF-8 bytes
-- Verify: `run preflight.py --check-auth on a Traditional Chinese Windows host and confirm JSON output`
+- Verify: `run hk_skill cf preflight --check-auth on a Traditional Chinese Windows host and confirm JSON output`
 
 ## 2026-08-04 — isolated-copy
 
@@ -70,7 +70,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: routes that import Firebase Admin / Firestore return 500 in workerd with `EvalError: Code generation from strings disallowed for this context`, even with Firestore `preferRest: true`.
 - Cause: `google-gax` and `protobufjs` lazily compile reflection serializers on the first request. Cloudflare permits dynamic code generation during Worker startup, not while handling requests. OpenNext also embeds its own protobuf module inside the server-function bundle, so warming a separate copied `protobufjs` package does not affect the failing instance.
 - Fix: in a post-OpenNext build patch, warm the embedded handler's Firestore, GAX, status, and `protobufjs/google/protobuf/descriptor.json` roots at module startup; cache `Root.fromJSON` by serialized JSON; make OpenNext's top-level main-handler creation lazy; then statically import that patched handler from the Worker entrypoint. Keep the patch version-controlled and fail closed when expected OpenNext bundle markers change.
-- Verify: `npm run cf:build`; run `local_smoke.py` against one Firestore-backed route; require status 200; run `wrangler deploy --dry-run` and confirm gzip remains below the plan limit; deploy and require the same public route to return real Firestore data.
+- Verify: `npm run cf:build`; run `hk_skill cf smoke` against one Firestore-backed route; require status 200; run `wrangler deploy --dry-run` and confirm gzip remains below the plan limit; deploy and require the same public route to return real Firestore data.
 
 ## 2026-08-04 — custom domain belongs to another Cloudflare account
 
@@ -103,31 +103,31 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 
 ## 2026-08-04 — local workerd smoke (Git Bash)
 
-- Symptom: local_smoke.py aborts with http.client.InvalidURL: URL can't contain control characters. '/Program Files/Git/'
+- Symptom: hk_skill cf smoke aborts with http.client.InvalidURL: URL can't contain control characters. '/Program Files/Git/'
 - Cause: MSYS argument path conversion rewrites a bare '/' CLI argument into the Git installation path before Python sees it, so the probe path becomes a Windows directory string
 - Fix: Invoke the script from PowerShell, or export MSYS_NO_PATHCONV=1 / MSYS2_ARG_CONV_EXCL='*' before calling it from Git Bash
-- Verify: `python scripts/local_smoke.py http://127.0.0.1:8788 / (run from PowerShell)`
+- Verify: `hk_skill cf smoke http://127.0.0.1:8788 / (run from PowerShell)`
 
 ## 2026-08-04 — wrangler secret bulk
 
 - Symptom: wrangler reports 'No content found in file, or piped input' even though the generator prints valid JSON
 - Cause: the secret-payload generator shells out to helper scripts that inherit fd 1 and print progress lines, so the pipe delivered progress text mixed with JSON
 - Fix: Redirect fd 1 to fd 2 at OS level (os.dup/os.dup2) around the collection phase and write the JSON to the saved stdout only at the end
-- Verify: `python cf_env_jci.py --dry-run then python cf_env_jci.py | npx wrangler secret bulk --name <worker>`
+- Verify: `cf_env_jci.py` is retired 2026-12; no replacement command; confirm the key names with `npx wrangler secret list`
 
 ## 2026-08-04 — LINE webhook endpoint re-point
 
 - Symptom: PUT /v2/bot/channel/webhook/endpoint returns 401 for every channel; tokens are 172-char opaque strings with no decodable channelId
 - Cause: long-lived channel access tokens had already expired and the vault stores only LINE_BOT_CHANNEL_SECRET, never LINE_BOT_CHANNEL_ID, so client_credentials re-issue is impossible offline
 - Fix: Store LINE_BOT_CHANNEL_ID next to the secret at provisioning time; then re-mint with POST /v2/oauth/accessToken grant_type=client_credentials. Without the channel ID the only route is the OA Manager console, which needs an interactive logged-in browser
-- Verify: `python line_endpoint_sync.py https://<worker>.workers.dev <code> (expect before.status 200 not 401)`
+- Verify: `line_endpoint_sync.py` is retired 2026-12; no replacement command (expected result: before.status 200, not 401)
 
 ## 2026-08-04 — local-smoke (workerd)
 
 - Symptom: CompileError: WebAssembly.compile(): Wasm code generation disallowed by embedder, thrown from .open-next/server-functions/default/handler.mjs on first request
 - Cause: A dependency imports the bare specifier 'undici' (e.g. @vercel/blob 2.x does import { fetch } from 'undici'); Next resolves it to next/dist/compiled/undici, whose llhttp parser boots through a runtime WebAssembly.compile(). workerd forbids dynamic Wasm compilation, so the module throws at import time and every route 500s.
 - Fix: Alias the specifier to the Workers-native global fetch. Add lib/undici-shim.ts re-exporting globalThis.fetch/Headers/Request/Response/FormData, then in next.config.ts set turbopack.resolveAlias = { undici: './lib/undici-shim.ts' } (Next 16 builds with Turbopack, so a webpack alias is ignored). Do NOT add the package to serverExternalPackages - that keeps the Wasm copy.
-- Verify: `Re-run cf:build, then grep .open-next/server-functions/default/handler.mjs for 'WebAssembly.compile' (must be absent), then local_smoke.py must return ok:true. After deploy, exercise a route that actually uses the dependency (for @vercel/blob: an API route that reads a blob) and require HTTP 200.`
+- Verify: `Re-run cf:build, then grep .open-next/server-functions/default/handler.mjs for 'WebAssembly.compile' (must be absent), then hk_skill cf smoke must return ok:true. After deploy, exercise a route that actually uses the dependency (for @vercel/blob: an API route that reads a blob) and require HTTP 200.`
 
 ## 2026-08-04 — secrets (wrangler secret bulk)
 
@@ -161,7 +161,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 
 - Symptom: Uncertainty about whether pushing a second `.env` file wipes the secrets uploaded by the first pass.
 - Cause: N/A - behaviour question, verified rather than assumed.
-- Fix: Run one `secret bulk` per source file. When the same key name means different things in two sources (e.g. one LINE channel token per bot), rename on the way in - `push_secrets.py --rename OLD=NEW --only NEW` - rather than editing either source `.env`.
+- Fix: Run one `secret bulk` per source file. When the same key name means different things in two sources (e.g. one LINE channel token per bot), rename on the way in - `push_secrets.py --rename OLD=NEW --only NEW` (script retired 2026-12; no replacement command) - rather than editing either source `.env`.
 - Verify: `wrangler secret list` after three passes of 4 + 13 + 1 keys returned exactly 18 distinct names, so later passes add without deleting.
 
 ## `(req,res)` shim wired wrong — 500 at runtime, clean at build
@@ -341,7 +341,7 @@ sites), emit one deep link per client, and state ADD-ONLY explicitly - editing o
 deleting an existing line on a shared client takes a working site offline.
 
 **Retry rule** - Check the browser surface *before* planning any console work:
-`list_connected_browsers` empty and `sso_browser.py list` without a Google realm means
+`list_connected_browsers` empty (`sso_browser.py list` is retired 2026-12; no replacement command) means
 no logged-in session exists, and entering the account password is not an agent action.
 Stop and hand off with the deep links rather than burning turns on a login wall.
 
@@ -424,7 +424,7 @@ keeps its secrets and keeps running, which masks the problem during testing.
 
 **Safe fix** - Before deploying under the new name: `wrangler secret list --name <old>` to
 get the target set, re-source the values from the original secure files, and push with
-`scripts/cf_secret_push.py --worker <new> --env A --env B --only …`. `secret bulk` on a
+`wrangler secret put <NAME> --name <new>` per name. `secret bulk` on a
 name that does not exist yet creates the Worker shell first (non-interactive answers
 *yes*) — that is expected and lets secrets land before the first deploy. Any key with no
 readable on-disk source is an operator handoff, never an exfiltration from the live Worker.
@@ -859,7 +859,7 @@ those hosts finds nothing to fix. Worse, re-running the generators pushed the LI
 and `calendar_portal.json` were rewritten back to the vercel host by their own producers.
 
 **Root cause** - Two different shapes of the same defect, both at the generator, not the data.
-1. **Synthesis.** `hub-portal-gen.py:_canonical_vercel_url()` built
+1. **Synthesis.** `hub portal gen:_canonical_vercel_url()` built
    `"https://%s.vercel.app/" % agent.replace("_","-")` as the fallback whenever no registry
    supplied an explicit canonical. Nothing anywhere needs to *contain* the dead host for the
    generator to emit it, so no amount of registry rewriting can ever converge.
@@ -956,15 +956,15 @@ assertion could never have shown.
 **Symptom** - `mtm-claude-quarantine.py --apply` moved 39 Claude remnants (38 of them redeployed
 skill copies under `ai_master/.cursor/skills/`) into `_delete/claude-remnant-20260808/` with a SHA
 manifest, and `mtm-claude-sweep.py` confirmed `remaining_hits: 0`. Immediately afterwards
-`fleet-skill-sync.py verify` returned `VERIFY FAIL missing=27`, every row `ai_master
+`hub skill-sync verify` returned `VERIFY FAIL missing=27`, every row `ai_master
 .cursor/skills/<name>`, and `verify --seats-only` returned the **identical** 27 rows.
 
-**Root cause** - two independent defects in `_skill/engines/fleet-skill-sync.py`. (1) `SKIP_SEATS`
+**Root cause** - two independent defects in `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe skill-sync`. (1) `SKIP_SEATS`
 (line 110, containing `ai_master`) was consulted only by `_seats()`, which feeds `deploy
 --seats-only`. The all-folders path `_all_deploy_roots()` builds its root set by walking the
 `_projects` matrix and never looked at `SKIP_SEATS`, so it kept `ai_master`. `cmd_tick()` calls
 `cmd_deploy(all_folders=True)`, and `cmd_tick` is what the `fleet-skill-pulse` HubClock rider
-(`_registry/hosts.json`, cadence 15m, `fleet-skill-sync-tick.py`) executes - so the next tick
+(`_registry/hosts.json`, cadence 15m, `hub skill-sync`) executes - so the next tick
 would have re-written all 38 quarantined skill files and reversed the quarantine within 15
 minutes, with no error anywhere. (2) `cmd_verify(all_folders=..., only=...)` accepted
 `all_folders` and never read it; the body always called `_all_deploy_roots()`. That is why
@@ -1132,7 +1132,7 @@ tree alone ships nothing, the deploy copy under `_temp/cf-migrate/` is what wran
 `ai-darkhero` did not break because its migration DROPPED the host redirect instead of rewriting it
 (`src/index.mjs`: "moot on workers.dev: a Worker only ever serves its own hostname").
 
-**Retry rule** - this is no longer a manual grep. `vercel-to-workers-sweep.py` now runs
+**Retry rule** - this is no longer a manual grep. `vercel-to-workers-sweep.py` (since retired 2026-12; no replacement command) ran
 `collapse_scan()` in EVERY mode including `scan`, and returns **exit 5** - ranked above `3 UNMAPPED`
 and `2 pending`, because a collapse means a site is already serving an infinite redirect while the
 other two only mean work is outstanding. It parses the two ROLES a host can play in a LIVE-lane
@@ -1178,7 +1178,7 @@ copy". The same asymmetry applies to `package.json` and `next.config.ts`: the de
 extra `cf:build`/`cf:deploy` scripts and the `@opennextjs/cloudflare` + `wrangler` devDependencies, so
 mirroring them from the work tree dismantles the build.
 
-**Safe fix** - `_skill/engines/cf-deploy-sync.py`: a DELTA sync, work tree -> deploy copy, never the
+**Safe fix** - `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_seat.exe cf-deploy-sync`: a DELTA sync, work tree -> deploy copy, never the
 reverse, never deleting. Build-config filenames sit in `PINNED` and are reported rather than copied;
 deploy-only paths are listed as `deploy_only`; `sync` re-runs its own plan afterwards and prints
 `residual after sync: N`, returning 0 only at 0 residual, so the sync verifies itself.
@@ -1219,7 +1219,7 @@ nobody can use.
 **Safe fix** - mint into the gitignored vault (`_secrets/<site>/site_passcode.txt`; measured
 `git check-ignore -v` -> `.gitignore:5:_secrets/`) with an ambiguity-free alphabet (no `0/O/1/l/I`),
 idempotent so a re-run cannot lock the operator out of a passcode already in use, then upload with
-`push_secrets.py --add-file SITE_PASSCODE=<path>`. The value never reaches terminal, chat, report or
+`npx wrangler secret put SITE_PASSCODE` fed from that file on stdin (`push_secrets.py` is retired 2026-12; no replacement command). The value never reaches terminal, chat, report or
 git; only its length is ever printed.
 
 **Retry rule** - classify every secret before minting it: machine-only -> `--generate`; human-typed ->
@@ -1317,7 +1317,7 @@ required: cmd` and exits 2. Read as "the health engine is broken".
 
 **Root cause** - argparse subparsers are required. The bare form was never valid.
 
-**Safe fix** - `python cf-worker-health.py check` (run the probes) or `... targets` (list the
+**Safe fix** - `cf-worker-health.py` is retired 2026-12; no replacement command; it took `check` (run the probes) or `targets` (list the
 config). Exit codes are `0 = all green`, `3 = at least one RED target`; a nonzero exit here is
 a result, not a crash.
 
@@ -1423,7 +1423,7 @@ deployment stays wide open. `process.env` is readable in the Worker with `nodejs
 
 **Retry rule** - for any migrated site, grep the work tree for `middleware.js`/`middleware.ts` BEFORE
 declaring the migration complete, and never accept a 200 on `/` as health for a site that had a gate.
-Assert the gate positively: `python _skill/engines/mtm-portal-gate-parity.py --brief` must print
+Assert the gate positively: an anonymous per-path probe must print
 `PARITY_BAD=0`, and `cf-health-targets.json` must expect a 3xx, not a 200, on a gated root.
 
 ## `assets.run_worker_first` as a narrow glob silently disables every request-time behaviour on HTML
@@ -1490,8 +1490,8 @@ so purge-by-URL is unavailable - already-cached entries must age out.
 tightening a probe, ADD terms to its pass condition and leave the existing ones byte-identical - the
 `ok` clause here went from six terms to seven (`hops <= MAX_HOPS`), so a future loop reports red
 instead of green. Verify with both engines, which must agree:
-`python _skill/engines/mtm-portal-gate-parity.py --brief` (`PARITY_BAD=0`) and
-`python _skill/engines/mtm-portal-sso-verify.py --brief` (`"ok": true`); the latter's `login_hops: 2`
+an anonymous per-path probe (`PARITY_BAD=0`) and
+`mtm-portal-sso-verify.py --brief` (retired 2026-12; no replacement command); when it ran, its `login_hops: 2`
 must match the former's `/login.html open 307->200 2h` row.
 
 ## A Cloudflare-fronted Worker answers the default `Python-urllib` User-Agent with 403, so every unheadered probe reports a dead site
@@ -1505,7 +1505,7 @@ for a UA-less request; the 403 form is easier to misread because it looks like a
 authorization decision.
 
 **Safe fix** - define one `UA` constant per engine with a real browser User-Agent and thread it
-through EVERY HTTP helper in the module, not just the one being written. `mtm-portal-gate-parity.py`
+through EVERY HTTP helper in the module, not just the one being written. The gate-parity probe
 and `mtm-portal-sso-verify.py` both carry it, matching
 `ztm-oauth-redirect-fleet/scripts/probe_redirect_uri.py`.
 
@@ -1758,4 +1758,11 @@ is a real finding - report it, do not escalate to another deletion API.
 - Symptom: local_smoke timed out on a project whose deployment target uses wrangler.workers-dev.jsonc
 - Cause: local_smoke always launched Wrangler with the default config and hid the log on startup timeout
 - Fix: accept --config, pass it to wrangler dev, and print the log tail for startup failures
-- Verify: `local_smoke.py . --config wrangler.workers-dev.jsonc --path /signin exits 0`
+- Verify: `hk_skill cf smoke . --config wrangler.workers-dev.jsonc --path /signin exits 0`
+
+## 2026-08-24 — versioned-preview-readiness
+
+- Symptom: A router preview that overrides a service binding to a freshly uploaded server version returns HTTP 500 Server failed to respond, although the same version later returns the expected application status.
+- Cause: The target server version was not yet observably ready as an active zero-percent deployment; a version upload or traffic command alone did not prove the service-binding override could execute it.
+- Fix: Keep both candidates in the active deployment at old@100 and new@0, read both deployment populations back, wait for an application-specific server readiness response, then run the full preview gate. Recovery restores old@100 while retaining every successfully uploaded failed candidate at new@0.
+- Verify: `Require the candidate router and server percentages to read back as 0, then require /api/me to return the expected fail-closed 404 before the exhaustive preview verifier; capture a version-scoped tail with matching version id and zero exceptions when diagnosis is needed.`

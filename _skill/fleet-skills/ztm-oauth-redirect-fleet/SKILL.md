@@ -2,18 +2,17 @@
 name: ztm-oauth-redirect-fleet
 description: >-
   Fleet-wide redirect_uri_mismatch: measure registration state for every site
-  with a 0-token probe (base64 authError decode + negative control), emit an
-  ADD-ONLY per-client console work list, re-verify until BLOCKED=0.
+  from its live login redirect (base64 authError decode + negative control), add
+  the missing URI ADD-ONLY in the built-in browser, re-measure until none is blocked.
 metadata:
   fleet:
-    lane: zero-token-mechanism
+    lane: MTM
     secrets: none
     scheduler: on-demand
     token_budget: low
     concept_id: VAR_AUTH
     species: VAR
     parent: ztm-cursor-edge-auth
-    engine: fleet-skills/ztm-oauth-redirect-fleet/scripts/probe_redirect_uri.py
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
 ---
@@ -35,36 +34,25 @@ REGISTERED while every login is broken.
 
 ## Loop
 
-```powershell
-# 0. offline suite — no network, runs in <0.1 s, covers every verdict combination
-python <skill>\scripts\test_redirect_uri.py         # 92 tests; exit 0 required
+No script is needed: `curl` measures, the built-in browser edits (the Python helpers were retired 2026-12-21).
 
-# 1. measure (read-only, no console, no LLM tokens)
-python <skill>\scripts\probe_redirect_uri.py        # writes redirect_uri_state.json
+1. **Measure** each service in `scripts/inventory.json`, trying its `login_paths` in order. `$UA` is a plain
+   desktop-browser User-Agent with no personal detail in it:
 
-# 2. verify the verifier (mandatory, never skip)
-python <skill>\scripts\control_redirect_uri.py
+   ```bash
+   L=$(curl -s -o /dev/null -A "$UA" -w '%{redirect_url}' "$ORIGIN/api/auth/login")   # -> accounts.google.com/...
+   G=$(curl -s -o /dev/null -A "$UA" -w '%{redirect_url}' "$L")                        # Google's own answer
+   A=$(printf %s "$G" | sed -n 's/.*[?&]authError=\([^&]*\).*/\1/p' | sed 's/%3D/=/g' | tr '_-' '/+')
+   while [ $(( ${#A} % 4 )) -ne 0 ]; do A="$A="; done
+   printf %s "$A" | base64 -d | tr -cd '[:print:]' | cut -c1-40                       # redirect_uri_mismatch / nothing
+   ```
 
-# 3. turn blocking rows into a per-client console work list
-python <skill>\scripts\gen_redirect_handoff.py      # writes redirect_uri_fix_handoff.md
-
-# 4. do the console edits (see "Who can edit" below)
-
-# 5. re-measure — done when stderr reads BLOCKED=0 and the probe exits 0
-python <skill>\scripts\probe_redirect_uri.py
-```
-
-Step 2's exit code is three-valued and the distinction is load-bearing:
-
-| exit | meaning | who is accused |
-|---|---|---|
-| 0 | positive → REGISTERED **and** negative → MISMATCH | nobody; the probe can still tell them apart |
-| 1 | a control returned the **opposite** verdict | the probe — its answers are suspect until explained |
-| 2 | a control returned **no** verdict at all | the control itself — it never ran, and that is not a pass |
-
-Exit 2 covers: no `REGISTERED`+`MATCH` row in state to build the positive case from,
-Google unreachable, or Google rejecting the request *before* it ever compared the
-`redirect_uri`. Only `REGISTERED` and `MISMATCH` count as conclusive.
+   `client_id` and `redirect_uri` are query parameters of `$L`.
+2. **Control the measurement, every run:** same `client_id`, once with a URI that just measured registered and
+   once with `https://definitely-not-registered-xyz.example.com/cb`. The first must give no `authError`, the second
+   `redirect_uri_mismatch`. The opposite verdict accuses the measurement; no verdict at all is not a pass.
+3. **Add** the canonical URI for each mismatch (section "Who can edit").
+4. **Re-measure.** Done when every service that expects a login is registered on its canonical origin.
 
 ## Detector rules (all five are load-bearing)
 
@@ -112,7 +100,7 @@ Google unreachable, or Google rejecting the request *before* it ever compared th
 
 ## Coverage and verdicts
 
-Coverage comes from `inventory.json` (schema 1), read by `build_specs()`. Each
+Coverage comes from `scripts/inventory.json` (schema 1). Each
 service declares `expects_login`, `login_paths`, `canonical_origin`, `client_id`,
 and where the coverage claim came from — so "every site was checked" is a
 statement about a reviewed file, not about whatever directories happened to exist
@@ -126,10 +114,6 @@ For every other service a missing or unreachable login endpoint is **blocking**
 serves no login is broken, and the old `NO_LOGIN` grade let exactly that state
 sit outside the failure count.
 
-The stderr summary is `OK=<n> BLOCKED=<n> N/A=<n> undeclared=<n>`, and the probe
-exits 1 while `BLOCKED>0` (`--exit-zero` suppresses that for reporting runs).
-Done means `BLOCKED=0`.
-
 **Fix order for a stale origin is load-bearing:** register the new URI in the
 console FIRST, then flip the app's emit side (`GOOGLE_REDIRECT_URI` or whatever
 derives it). Reversed, a site that was broken *after* login becomes a site that
@@ -138,8 +122,7 @@ cannot reach consent at all. Flipping the emit side converts the row to
 
 ## Configuring sites
 
-Everything lives in `scripts/inventory.json` — there is no longer a `SITES` map or
-a `BASES` override in the code. One entry per service:
+Everything lives in `scripts/inventory.json`, one entry per service:
 
 ```json
 {
@@ -158,25 +141,6 @@ resolves, not the one `wrangler.jsonc` intends** — a `custom_domain` route who
 DNS is not cut over yet returns `getaddrinfo failed`, which grades
 `LOGIN_UNREACHABLE`, not a mismatch.
 
-## State file
-
-`redirect_uri_state.json` is a schema-versioned envelope
-(`{"schema": 2, "generated_at": …, "summary": {…}, "rows": [...]}`), written by a
-temp-file + `os.replace` so a crashed run cannot leave a half-written file that the
-next consumer reads as truth. Both `control_redirect_uri.py` and
-`gen_redirect_handoff.py` refuse to run against a schema they were not written for
-rather than treating absent fields as "fine". Do not hand-edit it; re-run the probe.
-
-## Offline tests
-
-`scripts/test_redirect_uri.py` — 92 `unittest` cases, no network, patching the
-single I/O chokepoint `probe_redirect_uri.http_get` (and `control_redirect_uri.
-check_google` one level up). Covers every registration × origin × login verdict
-combination, the handoff generator's shared-client / stale-ADD / unfixable paths,
-the state envelope's atomic-write and failure-rollback behaviour, and all three
-control exit codes. Run it before touching anything here; it is the only part of
-this skill that costs neither tokens nor network.
-
 ## ADD-ONLY discipline
 
 Clients are shared across sites (`ai-ut` and `ai-eatery` sit on one client;
@@ -191,95 +155,25 @@ Identity Federation (`Listed 0 items` on a project with live Web clients —
 verified); `gcloud iap oauth-clients` is IAP brands only. Classic Web clients are
 driven by the console's private `clientauthconfig` backend. Console UI only.
 
-**What changed 2026-08-12 (operator directive: "以後自己想辦法登入進來處理").** The
-UI is now driven by the agent, not the operator. `scripts/console_add_redirect.py`
-is a **hub-shared entry point every seat calls directly** — no per-seat copy, no
-handoff document:
+**The agent edits it in the built-in browser** (operator 2026-08-12: 「以後自己想辦法登入進來處理」), not the operator:
 
-```powershell
-# AI_WORKSPACE is NOT set on this machine (Machine/User/Process all empty, checked
-# 2026-08-12) — every `%AI_WORKSPACE%\…` line in fleet docs is aspirational. Use the
-# literal hub path; the scripts fall back to it internally for the same reason.
-$P = "C:\ai_workspace\_skill\fleet-skills\ztm-oauth-redirect-fleet\scripts"
-
-python $P\console_add_redirect.py verify --from-state         # which projects am I in (read-only)
-python $P\console_add_redirect.py verify --client <client_id> # one client, read-only
-python $P\console_add_redirect.py add --client <id> --add <uri>
-python $P\console_add_redirect.py sync --from-state           # fleet dry-run
-python $P\console_add_redirect.py sync --from-state --apply   # fleet write
-python $P\console_add_redirect.py sync --from-state --apply --only ai-busker
-```
-
-Router entry: `ztm-task-router.py "redirect_uri_mismatch"` → route
-`oauth-redirect-uri` in `_registry/ztm-task-routes.json`. Every run writes
-`scripts/console_access_report.json` (per-client access, current URIs, outcome,
-screenshots). Exit 0 = all rows fine, 2 = a row failed or the UI did not match
-(nothing written), 3 = realm not signed in.
-
-**Seat copies are a discovery surface, not a second install.**
-`fleet-skill-sync.py deploy --skill ztm-oauth-redirect-fleet` puts this skill into
-33 seat roots (`<seat>/.claude/skills/…`) so every project can *find* it; the copies
-exist to be read, and the commands above deliberately point at the hub path. Those
-copies are **not** in git — every seat `.gitignore` excludes `.claude/`, so
-distribution is the `fleet-skill-sync-tick.py` rider in `_registry/hosts.json`
-(`@15m` per `_registry/aex-le-contract.json`), not a commit. After editing anything
-here, re-run `deploy` or the seats keep serving the previous version — measured
-2026-08-12: a seat copy deployed minutes before a hub edit still wrote its state
-seat-locally, which is exactly the drift the hub anchoring above prevents.
-`console_add_redirect.py` anchors `redirect_uri_state.json`,
-`console_access_report.json` and `_console_shots/` to the hub `scripts/` directory
-no matter which copy is executed — otherwise a seat copy would quietly maintain its
-own state file, and "two places that can each be believed" is the single root cause
-behind three of the entries in `known-failures.md`. The other scripts still resolve
-next to `__file__`: **run the probe from the hub path**, and treat a
-`redirect_uri_state.json` sitting under any `<seat>/.claude/skills/` as a stale
-artifact of the copy, never as a measurement.
-
-Three design decisions carry the safety, and each one is a measured failure that
-would otherwise be silent:
-
-1. **The project comes from the `client_id` numeric prefix, not from a registry.**
-   That prefix *is* the GCP project number and `?project=<number>` opens.
-   `_registry/fleet-oauth-clients.json` is a *plan*, not a measurement: it files
-   `jci_taipei` under `iron-wave-466411-v5` (real: `jci-taipei`/576912529343) and
-   its `ai_eatery` prefix does not match the live one. Trust the `client_id` the
-   probe read off the live login redirect.
-2. **Never a bare `/apis/credentials`.** The realm's `login_url` carries no
-   project, so the console opens whatever the operator last used — measured: it
-   opened `messages-fracdigi-com` while the target was `jci-taipei`. Clicking from
-   there edits another project's client while the log still says the target.
-3. **Fields are located by section heading, not by "the last blank input".** A
-   client page has two sections — 「已授權的 JavaScript 來源」 and
-   「已授權的重新導向 URI」 — **each with its own identical 「新增 URI」 button and
-   identical placeholder** (measured on `ai-busker`). `btn.last` / `blanks[-1]`
-   was only correct on `jci-taipei` because that client happens to have no JS
-   origins. `_locate()` slices by `compareDocumentPosition` between the redirect
-   heading and the trailing 「用戶端密鑰」/Additional-information heading, and the
-   post-write audit asserts both `lost_existing == []` **and**
-   `jso_untouched` — writing into the JavaScript-origins box would otherwise pass
-   a redirect-URI check while breaking the client a different way.
-
-Operator involvement is now **one login, once**, not one paste per client:
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\sso_browser.py check google.cloud.console   # ok:true?
-python %AI_WORKSPACE%\_skill\engines\sso_browser.py seed google.cloud.console    # only if ok:false
-```
-
-`seed` opens a headful window; the operator completes Google sign-in. **The agent
-must never type the account password** — still a prohibited action, and `ok:false`
-is the only state that justifies asking for anything.
-
-Fallback if the realm cannot be seeded: `redirect_uri_fix_handoff.md`, operator
-pastes (~20 s per client). Keep generating it — it is the evidence trail either
-way.
+1. Project = the numeric prefix of the `client_id` read from the live redirect. `_registry/fleet-oauth-clients.json`
+   is a plan and was wrong for `jci_taipei` and `ai_eatery`; do not take the project from it.
+2. Open `https://console.cloud.google.com/auth/clients/<client_id>?project=<number>`. Never a bare
+   `/apis/credentials`: it opens whatever project was used last (measured: `messages-fracdigi-com` instead of
+   `jci-taipei`). A sign-in page means no session: `browser-login-handoff`; the agent never types the password.
+3. Run `references/console-locate.js` in the page. It returns the values of both sections and the index of the
+   right 「新增 URI」 button. Two sections carry identical buttons and placeholders, so "the last blank input"
+   can be the JavaScript-origins box. `no-access` accuses the account; `redirect-heading-not-found` accuses the
+   selectors, so stop and look instead of clicking.
+4. Record the current redirect list and origins list, click that add button, type the one new URI, save.
+5. Reload the page and run the probe again: every old redirect line is still there, the origins list is
+   unchanged, the new line is present. Anything else: report it at once and do not retry blind.
 
 ## Reach — which projects the agent can actually edit
 
-Measured 2026-08-12 by `console_add_redirect.py verify --from-state`, signed in as
-`scss1199@gmail.com` (`console_access_report.json` holds the rows). **Do not assume
-this table; re-run `verify` — it is read-only and it is the whole point of the
-subcommand.**
+Measured 2026-08-12. **Do not assume this table; open the client page (steps 1-3 above are
+read-only) and look.**
 
 | GCP project | number | sites | access |
 |---|---|---|---|
@@ -288,13 +182,12 @@ subcommand.**
 | `messages-fracdigi-com` | 786327629029 | fracdigi | OK |
 | *(unnamed)* | 178918414586 | heartlink | **NO_ACCESS** |
 
-**Applied 2026-08-12 (`sync --from-state --apply`):** six clients took one ADD each —
-busker, career, darkhero, search, ut, ziyaoastro — every row `lost_existing: []` and
-`jso_untouched: true`. Fleet moved `OK=3 BLOCKED=7` → **`OK=9 BLOCKED=1 N/A=2`**,
-control exit 0, and all six live `/api/auth/login` replays reach Google
+**Applied 2026-08-12:** six clients took one ADD each —
+busker, career, darkhero, search, ut, ziyaoastro — no existing line lost and no
+JavaScript origin touched. Fleet moved `OK=3 BLOCKED=7` → **`OK=9 BLOCKED=1 N/A=2`**, and all six live `/api/auth/login` replays reach Google
 consent/signin with no `authError`. `ai-eatery` and `ai-ut` are **different sites
 sharing one client** (`433379372607-ra924imb7vsm…`): eatery's line was already on it
-and stayed untouched, which is what the `lost_existing` audit exists to prove.
+and stayed untouched.
 
 `ai-heartlink` is a **declared exception, not a bug in this skill**: the console
 answers 「您必須取得「專案」的其他存取權：178918414586」 and `gcloud projects list`
@@ -302,9 +195,7 @@ for this account returns five projects that do not include it — the project be
 to a different Google account. Two ways out, both operator decisions: grant
 `scss1199@gmail.com` a role on 178918414586, or recreate heartlink's client inside
 `iron-wave-466411-v5` and re-wire `ai_heartlink/config/gcp_oauth.json`. Until then
-heartlink stays `NO_ACCESS`, and `NO_ACCESS` is graded separately from
-`UI_UNRECOGNISED` on purpose: one accuses the account, the other accuses this
-script's selectors.
+heartlink stays without access.
 
 ## Browser surface (operator policy 2026-08-06)
 
@@ -313,30 +204,6 @@ The operator's own Windows Chrome is **off limits**: that rules out
 `mcp__claude-in-chrome__*`, the `cdp` realm (attach to `localhost:9222`), and any
 Playwright run that launches the operator's default profile. A session in *their*
 browser is their session; borrowing it silently is what the policy forbids.
-
-Shared-zone credentials **may** be used to log the internal browser in — via
-`sso_browser.py`, never by reading the vault:
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\sso_browser.py list       # what realms exist
-python %AI_WORKSPACE%\_skill\engines\auth_check.py check console.cloud.google.com
-```
-
-Measured 2026-08-06: there was no Google realm. **Superseded 2026-08-12: there is
-one.** `sso_browser.py list` now returns `google.cloud.console` (`mode=persistent`,
-`browser=msedge`, `project=ai_darkhero`) alongside `gov.isso.tpbusker`,
-`jci.line.console`, `social.instagram`, `social.twitter`. Once seeded,
-`sso_browser.py check google.cloud.console` → `ok:true` and
-`console_add_redirect.py` closes the loop without the operator.
-
-`auth_check.py check console.cloud.google.com` still returns `UNKNOWN service` —
-that is a gap in `auth_check`'s service table, **not** evidence that no session
-exists. Ask `sso_browser.py check` instead; it is the one that knows.
-
-To create the realm the sanctioned way: add it to `_registry/sso-realms.json` with
-`mode: persistent` (profile lands in `_secrets\browser-profiles\<realm>\`), have the
-**operator** complete the Google sign-in once in that profile, then reuse it.
-The agent must never type the account password — prohibited action, hand off instead.
 
 Before declaring "blocked", confirm the surface: the internal browser landing on
 `accounts.google.com/signin` means no session, not a broken URL.
