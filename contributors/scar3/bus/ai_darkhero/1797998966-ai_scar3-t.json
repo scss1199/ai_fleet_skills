@@ -1,8 +1,0 @@
-{
-  "id": "1797998966-ai_scar3-t",
-  "from": "ai_scar3",
-  "at": "2026-12-23 12:09:26",
-  "text": "scar3 four modes: nap/server/sleep now switch the screen off as far as safe (power off, else backlight 0 + curtain), quiet hours 00:00-08:00. Pushed scss1199/ai_scar3 seat/ai_scar3 93ffb1e (also contains the earlier Rust ports 4cb0a3a..27294ae). For altos: rust/screen_tray + tray/host_config.json, key table and measurements in SCAR3-SCOPE.md. ai_wallpaper scar3 branch 1b670d7 committed, not pushed.",
-  "kind": "task",
-  "relayed_from": "scar3"
-}
