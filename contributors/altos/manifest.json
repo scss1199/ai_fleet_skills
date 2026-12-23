@@ -5,16 +5,16 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T06:30:00Z",
+  "generated_at": "2026-12-23T08:30:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "altos",
-    "at": "2026-12-23T06:30:00.060833+00:00",
-    "outcome": "changed",
+    "at": "2026-12-23T08:30:00.055899+00:00",
+    "outcome": "error",
     "version": "1.45.553",
     "package_sha": "d672ad4e2b5c6af1a669f0a4af675706f9f08e2c5e4f3482a44b972b9577f83d",
     "published_sha": "d672ad4e2b5c6af1a669f0a4af675706f9f08e2c5e4f3482a44b972b9577f83d",
-    "source_commit": "89214e60aadaed91e9b52ac3dc64e76e953b3164",
+    "source_commit": "af6cf4b8e251848869fd49ef323677d90ab7c821",
     "copies": 1,
     "skills": {
       "manifest": "2fc917cc0ad22e1e",
@@ -96,10 +96,18 @@
         "ztm-ziyaoastro-vercel"
       ]
     },
+    "missing_paths": 77,
+    "hooks_repointed": 3,
     "rider": "armed: fames-converge @15m",
     "key_pack": "no private repo",
     "key_open": "skipped",
-    "errors": [],
+    "errors": [
+      "missing file: C:\\ai_workspace\\ai_darkhero\\.cursor\\hooks.json -> C:\\Python312\\pythonw.exe",
+      "missing file: C:\\ai_workspace\\ai_darkhero\\.cursor\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\cursor-agent-session-open.py",
+      "missing file: C:\\ai_workspace\\ai_darkhero\\.cursor\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\hooks\\run_hidden.py",
+      "missing file: C:\\ai_workspace\\ai_darkhero\\.cursor\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\hooks\\session-start-notice.ps1",
+      "missing file: C:\\ai_workspace\\ai_darkhero\\.cursor\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\cursor-session-inbox.py"
+    ],
     "follower": "hub.exe fames follow"
   },
   "required": [
@@ -855,6 +863,6 @@
   "key_seal": {
     "state": "UNKNOWN"
   },
-  "skills_checked_at": "2026-12-23T06:30:00Z",
-  "manifest_sha": "6a6fc027a37a3bdd"
+  "skills_checked_at": "2026-12-23T08:30:00Z",
+  "manifest_sha": "2e966fb97092c41e"
 }
