@@ -1,24 +1,21 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-23T13:00:00.065576+00:00",
+  "at": "2026-12-23T18:01:00.051250+00:00",
   "outcome": "error",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "ea1e9c3d1c313eda76d1bd4001abba09f8d82d59",
+  "source_commit": "f960f3c0e9c522f60712e97dd148c78c486d1e99",
   "copies": 1,
   "skills": {
-    "manifest": "5beaa16d563c321e",
-    "same": 58,
+    "manifest": "4b7ff9a8c200ac5d",
+    "same": 61,
     "updated": [
-      "burn-captions",
-      "chapter-compose",
-      "mtm-api-pool-offload",
-      "sso-browser-session",
-      "zh-tts-narrate",
-      "ztm-portal-google-sso-edge",
-      "ztm-web-auth-ops"
+      "mtm-subtitle-two-phase",
+      "rea-reverse-engineering",
+      "token-preflight",
+      "web-ui-taste"
     ],
     "added": [],
     "kept_local_edits": [
