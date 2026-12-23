@@ -115,12 +115,11 @@ Claude Max 方案附的 Anthropic API 月額度同樣屬付費訂閱、不進免
 | ai_theater | 日文語音轉文字、日→繁中字幕翻譯、翻譯複核 | 本機 whisper；翻譯照 operator 2026-10-05 釘在本機 :11436，`translate` 路由只當備援 |
 | ai_metadata | 日→繁中個人頁翻譯、圖片標籤 OCR、GoPro 語音轉文字 | `translate`、OCR、`distill-media` |
 | jci_taipei | 中文會議語音轉文字、手寫簽到 OCR、會議紀錄、講者標註 | `distill-media`（local／deepgram）、OCR、`summary`／`extract` |
-| ai_career | 即時面試語音轉文字、英／日→繁中翻譯 | 本機 whisper、`translate` |
 | ai_accountancy | 收據 OCR → JSON | gemini（GAS 內）；單一 provider，配額吃緊時沒有備援 |
 | ai_eatery、ai_trader | 貼文／文章 → JSON 卡片 | `extract` |
 | ai_zonghe、ai_ut、ai_trader | 背景網路搜尋與真假辯證 | `hk_media distill-url --search`、`reasoning` |
 | ai_ziyaoastro | 占卜解讀、照片 → JSON、語音 → 文字 | `summary`／`reasoning`、gemini 視覺、gemini 多模態 |
-| ai_demo、sdnext_a770、ai_hgame | 語音合成、文生圖、放大 | 本機（edge-tts、SD.Next、ESRGAN） |
+| sdnext_a770、ai_hgame | 語音合成、文生圖、放大 | 本機（edge-tts、SD.Next、ESRGAN） |
 
 ```bash
 echo '{"method":"chat_for","task":"summary","tier":1,"seat":"<seat>","drop":[],"msgs":[{"role":"user","content":"..."}],"json":false,"max_tokens":1500}' | C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_pool.exe llm

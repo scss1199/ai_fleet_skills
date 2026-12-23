@@ -42,7 +42,7 @@ TR0 探針（`mtm-portal-sso-verify.py`）已退役（2026-12），沒有替代�
 若 `GetMcpTools` 無 `cursor-ide-browser`：
 
 1. `CallMcpTool mcp_auth` → `cursor-ide-browser`
-2. 仍缺 → `move_agent_to_root` 至有 browser MCP 的 seat（如 `ai_career`），OAuth 目標仍為 ai-darkhero.kyloren.workers.dev
+2. 仍缺 → `move_agent_to_root` 至有 browser MCP 的 seat（如 `ai_darkhero`），OAuth 目標仍為 ai-darkhero.kyloren.workers.dev
 3. 完成後 `browser_unlock` + 關多餘 tab（OOM）
 
 ## Phase A — Portal 登入（browser MCP）

@@ -13,9 +13,9 @@ parent_skill: aex-agent-evolution
 
 # burn-captions
 
-**Engine (single source of truth):** `C:/ai_workspace/ai_demo/scripts/caption-lib.mjs`
+**Engine (single source of truth):** `C:/ai_workspace/_harness/tools/video-brief/scripts/caption-lib.mjs`
 (exports `buildCaptionAss`, `assFilter`, `writeCaptionPolicy`, `splitCues`, `wrapCue`, `captionTopY`, `CAP`).
-Post-gate: `C:/ai_workspace/ai_demo/scripts/check-captions.py` (0-token check of the written .ass).
+Post-gate: `C:/ai_workspace/_harness/tools/video-brief/scripts/check-captions.py` (0-token check of the written .ass).
 
 ## Why it exists (the bug it kills)
 Proportional one-cue-per-sentence .srt burnt without `PlayResX/Y` let libass assume 384x288 and
@@ -26,15 +26,15 @@ on 。！？ AND commas, hard-wrapped to <= 2 lines inside a bottom safe band.
 
 ## Use
 ```js
-import { buildCaptionAss, assFilter, writeCaptionPolicy, CAP } from "C:/ai_workspace/ai_demo/scripts/caption-lib.mjs";
+import { buildCaptionAss, assFilter, writeCaptionPolicy, CAP } from "C:/ai_workspace/_harness/tools/video-brief/scripts/caption-lib.mjs";
 writeCaptionPolicy(outDir, W, H, CAP.FONT_PX);           // once per render: records the layout policy
 buildCaptionAss(text, durationSec, assPath, srtPath, { W, H, fontPx: CAP.FONT_PX });
 // then in the ffmpeg filter graph:  [v]${assFilter(assPath)}[out]
 ```
-Already wired in `ai_demo/scripts/render-brief.mjs` (video-brief/3) and `make-video.mjs` (PSYNC tours).
+Already wired in `video-brief/scripts/render-brief.mjs` (video-brief/3).
 
 ## Rules
-- Resolution passed to `buildCaptionAss` MUST equal the encoded frame size, or libass rescales again. Checked by `ai_demo/scripts/check-captions.py` (PlayRes vs stream resolution).
+- Resolution passed to `buildCaptionAss` MUST equal the encoded frame size, or libass rescales again. Checked by `video-brief/scripts/check-captions.py` (PlayRes vs stream resolution).
 - Card chapters put title/subtitle at screen centre; captions stay in the bottom band — never move either. `check-captions.py` fails Alignment != 2 (bottom-centre).
 - Verify with a frame grab (`ffmpeg -ss <t> -i out.mp4 -frames:v 1 f.png`) and look at it; ffprobe cannot see layout.
 - Captions must never cover text already in the frame (logo wording, signs, UI labels): before reporting a render, grab one frame per shot and look for caption/on-screen-text overlap; move the caption out of that region or swap the full-bleed image (reverse-learned from ai_demo captions-avoid-onscreen-text, 2026-11-21).

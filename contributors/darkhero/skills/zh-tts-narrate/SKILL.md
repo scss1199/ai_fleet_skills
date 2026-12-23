@@ -13,31 +13,24 @@ parent_skill: aex-agent-evolution
 
 # zh-tts-narrate
 
-**Runtime:** `C:/ai_workspace/ai_demo/.venv/Scripts/python.exe -m edge_tts` (edge-tts 7.3.1 since
+**Runtime:** `C:/ai_workspace/_harness/tools/video-brief/.venv/Scripts/python.exe -m edge_tts` (edge-tts 7.3.1 since
 2026-10-28: 7.2.8 got a 403 handshake from the endpoint; needs network to Microsoft's read-aloud endpoint, no
 subscription, no key).
 
 ## One-liners
 ```bash
 # a single clip
-C:/ai_workspace/ai_demo/.venv/Scripts/python.exe -m edge_tts --voice zh-TW-HsiaoChenNeural --rate "+6%" --file text.txt --write-media out.mp3
-# every chapter of a brief/tour yaml in a chosen voice (overwrites output/audio/<id>.mp3 + .srt)
-python C:/ai_workspace/ai_demo/scripts/regen-audio.py <tour-or-brief.yaml> zh-CN-XiaoyiNeural
-# audition + objective MOS of candidate voices (DNSMOS, needs `pip install speechmos`)
-python C:/ai_workspace/ai_demo/scripts/voice-audition.py && python C:/ai_workspace/ai_demo/scripts/voice-mos.py
+C:/ai_workspace/_harness/tools/video-brief/.venv/Scripts/python.exe -m edge_tts --voice zh-TW-HsiaoChenNeural --rate "+6%" --file text.txt --write-media out.mp3
 ```
-`render-brief.mjs` and `make-video.mjs` call edge-tts per chapter automatically (`meta.voice`, `meta.rate`);
+`render-brief.mjs` calls edge-tts per chapter automatically (`meta.voice`, `meta.rate`);
 `--reuse-audio` skips TTS when the mp3 exists (caption-only re-burns are then 0-network).
 
 ## Voices that have been used
 - `zh-TW-HsiaoChenNeural` (Taiwan Mandarin, female) — default, cleanest for narration.
-- `zh-CN-XiaoyiNeural` — operator-chosen for PSYNC tours (regen-audio.py default).
+- `zh-CN-XiaoyiNeural` — operator-chosen for PSYNC tours.
 List all: `python -m edge_tts --list-voices | findstr zh-`.
 
 ## Caveats
-- DNSMOS (voice-mos.py) ranks speech-enhancement quality, not TTS naturalness; treat small gaps as noise.
-- `regen-audio.py` pins an ffprobe path under another user profile; `render-brief.mjs` resolves ffmpeg/ffprobe
-  from PATH or the current user's WinGet packages instead — use that resolver when porting.
 - Narration text is sent to a Microsoft endpoint: never put secrets or unpublished personal data in it. (PROOF `secret_ask`)
 - A 403 handshake means the installed edge-tts is too old for the endpoint: upgrade the package first.
 - The endpoint sometimes returns `NoAudioReceived` for one request, and a resend of the same text can succeed.
@@ -55,7 +48,7 @@ Electron app with an `irm | iex` installer and model downloads, which is far hea
 Voice cloning of any kind needs the speaker's consent first.
 
 OmniVoice candidate (not trialled; checked against the repos 2026-11-12). Its engine is k2-fsa/OmniVoice
-(Apache-2.0). The only route allowed without the Electron app is `pip install omnivoice` into the ai_demo venv,
+(Apache-2.0). The only route allowed without the Electron app is `pip install omnivoice` into the video-brief venv,
 then `omnivoice-infer --model k2-fsa/OmniVoice --text ... --output x.wav`. That route is PyTorch, so pin CPU
 explicitly and never use `xpu`. Run it under load_grant like any heavy CPU job. Its language list has Mandarin
 `zh` but no zh-TW variant. The GGUF build (VoiceStudio docs/engines/omnivoice-gguf.md) ships only in the desktop

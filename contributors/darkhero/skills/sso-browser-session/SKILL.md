@@ -67,7 +67,6 @@ SSO 瀏覽器引擎（`sso_browser.py` 的 seed／check／with）已退役（202
 | **ai_busker** | tpbusker iSSO | `gov.isso.tpbusker` persistent **Edge** |
 | **ai_metadata** | `C:\ai_workspace\ai_metadata\rust\target\deploy\ai_metadata.exe login <platform>` | registry `social.*` → delegate，不 rewrite |
 | **jci_taipei** | `chrome_ctx.py` CDP :9222 + Profile 3 | registry `jci.line.console`；長期可遷到 `browser-profiles/` |
-| **ai_demo** | auth-once storageState | 新 SPA 仍可用 persistent profile；storageState 匯出為 P2 |
 
 ---
 

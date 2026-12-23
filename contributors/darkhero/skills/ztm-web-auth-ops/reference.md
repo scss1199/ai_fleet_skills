@@ -30,7 +30,7 @@
 | **ai_ziyaoastro** | FastAPI OAuth2（產品端 SSO） | N/A | N/A | `ztm-ziyaoastro-vercel` skill | N/A | N/A | vercel CLI | USE |
 | **ai_zonghe** | N/A | N/A | N/A | 標準 git ship | N/A | N/A | CLI | USE |
 | **ai_fintrend** | N/A | N/A | N/A | 標準 git ship | N/A | N/A | CLI | USE |
-| **ai_ut / ai_demo / ai_wallpaper / ai_network / ai_search** | 各 app 自有 | N/A | N/A | 標準 git ship | N/A | N/A | CLI | USE |
+| **ai_ut / ai_wallpaper / ai_network / ai_search** | 各 app 自有 | N/A | N/A | 標準 git ship | N/A | N/A | CLI | USE |
 | **ai_portal** | N/A | N/A | N/A | N/A | N/A | N/A | :7821 API smoke | USE |
 
 ---
