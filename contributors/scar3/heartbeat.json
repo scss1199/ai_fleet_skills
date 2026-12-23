@@ -1,24 +1,21 @@
 {
   "schema": 3,
   "host": "scar3",
-  "at": "2026-12-23T12:45:00.092019+00:00",
+  "at": "2026-12-23T17:30:00.084340+00:00",
   "outcome": "changed",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "795bb4fa276516cb56df643d0ef6df51b6cacf33",
+  "source_commit": "1ed75438b306f9cd3f6eb7fc29d07623530763e6",
   "copies": 4,
   "skills": {
-    "manifest": "5beaa16d563c321e",
-    "same": 59,
+    "manifest": "4b7ff9a8c200ac5d",
+    "same": 62,
     "updated": [
-      "burn-captions",
-      "chapter-compose",
-      "mtm-api-pool-offload",
-      "sso-browser-session",
-      "zh-tts-narrate",
-      "ztm-portal-google-sso-edge",
-      "ztm-web-auth-ops"
+      "mtm-subtitle-two-phase",
+      "rea-reverse-engineering",
+      "token-preflight",
+      "web-ui-taste"
     ],
     "added": [],
     "kept_local_edits": [],

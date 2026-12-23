@@ -5,28 +5,25 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T12:45:00Z",
+  "generated_at": "2026-12-23T17:30:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "scar3",
-    "at": "2026-12-23T12:45:00.092019+00:00",
+    "at": "2026-12-23T17:30:00.084340+00:00",
     "outcome": "changed",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "795bb4fa276516cb56df643d0ef6df51b6cacf33",
+    "source_commit": "1ed75438b306f9cd3f6eb7fc29d07623530763e6",
     "copies": 4,
     "skills": {
-      "manifest": "5beaa16d563c321e",
-      "same": 59,
+      "manifest": "4b7ff9a8c200ac5d",
+      "same": 62,
       "updated": [
-        "burn-captions",
-        "chapter-compose",
-        "mtm-api-pool-offload",
-        "sso-browser-session",
-        "zh-tts-narrate",
-        "ztm-portal-google-sso-edge",
-        "ztm-web-auth-ops"
+        "mtm-subtitle-two-phase",
+        "rea-reverse-engineering",
+        "token-preflight",
+        "web-ui-taste"
       ],
       "added": [],
       "kept_local_edits": [],
@@ -528,12 +525,12 @@
     },
     {
       "name": "mtm-subtitle-two-phase",
-      "sha": "97d87a0f7c99d93e",
+      "sha": "85251e1b7367cfdc",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "0074eca15bc747c36dc0666a28094efc3e5c9e669c7e055b65e5255e0358bc2c",
+      "package_sha": "93b6bb92c3cdff70065ecf921c2872e346c2bede99a2944aacb1f88db0adb3e2",
       "files": {
-        "SKILL.md": "97d87a0f7c99d93eb22113522610a5281c7195882304a3c9767e1586e4872047"
+        "SKILL.md": "85251e1b7367cfdc704df428feea3eaf0e8b8ac83d251227cc50d6ea8e00773c"
       }
     },
     {
@@ -602,12 +599,12 @@
     },
     {
       "name": "rea-reverse-engineering",
-      "sha": "cfa41e2a5e38d536",
+      "sha": "76f75583ecfdfa27",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "c8d2be12979d9acfa4766d4098e3cf3bb0d3b5ccb0cb50baf836c81ddb5b3fc4",
+      "package_sha": "91063128f464b8a1997b0d933bd13044b701cedf3d8546a479c6d57a75f0213b",
       "files": {
-        "SKILL.md": "cfa41e2a5e38d53614e53191b5794496f3d3df0f1f79ac34a9af287e54e5f603"
+        "SKILL.md": "76f75583ecfdfa27c6cb24993ab4d5746efe8fae79889893584ccb7b5e6af658"
       }
     },
     {
@@ -646,12 +643,12 @@
     },
     {
       "name": "token-preflight",
-      "sha": "8a2ed1b96775a631",
+      "sha": "fa8f8fe5da77095a",
       "required": true,
       "lane": null,
-      "package_sha": "f856bace4ade1c2892a68fd2c406fca08c13d54afd3d79cd35ff1bc7383bfdae",
+      "package_sha": "a773fc9150271e0765ebad88d3cc9a4de8d6d2f84ec25dad494b3e129acf50b5",
       "files": {
-        "SKILL.md": "8a2ed1b96775a6310405dcfa68744d4e0b6fb8804ba195aba4e6dc711b3fc030",
+        "SKILL.md": "fa8f8fe5da77095a00665c67ea58b8bef306665e38461b18fe820cf0c8c8041c",
         "agents/openai.yaml": "3e6775a97aeefe019b1c41ea53d1801934988be12922960e7eb2a345b6c92265",
         "references/concept-map.md": "889f919398e94745d31314ca9835ed21758d193e6c351e0e4fc512ade6499044"
       }
@@ -690,12 +687,12 @@
     },
     {
       "name": "web-ui-taste",
-      "sha": "dec8a17bec4ea5dd",
+      "sha": "6ed64a5c09753afc",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "08c3a8e8ae757b38a54cbe50af8217048922d409cfca3a10f4bfdb480664141e",
+      "package_sha": "968b222ff6758037bdaf7c2804a47faf9dbe556e2be9f48c7d9f56e4bc848c97",
       "files": {
-        "SKILL.md": "dec8a17bec4ea5dd572898230cc46c99a73be440f25d89b86c9afae549bb08e6"
+        "SKILL.md": "6ed64a5c09753afcdef7d88c3c697d35fb66455762d41a50b521d5d967950d71"
       }
     },
     {
@@ -897,6 +894,6 @@
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
     "fingerprint": "SHA256:ruBnA8nOiuulxyyI7563BeLn+qObJZkoQsUy94gR8Rg"
   },
-  "skills_checked_at": "2026-12-23T12:45:00Z",
-  "manifest_sha": "b14d715c5b4e1bbd"
+  "skills_checked_at": "2026-12-23T17:30:00Z",
+  "manifest_sha": "2c4ff5f556a3fd33"
 }
