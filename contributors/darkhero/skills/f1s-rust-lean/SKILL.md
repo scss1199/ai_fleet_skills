@@ -85,7 +85,7 @@ exit 0 是好結果，1 是其他結論，2 是根本沒檢查到（不能當通
 | 格子 | 要有什麼證據 |
 |---|---|
 | 證明過 `proved` | Aeneas 把這個 Rust 檔轉成 Lean，當場重轉和存檔一字不差，定理成立。只算這個檔的程式和會失敗的地方，不算下表最後兩列和作業系統 |
-| 比對過 `compared` | 量測版 exe 在一次通過的 `--compare`／`--reference` 裡真的跑到它，而且把這個函式改壞時有測試會叫 |
+| 比對過 `compared` | 量測版 exe 在一次通過的 `--compare`／`--reference` 裡真的跑到它，而且把這個函式改壞時有測試會叫、沒有一種改壞被漏掉（`mutant_missed=` 會列出漏掉的，只有那個函式不算；寫在函式裡面的函式要自己被測到，不能靠外層） |
 | 檢查過 `checked` | 通過的測試真的跑到它，同樣要改壞會叫；或迴圈跑的是標準函式庫的有限迭代器 |
 | 未涵蓋 `UNCOVERED` | 以上都沒有 |
 
@@ -95,7 +95,7 @@ exit 0 是好結果，1 是其他結論，2 是根本沒檢查到（不能當通
 | 溢位、索引、除法、`unwrap`、不在 `never_panics.txt` 的函式 | rustc 的 MIR | 改成不會當掉的寫法（`strip_prefix`、`checked_`、`saturating_`），最後才用測試 |
 | 型別轉換 `as` | MIR | 改用 `From`／`try_from` |
 | 讀檔、輸出、環境、行程、網路、時鐘 | MIR | `cover-tests.tsv` 指定一個讓它失敗的測試 |
-| 沒有盡頭：迴圈、遞迴 | MIR | 有限迭代器自動過；其他要測試或證明。遞迴逐個呼叫處算，測試要真的走過那個呼叫 |
+| 沒有盡頭：迴圈、遞迴 | MIR | 有限迭代器自動過；其他要測試或證明。遞迴逐個呼叫處算，測試要真的走過那個呼叫；藏在 macro 裡或只是把函式交出去的，測試不能放行 |
 | 執行緒、鎖、`unsafe`、別的 crate、只在別的平台或 debug 才編的程式 | MIR 和原始碼 | 這個工具判斷不了，測試也不能放行：拿掉，或另外處理 |
 | 和原版答案相同、出貨的 release exe 也對 | 固定兩個 | `--reference`、`--shipped`，缺一就是漏洞 |
 
@@ -109,11 +109,15 @@ rlz_lean cover --manifest Cargo.toml --bin <名> --mutants mutants.out --ledger 
   --shipped "rlz_lean drt --cases cases.txt --oracle '<原版程式>' --candidate '<drt> {exe}'"
 ```
 
+`cover` 不會自己啟動正式的 exe：它只會在你給的 `--compare`、`--reference`、`--shipped` 和專案自己的測試裡執行，所以碰硬體或會跑很久的工具，指令要自己給安全的參數。
+專案有 `src/lib.rs` 時，整個 lib 都列進清單。別的 crate 每個檔案算一個 `dependency`。
+Windows 要用 msvc 工具鏈；windows-gnu 沒有 `profiler_builtins`，跑不了（scar3 是 gnu，改在 Dark-Hero 跑）。
+
 需要 `rustup component add llvm-tools` 和 `cargo-mutants`；`--proved` 還要 Aeneas（目前只在雲端 Linux 裝過，做法見收據）。
 裝到 operator 的電腦要先問。
 
 分類規則本身（`rlz_lean/src/partition.rs`）也用 Aeneas 證過：每個單位剛好一格、四格加起來等於總數、有任何一個未涵蓋就不給過、
-清單是空的也不給過。工具自己被 45 種漏洞攻擊過（`tests/attacks.rs`），Lean 端 16 種（`tests/cli.rs`），全部擋下才算數。
+清單是空的也不給過。工具自己被 62 種漏洞攻擊過（`tests/attacks.rs`），Lean 端 16 種（`tests/cli.rs`），全部擋下才算數。
 
 **和 PR #8 的 `rlz_parity` 怎麼接**：把它放進 `--reference "<用 {exe} 產出檢查點> && rlz_parity diff <原版> <新版>"`。
 `PASS` 才算「比對過」；`UNKNOWN`（真實輸入不夠）和 `FAIL`、讀檔錯誤一樣不算證據，那些單位留在「未涵蓋」，所以不能過，Python 也不能刪。
