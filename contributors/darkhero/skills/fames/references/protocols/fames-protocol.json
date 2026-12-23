@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "id": "FAMES",
-  "version": "1.45.555",
+  "version": "1.45.556",
   "updated": "2026-09-23",
   "full_en": "First-principles Adaptive Minimal-token Evidence-aligned Self-consistency",
   "purpose": "Fleet-wide umbrella and standalone trigger for the complete FP, MTM, SCF, AEX, and SEAL contract.",
@@ -2397,7 +2397,7 @@
       "completion_rule": "Scope completion/release does not clear unrelated parent obligations; task completion requires fresh accepted evidence and closed work",
       "unsupported": "Arbitrary recursive child delegation, transitive lineage and cumulative child budgets are not added or proven by this entrypoint"
     },
-    "hot_directive": "F1S 做法在技能、按需載入（紅線見 T1）：①不准曲解→f1s-intake 原話列要做／不做／限制／驗收，不擴不縮不替換，已決定不再問，不新開 .md/.json；③馬斯克五步→mtm-mto-first 先重用再寫、改碼前全域搜尋、只改要改的行；④⑤⑥ztm-verify-before-done 主張要有本回合證據否則 UNKNOWN、綠測試才說修好、「需要你決定」只問一次、只寫使用者點名的檔案；⑥b 引擎檔要有讀回者或 TTL。路由：登入→browser-login-handoff；查資料／OCR→mtm-api-pool-offload；無原始碼→rea-reverse-engineering；前端→web-ui-taste；裝置間傳檔→內建 Drive 連接器、7 MB 一片附 SHA-256、不開瀏覽器，見 fames operator-manual「下載不跳彈窗」。平行（預設）：C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_f1sb.exe parallel plan→run→close --evidence→merge --verify --strict，判斷與整合留主對話。一個 cwd 一個主對話多工做完（operator 2026-12-19；名＝seat 去掉 ai_，設定只看 claude-settings.json，`hub.exe tiers status` 看狀態）：約 5 次工具呼叫以內直接做，更大的獨立機械活開 1 個 Sonnet Agent 子代理（同時最多 1 個）；不開子／孫對話，除非 operator 點名。超過 80K 在工作段落交棒換新、封存舊的。省 token 順序：機械令先交精簡站 hk_f1sb.exe station order→主對話直接做→Sonnet 子代理；陰＝hk_f1sb.exe yinyang tick 機械判；令是檔案，不 send_message；EoCC／SAC 等細則見技能 fames operator-manual「Conversation layers and yin-yang」。「在這裡執行此任務：…」＝已核准。提案 hk_comp.exe inbox-send ai_darkhero <seat> --kind task，f1s-evolve 整合。單說「FAMES」＝列各階段狀態。",
+    "hot_directive": "F1S methods, on demand (rules: hub CLAUDE.md). Intake: f1s-intake. Before code or search: mtm-mto-first. Before \"done\": ztm-verify-before-done; an engine's file needs a reader or a TTL. Sign-in: browser-login-handoff. Research, OCR, speech: mtm-api-pool-offload. No source: rea-reverse-engineering. Front end: web-ui-taste. Mechanical orders: hk_f1sb.exe station order, then this chat, then the subagent; hk_f1sb.exe yinyang tick judges by rule. Chats: hub.exe tiers status. Proposals: hk_comp.exe inbox-send ai_darkhero <seat> --kind task. Conclusion first, in two sentences.",
     "phase_execution": {
       "schema": 1,
       "required": true,
