@@ -5,25 +5,22 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T18:01:00Z",
+  "generated_at": "2026-12-23T19:01:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "altos",
-    "at": "2026-12-23T18:01:00.051250+00:00",
+    "at": "2026-12-23T19:01:00.051485+00:00",
     "outcome": "error",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "f960f3c0e9c522f60712e97dd148c78c486d1e99",
+    "source_commit": "21c72707ac31d9b22c83812db0d385a3454c30e7",
     "copies": 1,
     "skills": {
-      "manifest": "4b7ff9a8c200ac5d",
-      "same": 61,
+      "manifest": "fead9d546b1ea8fd",
+      "same": 64,
       "updated": [
-        "mtm-subtitle-two-phase",
-        "rea-reverse-engineering",
-        "token-preflight",
-        "web-ui-taste"
+        "burn-captions"
       ],
       "added": [],
       "kept_local_edits": [
@@ -207,12 +204,12 @@
     },
     {
       "name": "burn-captions",
-      "sha": "5da9df1af9a31d9b",
+      "sha": "e2bcf7eb5f05e802",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "e5e7b4a8278e0bbb8f12ab9c7a08876900cf680525950eaeeb1219ede0ebc9a2",
+      "package_sha": "bbe4994fa5ce18faaffe1c4cbd8dfa601e8ba3c00d4bde4b8f7d3fbc3faf888b",
       "files": {
-        "SKILL.md": "5da9df1af9a31d9b6a54fed606cb010bb3a48b654276063fdfafaf9b971d0e0b"
+        "SKILL.md": "e2bcf7eb5f05e80270581faaf85dbbb7d43413473b615b00960fba652454143f"
       }
     },
     {
@@ -867,6 +864,6 @@
   "key_seal": {
     "state": "UNKNOWN"
   },
-  "skills_checked_at": "2026-12-23T18:01:00Z",
-  "manifest_sha": "0f3d89eb11255e81"
+  "skills_checked_at": "2026-12-23T19:01:00Z",
+  "manifest_sha": "ac7f6d6d1afae1a4"
 }
