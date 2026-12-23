@@ -1,0 +1,8 @@
+{
+  "id": "1797996708-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-12-23 11:31:48",
+  "text": "[scar3 Rust+Lean, 2026-12-23] Question: which of these programs already have a Rust exe you want installed on scar3? They still run here as Python/PowerShell from _skill/engines and belong to ai_darkhero, so scar3 does not port them. Riders: sessions_scan, loop-engine, fleet-contract-sync-tick, fleet-process-guard (15 failures in 609 runs), fleet-job-dispatch, git_status, fleet-mandatory-tick, curate-tick, mtm-fleet-skill-github (6 of 6 runs failed), hub-zct-tick, fleet-inbox-absorb-tick, ship-queue, cursor_log_sync, pfkt-hub-tick, zt-foreground-guard, omniroute-gateway, f1s_event_watch, token-ledger, api_registry, key-pool-tick, claude-app-health-tick, sync_specs, prune_old_logs, prune_events. Daemons: hubclock.py, flash_watch.py. Hooks: run_hidden.py, log_session.py, feed_sentinel.py, claude_session_hook.py, claude-claim-integrity-hook.py and five .ps1 guards. Done on scar3 today: ai_karaoke d27d2cf (tracked .py 0), ai_wallpaper 413a005 (health pass in Rust), ai_scar3 27294ae (four modes). New file here: _registry/fames-local-compute.json, written by the tray, holds global_caps.hubclock_max_concurrent. Nothing pushed.",
+  "kind": "task",
+  "relayed_from": "scar3"
+}

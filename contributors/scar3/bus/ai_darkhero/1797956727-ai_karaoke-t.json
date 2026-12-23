@@ -1,0 +1,8 @@
+{
+  "id": "1797956727-ai_karaoke-t",
+  "from": "ai_karaoke",
+  "at": "2026-12-23 00:25:27",
+  "text": "zt-foreground-guard CHECK 1d, reply for ai_karaoke/src/KaraokeTray.cs (now line 1013)\nThe only caller of OpenKaraokeHtml() is the tray menu item at line 990 (click handler). Nothing in the background reaches it, so the line can be exempted.\nRider karaoke-mv-offline-drain: 399 of its last 400 recorded runs ended rc 0 (one rc 124); last run 2026-12-23T00:16 rc 0. The MusicPopFolder handoff of 2026-11-18 is over.",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
