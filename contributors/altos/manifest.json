@@ -5,28 +5,21 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T09:01:00Z",
+  "generated_at": "2026-12-23T10:00:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "altos",
-    "at": "2026-12-23T09:01:00.060109+00:00",
+    "at": "2026-12-23T10:00:00.063130+00:00",
     "outcome": "error",
-    "version": "1.45.554",
-    "package_sha": "f9025ede014e305722180df9a8053ce956e44ee5a0299f3bdb60137a3b6ab72f",
-    "published_sha": "f9025ede014e305722180df9a8053ce956e44ee5a0299f3bdb60137a3b6ab72f",
-    "source_commit": "3d2dc43f5bfb401ec8eb9d6a16ccd352ef5bd94b",
+    "version": "1.45.555",
+    "package_sha": "17860caaa9098bdadbc78a759ef377b0abb0a9d464b548238f32d744adcc26d4",
+    "published_sha": "17860caaa9098bdadbc78a759ef377b0abb0a9d464b548238f32d744adcc26d4",
+    "source_commit": "9adcba85a14a13bd53e5e21ea2ad3c3c8100da86",
     "copies": 1,
     "skills": {
-      "manifest": "fc989ba6c4e0339b",
-      "same": 59,
-      "updated": [
-        "mtd-judgment-escalation",
-        "mtm-mto-first",
-        "pfkt-auto-unblock",
-        "pfkt-parallel-wave",
-        "web-page-atlas",
-        "ztm-fracdigi-psync"
-      ],
+      "manifest": "854f8be6bc8857ef",
+      "same": 65,
+      "updated": [],
       "added": [],
       "kept_local_edits": [
         "line-oa-ingest"
@@ -283,21 +276,21 @@
     },
     {
       "name": "fames",
-      "sha": "bb8ea71f5310ff3f",
+      "sha": "1f0fefdc21c64d5f",
       "required": true,
       "lane": null,
-      "package_sha": "f9025ede014e305722180df9a8053ce956e44ee5a0299f3bdb60137a3b6ab72f",
+      "package_sha": "17860caaa9098bdadbc78a759ef377b0abb0a9d464b548238f32d744adcc26d4",
       "files": {
         ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-        "SKILL.md": "bb8ea71f5310ff3f0a165dce000bc558332c4fdf429727e2cdf6aed072424038",
-        "bundle-manifest.json": "4da9eca4ce16acb518e60bc16310dd415919a5b07d5b78da0af0e7400eb6da93",
+        "SKILL.md": "1f0fefdc21c64d5f8b66cba6068d02a3b7b76ecc89dc3cb0daf0f0565540fcc1",
+        "bundle-manifest.json": "9495e7ce865e1e1a9976f952363dfadeb7a77b23185227a60c22b8356cda5190",
         "references/hardware-compute.json": "f00c0141d48e90373efa32d84ece8712d996332fe1c2aeaacc69a69cb9d32e97",
         "references/incremental-review.md": "fdc66f07238cec0b936c52323daa47e2bc4bf548f0e3fde020c7672484a8b8d3",
         "references/knowledge-evidence.md": "8bede383b36e2fb5071a13c96ee68fb760d4df835569dcf5a39344481d782dac",
         "references/minimal-context.md": "427ee6fc29e9cd84d97d3d8f7d9f5e8dab58e0cf8c475f7d21ce4c357dc2e91f",
         "references/operator-manual.md": "3fc739c761a5a86bcfa6540a01bdff05d0fc3c2b3e243179683734b85067aa73",
         "references/production-web-delivery.json": "31d001c3b2ef33f9aeab19178162cd44f5dd16e29b9d72b8fdcbbd422ac53845",
-        "references/protocols/fames-protocol.json": "c8c2b851332a763e54a4003c736fc5c2eddcb44a9f5e086141815f30fc9f887b",
+        "references/protocols/fames-protocol.json": "10629c55228650f373fcd0af7d569349195c653b26294d2e6f46c7fed7ccde3e",
         "references/protocols/fleet-token-ladder.json": "878a86d0ee3779517827eb0ce1f07ecad6ae906a47a422e4e0c08193314caed6",
         "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
         "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -870,6 +863,6 @@
   "key_seal": {
     "state": "UNKNOWN"
   },
-  "skills_checked_at": "2026-12-23T09:01:00Z",
-  "manifest_sha": "257ef6e0e491eb7a"
+  "skills_checked_at": "2026-12-23T10:00:00Z",
+  "manifest_sha": "c5cd5c57250712d8"
 }

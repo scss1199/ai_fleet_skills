@@ -1,24 +1,17 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-23T09:01:00.060109+00:00",
+  "at": "2026-12-23T10:00:00.063130+00:00",
   "outcome": "error",
-  "version": "1.45.554",
-  "package_sha": "f9025ede014e305722180df9a8053ce956e44ee5a0299f3bdb60137a3b6ab72f",
-  "published_sha": "f9025ede014e305722180df9a8053ce956e44ee5a0299f3bdb60137a3b6ab72f",
-  "source_commit": "3d2dc43f5bfb401ec8eb9d6a16ccd352ef5bd94b",
+  "version": "1.45.555",
+  "package_sha": "17860caaa9098bdadbc78a759ef377b0abb0a9d464b548238f32d744adcc26d4",
+  "published_sha": "17860caaa9098bdadbc78a759ef377b0abb0a9d464b548238f32d744adcc26d4",
+  "source_commit": "9adcba85a14a13bd53e5e21ea2ad3c3c8100da86",
   "copies": 1,
   "skills": {
-    "manifest": "fc989ba6c4e0339b",
-    "same": 59,
-    "updated": [
-      "mtd-judgment-escalation",
-      "mtm-mto-first",
-      "pfkt-auto-unblock",
-      "pfkt-parallel-wave",
-      "web-page-atlas",
-      "ztm-fracdigi-psync"
-    ],
+    "manifest": "854f8be6bc8857ef",
+    "same": 65,
+    "updated": [],
     "added": [],
     "kept_local_edits": [
       "line-oa-ingest"
