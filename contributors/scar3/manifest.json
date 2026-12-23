@@ -5,21 +5,29 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T12:00:00Z",
+  "generated_at": "2026-12-23T12:45:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "scar3",
-    "at": "2026-12-23T12:00:00.094929+00:00",
-    "outcome": "unchanged",
-    "version": "1.45.556",
-    "package_sha": "03fc70607c51e381dd363ff63a0ae23a85843cf08262b2913ea6eee008c86c85",
-    "published_sha": "03fc70607c51e381dd363ff63a0ae23a85843cf08262b2913ea6eee008c86c85",
-    "source_commit": "44cec0c00b539903a963ce345c58acc3a7a4c4b5",
+    "at": "2026-12-23T12:45:00.092019+00:00",
+    "outcome": "changed",
+    "version": "1.45.557",
+    "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
+    "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
+    "source_commit": "795bb4fa276516cb56df643d0ef6df51b6cacf33",
     "copies": 4,
     "skills": {
-      "manifest": "1bbe2286d0abf33b",
-      "same": 66,
-      "updated": [],
+      "manifest": "5beaa16d563c321e",
+      "same": 59,
+      "updated": [
+        "burn-captions",
+        "chapter-compose",
+        "mtm-api-pool-offload",
+        "sso-browser-session",
+        "zh-tts-narrate",
+        "ztm-portal-google-sso-edge",
+        "ztm-web-auth-ops"
+      ],
       "added": [],
       "kept_local_edits": [],
       "linked": 0,
@@ -204,22 +212,22 @@
     },
     {
       "name": "burn-captions",
-      "sha": "771b712d7778c92a",
+      "sha": "5da9df1af9a31d9b",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "a1437afde402b4bb4b8a236b2bbc6313cfdd03245cde66d33423219d4b70b7c9",
+      "package_sha": "e5e7b4a8278e0bbb8f12ab9c7a08876900cf680525950eaeeb1219ede0ebc9a2",
       "files": {
-        "SKILL.md": "771b712d7778c92a0ead443b17dd24dfa6f800cc2703b7bad4b80884ab9750fb"
+        "SKILL.md": "5da9df1af9a31d9b6a54fed606cb010bb3a48b654276063fdfafaf9b971d0e0b"
       }
     },
     {
       "name": "chapter-compose",
-      "sha": "077f078a76813622",
+      "sha": "3f55ef5b41e1e97f",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "cdce7b4ac48a15ab91a3659368f1c8cd146e6ec4a43563820d85a0b016543140",
+      "package_sha": "72c56e122dabd20d4a4ea2666bb9c6e9b864a6d9eac2006847266493c4eec6cf",
       "files": {
-        "SKILL.md": "077f078a76813622d77e17375ff51bf6e8ab02d098869eea49acb336bb64a112"
+        "SKILL.md": "3f55ef5b41e1e97fddc6dafe3b12fab320f4a2449d9ab805d31bb2726267d61a"
       }
     },
     {
@@ -278,22 +286,22 @@
     },
     {
       "name": "fames",
-      "sha": "89057c75c1ec2ffd",
+      "sha": "1b77383c139af346",
       "required": true,
       "lane": null,
-      "package_sha": "03fc70607c51e381dd363ff63a0ae23a85843cf08262b2913ea6eee008c86c85",
+      "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
       "files": {
         ".gitattributes": "448f5307a4b4eaab3e5e0615e1b57e125c2e6419d590025c4ac3d2e2c004955e",
-        "SKILL.md": "89057c75c1ec2ffd48d27e880c55f13a80ca3137523fe24e55d9b953a2705e7d",
-        "bundle-manifest.json": "da8ef5e508dfb2f017ca86fa330c8676fff08a33f8742ace7faf503a8985d53b",
+        "SKILL.md": "1b77383c139af3466d12bb935f3035142a4ada4278b7360878a3ec0e039417b3",
+        "bundle-manifest.json": "b6d6cb3f8154eda97c593c58f70a8227a2d7524ca57a1db3cf4aa2d39da032f3",
         "references/charter-index.md": "2c3ddd88cda9b48759f3cefd476f9dc75f29a1513aa763f1d3d10fd6c6c0b7b2",
         "references/hardware-compute.json": "f00c0141d48e90373efa32d84ece8712d996332fe1c2aeaacc69a69cb9d32e97",
         "references/incremental-review.md": "fdc66f07238cec0b936c52323daa47e2bc4bf548f0e3fde020c7672484a8b8d3",
         "references/knowledge-evidence.md": "8bede383b36e2fb5071a13c96ee68fb760d4df835569dcf5a39344481d782dac",
         "references/minimal-context.md": "427ee6fc29e9cd84d97d3d8f7d9f5e8dab58e0cf8c475f7d21ce4c357dc2e91f",
-        "references/operator-manual.md": "3fc739c761a5a86bcfa6540a01bdff05d0fc3c2b3e243179683734b85067aa73",
+        "references/operator-manual.md": "26e24cd374f0e7337af4190c6bebc97c805ee3c6e1906e0f029a2ed161ba8635",
         "references/production-web-delivery.json": "31d001c3b2ef33f9aeab19178162cd44f5dd16e29b9d72b8fdcbbd422ac53845",
-        "references/protocols/fames-protocol.json": "615318c14abd2026ff266db5c659ea14443b99e137f8a9585999fb2b2c1fe9ed",
+        "references/protocols/fames-protocol.json": "54d869e86bf9b6d328cacf322078ccef1e3d967d6dbc6bbc00fc926018782318",
         "references/protocols/fleet-token-ladder.json": "878a86d0ee3779517827eb0ce1f07ecad6ae906a47a422e4e0c08193314caed6",
         "references/protocols/goal-vector-protocol.json": "9e368a8c3b46e440b68b440d68e675b15ee667866d555594c2cc1b2d0f9c4664",
         "references/protocols/mtm-protocol.json": "57f12cbde19e6b1fd2ebc1bc4256d2967358e9933c031f90aa35822a07a20ebb",
@@ -430,12 +438,12 @@
     },
     {
       "name": "mtm-api-pool-offload",
-      "sha": "ccd20e71a2902e0b",
+      "sha": "b454dd1a8a179a8c",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "0d8e6478d158709c4d5f4a7007db1a9cd018c04914b5b3599e2e52528ec1fcdc",
+      "package_sha": "928145898bdb2f30617e83d8284af8ba78e004cbeb31836bba1ac9e72f7c4bbd",
       "files": {
-        "SKILL.md": "ccd20e71a2902e0b808a6b37b3c335c283c3db7e22cac6ba94d251ed0fabb601"
+        "SKILL.md": "b454dd1a8a179a8cd133596b89168539c452a4da143596202dbb098035838211"
       }
     },
     {
@@ -627,12 +635,12 @@
     },
     {
       "name": "sso-browser-session",
-      "sha": "999ef9fab7fb3510",
+      "sha": "1988a2bec0fd4e91",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "d0e2254a16d3517665485f5a52adc46f91364312c18fd0af46face4999cc749f",
+      "package_sha": "98a6935b1ef0509d5ad8037159c8d82b30ed99b9634e1c601148ad52967f0d05",
       "files": {
-        "SKILL.md": "999ef9fab7fb351041bfe43e88a452d97e0b5c2b7030a19af96123597e3e4387",
+        "SKILL.md": "1988a2bec0fd4e91641bf25b0f12a84e2985db331ef882364d0af6eedfbc088b",
         "references/known-failures.md": "48e70092711423c87fc0ed6e649cdbcd903a0159d38a9569193f8b6186016665"
       }
     },
@@ -702,12 +710,12 @@
     },
     {
       "name": "zh-tts-narrate",
-      "sha": "36634a774c1fe943",
+      "sha": "ad1801e524cce8f3",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "bfbdb301cf0b44cb50de81ae7b2f71b914b3288af2454db1531d88009c94ddef",
+      "package_sha": "d2a5fdcfc6c9318ea808d363076ee8da0cfa578cf288530a5a539b61f3d27dc2",
       "files": {
-        "SKILL.md": "36634a774c1fe94334d005994d4cc259012af7bf378ca9b55149c1922e53fa52"
+        "SKILL.md": "ad1801e524cce8f30b501e462ee88fc97dc5ed85e4251b387f161d50645d09cd"
       }
     },
     {
@@ -798,12 +806,12 @@
     },
     {
       "name": "ztm-portal-google-sso-edge",
-      "sha": "16235f0e66f6f807",
+      "sha": "ff0840cf36d70110",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "787664a448a1032c2eeac3e0ad18e2ef3a7eef352d0ea2aa320200b795839012",
+      "package_sha": "0d5cade4647b205205a0f52418be1b7b26c1c063ccae8b693133436a8d3fac5a",
       "files": {
-        "SKILL.md": "16235f0e66f6f807e9e67adb50a4b08d51b9fcf27e4991018a48f7a3c92e15d1"
+        "SKILL.md": "ff0840cf36d7011066280616e9ce8f805b47f1bf314f45c30687c5a89e7d62fc"
       }
     },
     {
@@ -832,12 +840,12 @@
       "sha": "977ef4b4ae6774d9",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "4dca8f3c69ff9a8de54080b39118b79edb96b11709e90c0835729189fb725b17",
+      "package_sha": "f272f72cf52daf0d77730a0fb68acd7286cce8d4c65a2fb67abf49f1dc6f1104",
       "files": {
         "SKILL.md": "977ef4b4ae6774d94b90ef720d701465c49cb1db6e7bd0fc4ec76239eec514ed",
         "host-adapter-contract.md": "1723252087a9129ee17f87f4222f72743ef11d77f87ae9d809402a88b11728d6",
         "oauth-verify-ledger.md": "00b3e5aa744e3fbcf1f622b125af4524982e9282906e598d2a561afa356f2302",
-        "reference.md": "4cb4becbbfa4e3d412ec870ac6a403f680406eb6f846151640b62c4c47e80f7b"
+        "reference.md": "07ea26dfc3cad8eca5652a23668872c8598e08f59bf64c5a6efe4a9ee351b08e"
       }
     },
     {
@@ -889,6 +897,6 @@
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
     "fingerprint": "SHA256:ruBnA8nOiuulxyyI7563BeLn+qObJZkoQsUy94gR8Rg"
   },
-  "skills_checked_at": "2026-12-23T12:00:00Z",
-  "manifest_sha": "9b439ace4177c46f"
+  "skills_checked_at": "2026-12-23T12:45:00Z",
+  "manifest_sha": "b14d715c5b4e1bbd"
 }
