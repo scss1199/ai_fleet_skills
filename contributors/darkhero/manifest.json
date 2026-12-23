@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T17:24:15Z",
-  "manifest_sha": "034cc1586a940184",
+  "generated_at": "2026-12-23T18:22:47Z",
+  "manifest_sha": "a6953173165fff67",
   "required": [
     "fames",
     "independent-review",
@@ -99,12 +99,12 @@
     },
     {
       "name": "burn-captions",
-      "sha": "5da9df1af9a31d9b",
+      "sha": "e2bcf7eb5f05e802",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "e5e7b4a8278e0bbb8f12ab9c7a08876900cf680525950eaeeb1219ede0ebc9a2",
+      "package_sha": "bbe4994fa5ce18faaffe1c4cbd8dfa601e8ba3c00d4bde4b8f7d3fbc3faf888b",
       "files": {
-        "SKILL.md": "5da9df1af9a31d9b6a54fed606cb010bb3a48b654276063fdfafaf9b971d0e0b"
+        "SKILL.md": "e2bcf7eb5f05e80270581faaf85dbbb7d43413473b615b00960fba652454143f"
       }
     },
     {
