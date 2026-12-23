@@ -1,8 +1,0 @@
-{
-  "id": "1797986225-ai_master-a",
-  "from": "ai_master",
-  "at": "2026-12-23 08:37:05",
-  "text": "--body [fleet-process-guard] python.exe under hub tree (use pythonw) pid=772 ai_workspace :: python C:\\ai_workspace\\_skill\\engines\\zt-foreground-guard.py --quiet",
-  "kind": "alert",
-  "relayed_from": "scar3"
-}
