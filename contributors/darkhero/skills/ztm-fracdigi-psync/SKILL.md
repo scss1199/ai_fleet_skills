@@ -31,7 +31,7 @@ C:\ai_workspace\_skill\engines\ship-queue.exe request .
 
 ## PFKT
 
-Wave 0+1 多 lane → `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph open --plan <plan.json>`（verify: `npm run build`）
+Wave 0+1 多 lane → `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph --agent <seat> open --plan <plan.json>`（verify: `npm run build`）
 
 ## SUBMIT
 

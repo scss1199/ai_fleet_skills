@@ -30,7 +30,7 @@ parent_skill: aex-agent-evolution
 ### 1 開 work graph
 
 ```powershell
-C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph open --plan <plan.json>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph --agent <seat> open --plan <plan.json>
 ```
 
 v2 的 fragment／wave 引擎（`pfkt-session-ensure.py`、`pfkt-wave.py`）已退役（2026-12），沒有替代指令。
@@ -38,7 +38,7 @@ v2 的 fragment／wave 引擎（`pfkt-session-ensure.py`、`pfkt-wave.py`）已�
 ### 2 取可派 wave
 
 ```powershell
-C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph status
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph --agent <seat> status
 ```
 
 ### 3 Singleton 序列化
@@ -59,7 +59,7 @@ SSOT：`_registry/parallel-gates.json`
 
 | 情境 | 用 |
 |------|-----|
-| Cursor IDE 內多 subagent 同 prompt | **Multitask/Task** + 先 `hk_tool work-graph open` |
+| Cursor IDE 內多 subagent 同 prompt | **Multitask/Task** + 先 `hk_tool work-graph --agent <seat> open` |
 | 背景批次 | `hk_tool work-graph close-node` + HubClock |
 | 單一複雜任務 | 不開 graph → 非 parallel |
 

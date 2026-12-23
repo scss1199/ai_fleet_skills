@@ -51,7 +51,7 @@ PFKT 沒有 chain：若 PFKT deny 重新出現，它會保持為可見的 block�
 
 ## PFKT 現在怎麼用（v4）
 
-- 多個可獨立驗證的交付或明確平行工作：`hk_tool work-graph open --plan <plan.json>` → `status` 取可派 wave →
+- 多個可獨立驗證的交付或明確平行工作：`hk_tool work-graph --agent <seat> open --plan <plan.json>` → `status` 取可派 wave →
   `close-node --node <id> --evidence <path>` → `closure` 交 SEAL。
 - graph OPEN / UNKNOWN 時 SEAL 擋完成宣稱；OPEN 逾 24h = `pfkt-graph-stale` 合規 flag。
 

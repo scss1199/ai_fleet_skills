@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T08:42:16Z",
-  "manifest_sha": "1b5210334ef1ed71",
+  "generated_at": "2026-12-23T08:52:43Z",
+  "manifest_sha": "6782ba634ba15200",
   "required": [
     "fames",
     "independent-review",
@@ -314,12 +314,12 @@
     },
     {
       "name": "mtd-judgment-escalation",
-      "sha": "0de6ef753002450a",
+      "sha": "590f33695e32d7fa",
       "required": false,
       "lane": "MTD",
-      "package_sha": "eff0c061270ed432ec264ba936840cd0d749a83d6f46f6294867b0f4741f07d0",
+      "package_sha": "879e037226a5b1fa02b5a87b840cf4e0fcabbda77c72dc077747362f435fac6c",
       "files": {
-        "SKILL.md": "4825abe6be9c6791e1e437f003ed12367156e0cdd923154261049e280501a0d0"
+        "SKILL.md": "590f33695e32d7fa246846c735d8deb54eef055ad48372967bcf714ce7d6273b"
       }
     },
     {
@@ -394,12 +394,12 @@
     },
     {
       "name": "mtm-mto-first",
-      "sha": "9364c3cadd5a1b0a",
+      "sha": "306f864a5d29574b",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "5f9e075401e3eacb117fa0cdf2beec07f4136473e96c2b36528f3adec01a9a45",
+      "package_sha": "b0525161a1bf567b0e1672dd2caaea86386ba61c7b726f6597385d2a0cdcd492",
       "files": {
-        "SKILL.md": "f8f86e689b1b85e97a85fc95772fa652567eaf3e05f9e550c90179a3532c478e"
+        "SKILL.md": "306f864a5d29574b42f1847add83b8192ceebae3b14869e8f4dfb390eb6b4bc9"
       }
     },
     {
@@ -448,22 +448,22 @@
     },
     {
       "name": "pfkt-auto-unblock",
-      "sha": "3c7f8e50846e8873",
+      "sha": "a21b74724b66d786",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "a5a02ecf9a4ec5036f03a5820e72f39f2e92e4bfb63843a405381e5b551f58a0",
+      "package_sha": "2b20708e11fcb17b5b895335c79edb7eac78b01f603307b555ed243396000ad9",
       "files": {
-        "SKILL.md": "401e749402ee3db57b3f3ca4d38f9d7b838396c61a611685b9602e0fd7ae4f78"
+        "SKILL.md": "a21b74724b66d786ef6c76f1f8a2a70e67995ebc10c2c34e040f1edc7ec7a5ff"
       }
     },
     {
       "name": "pfkt-parallel-wave",
-      "sha": "dc45b4113fa4bfad",
+      "sha": "268a0037583fa1f3",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "fc2472fa97c8f1eb88dea1c5e2ac94f12b7b758f9b76bf9a6388a62628769ffa",
+      "package_sha": "abeec998058baef4b77678a7c9b9f07237b46e4eeee4c4e0f35572fd06cc5f9d",
       "files": {
-        "SKILL.md": "2b9fdbe81a0e18dbb1415e30ba0d6550f836e08d46f3c9829dfcc60523fd0fc2"
+        "SKILL.md": "268a0037583fa1f30fbaab72fb7ead95579bb8dc3783f8165f95d82c3936860f"
       }
     },
     {
@@ -556,12 +556,12 @@
     },
     {
       "name": "web-page-atlas",
-      "sha": "90319970874327bb",
+      "sha": "9854f24f70f41857",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "eec281aa79b1c6d631dc95681dd4be8e9d818560652b58d6cbf7a7d65d9d1cf3",
+      "package_sha": "276dc1a07c729c97c672174e15be805a494d86e441d19ee4bbf2555064f03063",
       "files": {
-        "SKILL.md": "90319970874327bb7f1ad3af6fccdc3b5525401dda5f7dc82f7ae3fa4633c3bd"
+        "SKILL.md": "9854f24f70f41857362fdc50e6a44279bed8a4808b95c8742c36eec881e2bb93"
       }
     },
     {
@@ -627,12 +627,12 @@
     },
     {
       "name": "ztm-fracdigi-psync",
-      "sha": "8c995fbe799c5696",
+      "sha": "82834e2b82029a9a",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "b34486a55f47aca8ed34ebeee517ac4ae12a85d9563b7701fbde7236dff9a1ec",
+      "package_sha": "761c4418b872bbc4a7047983b5073f333bf607f6db599d6d62c01b7204ae21f3",
       "files": {
-        "SKILL.md": "9e03228f2ecf0f70c3b784eb778e627e5b21a46461a05ec6f6e9539ed111db84"
+        "SKILL.md": "82834e2b82029a9ac7a9d838d75044226fd7a47b56c06cce5eab4d5e0c2b7ef5"
       }
     },
     {

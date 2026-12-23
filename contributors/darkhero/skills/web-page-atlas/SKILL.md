@@ -34,17 +34,17 @@ This is the file-based, zero-token realization of *Agent Workflow Memory* — se
 ```
             ┌──────────────── forward (ZT, 0 tokens) ───────────────┐
             ▼                                                               │
-   atlas.py lookup <site> <task>  ──►  jump to known URL + steps + quirks   │
+   grep the map for <task>        ──►  jump to known URL + steps + quirks   │
             │                                                               │
    (navigate / act in the browser)                                         │
             │                                                               │
             ▼                                                               │
-   learned something new/changed? ──► atlas.py add <site>  (backward learn) ┘
+   learned something new/changed? ──► edit <site>.json  (backward learn)   ┘
             │
-   periodically: atlas.py radar <site>  ──►  re-verify stale/broken pages (ZTM)
+   periodically: read `last_verified` ──►  re-verify stale/broken pages (ZTM)
 ```
 
-- **Forward (use)** — *always `lookup` first.* If the atlas knows the page, you (`scripts/atlas.py lookup`)
+- **Forward (use)** — *always `lookup` first.* If the atlas knows the page, you
   save the whole explore-the-menus dance. Lookup is a local grep = **0 tokens**.
 - **Backward (learn)** — after you reach a page worth remembering, or a page's
   behavior changed, `add` it. The one judgement call ("is this worth recording?")
@@ -54,20 +54,20 @@ This is the file-based, zero-token realization of *Agent Workflow Memory* — se
 
 ## Commands
 
-Engine: `scripts/atlas.py` (stdlib only): `python %AI_WORKSPACE%\_skill\fleet-skills\web-page-atlas\scripts\atlas.py ...`.
+No engine: the old `atlas.py` is retired (2026-12) and the map is plain JSON.
 
 ```
-python atlas.py lookup <site> [query words...]   # ranked matching pages
-python atlas.py list   <site>                     # dump all pages
-python atlas.py radar  <site> [--days N]          # stale (>N d, default 30) / non-ok
-echo '<json>' | python atlas.py add <site>        # upsert one page entry (by id)
+ls   C:/ai_workspace/_registry/web-atlas/                             # which sites have a map
+grep -n -i -A8 "<word>" C:/ai_workspace/_registry/web-atlas/<site>.json   # find a page
 ```
 
-`<site>` matches by substring, so `sinopac` and `sinotrade` both resolve the same
-file. Fleet data lives in `_registry/web-atlas/<site>.json` (one map shared by every seat; `WEB_ATLAS_DIR` overrides).
+Add or change a page with the Edit tool (one object per page, unique `id`). A page whose last check is over
+30 days old, or whose status is not `ok`, gets re-checked before you rely on it.
+
+Fleet data lives in `_registry/web-atlas/<site>.json` (one map shared by every seat).
 
 **Never write credentials, account numbers or personal data into the shared atlas** — the `facts` block is for
-non-secret facts; seat-private facts stay in that seat's own atlas (`WEB_ATLAS_DIR`). Promoted to F1S from ai_trader
+non-secret facts; seat-private facts stay in that seat's own atlas file. Promoted to F1S from ai_trader
 2026-10-16 by f1s-reverse-learning.
 
 ## Entry shape (one page)

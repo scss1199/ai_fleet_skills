@@ -129,8 +129,8 @@ router 也會印 `playbook[<type>]` 種子步驟（bug-fix/feature/refactor/rese
 ### 4 PFKT — 多步/並行前
 
 ```powershell
-C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph open --plan <plan.json>
-# 平行 → hk_tool.exe work-graph status 取可派 wave
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph --agent <seat> open --plan <plan.json>
+# 平行 → hk_tool.exe work-graph --agent <seat> status 取可派 wave
 ```
 
 ### 5 卡住或代價高時：第一性原理（Threads tau02142002）
@@ -161,7 +161,7 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph open --pla
 ## PFKT 平行（第 4b 步）
 
 ```powershell
-C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph status
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph --agent <seat> status
 # 自動解 gate 的 auto-gate-unblock.py 已退役（2026-12），沒有替代指令
 ```
 
