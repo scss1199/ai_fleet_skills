@@ -1,0 +1,8 @@
+{
+  "id": "1798017726-ai_master-a",
+  "from": "ai_master",
+  "at": "2026-12-23 17:22:06",
+  "text": "--body [fleet-process-guard] blacklist-console:cmd.exe pid=15984 ai_workspace :: C:\\WINDOWS\\system32\\cmd.exe /d /s /c C:\\Users\\scss1\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\Roaming\\Claude-NativeHost\\19.39161.4\\chrome-native-host.exe chrome-extension://fcoeoabgfenejg",
+  "kind": "alert",
+  "relayed_from": "scar3"
+}

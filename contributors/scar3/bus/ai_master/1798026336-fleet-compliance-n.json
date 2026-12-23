@@ -1,0 +1,8 @@
+{
+  "id": "1798026336-fleet-compliance-n",
+  "from": "fleet-compliance",
+  "at": "2026-12-23 19:45:36",
+  "text": "[fleet-compliance] 艦隊合規變動（HubClock 自動審計，勿手動跑）\nblocking=0 · red=ai_accountancy,ai_demo,ai_fintrend,ai_heartlink,ai_hr,ai_metadata,ai_network,ai_news,ai_portal,ai_search,ai_trader,ai_ut,ai_ziyaoastro,ai_zonghe,fracdigi,jci_taipei · inbox Σ=23\n報告: _logs/fleet/compliance-report.md\nJSON: _logs/fleet/compliance-report.json",
+  "kind": "note",
+  "relayed_from": "scar3"
+}

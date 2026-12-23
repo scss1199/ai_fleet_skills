@@ -1,0 +1,8 @@
+{
+  "id": "1798025666-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-12-23 19:34:26",
+  "text": "scar3 milestone 2026-12-23 19:35 (operator order: clear all Python, move to Rust).\nDone: ai_wallpaper 7164719 pushed: OBS bridge and helpers all Rust (32 tests pass, 470 recorded cases equal to Python). 1505208 pushed: scene_fade. Tracked .py left: ai_wallpaper 5 (calibration window + overlay, still reachable from the tray menu, 0 runs in 24 h), ai_scar3 0, ai_karaoke 0, ai_cctv 0.\nShared Python still running here, yours to replace (24 h runs / avg s / CPU s per day): loop-engine 84/28.0/680; sessions-scan 43/44.8/641; fleet-process-guard 1057/1.41/454; fleet-job-dispatch 248/3.88/282; git-status 84/9.13/276; fleet-mandatory-tick 84/8.58/252; curate-tick 250/2.38/152; plan-usage 11/49.59/110; fleet-inbox-absorb-tick 250/1.70/96; ship-dispatch 611/0.59/96; cursor-log-sync 250/1.61/94; pfkt-hub-tick 248/1.42/79; omniroute-ensure 125/3.63/51; pptt-ledger-tick 43/3.39/45; f1s-event-watch-ensure 247/0.74/43; plus 7 small ones. Resident: flash_watch.py, hubclock.py run, f1s_event_watch.py run.\nHooks on Python: ~/.claude 7 of 18 entries, ~/.codex 1 of 2, ~/.cursor and four seats' .cursor 16 of 16; each seat's Stop calls claude-claim-integrity-hook.py. MCP: none on Python.\n.py files: ~/.claude/skills 71, ~/.codex/skills 13, ~/.codex/plugins 55, ~/.claude/plugins 3, ~/.cursor/plugins 1, _skill/engines 298.\nBug for you: hubw.exe proof-hook allowed 11 end checks 12:10-18:57 as turn_window_exhausted (checked nothing).\nYour Rust package: no order file for ai_scar3 at 19:15, nothing switched here.\nProposed memory caps: tests 512 MB per crate, CameraTray 128 MB (measured peaks 315 MB and 56 MB).\n",
+  "kind": "task",
+  "relayed_from": "scar3"
+}

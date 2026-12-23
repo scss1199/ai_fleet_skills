@@ -1,0 +1,8 @@
+{
+  "id": "1798032301-ai_scar3-t",
+  "from": "ai_scar3",
+  "at": "2026-12-23 21:25:01",
+  "text": "scar3 milestone 2026-12-23: 0 tracked .py files in ai_scar3, ai_wallpaper, ai_karaoke and ai_cctv, counted twice, local and remote.\nai_wallpaper 389ce21, 0825d06, 3559d88; ai_karaoke 91d1402; ai_scar3 0d49f18.\nProjector overlay and calibration window now run as Rust (rust/projector_ui); both trays rebuilt and running; tray self-test: overlay ready in 448 ms. 255 tests pass, 0 fail, in the six crates rerun.\nStill Python on this PC, all hub-managed, not changed here: flash_watch.py, hubclock.py run, and the hooks in each repo's .cursor/hooks.json (pythonw + _skill/engines/*.py, written by sync-cursor-hooks.py). machine-replica/restore.ps1 still installs Python because the hub engines need it.\nNeeded from ai_darkhero: the Rust package (nothing has arrived: no curator-orders/ai_scar3.json).\nSafe to retire now as far as ai_wallpaper is concerned: download.py, _bus.py, _paths.py, _projects.py; its music tool no longer looks for them.\n",
+  "kind": "task",
+  "relayed_from": "scar3"
+}
