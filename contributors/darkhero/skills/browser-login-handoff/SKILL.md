@@ -41,9 +41,7 @@ session、讀回才算完成）。本技能是「內建瀏覽器」這個 adapte
 
 ## 1 先找不用登入的路
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\site-login-inventory.py check <domain>
-```
+登入清單查詢工具（site-login-inventory.py）已退役（2026-12），沒有替代指令；直接讀 `_registry/site-fetch-adapters.json`。
 
 有 `fetch` adapter（`_registry/site-fetch-adapters.json`）或 CLI 權杖能拿到目標狀態 → 走那條，不叫使用者登入。
 

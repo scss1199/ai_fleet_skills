@@ -91,10 +91,8 @@ Detail and templates: skill `nextjs-edge-static-shell`.
 
 ## Rescan（升級本 skill 時）
 
-```powershell
-python %AI_WORKSPACE%\_temp\scan_web_stack.py
-# refresh _registry/web-stack-matrix.json seat_coverage_* from scan output
-```
+掃描腳本（`scan_web_stack.py`）已退役（2026-12），沒有替代指令；手動核對各 seat 的相依檔後更新 `_registry/web-stack-matrix.json` 的 `seat_coverage_*`。
+
 
 ## Detail
 

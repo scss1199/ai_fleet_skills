@@ -31,13 +31,7 @@ parent_skill: aex-agent-evolution
 
 ## 熱套用（不重開 session）
 
-Curator 已跑 `mtm-hot-apply.py` 時，**開著**的 chat 在**下一則訊息**自動 prepend MTM 契約（`cursor-mtm-hot-inject.py` hook）。
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-hot-apply.py
-```
-
-無需重開 Cursor；工作可繼續，注入只發生一次 per wave。
+熱套用工具（`mtm-hot-apply.py` 與 `cursor-mtm-hot-inject.py` hook）已退役（2026-12），沒有替代指令。
 
 ## MTO 一鍵（TR0→TR1）
 
@@ -83,4 +77,4 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe fleet-audit --write -
 
 1. 跑 `--brief`，把輸出當本輪 PLAN 的證據
 2. 只對 **MTD** 列（skill 取捨、架構）開模型判斷
-3. 機械項 → `zct-task-router.py` / 子 agent / engines
+3. 機械項 → `hk_tool.exe task-router` / 子 agent / engines

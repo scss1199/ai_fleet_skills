@@ -11,7 +11,7 @@ metadata:
     scheduler: on-demand
     token_budget: zero
     required: false
-    engine: _skill/engines/mtm-claude-tick.py
+    engine: "retired 2026-12: no replacement command"
     registry: _registry/mtm-claude-cleanup-protocol.json
     seat: ai_darkhero
 ladder_ref: _registry/fleet-token-ladder.json
@@ -20,8 +20,8 @@ parent_skill: aex-agent-evolution
 
 # mtm-claude-remnant-cleanup
 
-> **One-liner:** `python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --brief`  
-> **Seat:** `ai_darkhero`（curator cwd）執行 `--apply` quarantine。
+> 一鍵管線（`mtm-claude-tick.py`）已退役（2026-12），沒有替代指令；下列步驟手動做。  
+> **Seat:** `ai_darkhero`（curator cwd）執行 quarantine。
 
 ## 何時用（強制）
 
@@ -35,28 +35,17 @@ parent_skill: aex-agent-evolution
 cd C:\ai_workspace\ai_darkhero
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe prework "claude remnant cleanup" --agent ai_darkhero
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe task-router "claude cleanup"
-python %AI_WORKSPACE%\_skill\engines\lexicon-resolve.py MTM_Claude_Cleanup
 ```
 
-## 一鍵管線（優選）
+## 分步做法
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --brief
-# dry-run quarantine:
-python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --brief --dry-run
-# absorb only:
-python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --absorb-only --brief
-```
+absorb／quarantine／sweep 引擎（`mtm-claude-*.py`）已退役（2026-12），沒有替代指令。
 
-`tick` = absorb×2 → quarantine(if ready) → sweep → write `_registry/mtm-audit/claude-tick-*.json`
-
-## 分步引擎
-
-| Step | Engine | 成功準則 |
-|------|--------|----------|
-| Absorb | `mtm-claude-absorb.py --write --brief` | `stable:true` 連續 2 輪 |
-| Quarantine | `mtm-claude-quarantine.py --apply` | manifest in `_delete/claude-remnant-<date>/` |
-| Sweep | `mtm-claude-sweep.py --write --brief` | `remaining_hits: 0` |
+| Step | 做法 | 成功準則 |
+|------|------|----------|
+| Absorb | 人工分類殘留檔（見下表） | 連續 2 輪結果相同 |
+| Quarantine | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_seat.exe residue-quarantine move --topic claude-remnant --path <path> [--dry-run]` | manifest in `_delete/<date>-claude-remnant/` |
+| Sweep | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find name "<keyword>"` | 沒有 live 命中 |
 | Verify | `hub skill-sync verify`（允許預存 nested 失敗） |
 
 ## 分類語意
@@ -69,17 +58,17 @@ python %AI_WORKSPACE%\_skill\engines\mtm-claude-tick.py --absorb-only --brief
 
 ## 紅線
 
-- **禁止永久刪除** — 只 move + manifest；`.MIGRATED-bak` 永久刪只寫 operator 指令（PROOF `decision` 紅線詞「永久刪除」；`mtm-claude-tick.py` 只 move）
+- **禁止永久刪除** — 只 move + manifest；`.MIGRATED-bak` 永久刪只寫 operator 指令（PROOF `decision` 紅線詞「永久刪除」）
 - 不碰 `_secrets`、fracdigi vault、operator-gated 路徑
-- ADUS draft OK；**promote** → cwd=`ai_darkhero` + `adus-promote.py`
+- ADUS draft OK；**promote** → cwd=`ai_darkhero`，改 canonical 後跑 `hub.exe pulse skills-apply`
 
 ## 全艦套用（curator）
 
 ```powershell
-C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync deploy --seats-only
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse skills-apply
 C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe sync-hooks
 ```
 
 ## CITE
 
-`_registry/mtm-claude-cleanup-protocol.json` · lexicon `MTM_Claude_Cleanup` · `_skill/engines/mtm-claude-*.py`
+`_registry/mtm-claude-cleanup-protocol.json` · lexicon `MTM_Claude_Cleanup`

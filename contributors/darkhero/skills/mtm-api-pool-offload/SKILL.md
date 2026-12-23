@@ -35,7 +35,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | IG／Threads 貼文（登入讀原文、圖上字、語音）；已收文章查詢 | `%AI_WORKSPACE%\ai_darkhero\rust\target\deploy\hk_hubcur.exe social-read <url>`；`--search "<主題>"` | 本機 cookie＋OCR＋ASR，0 模型呼叫（技能 social-read） |
 | 單一網址（網頁、YouTube）摘要 | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-url <url> --json` | 依網址自動選路 |
 | 影片／音檔 → 逐字稿 | `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_media.exe distill-media <file> --engine local [--digest]` | 本機 whisper，不外送 |
-| 圖片 → 文字（OCR） | `python %AI_WORKSPACE%\ai_darkhero\line\image_ocr.py <image>` | 免費 Gemini |
+| 圖片 → 文字（OCR） | 單張圖片的 OCR 指令（`image_ocr.py`）已退役（2026-12），沒有替代指令；直接在對話裡讀圖（貼文圖上字用 `hk_hubcur.exe social-read <url>`） | — |
 | 大量文件分類／比對 | `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_pool.exe chat` | 免費池（gemini、nvidia-nim…） |
 
 ## 免費模型能力標籤（2026-10-16 本機實測；文字任務綁定在 `hk_pool llm chat_for(task, messages)`）
@@ -49,7 +49,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | `reasoning` 計算／推理 | gemini | nvidia super-vl → nano-omni → openrouter → OmniRoute `auto/reasoning` | 2026-11-18 拿掉 gemini：改前 auto/reasoning 14.9 秒，改後 super-vl 1.4 秒 |
 | `bulk` 大量分類比對 | gemini | nvidia super-vl → openrouter → OmniRoute `ddgw/gpt-5.4-mini` → `auto/coding` | 2026-11-18 拿掉 gemini：改前 auto/coding 7.4 秒，改後 super-vl 1.1 秒（nvidia 的 JSON 任務不送 `response_format`，否則 `[...]` 會被壓成只剩第一個物件）。舊紀錄： | ai_trader 2026-10-18 40 則標題純 JSON 標註：ddgw 2.0／1.6／2.3 秒每次可解析、與 gemini 一致 88/120；`auto/coding`、`auto/reasoning` 回散文、閘道 gemini-2.5-flash 截斷、`cfp/zai-org/glm-5.2` 54 秒。ddgw 上游免金鑰、會 503「Failed to acquire VQD token」（curator 同夜實測），所以 `auto/coding` 留作末位（同夜 chat/completions 4.2 秒回合法 JSON） |
 | `translate` 翻譯（日→繁中等） | gemini | nvidia `nemotron-3-ultra-550b` → nvidia super-vl → openrouter → `ddgw/gpt-5.4-mini` → `cfp/zai-org/glm-5.2` → `auto/reasoning` | 2026-11-18 拿掉 gemini：改前 21.8 秒落到 cfp glm-5.2，改後 ultra 1.2 秒、譯對；nvidia `glm-5.3-flash` 斷路器開著，已移出路由 |
-| OCR 圖片讀字 | gemini 視覺（`image_ocr.py`） | 反白／低對比標題（白字灰底）：裁出該欄＋反相＋autocontrast 的暫存副本再讀一次，原檔不動 | 合成簽到圖逐字正確、2.7 秒；整頁圖述漏讀反白標題首字（「林國仲」讀成「國仲」），裁欄反相後盲測 3/5→5/5（ai_zonghe 2026-11-06 `images/_tools/caption.py`） |
+| OCR 圖片讀字 | gemini 視覺（`image_ocr.py` 已退役（2026-12），沒有替代指令） | 反白／低對比標題（白字灰底）：裁出該欄＋反相＋autocontrast 的暫存副本再讀一次，原檔不動 | 合成簽到圖逐字正確、2.7 秒；整頁圖述漏讀反白標題首字（「林國仲」讀成「國仲」），裁欄反相後盲測 3/5→5/5（ai_zonghe 2026-11-06 `images/_tools/caption.py`） |
 | 語音轉文字 日／中 | 本機 faster-whisper（`hk_media distill-media --engine local --lang ja`） | Deepgram（`--engine deepgram`，音檔會外送）、`medium` 重試 | 日文合成音逐字正確、30 秒 |
 | 網路搜尋 | r.jina.ai 讀 DuckDuckGo → r.jina.ai 讀 Bing（免 key，間隔 3.2 秒） | gemini Google 搜尋 → Google News RSS → DuckDuckGo／Bing 直連 → Wikipedia API；全失敗看 `websearch.LAST_ERRORS`／stderr（429＝額度用完，不是查無結果）。`hk_media distill-url --search ... --no-digest` 只回結果不叫模型；有摘要時只用一次 `chat_for("extract")` | 2026-11-18「Tzuyu TWICE height」：jina-DDG 0.6 秒 20/20 相關、jina-Bing 3.4 秒 10/10、gemini 全 429、News RSS 6/6、DDG html 10/10、DDG lite 0、Bing 直連 0/10 相關、Wikipedia 1 筆；`fetch_text` 直連失敗或頁面 <400 字改走 r.jina.ai，Wikipedia 網址走 API（0.5 秒） |
 | embeddings 向量 | OmniRoute `gemini/gemini-embedding-001`（`/v1/embeddings`） | — | 3072 維、0.5 秒 |
@@ -113,8 +113,8 @@ Claude Max 方案附的 Anthropic API 月額度同樣屬付費訂閱、不進免
 | 座位 | 任務 | 對應 |
 |---|---|---|
 | ai_theater | 日文語音轉文字、日→繁中字幕翻譯、翻譯複核 | 本機 whisper；翻譯照 operator 2026-10-05 釘在本機 :11436，`translate` 路由只當備援 |
-| ai_metadata | 日→繁中個人頁翻譯、圖片標籤 OCR、GoPro 語音轉文字 | `translate`、`image_ocr.py`、`distill-media` |
-| jci_taipei | 中文會議語音轉文字、手寫簽到 OCR、會議紀錄、講者標註 | `distill-media`（local／deepgram）、`image_ocr.py`、`summary`／`extract` |
+| ai_metadata | 日→繁中個人頁翻譯、圖片標籤 OCR、GoPro 語音轉文字 | `translate`、OCR、`distill-media` |
+| jci_taipei | 中文會議語音轉文字、手寫簽到 OCR、會議紀錄、講者標註 | `distill-media`（local／deepgram）、OCR、`summary`／`extract` |
 | ai_career | 即時面試語音轉文字、英／日→繁中翻譯 | 本機 whisper、`translate` |
 | ai_accountancy | 收據 OCR → JSON | gemini（GAS 內）；單一 provider，配額吃緊時沒有備援 |
 | ai_eatery、ai_trader | 貼文／文章 → JSON 卡片 | `extract` |
@@ -167,7 +167,7 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 - 免費池回空或全部 provider 失敗：照實回報，再改用本對話的工具，不要編。
   `__ERR__ <provider> circuit-open` 是斷路器自己計時（`_registry/free-api-health.json` 的 `open_until`：連錯退避 60 秒起、上限 15 分；402 預算用完鎖 24 小時），不要請 curator「重設」——重設只會再打一輪 429／402。
   先看 `hk_keys key-health summary`：`restricted`／`quota0`／`ratelimited` 是帳號端狀態，照 `api-key-apply` 狀態表處理（不在同一帳號狂換 key），不是本機能修（ai_nuwa 2026-11-07：groq restricted、cerebras quota0、gemini ratelimited、mistral 402，同時 nvidia-nim／openrouter 退避中，30 分後 nvidia-nim 已自己關回）。研究稿要能等就把 `__ERR__` 那幾題排晚點重跑。
-- 穿戴中的身體渲染圖／照片（如鞋款試穿圖）屬私密圖，不送任何外部 API（含 `image_ocr.py` 的 gemini）；本機目前沒有視覺模型（2026-11-07 `ollama` :11434／:11436 皆無），所以這類圖只能在本對話自己看，沒有免費路線。純文字、草圖、不含身體的產品圖照常走 `image_ocr.py`。要加本機 CPU 視覺模型是 load_grant 配置決定，向 curator 提案，不得放上 A770。
+- 穿戴中的身體渲染圖／照片（如鞋款試穿圖）屬私密圖，不送任何外部 API（含 gemini 視覺）；本機目前沒有視覺模型（2026-11-07 `ollama` :11434／:11436 皆無），所以這類圖只能在本對話自己看，沒有免費路線。純文字、草圖、不含身體的產品圖照常可走外部視覺模型。要加本機 CPU 視覺模型是 load_grant 配置決定，向 curator 提案，不得放上 A770。
 - 確認一個資料源時一併記下：免金鑰與否、歷史深度（每類別第一天）、每日量與每頁耗時（決定節奏與總時數），以及
   同題試過失敗的來源和錯誤碼，讓別的座位不再重探；原始 JSON 按日落地並把 sha256 寫進 pull_log。
   指定的免金鑰端點回 503／429 時，退路要留痕不偽裝：把狀態碼＋回應本文原樣記進 pull_log，先讀 429 頁面指到的說明

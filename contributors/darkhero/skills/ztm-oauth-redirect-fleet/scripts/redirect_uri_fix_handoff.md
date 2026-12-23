@@ -21,7 +21,7 @@ No Google SSO by design (`expects_login: false`) — nothing to register: `ai-fl
 ## Verify
 
 ```bash
-python C:/ai_workspace/_skill/fleet-skills/ztm-oauth-redirect-fleet/scripts/probe_redirect_uri.py
+# probe_redirect_uri.py: retired 2026-12; no replacement command. Check each redirect URI with curl or the built-in browser.
 ```
 
-Done when the stderr summary reads `BLOCKED=0` and the process exits 0. The probe is self-checking: `control_redirect_uri.py` proves it can still tell a registered URI from an unregistered one, and exits non-zero when it cannot.
+Done when no URI returns `redirect_uri_mismatch`. Also check one deliberately unregistered URI, which must be rejected, to prove the check can tell them apart.

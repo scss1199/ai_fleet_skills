@@ -11,7 +11,7 @@ metadata:
     scheduler: session
     token_budget: zero
     required: false
-    engine: _skill/engines/pfkt-wave.py
+    engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe work-graph
     registry: _registry/parallel-gates.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -27,19 +27,19 @@ parent_skill: aex-agent-evolution
 
 ## 機械步驟（0 LLM token）
 
-### 1 確保 fragment manifest
+### 1 開 work graph
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\pfkt-session-ensure.py --agent <seat>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph open --plan <plan.json>
 ```
 
-### 2 Wave plan + DAG
+v2 的 fragment／wave 引擎（`pfkt-session-ensure.py`、`pfkt-wave.py`）已退役（2026-12），沒有替代指令。
+
+### 2 取可派 wave
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\pfkt-wave.py plan --stamp <STAMP>
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph status
 ```
-
-驗證：`_temp/pf-wave-<STAMP>.json` 存在且 `dag_check.ok=true`。
 
 ### 3 Singleton 序列化
 
@@ -59,20 +59,15 @@ SSOT：`_registry/parallel-gates.json`
 
 | 情境 | 用 |
 |------|-----|
-| Cursor IDE 內多 subagent 同 prompt | **Multitask/Task** + pfkt-wave plan 先 mint |
-| 背景 pythonw 批次 | pfkt-wave close-wave + HubClock |
-| 單一複雜任務 | pfkt-fragment split → 非 parallel |
-
-## 自動解鎖
-
-Hook 會跑 `auto-gate-unblock` → `pfkt_session_ensure` + `pfkt_wave_plan`。  
-手動：`python auto-gate-unblock.py --agent <seat> --gate pfkt`
+| Cursor IDE 內多 subagent 同 prompt | **Multitask/Task** + 先 `hk_tool work-graph open` |
+| 背景批次 | `hk_tool work-graph close-node` + HubClock |
+| 單一複雜任務 | 不開 graph → 非 parallel |
 
 ## 配對 skill
 
 - `mtm-mto-first` — 並行前 MTO
 - `pfkt-auto-unblock` — gate deny Remediation
-- `ztm-verify-before-done` — close-wave 前 evidence
+- `ztm-verify-before-done` — close-node 前 evidence
 
 ## CITE
 

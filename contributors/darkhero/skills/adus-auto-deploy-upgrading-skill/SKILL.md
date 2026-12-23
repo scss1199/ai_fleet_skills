@@ -11,7 +11,7 @@ metadata:
     token_budget: zero
     required: true
     concept_id: ADUS
-    engine: _skill/engines/adus-deploy.py
+    engine: "retired 2026-12: no replacement command"
     registry: _registry/adus-protocol.json
     lexicon: _registry/fleet-lexicon.json
 ladder_ref: _registry/fleet-token-ladder.json
@@ -32,58 +32,20 @@ parent_skill: aex-agent-evolution
 
 **禁止**複製 REQUIRED fleet skill 到 seat — 用 **ADUS promote** 升級 canonical。
 
-## 概念查詢（ZT）
+## 概念查詢
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\lexicon-resolve.py ADUS --json
-python %AI_WORKSPACE%\_skill\engines\lexicon-resolve.py --alias ASU
-```
+詞彙查詢工具已退役（2026-12），沒有替代指令；直接讀 `_registry/fleet-lexicon.json` 的 `ADUS`／`ASU` 條目。
 
 ## Agent workflow (TR0)
 
-### 1 Detect
+ADUS 的 detect／draft／verify／promote／orchestrator 引擎已退役（2026-12），沒有替代指令。步驟改由 agent 手動做：
+
+1. 找出重複的工作並寫成草稿 skill（seat id 等改用下表變數）。
+2. 驗證：可攜、版本與 generation 遞增、有回復身分、curator 授權。
+3. Promote（curator cwd = ai_darkhero）：改 canonical `_skill/fleet-skills/<skill-name>/`，不另存第二份；再跑部署：
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-detect.py --agent {{agent}} --write
-```
-
-### 2 Draft
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-generalize.py --agent {{agent}} --item-id <id>
-```
-
-### 3 Verify
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-verify.py --agent {{agent}} --skill <skill-name>
-```
-
-For an existing REQUIRED canonical package, do not manufacture a draft. The authority
-uses the in-place lane, which verifies the portable package, version and generation
-bump, rollback identity, and curator authority:
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-verify.py --agent ai_darkhero --skill <skill-name> --existing
-```
-
-### 4 Promote（curator cwd = ai_darkhero）
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-promote.py --agent {{agent}} --skill <skill-name>
-```
-
-Existing canonical promotion consumes the matching receipt and never copies a second
-authority:
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-promote.py --agent ai_darkhero --skill <skill-name> --existing
-```
-
-### 5 Orchestrator
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-deploy.py --agent {{agent}} --max-items 3 --auto-promote
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse skills-apply
 ```
 
 ## Variable template（lexicon stable）
@@ -105,4 +67,4 @@ python %AI_WORKSPACE%\_skill\engines\adus-deploy.py --agent {{agent}} --max-item
 
 ## CITE
 
-`_registry/fleet-lexicon.json` · `_registry/adus-protocol.json` · `adus-deploy.py`
+`_registry/fleet-lexicon.json` · `_registry/adus-protocol.json`

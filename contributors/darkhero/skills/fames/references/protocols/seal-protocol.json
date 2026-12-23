@@ -13,7 +13,7 @@
   "phase_meaning": {
     "SENSE": "讀儀器真相（hubpulse heartbeat、pptt/EFF、brownfield、R_aex）+ Outcome 第一性",
     "EXEC": "修洞；只動本質目標或剔除偏離（禁疊床架屋）",
-    "AUDIT": "seal-audit.py 複審（含 first_principles / session_evidence）；holes=[] 才進 LOCK",
+    "AUDIT": "retired 2026-12: no replacement command",
     "LOCK": "lexicon/protocol/promote；下一圈才允許宣稱 AEX 收斂"
   },
   "standing_rules": {
@@ -27,7 +27,7 @@
         "keeping dead/divergent modules because 'might need later'",
         "SHIPPED without diverge review when change batch is large"
       ],
-      "engine": "_skill/engines/seal-first-principles.py",
+      "engine": "retired 2026-12: no replacement command",
       "digest": "_registry/seal-first-principles/{agent}.md",
       "ownership_ssot": "_registry/seal-diet-ownership.json",
       "ownership_note": "intentional_keep + curator_absorb_owned are NOT prune targets; mis_home → relocate; runtime_noise → skill_mine_then_prune; ai_master absorb→operator delete"
@@ -35,7 +35,7 @@
     "session_evidence": {
       "id": "SEAL-EV-1",
       "zh": "完成宣稱需 evidence.jsonl verify/tool；否則 HARD DENY",
-      "engine": "_skill/engines/seal-session-ledger.py"
+      "engine": "retired 2026-12: no replacement command"
     },
     "artifact_path": {
       "id": "SEAL-AP-1",
@@ -58,13 +58,13 @@
       "id": "SEAL-GL-1",
       "zh": "世代鎖：Outcome 升級 → remint g → invalidate AGC → refresh FP digest；三戳一致才准 SEAL LOCK／宣稱 Krylov",
       "en": "Generation lock: Outcome bump → remint g → invalidate AGC → refresh FP digest; stamps must match before SEAL LOCK / Krylov claim.",
-      "engine": "_skill/engines/seal-generation-lock.py",
+      "engine": "retired 2026-12: no replacement command",
       "state": "_registry/seal-generation-lock.json",
       "stamps": ["outcome_hash", "g.outcome_hash", "fp.outcome_hash", "agc.bound_or_invalidated"],
       "on_change": [
         "hk_tool goal-field mint",
         "agc-compact invalidate (SEAL-GENLOCK STALE banner)",
-        "seal-first-principles.py brief"
+        "retired 2026-12: no replacement command"
       ],
       "cite": [
         "_registry/goal-vector-protocol.json#goal_compact_link.phase_transition",
@@ -89,33 +89,33 @@
     "completion_claim_without_citable_artifact_path"
   ],
   "engines": {
-    "audit": "_skill/engines/seal-audit.py",
-    "fleet_close": "_skill/engines/seal-fleet-close.py",
-    "consumption": "_skill/engines/aex-consumption-ledger.py",
+    "audit": "retired 2026-12: no replacement command",
+    "fleet_close": "retired 2026-12: no replacement command",
+    "consumption": "retired 2026-12: no replacement command",
     "selfbeat": "C:/ai_workspace/_skill/engines/rust/target/deploy/f1s.exe hub-selfbeat",
     "aex": "C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_comp.exe ladder",
     "p_bridge": "_skill/engines/pptt-p-bridge.py",
-    "tray_janitor": "ai_darkhero/tray/tray_janitor.py",
-    "plan_reuse": "_skill/engines/seal-plan-reuse.py",
-    "trader_strategy_seal": "_skill/engines/trader-strategy-aex-seal.py",
+    "tray_janitor": "retired 2026-12: no replacement command",
+    "plan_reuse": "retired 2026-12: no replacement command",
+    "trader_strategy_seal": "retired 2026-12: no replacement command",
     "materials_relevance": "_skill/engines/aex-materials-relevance.py",
-    "session_evidence": "_skill/engines/seal-session-ledger.py",
-    "first_principles": "_skill/engines/seal-first-principles.py",
-    "generation_lock": "_skill/engines/seal-generation-lock.py"
+    "session_evidence": "retired 2026-12: no replacement command",
+    "first_principles": "retired 2026-12: no replacement command",
+    "generation_lock": "retired 2026-12: no replacement command"
   },
   "cli": {
-    "audit": "python %AI_WORKSPACE%\\_skill\\engines\\seal-audit.py run --agent ai_darkhero",
-    "consume": "python %AI_WORKSPACE%\\_skill\\engines\\aex-consumption-ledger.py touch-session --agent <seat>",
-    "tray_janitor": "python %AI_WORKSPACE%\\ai_darkhero\\tray\\tray_janitor.py once --apply",
-    "plan_reuse": "python %AI_WORKSPACE%\\_skill\\engines\\seal-plan-reuse.py lookup --agent <seat> --goal \"...\"",
-    "trader_strategy": "python %AI_WORKSPACE%\\_skill\\engines\\trader-strategy-aex-seal.py brief",
-    "session_evidence": "python %AI_WORKSPACE%\\_skill\\engines\\seal-session-ledger.py digest --fleet",
-    "session_audit": "python %AI_WORKSPACE%\\_skill\\engines\\seal-session-ledger.py audit --agent <seat>",
-    "first_principles": "python %AI_WORKSPACE%\\_skill\\engines\\seal-first-principles.py brief --agent <seat>",
-    "diet_scan": "python %AI_WORKSPACE%\\_skill\\engines\\seal-first-principles.py diet-scan --agent <seat>",
-    "change_review": "python %AI_WORKSPACE%\\_skill\\engines\\seal-first-principles.py review --agent <seat> --git",
-    "generation_lock_sync": "python %AI_WORKSPACE%\\_skill\\engines\\seal-generation-lock.py sync --agent <seat>",
-    "generation_lock_fleet": "python %AI_WORKSPACE%\\_skill\\engines\\seal-generation-lock.py fleet --sync --json"
+    "audit": "retired 2026-12: no replacement command",
+    "consume": "retired 2026-12: no replacement command",
+    "tray_janitor": "retired 2026-12: no replacement command",
+    "plan_reuse": "retired 2026-12: no replacement command",
+    "trader_strategy": "retired 2026-12: no replacement command",
+    "session_evidence": "retired 2026-12: no replacement command",
+    "session_audit": "retired 2026-12: no replacement command",
+    "first_principles": "retired 2026-12: no replacement command",
+    "diet_scan": "retired 2026-12: no replacement command",
+    "change_review": "retired 2026-12: no replacement command",
+    "generation_lock_sync": "retired 2026-12: no replacement command",
+    "generation_lock_fleet": "retired 2026-12: no replacement command"
   },
   "backlog_after_seal": [
     {

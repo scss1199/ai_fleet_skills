@@ -14,7 +14,7 @@ metadata:
     token_budget: zero
     required: false
     engine: C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe everything-find
-    companion_engine: _skill/engines/mtm-system-remnant.py
+    companion_engine: "retired 2026-12: no replacement command"
     registry: _registry/mtm-audit/
     seat: ai_darkhero
 ladder_ref: _registry/fleet-token-ladder.json
@@ -24,7 +24,7 @@ parent_skill: aex-agent-evolution
 # mtm-everything-find
 
 > **One-liner:** `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find name "<query>" -n 50`
-> **殘留稽核（兩半都要跑）:** file 半 = `hk_tool everything-find` · 非 file 半 = `mtm-system-remnant.py scan <keyword>`
+> **殘留稽核（兩半都要跑）:** file 半 = `hk_tool everything-find` · 非 file 半 = 手動查下列 12 個表面（掃描引擎 `mtm-system-remnant.py` 已退役（2026-12），沒有替代指令）
 
 ## 何時用（強制）
 
@@ -59,12 +59,11 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find docto
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find name "ext:py verify" -n 50
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe everything-find name "folder:codex_" --write
 
-# 非 file 半：12 個 Everything 看不到的表面
-python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py scan codex --brief --write --emit-script
-python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py surfaces
+# 非 file 半（mtm-system-remnant.py）已退役（2026-12），沒有替代指令：用唯讀查詢手動查下列表面
+
 ```
 
-輸出全部落 cold JSON 到 `_registry/mtm-audit/`（`everything-find-*.json` / `system-remnant-<kw>-*.json`），
+輸出全部落 cold JSON 到 `_registry/mtm-audit/`（`everything-find-*.json`），
 下一輪讀 JSON，**不要重掃**。
 
 ## 分步引擎
@@ -74,8 +73,6 @@ python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py surfaces
 | Health | `hk_tool everything-find doctor` | `[OK] es.exe` + tray running |
 | File locate | `hk_tool everything-find name "<q>" [-path] [-n] [--write]` | 路徑列表；0 hit 且 doctor 綠 = 真的沒有 |
 | File remnant (Claude) | `hk_tool everything-find claude-audit --brief --write` | `verdict: ABSORBED` |
-| Non-file remnant | `mtm-system-remnant.py scan <kw> --brief --write` | `verdict: CLEAN`、`errors: {}` |
-| Removal plan | `mtm-system-remnant.py scan <kw> --emit-script` | `.ps1` dry-run 可未提權跑過 |
 | grep/edit 內容 | `hk_tool find grep\|replace\|edit` | 內容層才用；檔名層一律 Everything |
 
 ## 12 個非 file 表面（Everything 結構性看不到）
@@ -84,7 +81,7 @@ python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py surfaces
 `uninstall_entries` → `appx_packages` → `local_users` → `local_groups` → `env_vars` →
 `npm_scopes` → `credentials` → `prefetch`。
 
-`surfaces` 子命令印出權威清單，勿在別處另抄一份。
+以上是要手動查的清單。
 
 ## 紅線
 
@@ -96,8 +93,8 @@ python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py surfaces
 - **關鍵字掃不到「相關但不叫該關鍵字」的殘留。** `npm rm -g @vendor/tool` 留下的是以 **scope**
   命名的 `node_modules\@vendor`，不是產品名 → 引擎對「空 scope 目錄」做 keyword-independent 回報。
   防火牆規則同理：block 規則的 `Name` 是 GUID，關鍵字只出現在 `DisplayName`，**兩個欄位都要比對**。
-- **`mtm-system-remnant.py` READ-ONLY BY CONTRACT，沒有也不准加 `--apply`。** 帳號 / 群組 /
-  防火牆 / 服務變更 = 修改系統與安全設定 = operator-gated：引擎**產生指令**，人類提權執行。
+- **非 file 表面只唯讀查。** 帳號 / 群組 /
+  防火牆 / 服務變更 = 修改系統與安全設定 = operator-gated：agent **寫出指令**，人類提權執行。
   這條**優先於**「禁止問 operator 機械活」——交付方式是「這是確切指令，需要 admin」，不是問許可。
 - **防火牆一定查預設 store（PersistentStore），不要 `-PolicyStore ActiveStore`。** ActiveStore 是
   唯讀合併執行檢視，`Remove-NetFirewallRule` 打它會失敗 → 用 ActiveStore 產的計畫是跑不動的指令。
@@ -114,12 +111,12 @@ python %AI_WORKSPACE%\_skill\engines\mtm-system-remnant.py surfaces
 ## 全艦套用（curator）
 
 ```powershell
-C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync deploy --seats-only
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse skills-apply
 C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe sync-hooks
 ```
 
 ## CITE
 
-`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe everything-find` · `_skill/engines/mtm-system-remnant.py` ·
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe everything-find` ·
 `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe find` · bundled CLI `_skill/engines/bin/es.exe` ·
 輸出 `_registry/mtm-audit/` · 姊妹技能 `mtm-claude-remnant-cleanup`

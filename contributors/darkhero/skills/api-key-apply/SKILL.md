@@ -10,11 +10,11 @@ Treat the local credential store as data to verify, never as proof by itself.
 ## Boundaries
 
 - Keep values only in _secrets/api-matrix.json, _secrets/vault.json, or a provider CLI store.
-- Never put a key in chat, argv, git, _registry, logs, or generated reports. Checked by PROOF `secret_ask` and `tests/test_deepgram_provider_secret.py::test_receipt_never_contains_value`.
+- Never put a key in chat, argv, git, _registry, logs, or generated reports. Checked by PROOF `secret_ask`.
 - Accept values only through hk_keys token-onboard ingest or hk_util key-onboard --key-stdin.
 - Never claim automatic key creation unless a provider-specific mint adapter, management credential, (PROOF `automated` class)
   explicit local policy, candidate validation, atomic consumer update, and rollback are all proven.
-- Synchronize names and status only. Each of darkhero, scar3, and altos keeps its own values locally. Receipt shape: `tests/test_deepgram_provider_secret.py`.
+- Synchronize names and status only. Each of darkhero, scar3, and altos keeps its own values locally.
 
 ## Audit before action
 
@@ -22,7 +22,6 @@ Run read-only commands first:
 
 \`\`\`powershell
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe key-health summary
-python %AI_WORKSPACE%\_skill\engines\api-matrix-report.py --gaps
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe api-registry sync
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe key-pool status
 \`\`\`
@@ -47,7 +46,6 @@ that a completion ran today. Credential-only checks prove authentication, not in
 ## Acquire safely
 
 \`\`\`powershell
-python %AI_WORKSPACE%\_skill\engines\free_api_hunter.py --gaps
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe token-onboard request <provider>
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_keys.exe token-onboard ingest
 \`\`\`
@@ -67,18 +65,10 @@ file. A provider-specific adapter may hold the newly minted value in process mem
 run a live probe and feed the deployment provider's secure stdin. It must use create-before-delete,
 revoke an uninstalled candidate, and persist only a names-only receipt.
 
-For a JCI Deepgram Worker binding:
-
-```powershell
-python %AI_WORKSPACE%\_skill\fleet-skills\api-key-apply\scripts\deepgram-provider-secret.py `
-  --worker ai-jci-taipei `
-  --cwd %AI_WORKSPACE%\jci_taipei\jci_taipei_website
-```
-
-Add `--rotate` only after the existing names-only receipt is present. The adapter refuses to claim
-success unless a newly minted `member` key passes a real `whisper-medium` ASR request and Wrangler
-accepts the value on stdin. Existing Deepgram credentials without `keys:write` are a permission
-block, not a reason to copy a dev key into production.
+For a JCI Deepgram Worker binding (`--worker ai-jci-taipei`): the Python adapter is retired 2026-12; no replacement command.
+If done by hand through a value-safe adapter, do not claim success unless a newly minted `member` key passes a real
+`whisper-medium` ASR request and Wrangler accepts the value on stdin. Existing Deepgram credentials without `keys:write`
+are a permission block, not a reason to copy a dev key into production.
 
 When the management adapter lacks `keys:write`, invoke `ztm-web-auth-ops` with required
 capabilities `authenticated_session`, `interactive_navigation`, `dom_interaction`, one safe secret

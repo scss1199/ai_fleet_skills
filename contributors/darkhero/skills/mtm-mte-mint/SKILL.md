@@ -13,7 +13,7 @@ metadata:
     required: false
     concept_id: MTE
     species: MTE
-    engine: _skill/engines/adus-detect.py
+    engine: "retired 2026-12: no replacement command"
     registry: _registry/skill-taxonomy.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -33,9 +33,7 @@ parent_skill: aex-agent-evolution
 
 ### 1 Detect repeat
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-detect.py --agent {{agent}} --write
-```
+偵測引擎已退役（2026-12），沒有替代指令；由 agent 自己數 session 內的重複次數。
 
 ### 2 Mint engine（不寫進 chat）
 
@@ -45,15 +43,12 @@ python %AI_WORKSPACE%\_skill\engines\adus-detect.py --agent {{agent}} --write
 
 ### 3 Verify
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-verify.py --agent {{agent}} --skill <draft-name>
-```
+驗證引擎已退役（2026-12），沒有替代指令；跑引擎自己的 verify，確認 exit code。
 
 ### 4 Promote（curator cwd = ai_darkhero）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\adus-promote.py --agent {{agent}} --skill <draft-name>
-C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync deploy --seats-only
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse skills-apply
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe intel-gen
 ```
 

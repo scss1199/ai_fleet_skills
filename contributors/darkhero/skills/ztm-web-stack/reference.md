@@ -13,11 +13,9 @@ Paths are exemplars — always CONSUME live files; do not copy secrets.
 | Entrances | `_registry/github-links.json` |
 | Browser mandate | `_registry/fleet-browser-auth-mandate.json` |
 | Theme JS | `_skill/static/fleet-theme-toggle.js` |
-| Theme inject | `_skill/engines/fleet_theme_toggle.py` |
 | Router | `_registry/web-stack-matrix.json` |
 | Auth probe | `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe auth-check` |
 | Key schema | `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_keys.exe key-health` |
-| SSO verify | `_skill/engines/mtm-portal-sso-verify.py` |
 
 ## Google SSO — clone & env
 
@@ -85,7 +83,7 @@ Darkhero / metadata also call Groq／Gemini in insight／OCR pipelines — reuse
 
 - SSOT JS: `_skill/static/fleet-theme-toggle.js`
 - localStorage key: `portalTheme`
-- Inject helper: `fleet_theme_toggle.py` / seat `lib/fleet-theme.ts`
+- Inject helper: seat `lib/fleet-theme.ts`
 - Exempt from forced collapse only: fracdigi · jci_taipei（faces）; theme still optional
 
 ## Seat coverage snapshot（2026-07-15）

@@ -96,7 +96,7 @@ parent_skill: aex-agent-evolution
   14 檔保證金 916 AUD、50 美金只夠 1 檔；receipt runtime/fx_lane/capacity-20261029T132351.json）。
 - 回報結尾列範圍：完成回報最後一段寫「跳過：…」與「未檢查：…」（沒跑的測試、沒讀的檔案或程式區塊、沒驗的路徑），
   沒有就寫「跳過：無；未檢查：無」；未列出的部分不得被當成已驗證（@yrrah9_ 8e46864741，F1S 2026-11-10 吸收）。
-- 宣稱完成時跑 SEAL：`fames_phase_runtime.py --turn --result --closure`。
+- 宣稱完成時做 SEAL（`fames_phase_runtime.py` 已退役（2026-12），沒有替代指令；手動核對每項主張的 evidence）。
 
 ## 必跑（0-token engines 優先）
 
@@ -132,7 +132,7 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe accountability-enforc
 同一種錯誤第二次出現時，加一道機械檢查（測試、lint、依賴規則檔、hook 的判斷類別），不要再加一段散文規則；
 長規則文件會被模型當成建議。非 trivial 的邏輯可加 mutation test 當驗證的一部分。
 
-給人看的對外文字（履歷、面試稿、PTT 售文、行銷文案）交出前可選跑 `python %AI_WORKSPACE%\_skill\engines\prose-slop-lint.py <file-or-dir> [--last 10] --summary`：
+給人看的對外文字（履歷、面試稿、PTT 售文、行銷文案）交出前可選自查套話（`prose-slop-lint.py` 已退役（2026-12），沒有替代指令）：
 0-token 抓 AI 腔（套話開場、「不是 X 而是 Y」、一行多個破折號、三連列舉、buzzword），只標行號，改寫仍由該 seat 判斷；以前後 count 比較。（Stop Slop，ai_darkhero 2026-11-11）
 
 ## 即時擷取不能無人看管（operator 2026-10-24，jci_taipei 數位第八次會議漏錄 55 分鐘）
@@ -212,7 +212,7 @@ matrix engine 333 個假設 2026-10-23 全數 SCREEN_FAIL——樣本內通過�
 預先命名的 walk-forward、成本壓力，收斂成一個結論字；(4) 自動迴圈用 append-only 帳本：id = sha(spec + 登記截止日)，篩選只讀截止日前、
 前測只讀之後，晉級對所有前測中假設做 Bonferroni，登記過的永不編輯；(5) 累計揭露試了幾個（v29：登記 287／總 1,103）。
 重用範本（ai_trader/sinopac-trading-system/scripts）：`pull_twse_intraday5s.py`（寫一次＋日誌）、
-`research_cash_intraday_leadlag.py` 的 `registration()`/`run()`（登記守門）、`matrix_engine.py` 的 `register()`/`screen()`/`forward()`/`decide()`（帳本＋前測 Bonferroni）。
+`matrix_engine.py` 的 `register()`/`screen()`/`forward()`/`decide()`（帳本＋前測 Bonferroni）。
 (6) 同一份資料用盡就改前測影子，不出 v+1（ai_trader adf02f249，F1S 2026-11-30 吸收）：結論是「顯著但不穩健」（SIGNIFICANT_NOT_ROBUST 一類）
 且現有資料撐不起再登記一個變體（族校正後的檢定力用完）時，下一步不是在同一份資料上再試一版，而是預先登記的前測影子：
 規則凍結在一個 commit（影子腳本不設任何參數，規則檔與該 commit 不同就拒算）、固定檢查點 N、事先寫死 PASS／FAIL／INCONCLUSIVE 門檻且只判一次、

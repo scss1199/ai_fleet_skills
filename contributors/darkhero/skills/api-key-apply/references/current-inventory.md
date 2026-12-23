@@ -4,7 +4,6 @@ Snapshot: 2026-08-18, seat ai_darkhero. Rerun the commands below; do not treat t
 state.
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\api-matrix-report.py
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hj_light.exe key-pool status
 ```
 

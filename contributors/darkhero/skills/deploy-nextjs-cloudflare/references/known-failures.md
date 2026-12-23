@@ -113,14 +113,14 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 - Symptom: wrangler reports 'No content found in file, or piped input' even though the generator prints valid JSON
 - Cause: the secret-payload generator shells out to helper scripts that inherit fd 1 and print progress lines, so the pipe delivered progress text mixed with JSON
 - Fix: Redirect fd 1 to fd 2 at OS level (os.dup/os.dup2) around the collection phase and write the JSON to the saved stdout only at the end
-- Verify: `python cf_env_jci.py --dry-run then python cf_env_jci.py | npx wrangler secret bulk --name <worker>`
+- Verify: `cf_env_jci.py` is retired 2026-12; no replacement command; confirm the key names with `npx wrangler secret list`
 
 ## 2026-08-04 — LINE webhook endpoint re-point
 
 - Symptom: PUT /v2/bot/channel/webhook/endpoint returns 401 for every channel; tokens are 172-char opaque strings with no decodable channelId
 - Cause: long-lived channel access tokens had already expired and the vault stores only LINE_BOT_CHANNEL_SECRET, never LINE_BOT_CHANNEL_ID, so client_credentials re-issue is impossible offline
 - Fix: Store LINE_BOT_CHANNEL_ID next to the secret at provisioning time; then re-mint with POST /v2/oauth/accessToken grant_type=client_credentials. Without the channel ID the only route is the OA Manager console, which needs an interactive logged-in browser
-- Verify: `python line_endpoint_sync.py https://<worker>.workers.dev <code> (expect before.status 200 not 401)`
+- Verify: `line_endpoint_sync.py` is retired 2026-12; no replacement command (expected result: before.status 200, not 401)
 
 ## 2026-08-04 — local-smoke (workerd)
 
@@ -161,7 +161,7 @@ Keep this file limited to reproducible, secret-free facts discovered during real
 
 - Symptom: Uncertainty about whether pushing a second `.env` file wipes the secrets uploaded by the first pass.
 - Cause: N/A - behaviour question, verified rather than assumed.
-- Fix: Run one `secret bulk` per source file. When the same key name means different things in two sources (e.g. one LINE channel token per bot), rename on the way in - `push_secrets.py --rename OLD=NEW --only NEW` - rather than editing either source `.env`.
+- Fix: Run one `secret bulk` per source file. When the same key name means different things in two sources (e.g. one LINE channel token per bot), rename on the way in - `push_secrets.py --rename OLD=NEW --only NEW` (script retired 2026-12; no replacement command) - rather than editing either source `.env`.
 - Verify: `wrangler secret list` after three passes of 4 + 13 + 1 keys returned exactly 18 distinct names, so later passes add without deleting.
 
 ## `(req,res)` shim wired wrong — 500 at runtime, clean at build
@@ -341,7 +341,7 @@ sites), emit one deep link per client, and state ADD-ONLY explicitly - editing o
 deleting an existing line on a shared client takes a working site offline.
 
 **Retry rule** - Check the browser surface *before* planning any console work:
-`list_connected_browsers` empty and `sso_browser.py list` without a Google realm means
+`list_connected_browsers` empty (`sso_browser.py list` is retired 2026-12; no replacement command) means
 no logged-in session exists, and entering the account password is not an agent action.
 Stop and hand off with the deep links rather than burning turns on a login wall.
 
@@ -1132,7 +1132,7 @@ tree alone ships nothing, the deploy copy under `_temp/cf-migrate/` is what wran
 `ai-darkhero` did not break because its migration DROPPED the host redirect instead of rewriting it
 (`src/index.mjs`: "moot on workers.dev: a Worker only ever serves its own hostname").
 
-**Retry rule** - this is no longer a manual grep. `vercel-to-workers-sweep.py` now runs
+**Retry rule** - this is no longer a manual grep. `vercel-to-workers-sweep.py` (since retired 2026-12; no replacement command) ran
 `collapse_scan()` in EVERY mode including `scan`, and returns **exit 5** - ranked above `3 UNMAPPED`
 and `2 pending`, because a collapse means a site is already serving an infinite redirect while the
 other two only mean work is outstanding. It parses the two ROLES a host can play in a LIVE-lane
@@ -1219,7 +1219,7 @@ nobody can use.
 **Safe fix** - mint into the gitignored vault (`_secrets/<site>/site_passcode.txt`; measured
 `git check-ignore -v` -> `.gitignore:5:_secrets/`) with an ambiguity-free alphabet (no `0/O/1/l/I`),
 idempotent so a re-run cannot lock the operator out of a passcode already in use, then upload with
-`push_secrets.py --add-file SITE_PASSCODE=<path>`. The value never reaches terminal, chat, report or
+`npx wrangler secret put SITE_PASSCODE` fed from that file on stdin (`push_secrets.py` is retired 2026-12; no replacement command). The value never reaches terminal, chat, report or
 git; only its length is ever printed.
 
 **Retry rule** - classify every secret before minting it: machine-only -> `--generate`; human-typed ->
@@ -1317,7 +1317,7 @@ required: cmd` and exits 2. Read as "the health engine is broken".
 
 **Root cause** - argparse subparsers are required. The bare form was never valid.
 
-**Safe fix** - `python cf-worker-health.py check` (run the probes) or `... targets` (list the
+**Safe fix** - `cf-worker-health.py` is retired 2026-12; no replacement command; it took `check` (run the probes) or `targets` (list the
 config). Exit codes are `0 = all green`, `3 = at least one RED target`; a nonzero exit here is
 a result, not a crash.
 
@@ -1491,7 +1491,7 @@ tightening a probe, ADD terms to its pass condition and leave the existing ones 
 `ok` clause here went from six terms to seven (`hops <= MAX_HOPS`), so a future loop reports red
 instead of green. Verify with both engines, which must agree:
 an anonymous per-path probe (`PARITY_BAD=0`) and
-`python _skill/engines/mtm-portal-sso-verify.py --brief` (`"ok": true`); the latter's `login_hops: 2`
+`mtm-portal-sso-verify.py --brief` (retired 2026-12; no replacement command); when it ran, its `login_hops: 2`
 must match the former's `/login.html open 307->200 2h` row.
 
 ## A Cloudflare-fronted Worker answers the default `Python-urllib` User-Agent with 403, so every unheadered probe reports a dead site

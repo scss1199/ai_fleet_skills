@@ -110,7 +110,7 @@
   ],
   "mechanized_gates": {
     "ztm_deployment_recipe": {
-      "command": "python %AI_WORKSPACE%/_skill/fleet-skills/deploy-nextjs-cloudflare/scripts/verify_ztm_recipe.py <project_root> --json",
+      "command": "retired 2026-12: no replacement command",
       "proves": [
         "one delegated project entrypoint",
         "hidden Windows subprocess policy",

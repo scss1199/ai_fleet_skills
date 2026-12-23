@@ -66,7 +66,7 @@ parent_skill: aex-agent-evolution
   `_delete/2026-10-23-tray-retired/MANIFEST.jsonl`）
 - 鷹架退場（模型換代時，例 Opus 5.5）：提醒類規則（hot_directive 片段、技能 nudge、f1s_audit 通知、PROOF 類別）是補
   舊模型的鷹架，模型自己會做就該刪。①在新模型的對話上重跑既有量測：`hubw proof-hook run sweep`、`hk_audit audit
-  sweep`、`audit-session-tax.py --replay`，逐規則數「觸發情境出現次數」與「違規次數」；②提醒還在時違規≈0 不代表模型
+  sweep`，逐規則數「觸發情境出現次數」與「違規次數」；②提醒還在時違規≈0 不代表模型
   自己會做，觸發情境出現太少（<20 次）也不算數，只列為候選；③候選用規則自己的開關（如 `_registry/proof.json`
   classes）做限期關閉試驗，同一批情境比關前關後違規率，回升就立刻開回；④T1 紅線（零彈窗、零前景、刪除、密鑰、
   Logi Options+）與 PROOF 本身不是鷹架，不列候選；PROOF 類別或 hook 退場是使用者決定，只交試驗數字。
@@ -82,7 +82,7 @@ parent_skill: aex-agent-evolution
   （`hj_daily harvest tools`、grep）；④沒有就用自己的資料把方法重做成本地模組＋測試，接進既有報告當 report block
   （fail-open，不是 gate），模擬結果一律標「模擬不是勝率」；⑤真的要裝二進位或套件才能比（無頭瀏覽器、索引器）：
   先過 SkillSpector／供應鏈檢查；啟用 plugin 前先量每對話固定成本 `hk_util skill-vet plugin-cost <plugin>`
-  （≥2000 tok＝blocked-risk，ecc@ecc 量到 ~44834；輸出的 inject_hooks＝每 prompt／工具呼叫都注入的 hook，啟用後跑 `audit-session-tax.py --replay`，比座位現值多 >200 tok/prompt 就停用），新 skill 看 `hk_util skill-vet scan` 的 always_on；只裝到專案範圍（不改 ~/.claude 全域設定，那要使用者授權），語意／LLM pass 不得
+  （≥2000 tok＝blocked-risk，ecc@ecc 量到 ~44834；輸出的 inject_hooks＝每 prompt／工具呼叫都注入的 hook，啟用後量每 prompt 成本（`audit-session-tax.py` 已退役（2026-12），沒有替代指令），比座位現值多 >200 tok/prompt 就停用），新 skill 看 `hk_util skill-vet scan` 的 always_on；只裝到專案範圍（不改 ~/.claude 全域設定，那要使用者授權），語意／LLM pass 不得
   動用付費模型；換掉現役工具只憑同一批輸入的 A/B 量測（成功數不低於現役、記憶體或 token 差距寫進收據），量不到或
   輸的就記下數字與不採用原因，不換。（反向學習自 ai_trader first-touch-sim-20261028，commit 5f4d0a02c）
 
@@ -129,8 +129,8 @@ router 也會印 `playbook[<type>]` 種子步驟（bug-fix/feature/refactor/rese
 ### 4 PFKT — 多步/並行前
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\pfkt-fragment.py mint <seat> "<title>" --verify "<cmd>"
-# 平行 → pfkt-wave.py plan
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph open --plan <plan.json>
+# 平行 → hk_tool.exe work-graph status 取可派 wave
 ```
 
 ### 5 卡住或代價高時：第一性原理（Threads tau02142002）
@@ -161,8 +161,8 @@ python %AI_WORKSPACE%\_skill\engines\pfkt-fragment.py mint <seat> "<title>" --ve
 ## PFKT 平行（第 4b 步）
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\pfkt-wave.py plan --stamp <STAMP>
-# 或自動：auto-gate-unblock.py --gate pfkt
+C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph status
+# 自動解 gate 的 auto-gate-unblock.py 已退役（2026-12），沒有替代指令
 ```
 
 見 skill `pfkt-parallel-wave` · `pfkt-auto-unblock`。

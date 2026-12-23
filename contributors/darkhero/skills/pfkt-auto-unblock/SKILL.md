@@ -12,7 +12,7 @@ metadata:
     scheduler: session
     token_budget: zero
     required: false
-    engine: _skill/engines/auto-gate-unblock.py
+    engine: retired 2026-12 (no replacement command)
     registry: _registry/auto-gate-protocol.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -20,7 +20,7 @@ parent_skill: aex-agent-evolution
 
 # pfkt-auto-unblock — gate remediation（ZT）
 
-> pfkt-v4（2026-09-30）：PFKT 不再是逐 prompt 的 gate。`pfkt-prompt-gate.py` 對每個 prompt 都回 `allow`，
+> pfkt-v4（2026-09-30）：PFKT 不再是逐 prompt 的 gate。逐 prompt 的 gate 引擎（`pfkt-prompt-gate.py`）已退役（2026-12），沒有替代指令，
 > 只在點名平行工作時建議開 work graph（`hk_tool work-graph`）。v2 的 PFKT HARD DENY 與其 remediation chain
 > （`pfkt_session_ensure` / `pfkt_wave_plan` / `pfkt_set_active_fid`）已退役，見
 > `_registry/auto-gate-protocol.json#retired_remediation_chains` 與 `_registry/pfkt-protocol.json`。
@@ -34,19 +34,9 @@ parent_skill: aex-agent-evolution
 
 ## 指令
 
-```powershell
-# 偵測 + 最多 3 輪 remediation
-python %AI_WORKSPACE%\_skill\engines\auto-gate-unblock.py --agent <seat> --gate all
-
-# 單 gate
-python %AI_WORKSPACE%\_skill\engines\auto-gate-unblock.py --agent <seat> --gate a2a
-python %AI_WORKSPACE%\_skill\engines\auto-gate-unblock.py --agent <seat> --gate accountability
-
-# 乾跑
-python %AI_WORKSPACE%\_skill\engines\auto-gate-unblock.py --agent <seat> --dry-run --json
-```
-
-報告：`_registry/auto-gate-unblock/<seat>-latest.json`
+自動解鎖引擎（`auto-gate-unblock.py`）已退役（2026-12），沒有替代指令。手動依下表步驟做：
+inbox 用 `C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe inbox absorb --live`、`C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe inbox-pickup`／`inbox-ack`；
+accountability 用 `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe accountability-sweep`。
 
 ## Remediation chain（SSOT `_registry/auto-gate-protocol.json#remediation_chains`）
 
@@ -64,13 +54,6 @@ PFKT 沒有 chain：若 PFKT deny 重新出現，它會保持為可見的 block�
 - 多個可獨立驗證的交付或明確平行工作：`hk_tool work-graph open --plan <plan.json>` → `status` 取可派 wave →
   `close-node --node <id> --evidence <path>` → `closure` 交 SEAL。
 - graph OPEN / UNKNOWN 時 SEAL 擋完成宣稱；OPEN 逾 24h = `pfkt-graph-stale` 合規 flag。
-- `pfkt-fragment.py` / `pfkt-wave.py` 仍是 v2 manifest 的手動工具，非必要。
-
-## Hook 整合
-
-`cursor-auto-gate-unblock.py` — 偵測到 block 時 silent remediation，再 re-check sibling gates。
-
-`cursor-pfkt-gate.py` — 每個 prompt 放行，只附 work-graph 建議。
 
 ## 無法自動修
 
@@ -79,4 +62,4 @@ PFKT 沒有 chain：若 PFKT deny 重新出現，它會保持為可見的 block�
 
 ## CITE
 
-`_registry/auto-gate-protocol.json` · `_registry/pfkt-protocol.json` · `auto-gate-unblock.py` · `hk_tool work-graph`
+`_registry/auto-gate-protocol.json` · `_registry/pfkt-protocol.json` · `hk_tool work-graph`

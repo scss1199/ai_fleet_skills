@@ -50,7 +50,7 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe intel-gen
 powershell -File C:\ai_workspace\ai_darkhero\ship.ps1
 ```
 
-HubClock `hub-ztm-tick` 已鏈 `fleet-skill-sync deploy` + `hub-portal-gen`；ship 上 Cloudflare Workers。
+HubClock `hub-ztm-tick` 已鏈 `hub.exe pulse skills-apply` + `hub-portal-gen`；ship 上 Cloudflare Workers。
 
 ## 必裝 skill 物種
 

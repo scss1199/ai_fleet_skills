@@ -19,7 +19,7 @@ parent_skill: aex-agent-evolution
 ## 升級 ladder（先低後高）
 
 1. **zero-token-mechanism** — engine / HubClock / `git_smart --ztm` / claim-linter / local verify
-2. **PFKT** — 複雜/平行前先 `pfkt-fragment.py mint` · `pfkt-wave.py plan`
+2. **PFKT** — 複雜/平行前先 `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe work-graph open --plan <plan>`
 3. **MTD** — 本 skill：你現在在這層（含 PFKT 拆法 judgment）
 
 ## MTD 合法場景（cite mtd-ztm-contract.json schema 3 / mtd-ztm-v3）

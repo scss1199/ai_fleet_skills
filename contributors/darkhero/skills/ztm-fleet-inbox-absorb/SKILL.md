@@ -35,5 +35,5 @@ gate 讀 `last_absorb_at`（25m 內）→ **allow**，不需 operator 手打 `hk
 ## 手動 debug
 
 ```powershell
-pythonw $env:AI_WORKSPACE\_skill\engines\fleet-inbox-absorb-tick.py
+& "C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe" inbox absorb --live
 ```

@@ -53,4 +53,4 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe ladder aex iterate --
 ## 艦橋日常化
 
 **HUBPULSE**（Skill `hubpulse-ops`）：HubClock=節拍 · Tray=操作面 · fleet-skills=能力織 · AWARE=場。  
-`hubpulse.py status` / Tray Hub → Deploy fleet skills。
+`C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse status` / Tray Hub → Deploy fleet skills。

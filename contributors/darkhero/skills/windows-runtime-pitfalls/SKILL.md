@@ -63,8 +63,8 @@ parent_skill: ztm-verify-before-done
   dbghelp 小型 minidump 取 RIP（`minidump`+`pefile` 解到 module!export，不需 WinDbg）→ PDH `GPU Adapter Memory` 對
   DXGI 的 dedicated 容量（PDH 的 luid 是大寫十六進位，DXGI 小寫，比對要 lower）。解法：殭屍只有顯示驅動重置
   （Win+Ctrl+Shift+B，**SendInput 注入不被核心接受，要實體按**）或重開機；Explorer 不用重啟，目標一死 DoDragDrop 就返回。
-  預防：顯示卡顯存 ≥85% 先警告並列出佔用者。引擎 `fleet-hang-guard.py probe|run|watch`（probe 揪錯 lane 與 stabilize
-  穩定 lane 平行；kill／gfx-reset 各自要 operator 旗標）。（ai_darkhero evidence/hang-dnd-20261028）
+  預防：顯示卡顯存 ≥85% 先警告並列出佔用者。引擎 `fleet-hang-guard.py`（probe 揪錯 lane 與 stabilize
+  穩定 lane 平行）已退役（2026-12），沒有替代指令。（ai_darkhero evidence/hang-dnd-20261028）
 - **Windows 判定視窗「對齊」看的是 DWM 可見框（`DWMWA_EXTENDED_FRAME_BOUNDS`），不是 `GetWindowRect`。** Win10/11 一般視窗在可見框外
   還有一圈隱形縮放邊框（125% 下左右下各 8 px），兩個看起來貼齊的視窗 rect 其實重疊；Snap Layouts 把框邊放在工作區邊與鄰窗邊上
   （右邊界 exclusive：鄰窗 left == 本窗 right）；自畫邊框的程式（LINE／Qt）框 == rect。所以量與搬都用框座標，搬動時再用「該視窗自己
@@ -270,15 +270,15 @@ parent_skill: ztm-verify-before-done
   ai_darkhero 改；其他 seat 只用 `tray.exe load-grant wait/run` 與 `hk_res posture` 排隊申請，要改設定就向 ai_darkhero 提案，不自己動。
 - **斷電後要能接回來的工作，開跑時就登記，不是斷電後才想（darkhero，operator 2026-12-13 四天斷電 13 次）**：
   斷電不會先通知，所以可恢復清單必須在斷電前就存在。對話起的長背景工作（build、批次、長測試）開跑前
-  `python C:/ai_workspace/ai_darkhero/tray/power_resume.py job add --owner <seat>/<task> --load light|heavy --cwd <dir> -- <cmd>`，
+  `C:\ai_workspace\ai_darkhero\rust\target\deploy\tray.exe power-resume job add --owner <seat>/<task> --load light|heavy --cwd <dir> -- <cmd>`，
   跑完 `job done <id>`；指令本身要能重跑（從自己的進度檔接續，不靠記憶體）。開機後由 logon 入口跑 `resume`：
   斷電開機先冷卻、有開 Remote Control 的對話先在桌面 app 重開（手機上的「未連接」因此消失）、輕工作先跑、重工作
   只經 `tray.exe load-grant run` 一次一個、A770 工作一律不從這裡重啟、短時間內再斷一次就只跑輕的、斷電當下正在跑的重工作
-  隔離到 operator `clear`。開機後要知道接回了什麼：`power_resume.py status`；不要自己寫開機自啟或排程來重跑。
+  隔離到 operator `clear`。開機後要知道接回了什麼：`tray.exe power-resume status`；不要自己寫開機自啟或排程來重跑。
 - **手機上看不到某個 seat，先問引擎，不要叫 operator 回終端機按 y/n（darkhero，operator 2026-12-13）**：
   每個 seat 資料夾一個隱藏的 `claude remote-control` 伺服器，由
-  `python C:/ai_workspace/_skill/engines/claude-remote-seats.py status` 列出 RUNNING／down 與最後一行 log（down 的原因就在那裡），
-  `start [seat]` 補起沒跑的；開機自啟已接好（HKCU Run `claude_remote_seats`），不要再自己加一條。引擎本身不回答任何提示、
+  `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_live.exe remote-seats start|watch`（舊版的 `status`／`stop` 未移植；down 的原因看最後一行 log），
+  `start` 補起沒跑的；開機自啟已接好（HKCU Run `claude_remote_seats`），不要再自己加一條。引擎本身不回答任何提示、
   不寫信任旗標：seat 未信任或缺 Remote Control 同意時伺服器直接退出。operator 已在同一件事上明講授權的同意提示，
   就用指令做完並用 `status` 驗證，不回報「等你到終端機按」；做不到的步驟回一行「哪一步、為什麼」。這個授權只限他點名的
   那件事，不延伸到其他 `~/.claude` 全域設定（T1 授權照舊）。

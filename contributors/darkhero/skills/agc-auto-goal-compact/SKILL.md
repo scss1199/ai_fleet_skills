@@ -52,11 +52,11 @@ _registry/agc-compact/<agent>.orthogonal.md      # 被投影走的正交區塊�
 |---|------|------|
 | 1 | 里程碑 **PARK** | `hk_misc goal-compact park <agent> "<milestone>"` + `brain/stash.md` |
 | 2 | 取用 **窄讀** | grep stash / compact → offset/limit |
-| 3 | **禁止** 手打 `/compact` | 平台自動 compaction；Cursor `hooks/compaction-guard.ps1` 記錄，Claude `claude-agc-precompact-hook.py` 強制 refresh + 記帳 |
+| 3 | **禁止** 手打 `/compact` | 平台自動 compaction；Cursor `hooks/compaction-guard.ps1` 記錄，Claude `hk_live.exe precompact` 強制 refresh + 記帳 |
 | 4 | **懶載入** | grep INDEX；CLI/engine 先於 browser |
 | 5 | **下放** | 探索/機械 → subagent / Groq / engines |
 
-`should_compact=true`（ctx_meter n_now≥n*）的執行者只有三個：hook 靜默刷新冷頁、里程碑 PARK、平台 autoCompactWindow（`apply_window_policy.py` 依 W* 寫入）；不會叫 operator 手打 /compact（規則 3＋禁止把機械活丟給 operator）。meter 一直超過 n* 時，該調的是 W*，不是送提醒給人。
+`should_compact=true`（ctx_meter n_now≥n*）的執行者只有三個：hook 靜默刷新冷頁、里程碑 PARK、平台 autoCompactWindow（`hk_f1sb.exe window measure --apply` 依量測寫入）；不會叫 operator 手打 /compact（規則 3＋禁止把機械活丟給 operator）。meter 一直超過 n* 時，該調的是 W*，不是送提醒給人。
 
 ## 三層
 
@@ -70,7 +70,7 @@ _registry/agc-compact/<agent>.orthogonal.md      # 被投影走的正交區塊�
 
 ## 自適應上限（uncompact_upper_limit）
 
-每 seat 有獨立上限 → `_registry/agc-agent-limits.json`（`agc-adapt-limits.py --write` 可調）：
+每 seat 有獨立上限 → `_registry/agc-agent-limits.json`（調整工具已退役（2026-12），沒有替代指令；直接改該 JSON）：
 
 | 代理 | 典型 ai_career (judgment) | 典型 ai_zonghe (mechanical) |
 |------|---------------------------|----------------------------|
@@ -100,16 +100,15 @@ _registry/agc-compact/<agent>.orthogonal.md      # 被投影走的正交區塊�
 | PreCompact | 強制 refresh（`platform_pre_compaction`）+ 記帳 compaction ledger | `AGC-LANE-PRECOMPACT` | `_registry/fames-precompact/<seat>.json` |
 | SessionStart(source=compact) | 注入「CONTEXT WAS COMPACTED — 從 compact 檔與 brain/stash 續作」 | `AGC-LANE-POST-COMPACTION-POINTER` | 同 session receipt |
 
-- 引擎：`_harness/runtime/fames_session_harness.py`（`auto_goal_compact` / `precompact_context` / `resolve_agc_seat`）；adapter：`C:/ai_workspace/_skill/engines/rust/target/deploy/f1s.exe post-tool`（SessionStart + UserPromptSubmit）、`_skill/engines/claude-agc-precompact-hook.py`（PreCompact；印 `{}`、永遠 exit 0、絕不阻擋 compaction）。
+- 引擎／adapter：`C:/ai_workspace/_skill/engines/rust/target/deploy/f1s.exe post-tool`（SessionStart + UserPromptSubmit）、`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_live.exe precompact`（PreCompact；印 `{}`、永遠 exit 0、絕不阻擋 compaction）。
 - Seat 解析：transcript slug → hook agent → seat 目錄名；解析不到 = UNKNOWN，不寫任何檔案。`fames_probe_mode` 探針只寫收據、不記帳。
 - 狀態：`_registry/token-preflight/claude-hook-status.json`（key `agc`）、`_registry/token-preflight/claude-precompact-status.json`。
-- Cursor 端：`cursor-agc-session-inject.py`（sessionStart）、`cursor-agc-auto-compact.py`（beforeSubmitPrompt）、`hooks/compaction-guard.ps1`（preCompact，只記錄）；`.cursor/hooks.json` 由 `hub sync-hooks` 產生，禁止手改。
+- Cursor 端：sessionStart／beforeSubmitPrompt 的 Python hook 已退役（2026-12），沒有替代指令；`hooks/compaction-guard.ps1`（preCompact，只記錄）；`.cursor/hooks.json` 由 `hub sync-hooks` 產生，禁止手改。
 
 ## 開 session（0-token）
 
 ```powershell
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe goal-field mint <agent>
-python %AI_WORKSPACE%\_skill\engines\ztm-session-brief.py --agent <agent>
 ```
 
 ## 里程碑收工
@@ -137,7 +136,6 @@ operator 2026-10-15～10-21 在 ai_trader、ai_career、ai_darkhero、jci_taipei
 ```powershell
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_misc.exe agc-compact --agent <seat> --json
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_misc.exe agc-compact --agent <seat> --force
-python %AI_WORKSPACE%\_skill\engines\agc-adapt-limits.py --write --brief
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe fleet-audit --write --brief
 C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe fames goal-compact --workspace %AI_WORKSPACE% --agent <seat> --trigger manual --json
 C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe fames validate-goal-compact --input %AI_WORKSPACE%\_registry\fames-evidence\agc-<seat>-latest.json --json
@@ -147,9 +145,7 @@ C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe fames validate-goal-co
 
 | 閘 | 擋什麼 |
 |----|--------|
-| `cursor-ztm-broad-gate.py` | 全艦/ai_workspace 盤點（**含 curator**）無 PFKT/probe |
-| `cursor-pfkt-gate.py` | 複雜/平行無 fragment/wave |
-| `hooks/compaction-guard.ps1` | PreCompact 記錄 + rules 刷新（Cursor；Claude 端改由 `claude-agc-precompact-hook.py`） |
+| `hooks/compaction-guard.ps1` | PreCompact 記錄 + rules 刷新（Cursor；Claude 端改由 `hk_live.exe precompact`） |
 
 ## Token 預算紀律
 
@@ -171,7 +167,6 @@ C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe fames validate-goal-co
 
 ```powershell
 C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_scan.exe token-waste-scan --agent <seat> --brief
-python %AI_WORKSPACE%\_harness\tests\test_fames_session_harness.py
 ```
 
 `no_park` / `tool_read_loop` 事件應下降；compact ≤2400 chars；每 seat 最新 `agc-<seat>-latest.json` 的 `goal_hash_matches` 必為 true。

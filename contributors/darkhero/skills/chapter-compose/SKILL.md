@@ -20,14 +20,14 @@ parent_skill: aex-agent-evolution
 ## The three layers (who owns what)
 | layer | seat | entry point |
 |---|---|---|
-| assets + prompts | `jci_taipei/marketing/2027/` | `assets/build_index.py` (index.json: sha256, source, consent) + `briefs/<id>/video.yaml` |
+| assets + prompts | `jci_taipei/marketing/2027/` | `assets/index.json` (sha256, source, consent) + `briefs/<id>/video.yaml` |
 | generation (A770) | `sdnext_a770` | `rust/bin/promptlab_core.exe gfb <video.yaml> --dry-run / --submit / --backfill` |
 | render | `ai_demo` | `scripts/render-brief.mjs` (this skill) |
 
 Claude writes the brief and the prompts; the pipeline does the work (0 model tokens per render).
 
 ## Flow
-1. `python .../assets/build_index.py` — refresh the asset index (consent/notes preserved).
+1. Refresh `assets/index.json` by hand, keeping consent/notes (`build_index.py` is retired 2026-12; no replacement command).
 2. Copy `briefs/_template/video.yaml` to `briefs/<id>/video.yaml`; fill narration, pick `asset:` ids or `src:` paths,
    write `prompts/<chapter>.md` for t2i/i2v chapters.
 2b. Storyboard before compute: render `render-brief.mjs video.yaml --allow-pending` + the step-5 contact sheet and get

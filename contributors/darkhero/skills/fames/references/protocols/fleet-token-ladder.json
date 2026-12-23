@@ -195,7 +195,7 @@
       "protocol": "_registry/adus-protocol.json",
       "skills": ["adus-auto-deploy-upgrading-skill", "ztm-skill-submit"],
       "engines": ["adus-detect.py", "adus-verify.py", "adus-promote.py", "adus-deploy.py"],
-      "verify": "python %AI_WORKSPACE%\\_skill\\engines\\lexicon-resolve.py ADUS --json"
+      "verify": "retired 2026-12: no replacement command"
     },
     {
       "id": "OPEN",
@@ -223,7 +223,7 @@
       "protocol": "_registry/mtd-ztm-contract.json",
       "skills": ["mtd-judgment-escalation", "ztm-verify-before-done"],
       "engines": ["hk_tool claim-linter", "hk_hubgov zat-verify-gate"],
-      "verify": "python %AI_WORKSPACE%\\_skill\\engines\\lexicon-resolve.py MTD --json"
+      "verify": "retired 2026-12: no replacement command"
     }
   ],
   "cost_ladder_legacy": {

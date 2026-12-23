@@ -11,7 +11,7 @@ metadata:
     secrets: none
     scheduler: hubclock-only
     token_budget: zero
-    engine: _skill/engines/mtm-wiki-query.py
+    engine: retired 2026-12 (no replacement command)
     registry: _registry/fleet-wiki-knowledge.json
     sub_skills:
       - mtm-wiki-query
@@ -29,16 +29,10 @@ parent_skill: aex-agent-evolution
 
 ## TR0
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-wiki-query.py query "<keywords>" --brief
-python %AI_WORKSPACE%\_skill\engines\mtm-wiki-query.py resolve <slug>
-```
+查詢工具（`mtm-wiki-query.py`）已退役（2026-12），沒有替代指令；直接在 vault 裡用 `rg` 搜關鍵字、開對應 slug 的檔。
 
 ## Absorb OneNote (P: backup → local scss1199)
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-wiki-onenote-absorb-job.py run --phase all
-python %AI_WORKSPACE%\_skill\engines\mtm-wiki-onenote-absorb-job.py status
-```
+OneNote absorb 工作（`mtm-wiki-onenote-absorb-job.py`）已退役（2026-12），沒有替代指令。
 
 Root: `P:\_Backup\scss_1015\__Work\_Intel\__onenote` then `Documents\OneNote Notebooks\scss1199`

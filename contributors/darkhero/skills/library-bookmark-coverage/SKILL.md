@@ -11,7 +11,7 @@ metadata:
     secrets: platform-cookies-read-only
     scheduler: hubclock
     token_budget: low
-    engine: ai_metadata/scripts/library_coverage.py
+    engine: retired 2026-12 (no replacement command)
     rider: metadata-acq-tick (sweep step, 360m interval)
 ---
 
@@ -30,7 +30,7 @@ about the pipeline, not about a module existing on disk.
 1. **Type-level fake** — a platform name valid in `config.Platform` / `PLATFORM_TUNING` /
    `classify_url`'s `social_fetch` list while `platforms.available()` has no `@register` for it.
    The config then *advertises* support that cannot run.
-   Guard: `tests/test_platform_registry.py` (the unimplemented set is DERIVED, never listed —
+   Guard: the Python registry test is retired 2026-12; no replacement command; the unimplemented set must be DERIVED, never listed —
    a hand-written list goes stale the moment an adapter lands).
 2. **Route-level fake** — an engine module imports fine and *nothing calls it*.
    `web_video_zct` worked for months while `probe_url` returned `non_fetch` for `web_video` and
@@ -41,28 +41,22 @@ about the pipeline, not about a module existing on disk.
    existed, `index.html` embedded a stale blocked-list, and every rebuild without `--probe`
    dropped the verdict back to 待驗證; kemono (login-free) was listed as needing verification.
    Rules (operator 2026-10-29, ai_metadata `216f9704`):
-   - 待驗證 is only the state BEFORE a live probe. A verified/blocked verdict is keyed on the (`scripts/library_coverage.py --probe`)
+   - 待驗證 is only the state BEFORE a live probe. A verified/blocked verdict is keyed on the
      credential-file fingerprint and survives rebuilds until the file changes.
      來源端阻擋, not a login request to the operator.
-   - A primary source that answers 403 (twitter) must show the archive lane (Wayback) as the (`tests/test_x_wayback_fallback.py`)
+   - A primary source that answers 403 (twitter) must show the archive lane (Wayback) as the
      live path with the per-account count it actually fetched — "blocked" alone is not a status.
-   - 不訂閱 = the download queue row is `declined` and the sweep never re-arms it; the (`scripts/library_coverage.py`)
+   - 不訂閱 = the download queue row is `declined` and the sweep never re-arms it; the
      bookmark itself stays (the operator's list is not the engine's state).
-   Guard (ai_metadata): `tests/test_auth_inventory.py`, `tests/test_bookmark_sweep_refresh.py`,
-   `tests/test_person_page_schedule_status.py`.
+   Guard (ai_metadata): the three Python status tests are retired 2026-12; no replacement command.
 
 CITE: `C:\claude_technique\technique_output\50-techniques\zt-producer-consumer-audit.md`.
 
 ## Run it
 
-```bash
-python scripts/library_coverage.py --gate
-```
-
-- `--gate` → non-zero exit on any **unwaived** gap. This is the PFKT verify command.
-- `--probe` → live yt-dlp probe for `web_video` rows that only a *generic* extractor could reach, (`scripts/library_coverage.py` probe_web_video)
-  cached in `runtime/library-coverage-probe.json`. Read-only against the operator's own pages:
-  it lists formats and downloads nothing. Never reads or prints cookie values.
+The coverage gate and live probe (`library_coverage.py`) are retired 2026-12; no replacement command. Check coverage by hand
+against the rules below; a probe is read-only against the operator's own pages (lists formats, downloads nothing) and
+never reads or prints cookie values.
 
 Coverage rules, in order of strength:
 
@@ -91,11 +85,11 @@ Doing fewer than all five re-creates one of the two lies above.
 5. `config.Platform` — **only if the platform is subscribable.** It is NOT the set of keys
    `guess_platform` can return; adding probe-only names there manufactures fakes.
 
-Then: `pytest tests/test_library_coverage.py tests/test_platform_registry.py tests/test_platform_tuning.py`.
+Then verify the five by hand (the Python coverage tests are retired 2026-12; no replacement command).
 
 ## Security invariants (seat red lines)
 
-- `CATCH_ALL_PLATFORM = "web"`, never a credentialed platform. The platform key selects (`tests/test_library_coverage.py`)
+- `CATCH_ALL_PLATFORM = "web"`, never a credentialed platform. The platform key selects
   `secrets/<platform>/cookies.txt` (`web_video_zct._cookiefile_for`,
   `downloader.download_via_extractor`), so a catch-all of `"youtube"` hands an arbitrary
   unknown host the owner's YouTube cookies. `web` has no secrets dir — that is the point.

@@ -13,7 +13,7 @@ metadata:
     required: false
     concept_id: HUBPULSE
     parent_skill: aex-agent-evolution
-    engine: _skill/engines/hubpulse.py
+    engine: C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe pulse
     registry: _registry/hubpulse-protocol.json
 ---
 
@@ -40,8 +40,8 @@ metadata:
 固定型與任務型（operator 2026-11-06）：rider 預設 `schedule_type: fixed`（長期週期）；帶 `--done-when "…" --task-session <id>` 才是 `task`。task rider 在 done_when 成立時 `register-rider rm` 拆掉、其 session archive，交 f1s-reverse-learning 收割。`hub usage status` 的 `task_riders` 列每個未完成的 done_when；`stale: true` = session 已自行 archive 但 rider 仍掛著，先拆。
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\hubpulse.py status
-python %AI_WORKSPACE%\_skill\engines\hubpulse.py classify
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse status
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse classify
 ```
 
 ## Tray 操作（Hub 區）
@@ -50,7 +50,7 @@ python %AI_WORKSPACE%\_skill\engines\hubpulse.py classify
 |------|------|
 | Open Hub Dashboard | portal |
 | Restart HubClock | 節拍層修復（禁止 silent auto-restart） |
-| Deploy fleet skills | 立刻 `hubpulse skills-apply` |
+| Deploy fleet skills | 立刻 `hub.exe pulse skills-apply` |
 | Open HubPulse status | `_registry/hubpulse-state.json` |
 | Watch | memory-watch（見 tray-memory-watch） |
 | Ship | ship_autopilot 背景 queue |
@@ -68,7 +68,7 @@ CREATE (ADUS / seat draft)
 ```
 
 ```powershell
-python %AI_WORKSPACE%\_skill\engines\hubpulse.py skills-apply
+C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe pulse skills-apply
 C:\ai_workspace\_skill\engines\rust\target\deploy\hub.exe skill-sync verify
 ```
 

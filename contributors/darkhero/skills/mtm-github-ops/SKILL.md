@@ -11,7 +11,7 @@ metadata:
     scheduler: session
     token_budget: zero
     required: false
-    engine: _skill/engines/mtm-github-fleet-scan.py
+    engine: retired 2026-12 (no replacement command)
     registry: _registry/mtm-protocol.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -21,7 +21,7 @@ parent_skill: aex-agent-evolution
 
 > **對齊 fracdigi**：`git-token-guard.ps1` 阻擋 raw `git diff`/`gh --log`；本 skill 用 **結構指紋** 取代全文 diff。  
 > **ship 慣例**：`git_smart.exe commit-push` + `ship-queue.exe`（見 `ztm-git-ship`）。  
-> **CITE:** `_registry/mtm-protocol.json` · `mtm_github_lib.py` · `fracdigi mfoMeta.ts`
+> **CITE:** `_registry/mtm-protocol.json` · `fracdigi mfoMeta.ts`
 
 ## 何時用（強制於 TRN 前）
 
@@ -40,13 +40,7 @@ C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_tool.exe prework "github repo 
 
 ### 1 架構快照 — TR0
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-github-arch.py --seat <seat> --max-chars 4000
-python %AI_WORKSPACE%\_skill\engines\mtm-github-arch.py --repo fracdigi/new.messages.fracdigi.com --json
-python %AI_WORKSPACE%\_skill\engines\mtm-github-arch.py --path C:\ai_workspace\ai_trader
-```
-
-輸出：top dirs、manifests、languages（`gh api` 或本地推斷）、entry points、git branch/dirty。
+架構指紋引擎（`mtm-github-arch.py`）已退役（2026-12），沒有替代指令。手動看 top dirs、manifests、entry points、`git status`／branch。
 
 ### 2 Source inventory and syntax
 
@@ -54,29 +48,16 @@ Use `rg --files` for the inventory and the project's own build (`cargo check`, `
 
 ### 3 結構 diff — 僅需要時
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-github-diff.py --seat-a ai_trader --seat-b ai_darkhero
-python %AI_WORKSPACE%\_skill\engines\mtm-github-diff.py --seat-a fracdigi --seat-b ai_demo --files package.json,AGENTS.md
-```
-
-- 預設：**目錄 + manifest + lockfile hash**，非全文
-- `--files`：bounded `git diff --stat --no-index`（符合 git-token-guard）
-
-### 4 全艦掃描 — TR1
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-github-fleet-scan.py --write --brief
-```
-
-持久化：`_registry/mtm-audit/github-fleet-latest.json`（portal / 下一輪 chat 單檔讀取）。
+結構 diff 與全艦掃描引擎（`mtm-github-diff.py`、`mtm-github-fleet-scan.py`）已退役（2026-12），沒有替代指令。
+比**目錄 + manifest + lockfile hash**，非全文；檔案差異用 bounded `git diff --stat --no-index`（符合 git-token-guard）。
 
 ## Token 規則
 
 | 禁止 (TRN) | 改用 (TR0/TR1) |
 |------------|----------------|
-| 整 repo Read | `mtm-github-arch.py --max-chars N` |
-| raw `git diff` | `mtm-github-diff.py` 或 `git diff --stat` |
-| `gh run view --log` | `gh_ci.py` 或 `--log-failed \| head` |
+| 整 repo Read | `rg --files` 清單 + 窄讀 |
+| raw `git diff` | `git diff --stat` |
+| `gh run view --log` | `--log-failed \| head` |
 | 逐檔探索 entry | project-matrix `entry` |
 
 ## fracdigi 對齊
@@ -89,7 +70,7 @@ python %AI_WORKSPACE%\_skill\engines\mtm-github-fleet-scan.py --write --brief
 | ship | `ship.bat` = `git_smart` + `vercel --prod` |
 | token guard | hooks `git-token-guard.ps1` — 與本 skill 互補 |
 
-project-matrix `components` 用 `--seat fracdigi` 或 `--repo owner/repo` 解析。
+project-matrix `components` 列出各 repo 位置。
 
 ## 配對 skill
 
@@ -107,12 +88,4 @@ project-matrix `components` 用 `--seat fracdigi` 或 `--repo owner/repo` 解析
 gh auth status   # schema only — 引擎不印 token
 ```
 
-無 gh 時引擎降級為本地 git + manifest 推斷。
-
-## 自測
-
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-github-arch.py --seat ai_darkhero
-python %AI_WORKSPACE%\_skill\engines\mtm-github-diff.py --seat-a ai_darkhero --seat-b ai_trader
-python %AI_WORKSPACE%\_skill\engines\mtm-github-fleet-scan.py --agent ai_darkhero --brief
-```
+無 gh 時用本地 git + manifest 推斷。

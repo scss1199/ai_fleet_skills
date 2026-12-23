@@ -25,11 +25,11 @@ code on their phone into a web page; the agent polls it. The code never enters c
      `crypto.timingSafeEqual` after a length check. Returns `{code, age_s}`; `consume=1` marks `consumedAt` and a
      consumed code is never returned again. Codes older than ~10 min are treated as expired.
    - `/otp` page: one input + inline success text (no modal, no `alert`).
-2. **Agent poller** `scripts/otp_poll.py` (stdlib): reads base URL from `OTP_RELAY_BASE`, key from `OTP_AGENT_KEY`
-   env or a gitignored key file; polls every ~4 s; prints the code and exits 0; exit 2 on timeout. A code is
+2. **Agent poller** (`scripts/otp_poll.py` is retired 2026-12; no replacement command; the agent polls the GET route itself): reads base URL from `OTP_RELAY_BASE`, key from `OTP_AGENT_KEY`
+   env or a gitignored key file; polls every ~4 s until a code or the deadline. A code is
    usable when present and (`age` unknown or `age <= --max-age`).
 3. **Flow**: agent starts login -> portal sends SMS -> agent notifies operator ("post the code at <site>/otp") via the
-   portal/LINE channel -> `otp_poll.py --wait 300` -> type code into the portal form -> verify logged-in state.
+   portal/LINE channel -> poll for up to 300 s -> type code into the portal form -> verify logged-in state.
 
 ## Rules
 - Key and blob token: set with the deploy CLI's env command, values never printed or logged.

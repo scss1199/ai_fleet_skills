@@ -2,7 +2,7 @@
 name: ztm-portal-google-sso-edge
 description: >-
   Cursor Edge ONLY: Google SSO for ai-darkhero.kyloren.workers.dev portal + optional GCP
-  redirect URI. Pairs with mtm-portal-sso-verify.py TR0 probe. OOM-safe tabs.
+  redirect URI. OOM-safe tabs.
 metadata:
   fleet:
     lane: zero-token-mechanism
@@ -13,7 +13,7 @@ metadata:
     concept_id: VAR_AUTH
     species: VAR
     parent: ztm-cursor-edge-auth
-    engine: _skill/engines/mtm-portal-sso-verify.py
+    engine: retired 2026-12 (no replacement command)
     registry: _registry/portal-sso-edge-protocol.json
 ladder_ref: _registry/fleet-token-ladder.json
 parent_skill: aex-agent-evolution
@@ -31,15 +31,11 @@ parent_skill: aex-agent-evolution
 - GCP OAuth client 缺 redirect URI（`redirect_uri_mismatch`）
 - 被動 digest 需確認登入後可讀 JSON
 
-## TR0 先跑（禁先開瀏覽器）
+## TR0 先跑
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-portal-sso-verify.py --brief
-python %AI_WORKSPACE%\_skill\engines\mtm-portal-sso-verify.py --write-runbook
-```
+TR0 探針（`mtm-portal-sso-verify.py`）已退役（2026-12），沒有替代指令；直接走 Phase A。
+若 Phase A 出現 `redirect_uri_mismatch` → 走 **Phase B**（實際 mismatch 只在 Google 錯誤頁可見）。
 
-`probe.ok=true` → OAuth **起點**正常（302→Google）；**不代表** redirect URI 已白名單。  
-若 Phase A 出現 `redirect_uri_mismatch` → 走 **Phase B**（實際 mismatch 只在 Google 錯誤頁可見，TR0 探針可能 false negative）。
 
 ## Browser MCP 閘（ai_darkhero 常見）
 
@@ -73,9 +69,8 @@ python %AI_WORKSPACE%\_skill\engines\mtm-portal-sso-verify.py --write-runbook
 
 ## Verify + ledger
 
-```powershell
-python %AI_WORKSPACE%\_skill\engines\mtm-portal-sso-verify.py --brief
-```
+以 Phase A 第 7–8 步的結果驗證。
+
 
 Ledger 範本（禁密碼）：
 
@@ -86,4 +81,4 @@ Ledger 範本（禁密碼）：
 
 ## CITE
 
-`_registry/portal-sso-edge-protocol.json` · `ztm-cursor-edge-auth` · `mtm-portal-sso-verify.py`
+`_registry/portal-sso-edge-protocol.json` · `ztm-cursor-edge-auth`

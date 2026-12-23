@@ -72,16 +72,9 @@ not fail.
 
 **Retry rule.**
 
-- Regression cases are pinned in the engine itself as a subcommand — there is no
-  `_skill/engines/test_*.py` convention to hook into:
+- The engine and its regression subcommand (`sso_browser.py selftest`) are retired 2026-12; no replacement
+  command. Check any realm `validate` change by hand against the login-page URL.
 
-  ```powershell
-  python C:\ai_workspace\_skill\engines\sso_browser.py selftest
-  ```
-
-  Exit `0` = pass, `1` = fail. It pins the exact false-positive URL plus two
-  `gov.isso.tpbusker` cases to prove no regression. **Run it after touching any
-  realm's `validate` block or any matcher code.** Measured 2026-08-08: `7/7 passed`.
 - When adding a realm, `logged_out_url_contains` must name the **host and path** of the
   IdP (`accounts.google.com/`, `/signin/identifier`, `/ServiceLogin`), never a bare
   product word.

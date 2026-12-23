@@ -25,12 +25,11 @@ BLOCKED 原文：
 <paste 完整 BLOCKED by Accountability Enforcer ...>
 
 ## 必做（curator 代跑，禁止問 operator）
-1. `python %AI_WORKSPACE%\_skill\engines\accountability-unblock.py parse --text "<原文>"`
-2. `python %AI_WORKSPACE%\_skill\engines\accountability-unblock.py plan --agent <Agent>`
-3. **完成 plan 內所有未完成工作**（inbox pickup→執行→ack、result-field evidence、schtasks 清理等）
-4. `python %AI_WORKSPACE%\_skill\engines\accountability-unblock.py remediate --agent <Agent> --execute --clear --by curator-unblock`
-5. `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe accountability-enforce --agent <Agent>` 確認 level≠suspended
-6. SUBMIT `_inbox/from_projects/ai_darkhero/accountability-unblock-<agent>-<date>.md`
+1. 讀 BLOCKED 原文，辨識 seat 與原因（解析工具已退役（2026-12），沒有替代指令）
+2. 依原因列出該 seat 未完成工作（plan 工具已退役（2026-12），沒有替代指令）
+3. **完成清單內所有未完成工作**（inbox pickup→執行→ack、result-field evidence、schtasks 清理等）
+4. `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe accountability-enforce --agent <Agent>` 確認 level≠suspended
+5. SUBMIT `_inbox/from_projects/ai_darkhero/accountability-unblock-<agent>-<date>.md`
 ```
 
 ## 紅線
@@ -41,5 +40,5 @@ BLOCKED 原文：
 
 ## CITE
 
-- `_skill/engines/accountability-unblock.py`
+- `C:\ai_workspace\ai_darkhero\rust\target\deploy\hk_comp.exe accountability-enforce`
 - `_registry/fleet-skill-routing.json`

@@ -115,7 +115,7 @@ still shows what the file declares — none of it is proved. At most 40 theorems
 - The checker guards against sloppy or hallucinated proofs, not against a source that ships its
   own macros or metaprograms (`text_flags` lists those keywords). Do not write them to get a pass.
 - `_lean/` is shared by the whole fleet: do not edit the toolchain, `hubmath/` or `state/` from
-  a task. Upgrades go through `hk_lean install` + `setup_mathlib.py` (curator lane).
+  a task. Upgrades go through `hk_lean install` (curator lane; `setup_mathlib.py` is retired 2026-12; no replacement command).
 
 ## AI and formal mathematics — what the public record says (read 2026-10-20)
 
@@ -160,12 +160,8 @@ For an idea about an open problem ("this formula should make it easy"), run four
 
 1. **Name the exact formula** and what is proved about it, with the source. An idea that turns out to be a
    known equivalent of the conjecture is not a shortcut: say "equivalent, still open".
-2. **Numeric probe** (`python C:/ai_workspace/_skill/engines/zeta_probe.py all`, mpmath, CPU, ~3 s, JSON):
-   `zeros --n N` finds zeros of `ζ(1/2+it)` by sign changes of Hardy's Z, compares them with Odlyzko's
-   table, and checks the count against `N(T)` (all zeros below that height are on the line);
-   `ramanujan --alpha a` evaluates both sides of Ramanujan's Möbius formula; `riesz` tabulates the
-   Riesz and Hardy–Littlewood sums; `master` checks Ramanujan's master theorem on them; `minus12` shows
-   `1+2+3+… → ζ(-1)`. Numbers cover finitely many cases: evidence, never proof.
+2. **Numeric probe**: the mpmath probe engine (`zeta_probe.py`) is retired 2026-12; no replacement command. Compute by hand with mpmath where
+   the idea needs it; numbers cover finitely many cases: evidence, never proof.
 3. **Lean lemma**: prove the steps Mathlib supports and list the ones it does not.
    `_skill/engines/lean/riemann_zeta_steps.lean` (PROVED, receipt beside it): `ζ(-1) = -1/12`,
    `ζ(0) = -1/2`, `ζ(-2) = 0`, no zero with `Re s ≥ 1`, zeros reflect under `s ↦ 1-s`, every non-trivial
@@ -220,5 +216,5 @@ each maps several GB of `.olean` files. Default timeout 600 s.
 
 ## CITE
 
-`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl` · `_lean/README.md` · `_lean/tests/test_leanctl.py` (offline verdict tests) ·
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_lean.exe leanctl` · `_lean/README.md` ·
 `_lean/evidence/selftest.json` (live controls) · Lean v4.34.0 + Mathlib `v4.34.0`

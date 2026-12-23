@@ -36,7 +36,7 @@ parent_skill: browser-login-handoff
 | Drive `_jobs` → 重運算 → OUT 夾 | `python _line/meetings_web_job.py --poll`（單場：`--code --date --meeting-no --process-file`） | clasp 權杖 |
 | repo 鏡像 ⇄ Drive | `python _line/sync_drive.py push [--only <rel>]` / `pull` / `sync` | clasp 權杖 |
 | 大於約 7 MB 的單檔 → Drive | Drive 連接器（MCP create_file）傳不上去；改用 `_line/sync_drive.py` 的 `_resumable_upload`。它把 MIME 寫死成 zip：PDF 等非 zip 檔上傳後再用 resumable PATCH 帶 `mimeType`（例 `application/pdf`）重送，讀回 Drive 的 mimeType 確認（2026-12-16 實測） | clasp 權杖 |
-| IG 素材 → Drive | `python _line/ig_push_drive.py --term <t>`，確認後加 `--push`（授權說明 `--help-auth`） | 見 `--help-auth` |
+| IG 素材 → Drive | `ig_push_drive.py` 已退役（2026-12），沒有替代指令；手動用 Drive 連接器或 `_line/sync_drive.py` 上傳 | clasp 權杖 |
 | Drive → 網站顯示 | GAS GET `website-drive-list&folderId=<id>`、`website-workspace`、`website-committees`、`website-events`；網站重建 `python ztm.py website` | 公開 GET |
 | 網站 → Drive（名冊／registry） | Vercel 呼叫 GAS `website_registry_save`（`GAS_WEBAPP_URL` + `GAS_WRITE_SECRET`，技能 `jci-ztm-deploy`） | GAS secret |
 | Drive 整理（搬／改名／共用／trash） | `_line/gas_client.py` 的 `post({"op": "drive_move_files", "secret": vault_secret(), "files": [{"id":…, "destFolderId":…}]})`；`drive_rename_files` 用 `files:[{id,name}]`；`drive_share_files`／`drive_unshare_files` 用 `shares:[{id,email,role}]`；`drive_trash_files` 用 `ids:[…]` | GAS secret |
