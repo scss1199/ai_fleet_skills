@@ -28,15 +28,13 @@ metadata:
 C:\ai_workspace\ai_theater\rust\bin\theater.exe status-table
 C:\ai_workspace\ai_theater\rust\bin\subtitle_tick_gate.exe
 C:\ai_workspace\ai_theater\rust\bin\theater_tick.exe tick --limit 2
-python scripts/mtm_mgmq_xpu_queue.py --stt-only --from 170 --to 1
-python scripts/mtm_mgmq_xpu_queue.py --mt-drain --from 170 --to 1
 ```
 
 ## HubClock (same fabric as P: library acq-tick)
 
 - Rider id: `theater-subtitle-tick` @15m
 - **Must sit in GUARD band** (near `metadata-tray-watchdog`, early in `hosts.json`) — end-of-list riders starve under `MAX_CONCURRENT=8`
-- Gate exit 0 = has work; tick self-spawns `mtm_mgmq_xpu_queue.py`
+- Gate exit 0 = has work; `theater_tick.exe` starts the queue itself; there is no separate queue command
 - **JA-first:** tick uses `--stt-only` when `need_p1>0`; ZH via `--mt-drain` later / re-export anytime
 - Order: `configs/subtitle_queue_order.json` — MegamiParadise (mo/sm) → QueenMistress (queen-road) → rest; bible from AV01/hohoj
 

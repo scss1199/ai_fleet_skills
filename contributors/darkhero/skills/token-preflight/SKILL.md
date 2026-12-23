@@ -7,7 +7,7 @@ description: Route non-trivial coding, audit, research, deployment, or multi-ste
 
 When the user invokes `FAMES`, load the `fames` skill and account for every phase under `_registry/fames-protocol.json`. Token Preflight remains the required first execution step; it is not a substitute for the full FAMES completion contract.
 
-Run `python scripts/preflight.py --agent <seat> --task "<request>"` before broad exploration.
+Run `C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_tool.exe prework --agent <seat> "<request>"` before broad exploration.
 
 Keep only five fields hot: outcome, verification, state, next action, blocker.
 

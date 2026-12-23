@@ -54,19 +54,14 @@ npx -y rea-agents@6.8.0 analyze-javascript-application "<absolute path to app or
 - 加殼的程式和伺服器端邏輯通常拆不出來，這時照實寫 UNKNOWN，不要用猜的補。
 - 分析在本機跑，但結果一旦貼進對話就會送到模型供應商：只把需要的片段帶進對話。
 
-## 同一套做法用在自己的原始碼（f1s_rea，2026-11-13）
+## 同一套做法用在自己的原始碼（2026-11-13）
 
-REA 讀的是 binary 與 JavaScript；F1S 與各 cwd 是 Python，工具用不上，做法照用：從實際會跑的成品往回拆、每一步附
+REA 讀的是 binary 與 JavaScript；F1S 與各 cwd 有原始碼，工具用不上，做法照用：從實際會跑的成品往回拆、每一步附
 證據、列出重建必須保留的義務、重建後用比對判定。文件、註解、docstring 都不算證據。零模型呼叫。
 
-```bash
-E=C:/ai_workspace/_skill/engines/f1s_rea.py
-python "$E" map <seat|hub>     # 每個 .py 分成 live／skill／test_only／orphan，另列 untested（會跑但沒有測試點名）
-python "$E" why <file>         # 從入口到這個檔的 file:line 鏈；沒有鏈就是 orphan
-python "$E" ledger <file>      # 重寫必須保留的義務：CLI 子命令、store、呼叫者、測試
-python "$E" order [seat ...]   # 每個 cwd 一張完整的拆解重整令（預設全部 live cwd）
-python "$E" status             # 各 root 的數字與上次到這次的變化
-```
+原本的 `f1s_rea.py` 已退役，沒有替代指令；做法改用現有工具：找沒人呼叫的函式與檔用
+`C:/ai_workspace/ai_darkhero/rust/target/deploy/hk_f1sb.exe prune scan --cwd C:/ai_workspace/<cwd>`，每個 cwd 的殘留分數用
+`C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe rlz residue`，呼叫鏈用 `git grep -n -F "<檔名>"`。下面是判讀規則：
 
 - 入口＝`~/.claude/settings.json`、`_registry/hosts.json`、各 cwd 的 settings／hooks／.cmd／.ps1（run），以及技能、章程、
   記憶、`ztm-task-routes.json`（skill）。.ps1／.cmd 也是圖上的節點，所以經 wrapper 啟動的檔算得到。

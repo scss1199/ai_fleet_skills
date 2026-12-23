@@ -59,8 +59,8 @@ Playwright CLI = `microsoft/playwright-cli`（Apache-2.0）。F1S 只取做法�
    改動前後各跑一次，數字只能下降；新增的 finding 要修或寫明理由。其餘要判斷的規則
    （層級、文案、深色模式、i18n）依 `https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md`
    逐條人工檢查，用 `file:line` 回報。
-5. **截圖驗證（取代 Playwright CLI，不安裝）**：在 Claude 內建瀏覽器開頁面（本機檔案先用
-   `python -m http.server <port> --bind 127.0.0.1` 起站），`resize_window` 375×812 與桌面各截一次；
+5. **截圖驗證（取代 Playwright CLI，不安裝）**：在 Claude 內建瀏覽器開頁面（專案資料夾內的本機檔案
+   直接用 `navigate` 開檔案路徑；要走 http 才能跑的頁面用該 repo 的 `.claude/launch.json` 起站），`resize_window` 375×812 與桌面各截一次；
    `javascript_tool` 量 `document.documentElement.scrollWidth === innerWidth`（不可橫向捲動），並在頁面上查
    執行時才產生的欄位（JS 字串組出來的，lint 看不到）：
    `[...document.querySelectorAll('input,select,textarea')].filter(e=>e.type!=='hidden'&&!e.labels?.length&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')).length`
