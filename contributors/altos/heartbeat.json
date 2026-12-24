@@ -1,18 +1,19 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-24T08:00:00.053057+00:00",
+  "at": "2026-12-24T11:00:00.049939+00:00",
   "outcome": "error",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "a3b62d4a3d66dabc2230eae50f968c75428f587b",
+  "source_commit": "59ed58a75acc4f94894cf46488cf03212d306762",
   "copies": 1,
   "skills": {
-    "manifest": "ba46140a47ab8a54",
-    "same": 63,
+    "manifest": "c88f10ac9ce400fa",
+    "same": 62,
     "updated": [
       "f1s-rlz",
+      "mtm-api-pool-offload",
       "windows-runtime-pitfalls"
     ],
     "added": [],
