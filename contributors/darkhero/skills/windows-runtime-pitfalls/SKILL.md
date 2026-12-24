@@ -255,15 +255,11 @@ parent_skill: ztm-verify-before-done
   （3061 幀仍要 1858 次 OCR）；改比對近白色字幕遮罩（HSV V≥200、S≤60，縮到 360×58，mean abs diff ≥4 才重辨識）
   降到 277 次、274 s。（同上）
 
-- **加負載先拿 load grant（darkhero，operator 2026-10-24 兩次斷電）**：觸發斷電的是「負載突然加上去」，不是負載高
-  （01:12:54 A770 1 秒內 49→150 W，疊在約 165 W 的 CPU 上；比這台機器以前扛過的總負載還低）。所以整套測試、build、
-  模型載入、批次轉檔、字幕 lane 這類會加負載的工作，開始前先跑
-  `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant wait --owner <seat>/<task> --step <W>`（exit 0 才做；
-  或 `tray.exe load-grant run --owner … --step … -- <cmd>`）。放行條件：近 60 s CPU+A770 功率 p90−p10 ≤ 30 W、這一步 ≤ 40 W、
-  加上去 ≤ 250 W、距上一次放行 ≥ 20 s、感測紀錄是新的。超過 40 W 的工作要自己分段加，每段再申請；被拒就等，不要硬跑。
-  托盤狀態列顯示目前功率與最新一次放行。
-  等待是內建的：`wait`／`run` 每 2 s 重問一次直到 `--timeout`（預設 900 s），不要自己寫重試迴圈或手動重跑；只有
-  `step …`、`held` 開頭的拒絕等也沒用（改小 `--step` 或分段）。`run` 有執行上限：owner 尾段 rlz／tests／ship 3600 s、
+- **加負載先拿 load grant（darkhero；operator 2026-12-24「只有工作順位排序而已」）**：沒有任何功耗、起伏或同時件數限制，
+  只排順位：ai_darkhero > sdnext_a770 > 其他專案。整套測試、build、模型載入、批次轉檔這類重工作用
+  `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner <seat>/<task> --step <W> -- <cmd>` 啟動
+  （`wait` 只登記不啟動）：立刻放行，並照 owner 的順位給 CPU 優先序。`--step` 只是紀錄，不用分段、不用排隊等別人做完。
+  等待是內建的：只有操作者暫停時才會等，不要自己寫重試迴圈。`run` 有執行上限：owner 尾段 rlz／tests／ship 3600 s、
   其他 7200 s，到點結束整棵行程樹回 124。自己的測試套件用 `--max-s` 設成上次全綠耗時的約 3 倍（ai_theater 2026-11-28：
   全套 214 s 的 pytest 因單一測試一次送約 100 萬筆卡到 3600 s 上限；pytest-timeout 對卡在子行程的測試不會觸發）。
   全機控制權歸 ai_darkhero（operator 2026-11-11）：電源姿態 sleep/nap/awake、夜間佇列、tray、load grant 的設定只由
@@ -272,8 +268,8 @@ parent_skill: ztm-verify-before-done
   斷電不會先通知，所以可恢復清單必須在斷電前就存在。對話起的長背景工作（build、批次、長測試）開跑前
   `C:\ai_workspace\ai_darkhero\rust\target\deploy\tray.exe power-resume job add --owner <seat>/<task> --load light|heavy --cwd <dir> -- <cmd>`，
   跑完 `job done <id>`；指令本身要能重跑（從自己的進度檔接續，不靠記憶體）。開機後由 logon 入口跑 `resume`：
-  斷電開機先冷卻、有開 Remote Control 的對話先在桌面 app 重開（手機上的「未連接」因此消失）、輕工作先跑、重工作
-  只經 `tray.exe load-grant run` 一次一個、A770 工作一律不從這裡重啟、短時間內再斷一次就只跑輕的、斷電當下正在跑的重工作
+  有開 Remote Control 的對話先在桌面 app 重開（手機上的「未連接」因此消失）、輕工作先跑、重工作
+  經 `tray.exe load-grant run` 同時起、A770 工作一律不從這裡重啟、短時間內再斷一次就只跑輕的、斷電當下正在跑的重工作
   隔離到 operator `clear`。開機後要知道接回了什麼：`tray.exe power-resume status`；不要自己寫開機自啟或排程來重跑。
 - **手機上看不到某個 seat，先問引擎，不要叫 operator 回終端機按 y/n（darkhero，operator 2026-12-13）**：
   每個 seat 資料夾一個隱藏的 `claude remote-control` 伺服器，由

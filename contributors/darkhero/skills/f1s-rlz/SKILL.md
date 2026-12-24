@@ -38,7 +38,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
    寫程式的和驗證的不能是同一個子代理。
 3. 重工作（cargo build/test、大型 pytest）一律包
    `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner <cwd>/rlz --step 40 -- <cmd>`，cargo 加 `-j 4`，
-   同時間只跑一個；A770 負載要經 load_grant（A310 才是斷電原因，2026-12-14）；前景必須順暢。
+   可以同時跑，沒有功耗上限（operator 2026-12-24）；A770 負載照樣先登記，順位 ai_darkhero > sdnext_a770 > 其他；前景必須順暢。
 4. 測試綠燈 → `git_smart.exe commit-push` → 重量指標 → `curator_orders answer <cwd> <n> --evidence commit:<sha> --note "<前> -> <後>; …"`。
    做不了就 `--cannot "<逐項原因>"`，不要沉默。
 
@@ -160,7 +160,7 @@ C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe rlz residue    # 清�
 
 ## 排程規則（curator 維護，其他 cwd 只需知道）
 
-- 清理線的同時輪數＝電腦餘裕：`load_grant.recent_power` 低於 210 W 才發，每多 40 W 餘裕多一條，最多 4 條；每 5 分鐘最多起一輪。
+- 清理線最多同時 4 輪，不看功耗（operator 2026-12-24）；每 5 分鐘最多起一輪。
 - 只挑安靜的 cwd：20 分鐘內沒有任何對話寫入、沒有已認領的令、沒有進行中的移植輪；最久沒動的先。
 - 驗收通過後還有殘留，隔 24 小時再發下一輪；`cannot`、三次驗收不過、沒人認領，隔 7 天再問。
 - operator 點名的清理輪：`hub rlz residue start [cwd…]`（不寫＝全部 cwd）。不等安靜、不等冷卻，未追蹤檔每一個都算分（部署進來的技能副本 `.claude|.cursor|.agents/skills` 不算）；令裡會要求先 `hk_misc goal-compact park <cwd>`、只讀零模型指令輸出、搬檔交給 Sonnet 子代理。
