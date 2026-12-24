@@ -50,7 +50,7 @@ Voice cloning of any kind needs the speaker's consent first.
 OmniVoice candidate (not trialled; checked against the repos 2026-11-12). Its engine is k2-fsa/OmniVoice
 (Apache-2.0). The only route allowed without the Electron app is `pip install omnivoice` into the video-brief venv,
 then `omnivoice-infer --model k2-fsa/OmniVoice --text ... --output x.wav`. That route is PyTorch, so pin CPU
-explicitly and never use `xpu`. Run it under load_grant like any heavy CPU job. Its language list has Mandarin
+explicitly and never use `xpu`. Its language list has Mandarin
 `zh` but no zh-TW variant. The GGUF build (VoiceStudio docs/engines/omnivoice-gguf.md) ships only in the desktop
 installer or a source build. Its `auto` backend opens the first discrete Vulkan GPU, which is the A770 here, so
 `OMNIVOICE_DEVICE=cpu` plus `OMNIVOICE_GGUF_BACKEND=cpu` would be mandatory. Its weights are stated noncommercial,
@@ -69,7 +69,7 @@ built from a 7 s reference sentence plus its transcript, and `synth.py`. What th
   against 27-33 % for Traditional input at default speed. Convert zh-Hant text to Simplified for synthesis only;
   inline pinyin hints gave no measurable gain.
 - CPU only (`device_map="cpu"`) costs about 35 s of compute per second of audio, so a 32 s paragraph is ~19 min:
-  run it in the background under load_grant, one paragraph per run, and score each wav by ASR before the next.
+  run it in the background, one paragraph per run, and score each wav by ASR before the next.
 - Packaged since 2026-11-30 as ai_zonghe skill `voice-clone-narrate` (`ai_zonghe/skills/voice-clone-narrate/`):
   its `voice_clone.py` enroll/say script is retired 2026-12; no replacement command. Synthesize with the tuned
   defaults above (write numbers out in words); a first run downloads 3.1 GB of CC-BY-NC weights.

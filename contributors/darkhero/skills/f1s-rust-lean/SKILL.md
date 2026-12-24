@@ -42,7 +42,7 @@ operator 2026-12-22「轉rust完看要如何搭配lean把編譯好的程式檢�
 
 ## 步驟
 
-工具 `rlz_lean`（std-only Rust）。第一次或更新後，包在 load_grant 裡建置：
+工具 `rlz_lean`（std-only Rust）。第一次或更新後建置：
 `cargo build --release --manifest-path C:/ai_workspace/_skill/engines/rust/rlz_lean/Cargo.toml`。
 Lean 位置用 `--lean-bin` 或環境變數 `LEAN_BIN`；Dark-Hero 在 `C:/ai_workspace/_lean/toolchains/` 下，有 `lean-4.36.0-windows/bin` 就用它，
 沒有才用 `lean-4.34.0-windows/bin`（少兩個獨立檢查器）。

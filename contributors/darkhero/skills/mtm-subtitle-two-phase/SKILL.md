@@ -57,7 +57,7 @@ C:\ai_workspace\_skill\engines\register-rider.exe add HubClock theater-subtitle-
 
 ## Always on, no confirmation steps (ai_theater operator 2026-10-12/10-23)
 
-- Subtitle conversion runs whenever no higher-priority load holds the box (A770-busy or a load_grant denial holds it; nothing else does); the pipeline has no "please confirm" step.
+- Subtitle conversion runs whenever no higher-priority load holds the box (a busy A770 holds it; nothing else does); the pipeline has no "please confirm" step.
 - Any claim that lanes are running, loaded or progressing cites a reading taken this turn (`ai_theater/runtime/subtitle_cpu_lanes.json`, the process list); without one it is UNKNOWN. Idle lanes with pending work are a bug to fix, not a status to report.
 
 ## Docs

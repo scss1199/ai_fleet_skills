@@ -83,7 +83,7 @@ operator 2026-10-15：「把免費模型額度用在做這種背景資料搜尋�
 | Perplexity、TypeSafe Jev、Claude／ChatGPT 方案 API 額度 | 多篇 | 付費或沒有免費層 | 永不路由 |
 | Tavily | IG／Threads 多篇 | 無 key 打 `api.tavily.com/search` 回 401（2026-11-20）；金鑰表與 token-onboard 都沒有它；免費層 1000 次/月要 operator 開帳號 | 不路由（搜尋已有 jina-DDG／Bing 免 key，0.6 秒 20/20 相關，見上表） |
 | AssemblyAI | IG／Threads 多篇 | 無 key 打 `api.assemblyai.com/v2/transcript` 回 401（2026-11-20）；金鑰表沒有；音檔會外送 | 不路由（本機 faster-whisper 不外送，Deepgram 已 ok:4 為雲端備援） |
-| OpenVINO（本機 ASR／OCR 加速） | 卡片 kyloren-knowledge-social cards/bc6c9753b20673d7（Apache-2.0） | 2026-11-24 未安裝（`import openvino` ModuleNotFoundError），未量測 | 不路由，ASR 照舊 faster-whisper；要試只准 `device="CPU"`（`AUTO`／`GPU` 會挑到 A770＝紅線），先 `load_grant` 再量，同逐字稿且 CPU 秒數較低才接 |
+| OpenVINO（本機 ASR／OCR 加速） | 卡片 kyloren-knowledge-social cards/bc6c9753b20673d7（Apache-2.0） | 2026-11-24 未安裝（`import openvino` ModuleNotFoundError），未量測 | 不路由，ASR 照舊 faster-whisper；要試只准 `device="CPU"`（`AUTO`／`GPU` 會挑到 A770＝紅線），同逐字稿且 CPU 秒數較低才接 |
 | Codex | 多篇 | 本機 2026-08-13 起隔離（_delete/2026-08-13-codex-purge），不可呼叫 | 拒絕（隔離，永不路由） |
 | Qwen DashScope（阿里百煉） | 2026 文章（free-pool 候選） | 無 key：key-health 與 api-matrix 都沒有 dashscope；2026-11-23 未註冊、未呼叫 | 不路由（no key, needs operator onboarding；有 key 後再用 hk_pool openai 端點探測） |
 | Gemini 新模型（AI Studio 免費層） | 2026-11-14 Hydrogen 文章（「free tier in AI Studio」）、Gemini Decision 1 文章 | 同 3 把 gemini key，4 任務：gemini-3.5-flash-lite 4/4 0.9–1.5 秒、gemini-3.8-flash 3/4 4.5–6.0 秒（1 次 503）、gemini-4-hydrogen 3/4 19–63 秒（1 次 503）、gemini-decision-1 免費層 404 | 已接：`Pool.GEMINI_FREE`，金鑰表模型 429/503/404 時同 key 換下一個模型（強制 404 實測 0.9 秒回答）；hydrogen 太慢不列 |
@@ -166,7 +166,7 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
 - 免費池回空或全部 provider 失敗：照實回報，再改用本對話的工具，不要編。
   `__ERR__ <provider> circuit-open` 是斷路器自己計時（`_registry/free-api-health.json` 的 `open_until`：連錯退避 60 秒起、上限 15 分；402 預算用完鎖 24 小時），不要請 curator「重設」——重設只會再打一輪 429／402。
   先看 `hk_keys key-health summary`：`restricted`／`quota0`／`ratelimited` 是帳號端狀態，照 `api-key-apply` 狀態表處理（不在同一帳號狂換 key），不是本機能修（ai_nuwa 2026-11-07：groq restricted、cerebras quota0、gemini ratelimited、mistral 402，同時 nvidia-nim／openrouter 退避中，30 分後 nvidia-nim 已自己關回）。研究稿要能等就把 `__ERR__` 那幾題排晚點重跑。
-- 穿戴中的身體渲染圖／照片（如鞋款試穿圖）屬私密圖，不送任何外部 API（含 gemini 視覺）；本機目前沒有視覺模型（2026-11-07 `ollama` :11434／:11436 皆無），所以這類圖只能在本對話自己看，沒有免費路線。純文字、草圖、不含身體的產品圖照常可走外部視覺模型。要加本機 CPU 視覺模型是 load_grant 配置決定，向 curator 提案，不得放上 A770。
+- 穿戴中的身體渲染圖／照片（如鞋款試穿圖）屬私密圖，不送任何外部 API（含 gemini 視覺）；本機目前沒有視覺模型（2026-11-07 `ollama` :11434／:11436 皆無），所以這類圖只能在本對話自己看，沒有免費路線。純文字、草圖、不含身體的產品圖照常可走外部視覺模型。要加本機 CPU 視覺模型由 curator 決定，向 curator 提案，不得放上 A770。
 - 確認一個資料源時一併記下：免金鑰與否、歷史深度（每類別第一天）、每日量與每頁耗時（決定節奏與總時數），以及
   同題試過失敗的來源和錯誤碼，讓別的座位不再重探；原始 JSON 按日落地並把 sha256 寫進 pull_log。
   指定的免金鑰端點回 503／429 時，退路要留痕不偽裝：把狀態碼＋回應本文原樣記進 pull_log，先讀 429 頁面指到的說明
@@ -188,7 +188,7 @@ operator 2026-10-16（ai_trader）：「只要搜東西，確定哪些網站是�
   兩支不同手機的錄音先比 PCM（ffmpeg 解成 16k 單聲道逐點相減，max|A−B|=0 就是同源，只轉一支；sha256 不同、大小相同不代表不同聲音）。
   單程序 4 執行緒約 2.7 倍即時，8 程序並行加總卻沒有線性放大（記憶體頻寬飽和；run_log 24 塊、約 14,493 秒音訊花約 2.5 小時，
   每塊 234–6,992 秒不等），所以要快是切 10 分鐘塊、最需要的時段先跑、每塊逐段 flush JSONL，先交出要用的部分；開跑前照
-  windows-runtime-pitfalls 先拿 load grant。講者分群：pyannote 管線要 HF token 不能離線，但快取的 `wespeaker-voxceleb-resnet34-LM`
+  windows-runtime-pitfalls。講者分群：pyannote 管線要 HF token 不能離線，但快取的 `wespeaker-voxceleb-resnet34-LM`
   可離線在 CPU 載入；whisper 段落取 embedding 後 `AgglomerativeClustering` 用 cosine/average 會把約 90% 併成一群，
   `linkage="ward"`、`n_clusters=人數` 才分得開；基頻中位數猜性別（>165 Hz 女）只能標「推定」。
 - 錄音／逐字稿要「統整、琢磨」別人說的話（操盤手、顧問、會議發言）時，交付物是逐條主張帳本，不是再一份摘要

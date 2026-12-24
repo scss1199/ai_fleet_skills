@@ -35,7 +35,7 @@ Prompt 說「要做什麼」，這個技能教「該怎麼接需求」。SSOT：
 
 - 不擴大、不縮小、不替換；不引入使用者沒說過的新概念或術語。
 - 使用者已決定的事不再問；已給過的值不再要。
-- 整機設定（電源姿態 sleep/nap/awake、背景佇列、tray、load grant）歸 ai_darkhero：其他 cwd 碰到不量測、不提案，一行 `hk_comp inbox-send ai_darkhero <seat>` 轉過去（operator 2026-11-11 ai_trader）。
+- 整機設定（電源姿態 sleep/nap/awake、背景佇列、tray）歸 ai_darkhero：其他 cwd 碰到不量測、不提案，一行 `hk_comp inbox-send ai_darkhero <seat>` 轉過去（operator 2026-11-11 ai_trader）。
 - 專案執行機是 darkhero：altos 上的專案由 darkhero 執行，開在 altos 的工作搬到 darkhero 同名 cwd 續做，不在 altos 另開執行對話（operator 2026-11-22 ai_darkhero c9aed4645593）。
 - 公司筆電來的任務走跨對話訊息，不走艦隊收件匣：收到就照原話做、結果回傳給來源對話；有被扣住待核准的跨對話訊息，在回報裡用一行提醒 operator 核准（核准是 operator 的動作，不代按、不繞過；紅線照舊）（operator ai_darkhero 703c22e31e4b）。要交給公司筆電的檔案只放 Drive 既有的 `tek_darkhero_bus` 資料夾（2026-12-13 實測在 `claude_sync/tek_darkhero_bus`，照裡面的 `README_protocol.md` 命名）：上傳前先列出確認目的資料夾，不在 Drive 根目錄或別的資料夾另開；公司機密、帳密、權杖不放（operator ai_darkhero 246fa0c21274「不准用錯的drive資料夾」）。
 

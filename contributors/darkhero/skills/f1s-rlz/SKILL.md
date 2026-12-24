@@ -36,9 +36,8 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 1. `C:/ai_workspace/_skill/engines/curator_orders.exe claim <cwd> <n>`。
 2. 把工作切成互不相干的單位，同一波各開一個本對話的 Agent 子代理（不 start_session、不開子對話視窗）；主對話只整合與驗收。
    寫程式的和驗證的不能是同一個子代理。
-3. 重工作（cargo build/test、大型 pytest）一律包
-   `C:/ai_workspace/ai_darkhero/rust/target/deploy/tray.exe load-grant run --owner <cwd>/rlz --step 40 -- <cmd>`，cargo 加 `-j 4`，
-   可以同時跑，沒有功耗上限（operator 2026-12-24）；A770 負載照樣先登記，順位 ai_darkhero > sdnext_a770 > 其他；前景必須順暢。
+3. 重工作（cargo build/test、大型 pytest）直接跑，cargo 加 `-j 4`，可以同時跑，沒有功耗上限（operator 2026-12-24）；
+   順位 ai_darkhero > sdnext_a770 > 其他，由 tray 自動排；前景必須順暢。
 4. 測試綠燈 → `git_smart.exe commit-push` → 重量指標 → `curator_orders answer <cwd> <n> --evidence commit:<sha> --note "<前> -> <後>; …"`。
    做不了就 `--cannot "<逐項原因>"`，不要沉默。
 
@@ -53,7 +52,7 @@ operator 2026-11-27「RLZ的過程應當你監督各cwd的主對話去執行」�
 - 等價測試綠燈之後，**同一個 commit** 刪掉被取代的 Python 與只服務它的測試／輔助碼，不留兩份。
 - 移植期間凍結那段 Python 的功能變更。
 - 移植出的純計算 crate 若自己寫了 `unsafe`（指標、transmute、手寫記憶體配置），驗證子代理另跑一次
-  `cargo +nightly miri test`（包在 load_grant 裡，只測那個 crate）；Miri 報 UB 即不收。
+  `cargo +nightly miri test`（只測那個 crate）；Miri 報 UB 即不收。
   呼叫 Windows API／FFI 的 crate（tray 等）Miri 執行不了，不跑；沒有 `unsafe` 的 crate 也不跑。
 - 常駐程序（tray、daemon）的等價還包含它掛的每個週期 tick 與自動政策（例：手機離開→Sleep）：先列出 Python 主程式的 tick 清單，逐一在 Rust 主程式的 log 看到觸發，才退役 Python 主程式；少一個＝行為默默消失。
 
@@ -78,7 +77,7 @@ python2rust 與 depyler 的 README；`rust-anything` 原頁 403 讀不到，不�
 整條路徑一次換完，不做 Python 呼叫 Rust 的長期混合（該文先試局部改寫，CPU 只省 8–10%，邊界來回反而變複雜；整條換完約省 70%）。
 
 **機械化比對：`rlz_parity`**（零模型呼叫，std-only Rust，原始碼 `C:/ai_workspace/_skill/engines/rust/rlz_parity`；
-第一次或更新後 `cargo build --release --manifest-path C:/ai_workspace/_skill/engines/rust/rlz_parity/Cargo.toml`，包 load_grant）：
+第一次或更新後 `cargo build --release --manifest-path C:/ai_workspace/_skill/engines/rust/rlz_parity/Cargo.toml`）：
 
 - 檢查點：同一筆錄好的輸入，Python 與 Rust 各寫到 `<root>/<input_id>/<NN>_<step>[.<piece>]`（例 `01_parse`、`02_calc`、
   `03_out.rows.0`），內容是該段原始 bytes；檔名排序＝段落順序。外部呼叫只做一次，回應錄下讓 Rust 重播。
