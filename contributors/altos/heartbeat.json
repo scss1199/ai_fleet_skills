@@ -1,18 +1,19 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-24T05:01:00.046786+00:00",
+  "at": "2026-12-24T08:00:00.053057+00:00",
   "outcome": "error",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "cce9386e99c8e544805d4c8910df5ea85c3c6b1f",
+  "source_commit": "a3b62d4a3d66dabc2230eae50f968c75428f587b",
   "copies": 1,
   "skills": {
-    "manifest": "e2a6c3a225f463fb",
-    "same": 64,
+    "manifest": "ba46140a47ab8a54",
+    "same": 63,
     "updated": [
-      "f1s-rlz"
+      "f1s-rlz",
+      "windows-runtime-pitfalls"
     ],
     "added": [],
     "kept_local_edits": [
