@@ -5,22 +5,23 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-23T19:01:00Z",
+  "generated_at": "2026-12-24T01:00:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "altos",
-    "at": "2026-12-23T19:01:00.051485+00:00",
+    "at": "2026-12-24T01:00:00.050837+00:00",
     "outcome": "error",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "21c72707ac31d9b22c83812db0d385a3454c30e7",
+    "source_commit": "9c186fe2bcfc0bccba2513ac1918f544303b2ec5",
     "copies": 1,
     "skills": {
-      "manifest": "fead9d546b1ea8fd",
-      "same": 64,
+      "manifest": "5c4e170cd9e51b3d",
+      "same": 63,
       "updated": [
-        "burn-captions"
+        "ztm-web-auth-ops",
+        "ztm-web-stack"
       ],
       "added": [],
       "kept_local_edits": [
@@ -812,23 +813,23 @@
       "sha": "977ef4b4ae6774d9",
       "required": true,
       "lane": "zero-token-mechanism",
-      "package_sha": "f272f72cf52daf0d77730a0fb68acd7286cce8d4c65a2fb67abf49f1dc6f1104",
+      "package_sha": "dc78dfc58ad15508f3a0a371751f6d8835bd3e338ee4be59a214b461226c71df",
       "files": {
         "SKILL.md": "977ef4b4ae6774d94b90ef720d701465c49cb1db6e7bd0fc4ec76239eec514ed",
         "host-adapter-contract.md": "1723252087a9129ee17f87f4222f72743ef11d77f87ae9d809402a88b11728d6",
         "oauth-verify-ledger.md": "00b3e5aa744e3fbcf1f622b125af4524982e9282906e598d2a561afa356f2302",
-        "reference.md": "07ea26dfc3cad8eca5652a23668872c8598e08f59bf64c5a6efe4a9ee351b08e"
+        "reference.md": "304925bf8c9ee328087c1a6fa06e8e5432db8e85651a852fdbf15f9e909dd216"
       }
     },
     {
       "name": "ztm-web-stack",
-      "sha": "435669a8d7299f97",
+      "sha": "d00933f3f458f1d7",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "3425ddc5bbaf2a88e4bea9022dd32429430f411fb2ebd273d21673e904d6bfd2",
+      "package_sha": "fca549e137c82b6eeb739fb62ef97a09117ea7d8698f6d3205b9b2bd428389e4",
       "files": {
-        "SKILL.md": "435669a8d7299f9742fc94cb3ae825a714dbd207c812e126a801b054a80d5ee9",
-        "reference.md": "18181c1fe57c7d9aa9787f82772602cadd9a7358db114ab6a8b310618a615113"
+        "SKILL.md": "d00933f3f458f1d7998e191f962c4c47439b10c390e7b4a825961c7afc3c51b9",
+        "reference.md": "61477c2135a4ec266caab1c10c7584474bd510d36a9c27560e996ccf90d5dcfd"
       }
     },
     {
@@ -864,6 +865,6 @@
   "key_seal": {
     "state": "UNKNOWN"
   },
-  "skills_checked_at": "2026-12-23T19:01:00Z",
-  "manifest_sha": "ac7f6d6d1afae1a4"
+  "skills_checked_at": "2026-12-24T01:00:00Z",
+  "manifest_sha": "b9480ecf75dc595d"
 }
