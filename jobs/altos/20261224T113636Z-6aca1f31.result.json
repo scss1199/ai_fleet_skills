@@ -1,0 +1,12 @@
+{
+  "schema": "fleet-job-result/1",
+  "job": "20261224T113636Z-6aca1f31",
+  "host": "altos",
+  "started_at": "2026-12-24T11:37:01+00:00",
+  "kind": "prompt",
+  "ok": true,
+  "exit": 0,
+  "stdout": "[runtime=claude_local lane=anthropic seat=ai_altos cwd=ai_altos auth=cli_credentials_file 33.7s]\n| 檢查 | 值 | PASS/FAIL |\n|---|---|---|\n| 1. `D:\\jci_taipei-backup` | 已存在，確認是該 repo 的 clone；`pull --ff-only` rc 0 | PASS |\n| 2a. HEAD 等於遠端 master | 兩邊都是 `59c7017b9533856ade7c8af5cc92be1095d9a6fe` | PASS |\n| 2b. `status --porcelain` | 0 行 | PASS |\n| 3a. 追蹤檔案數 | 1485 | PASS（只計數） |\n| 3b. `/meetings/` 的 .docx（不含 `/meetings/work/`） | 33 | PASS（只計數） |\n| 3c. `_line/` 追蹤檔案數 | 24 | PASS（只計數） |\n| 3d. D: 剩餘空間 | 482,449,539,072 bytes（約 482.4 GB） | PASS（只計數） |\n| 4a. `D:\\jcitaipei1957\\jci_taipei` | 存在 | PASS |\n| 4b. `jci_taipei-snapshot.zip` 大小 | 221,606,490 bytes，與預期相同；第一次 stat 就符合，只 stat、未開檔 | PASS |\n\n沒有下一步\n",
+  "stderr": "",
+  "finished_at": "2026-12-24T11:37:40+00:00"
+}
