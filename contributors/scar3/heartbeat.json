@@ -1,25 +1,18 @@
 {
   "schema": 3,
   "host": "scar3",
-  "at": "2026-12-24T09:30:00.091844+00:00",
-  "outcome": "changed",
+  "at": "2026-12-24T09:45:00.087414+00:00",
+  "outcome": "unchanged",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "a4f44e82b0da0b780ae953890b570e9aa99bcdc3",
+  "source_commit": "a2a47a8f4477b4d2bf2462ee5bea1b8a51e68d0a",
   "copies": 4,
   "skills": {
-    "manifest": "a39f6d6597fb4efe",
-    "same": 58,
+    "manifest": "6b59f9e3afaabb4e",
+    "same": 65,
     "updated": [
-      "f1s-intake",
-      "f1s-rlz",
-      "f1s-rust-lean",
-      "mtm-api-pool-offload",
-      "mtm-subtitle-two-phase",
-      "ts-engine-node-harness",
-      "windows-runtime-pitfalls",
-      "zh-tts-narrate"
+      "mtm-api-pool-offload"
     ],
     "added": [],
     "kept_local_edits": [],

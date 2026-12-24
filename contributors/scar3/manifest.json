@@ -5,29 +5,22 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T09:30:00Z",
+  "generated_at": "2026-12-24T09:45:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "scar3",
-    "at": "2026-12-24T09:30:00.091844+00:00",
-    "outcome": "changed",
+    "at": "2026-12-24T09:45:00.087414+00:00",
+    "outcome": "unchanged",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "a4f44e82b0da0b780ae953890b570e9aa99bcdc3",
+    "source_commit": "a2a47a8f4477b4d2bf2462ee5bea1b8a51e68d0a",
     "copies": 4,
     "skills": {
-      "manifest": "a39f6d6597fb4efe",
-      "same": 58,
+      "manifest": "6b59f9e3afaabb4e",
+      "same": 65,
       "updated": [
-        "f1s-intake",
-        "f1s-rlz",
-        "f1s-rust-lean",
-        "mtm-api-pool-offload",
-        "mtm-subtitle-two-phase",
-        "ts-engine-node-harness",
-        "windows-runtime-pitfalls",
-        "zh-tts-narrate"
+        "mtm-api-pool-offload"
       ],
       "added": [],
       "kept_local_edits": [],
@@ -439,12 +432,12 @@
     },
     {
       "name": "mtm-api-pool-offload",
-      "sha": "bbb5df69fbb99082",
+      "sha": "467272f7e1f87ed3",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "dcf4bdc66a530b92296ddd024cf45f24d2b2792641200cacde8bd370be824179",
+      "package_sha": "0295e5df636c7c0070e502ff3af7908ca48b16d77004ba65346d3a07f6760112",
       "files": {
-        "SKILL.md": "bbb5df69fbb99082a898221d41c36f0f35ac5ad0cea7bed6fa4b7aeb5437d066"
+        "SKILL.md": "467272f7e1f87ed34ae962d4b1b9ecc26e80c1a7cd53649b8058e969214b9dcf"
       }
     },
     {
@@ -898,6 +891,6 @@
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
     "fingerprint": "SHA256:ruBnA8nOiuulxyyI7563BeLn+qObJZkoQsUy94gR8Rg"
   },
-  "skills_checked_at": "2026-12-24T09:30:00Z",
-  "manifest_sha": "233ea89263e8c7e8"
+  "skills_checked_at": "2026-12-24T09:45:00Z",
+  "manifest_sha": "d2bfefc5f5fed7e8"
 }
