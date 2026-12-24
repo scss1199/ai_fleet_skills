@@ -110,6 +110,7 @@ rlz_lean cover --manifest Cargo.toml --bin <名> --mutants mutants.out --ledger 
 ```
 
 `cover` 不會自己啟動正式的 exe：它只會在你給的 `--compare`、`--reference`、`--shipped` 和專案自己的測試裡執行，所以碰硬體或會跑很久的工具，指令要自己給安全的參數。
+只是把設定填好、還沒碰到外面的函式（`Command::new`、`args`、`Stdio::null`、`Duration::from_secs`）不列；真的動作（`spawn`、`open`、`metadata`、`elapsed`）一律列。
 專案有 `src/lib.rs` 時，整個 lib 都列進清單。別的 crate 每個檔案算一個 `dependency`。
 Windows 要用 msvc 工具鏈；windows-gnu 沒有 `profiler_builtins`，跑不了（scar3 是 gnu，改在 Dark-Hero 跑）。
 
@@ -117,7 +118,7 @@ Windows 要用 msvc 工具鏈；windows-gnu 沒有 `profiler_builtins`，跑不�
 裝到 operator 的電腦要先問。
 
 分類規則本身（`rlz_lean/src/partition.rs`）也用 Aeneas 證過：每個單位剛好一格、四格加起來等於總數、有任何一個未涵蓋就不給過、
-清單是空的也不給過。工具自己被 62 種漏洞攻擊過（`tests/attacks.rs`），Lean 端 16 種（`tests/cli.rs`），全部擋下才算數。
+清單是空的也不給過。工具自己被 66 種漏洞攻擊過（`tests/attacks.rs`），Lean 端 16 種（`tests/cli.rs`），全部擋下才算數。
 
 **和 PR #8 的 `rlz_parity` 怎麼接**：把它放進 `--reference "<用 {exe} 產出檢查點> && rlz_parity diff <原版> <新版>"`。
 `PASS` 才算「比對過」；`UNKNOWN`（真實輸入不夠）和 `FAIL`、讀檔錯誤一樣不算證據，那些單位留在「未涵蓋」，所以不能過，Python 也不能刪。

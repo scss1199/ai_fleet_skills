@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T00:45:53Z",
-  "manifest_sha": "eadec35d3603d0b5",
+  "generated_at": "2026-12-24T02:44:08Z",
+  "manifest_sha": "2042d2b1d041bb59",
   "required": [
     "fames",
     "independent-review",
@@ -163,12 +163,12 @@
     },
     {
       "name": "f1s-rust-lean",
-      "sha": "d7410b035c973241",
+      "sha": "bd5e4629f9f000de",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "0f7351f1133b46db8f785daaefb84f4519c6bc2998a6661e19bab74edb4a44fe",
+      "package_sha": "0c70871b49fe72374fa049a1588ef6fe94dcc07139bdee1b0b8217bab4a51674",
       "files": {
-        "SKILL.md": "928db05cf5ac109f28ee720bee7dcd80b9c2042df6c5c4473b68cf949996baa2"
+        "SKILL.md": "afdf55f379fcc7a7c352ce9d2ae353da51a18743d21b0fe1024186ed650da28d"
       }
     },
     {
