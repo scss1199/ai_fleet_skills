@@ -5,22 +5,24 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T09:45:00Z",
+  "generated_at": "2026-12-24T10:45:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "scar3",
-    "at": "2026-12-24T09:45:00.087414+00:00",
-    "outcome": "unchanged",
+    "at": "2026-12-24T10:45:00.087928+00:00",
+    "outcome": "changed",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "a2a47a8f4477b4d2bf2462ee5bea1b8a51e68d0a",
+    "source_commit": "0cbcd032481a37b7feeaea3cff65b9b7a8c749fe",
     "copies": 4,
     "skills": {
-      "manifest": "6b59f9e3afaabb4e",
-      "same": 65,
+      "manifest": "c88f10ac9ce400fa",
+      "same": 63,
       "updated": [
-        "mtm-api-pool-offload"
+        "f1s-rlz",
+        "mtm-api-pool-offload",
+        "windows-runtime-pitfalls"
       ],
       "added": [],
       "kept_local_edits": [],
@@ -260,12 +262,12 @@
     },
     {
       "name": "f1s-rlz",
-      "sha": "dfef95eccea157f9",
+      "sha": "2426a9bd43245c45",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "ef7ff92cd11a74fdc2316247b639268ce4a424b56ab83bb5d8a99dc6cdbb3a7d",
+      "package_sha": "10e6b1c133ac78e9dddbf0ea3d654e67275d94ab70e2dc9acf8a297188daa34f",
       "files": {
-        "SKILL.md": "dfef95eccea157f9c0eab1ec00d55a60e1560b65f4a4618128e628b47bcf3db0"
+        "SKILL.md": "2426a9bd43245c45d52eda8d413b6f3be60db8da5e82cb088e7e3570c6605bd7"
       }
     },
     {
@@ -432,12 +434,12 @@
     },
     {
       "name": "mtm-api-pool-offload",
-      "sha": "467272f7e1f87ed3",
+      "sha": "62a6fd3ec0f14e5a",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "0295e5df636c7c0070e502ff3af7908ca48b16d77004ba65346d3a07f6760112",
+      "package_sha": "7ee2548bbd06f7ced67de8491ef0c5376b765d608a5be819e04be49adeb9909c",
       "files": {
-        "SKILL.md": "467272f7e1f87ed34ae962d4b1b9ecc26e80c1a7cd53649b8058e969214b9dcf"
+        "SKILL.md": "62a6fd3ec0f14e5a55bd5981131fd72f339727e563581188b20f2e3e095287ae"
       }
     },
     {
@@ -694,12 +696,12 @@
     },
     {
       "name": "windows-runtime-pitfalls",
-      "sha": "a2c8d3c6cb1cc076",
+      "sha": "baff055673363755",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "d1ae2d0f635299c651356147be3eb5912c2ff6f80b8326b124d892bb3e8b2a54",
+      "package_sha": "bdd963b55351fff05b990b21f012a5a2ee33631d999db8a3e5283eb5144445f6",
       "files": {
-        "SKILL.md": "a2c8d3c6cb1cc076468744a0e0783e341cadab6c6a49f7445280b5f10e36d1ff"
+        "SKILL.md": "baff05567336375587f01343aa5d3ded3751f1674fe0a1cda918bd2b85b48ccc"
       }
     },
     {
@@ -891,6 +893,6 @@
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
     "fingerprint": "SHA256:ruBnA8nOiuulxyyI7563BeLn+qObJZkoQsUy94gR8Rg"
   },
-  "skills_checked_at": "2026-12-24T09:45:00Z",
-  "manifest_sha": "d2bfefc5f5fed7e8"
+  "skills_checked_at": "2026-12-24T10:45:00Z",
+  "manifest_sha": "9f2efa69389a5154"
 }

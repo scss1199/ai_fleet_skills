@@ -1,18 +1,20 @@
 {
   "schema": 3,
   "host": "scar3",
-  "at": "2026-12-24T09:45:00.087414+00:00",
-  "outcome": "unchanged",
+  "at": "2026-12-24T10:45:00.087928+00:00",
+  "outcome": "changed",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "a2a47a8f4477b4d2bf2462ee5bea1b8a51e68d0a",
+  "source_commit": "0cbcd032481a37b7feeaea3cff65b9b7a8c749fe",
   "copies": 4,
   "skills": {
-    "manifest": "6b59f9e3afaabb4e",
-    "same": 65,
+    "manifest": "c88f10ac9ce400fa",
+    "same": 63,
     "updated": [
-      "mtm-api-pool-offload"
+      "f1s-rlz",
+      "mtm-api-pool-offload",
+      "windows-runtime-pitfalls"
     ],
     "added": [],
     "kept_local_edits": [],
