@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T09:25:50Z",
-  "manifest_sha": "a6aec1ebe63c043f",
+  "generated_at": "2026-12-24T09:40:50Z",
+  "manifest_sha": "a6548cccedd971e3",
   "required": [
     "fames",
     "independent-review",
@@ -325,12 +325,12 @@
     },
     {
       "name": "mtm-api-pool-offload",
-      "sha": "bbb5df69fbb99082",
+      "sha": "467272f7e1f87ed3",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "dcf4bdc66a530b92296ddd024cf45f24d2b2792641200cacde8bd370be824179",
+      "package_sha": "0295e5df636c7c0070e502ff3af7908ca48b16d77004ba65346d3a07f6760112",
       "files": {
-        "SKILL.md": "bbb5df69fbb99082a898221d41c36f0f35ac5ad0cea7bed6fa4b7aeb5437d066"
+        "SKILL.md": "467272f7e1f87ed34ae962d4b1b9ecc26e80c1a7cd53649b8058e969214b9dcf"
       }
     },
     {
