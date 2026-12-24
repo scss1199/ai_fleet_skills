@@ -13,3 +13,7 @@ __pycache__/
 .cursor/skills/
 .claude/skills/
 .agents/skills/
+
+# Python stays on the machine that runs it, not in this repo (operator 2026-12-24).
+*.py
+*.pyw
