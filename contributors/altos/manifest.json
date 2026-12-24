@@ -5,23 +5,22 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T01:00:00Z",
+  "generated_at": "2026-12-24T03:01:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "altos",
-    "at": "2026-12-24T01:00:00.050837+00:00",
+    "at": "2026-12-24T03:01:00.058258+00:00",
     "outcome": "error",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "9c186fe2bcfc0bccba2513ac1918f544303b2ec5",
+    "source_commit": "7bb48da12af2fe0c5fc22157ded5bebbdb2b0878",
     "copies": 1,
     "skills": {
-      "manifest": "5c4e170cd9e51b3d",
-      "same": 63,
+      "manifest": "46f36dc8bef506e2",
+      "same": 64,
       "updated": [
-        "ztm-web-auth-ops",
-        "ztm-web-stack"
+        "f1s-rust-lean"
       ],
       "added": [],
       "kept_local_edits": [
@@ -271,10 +270,10 @@
       "name": "f1s-rust-lean",
       "required": false,
       "lane": null,
-      "sha": "928db05cf5ac109f",
-      "package_sha": "0f7351f1133b46db8f785daaefb84f4519c6bc2998a6661e19bab74edb4a44fe",
+      "sha": "afdf55f379fcc7a7",
+      "package_sha": "0c70871b49fe72374fa049a1588ef6fe94dcc07139bdee1b0b8217bab4a51674",
       "files": {
-        "SKILL.md": "928db05cf5ac109f28ee720bee7dcd80b9c2042df6c5c4473b68cf949996baa2"
+        "SKILL.md": "afdf55f379fcc7a7c352ce9d2ae353da51a18743d21b0fe1024186ed650da28d"
       }
     },
     {
@@ -865,6 +864,6 @@
   "key_seal": {
     "state": "UNKNOWN"
   },
-  "skills_checked_at": "2026-12-24T01:00:00Z",
-  "manifest_sha": "b9480ecf75dc595d"
+  "skills_checked_at": "2026-12-24T03:01:00Z",
+  "manifest_sha": "7fece931db9e6399"
 }

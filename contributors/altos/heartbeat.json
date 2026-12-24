@@ -1,19 +1,18 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-24T01:00:00.050837+00:00",
+  "at": "2026-12-24T03:01:00.058258+00:00",
   "outcome": "error",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "9c186fe2bcfc0bccba2513ac1918f544303b2ec5",
+  "source_commit": "7bb48da12af2fe0c5fc22157ded5bebbdb2b0878",
   "copies": 1,
   "skills": {
-    "manifest": "5c4e170cd9e51b3d",
-    "same": 63,
+    "manifest": "46f36dc8bef506e2",
+    "same": 64,
     "updated": [
-      "ztm-web-auth-ops",
-      "ztm-web-stack"
+      "f1s-rust-lean"
     ],
     "added": [],
     "kept_local_edits": [
