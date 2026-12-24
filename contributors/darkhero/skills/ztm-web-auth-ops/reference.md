@@ -17,14 +17,11 @@
 
 | Seat | Google SSO (App) | Google SSO (Console) | LINE | Git/Vercel | Webhook | Forms/Sheets | 主要方式 | 判定 |
 |------|------------------|----------------------|------|------------|---------|--------------|----------|------|
-| **ai_hr** | NextAuth → hr-tw.vercel.app | CDP :9222 | N/A | `ship.py`, `vercel-env-sync.py` | N/A | N/A | CLI + CDP | USE |
-| **ai_heartlink** | NextAuth 專用 GCP 178918414586 | 同 ai_hr 模式 | N/A | `scripts/ship.py`, `vercel-env-sync.py` | N/A | N/A | CLI | USE |
 | **fracdigi** | Firebase redirect `/__/auth` | GCP OAuth client 註冊 new 網域 | Messaging API env | `daily-push.ps1`, `zct-ship.ps1` | FB/LINE HMAC | N/A | CLI + env | USE |
 | **ai_accountancy** | GAS USER_ACCESSING | clasp / GCP 部署 | N/A | `tools/gas_deploy.py` | N/A | Sheets 白名單 | curl + clasp | USE |
 | **jci_taipei** | GAS SSO 白名單 | N/A | `chrome_ctx.py` CDP + LINE Console | N/A | N/A | Sheets | CDP + GAS | USE |
 | **ai_darkhero** | N/A | N/A | `line/*` tunnel/webhook/reconfigure | N/A | LINE HMAC selftest | N/A | API + CDP | USE |
 | **ai_news** | N/A | N/A | ingest webhook（fork line 殼） | N/A | `webhook_selftest.py` | N/A | API | USE |
-| **ai_busker** | Next.js dedicated `ai-busker-web` / iron-wave | Cursor MCP GCP Console | N/A | `vercel-env-sync.py` + npx vercel | N/A | N/A | Google SSO + gov iSSO realm | USE |
 | **ai_metadata** | N/A | N/A | N/A | N/A | N/A | N/A | `login_webview.py` + `ai_metadata.exe login <platform>` | USE |
 | **ai_trader** | N/A | N/A | N/A | N/A | N/A | N/A | `web-page-atlas` + 手動 Chrome | USE |
 | **ai_ziyaoastro** | FastAPI OAuth2（產品端 SSO） | N/A | N/A | `ztm-ziyaoastro-vercel` skill | N/A | N/A | vercel CLI | USE |
@@ -36,25 +33,6 @@
 ---
 
 ## 各 seat 關鍵路徑
-
-### ai_hr
-
-| 場景 | 路徑 | 判定 |
-|------|------|------|
-| CDP Chrome 啟動 | `tools/launch_scss1199_cdp_junction.py` | USE |
-| Chrome profile 設定 | `config/chrome_profile.json` → Profile 1 / scss1199 | USE |
-| Vercel env | `match-app-web/scripts/vercel-env-sync.py` | USE |
-| 錯誤 autofill 修復 | `tools/fix_gmaill_autofill.py` | AVOID 日常用；僅 emergency；勿碰 operator Profile 3 日常 |
-| Live URL | https://hr-tw.vercel.app/ | — |
-
-### ai_heartlink
-
-| 場景 | 路徑 | 判定 |
-|------|------|------|
-| Ship | `scripts/ship.py` | USE |
-| Vercel env | `scripts/vercel-env-sync.py` | USE |
-| OAuth SSOT | `config/gcp_oauth.json` (GCP 178918414586) | USE |
-| Vercel token 失效 | 跑 `vercel login` / auth_check | GATE |
 
 ### fracdigi (new.messages)
 
@@ -102,19 +80,6 @@
 | Tunnel + PUT | `line/tunnel.py` | USE |
 | Selftest | `line/webhook_selftest.py` (22/22) | USE |
 
-### ai_busker
-
-| 場景 | 路徑 | 判定 |
-|------|------|------|
-| Product Google SSO | https://ai-busker.vercel.app/ + dedicated client `ai-busker-web` | USE |
-| OAuth SSOT | `web/config/gcp_oauth.json` (GCP `iron-wave-466411-v5`) | USE |
-| Vercel env | `web/scripts/vercel-env-sync.py` | USE |
-| GCP Audience/URI | Cursor browser MCP → Console（禁 Windows Chrome/CDP） | USE |
-| Meta / LINE product OAuth | — | N/A（本 seat 無 Meta 池／LINE Messaging） |
-| Profile | `_secrets/browser-profiles/gov.isso.tpbusker/` | USE |
-| Lottery browser | Playwright `channel=msedge`（政府站自動化；**非** Google product OAuth UI） | USE |
-| Windows Chrome 做 Google SSO | — | AVOID |
-
 ### ai_metadata
 
 | 場景 | 路徑 | 判定 |
@@ -123,13 +88,6 @@
 | 引擎封裝 | `C:\ai_workspace\ai_metadata\rust\target\deploy\ai_metadata.exe login <platform>` | USE |
 | Realms | `sso-realms.json` → `social.instagram`, `social.twitter` | USE |
 | Chrome cookie 直接讀取 | — | AVOID（DPAPI） |
-
-### ai_heartlink
-
-| 場景 | 路徑 | 判定 |
-|------|------|------|
-| Drive owner OAuth（無瀏覽器） | `scripts/drive_oauth_owner.py` | USE |
-| clasp profile | `ingest-clasp-owner-profile.py` | USE |
 
 ### ai_accountancy
 

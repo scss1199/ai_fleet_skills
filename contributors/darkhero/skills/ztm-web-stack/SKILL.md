@@ -67,7 +67,7 @@ Keywords examples: `google sso vercel` · `line webhook fly` · `meta oauth` · 
 3. Clone SSO skeleton（见 router `prefer`）  
 4. Register `_registry/github-links.json`（**單一** vercel face）+ `fleet-oauth-clients.json`  
 5. Cursor Edge：GCP Auth client `{seat}-web` + origins/redirects  
-6. `scripts/vercel-env-sync.py`（GOOGLE_* AUTH_SECRET SSO_ALLOWED_EMAILS）  
+6. the seat's own env-sync command (ai_eatery: `rust/bin/delivery_match.exe env-sync`)（GOOGLE_* AUTH_SECRET SSO_ALLOWED_EMAILS）  
 7. Embed `_skill/static/fleet-theme-toggle.js`（淺色／深色）  
 8. `ship-queue` / `vercel deploy --prod` + **alias** canonical host（避免掛舊 dpl）  
 9. Probe：login `client_id` match dedicated · redirect_uri_mismatch=false  

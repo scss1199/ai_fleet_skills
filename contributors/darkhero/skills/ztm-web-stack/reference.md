@@ -19,14 +19,14 @@ Paths are exemplars — always CONSUME live files; do not copy secrets.
 
 ## Google SSO — clone & env
 
-**Prefer clone:** `ai_search/web` · `ai_ut/web` · `ai_busker/web`
+**Prefer clone:** `ai_eatery/web`
 
 Typical files:
 
 - `app/route.ts` — login wall + inject theme
 - `app/api/auth/login|callback|logout|me`
 - `lib/auth.ts` / `lib/fleet-theme.ts`
-- `scripts/vercel-env-sync.py`
+- the seat's own env-sync command (ai_eatery: `rust/bin/delivery_match.exe env-sync`)
 - `config/gcp_oauth.json`（names + prefixes only）
 
 Env **names** (never print values):
@@ -93,7 +93,7 @@ Highlights: 21 seats hit web/auth/api patterns; Google SSO common on product fac
 
 ## Webhook / deploy shapes
 
-- Vercel env sync scripts under each `*/scripts/vercel-env-sync.py`
+- Vercel env: the seat's own env-sync command (ai_eatery: `rust/bin/delivery_match.exe env-sync`)
 - After env change: **new** `vercel deploy --prod` then **alias** canonical host（redeploy alone may leave alias on old dpl）
 - ship: `%AI_WORKSPACE%\_skill\engines\ship-queue.exe request <repo_dir>`
 
