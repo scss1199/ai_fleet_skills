@@ -5,22 +5,22 @@
   "role": "downstream_follower",
   "machine": "altos",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T03:01:00Z",
+  "generated_at": "2026-12-24T05:01:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "altos",
-    "at": "2026-12-24T03:01:00.058258+00:00",
+    "at": "2026-12-24T05:01:00.046786+00:00",
     "outcome": "error",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "7bb48da12af2fe0c5fc22157ded5bebbdb2b0878",
+    "source_commit": "cce9386e99c8e544805d4c8910df5ea85c3c6b1f",
     "copies": 1,
     "skills": {
-      "manifest": "46f36dc8bef506e2",
+      "manifest": "e2a6c3a225f463fb",
       "same": 64,
       "updated": [
-        "f1s-rust-lean"
+        "f1s-rlz"
       ],
       "added": [],
       "kept_local_edits": [
@@ -258,12 +258,12 @@
     },
     {
       "name": "f1s-rlz",
-      "sha": "2cfe9db81aa21ecf",
+      "sha": "c39e02519ac34dce",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "66f9d68495b38e85a8b044327bcc0a5ebd986565d689ae47952324d88a0e907c",
+      "package_sha": "0e4e7e55c8d89947736a88c930ab3b374ec76926ea2919f489e0781a202bb22a",
       "files": {
-        "SKILL.md": "2cfe9db81aa21ecf5f2bec4db011ae93e1a4d7065458cb950337ff50812b5c01"
+        "SKILL.md": "c39e02519ac34dce5ff05ce7fb04a3405890b066cf0e3a94e7103855d085b37b"
       }
     },
     {
@@ -864,6 +864,6 @@
   "key_seal": {
     "state": "UNKNOWN"
   },
-  "skills_checked_at": "2026-12-24T03:01:00Z",
-  "manifest_sha": "7fece931db9e6399"
+  "skills_checked_at": "2026-12-24T05:01:00Z",
+  "manifest_sha": "87dacf93453ec4f2"
 }
