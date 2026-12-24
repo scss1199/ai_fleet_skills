@@ -4,8 +4,8 @@ description: >-
   F1S-RLZ: the Rust-port round and the cleanup round every cwd runs when hub rlz hands it an order
   (title starts with "RLZ" or "F1S-RLZ cleanup"). Covers porting one whole pure-compute Python path to Rust with
   byte-identical parity, retiring all Python in a cwd (recorded I/O contract, PyTorch to Candle), and clearing the residue the round leaves or finds: unused git worktrees, untracked junk
-  files, dead and duplicate functions. Parallel inside the cwd (Agent subagents) and across cwds (rlz_chain lanes
-  sized by power headroom, issued only while the cwd is quiet). Use when an RLZ or F1S-RLZ cleanup order arrives,
+  files, dead and duplicate functions. Parallel inside the cwd (Agent subagents) and across cwds (rlz_chain, at most
+  four lanes, issued only while the cwd is quiet). Use when an RLZ or F1S-RLZ cleanup order arrives,
   when asked to clean worktrees / junk files / dead code, or before answering such an order.
   Keywords: RLZ, rustleanize, rust-lean化, Rust 移植, Python 轉 Rust, Candle, 去 Python, worktree 清理, 廢檔案, 無用程式碼, 死碼, 殘留分數, residue.
 metadata:
