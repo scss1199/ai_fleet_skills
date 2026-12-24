@@ -111,6 +111,25 @@ python2rust 與 depyler 的 README；`rust-anything` 原頁 403 讀不到，不�
   GroupNorm／LayerNorm 內部先升 FP32 再算。
 - 上面數值引自 rustineverything.app 的 L4 實測，本機未重測。A770 沒有 CUDA，Candle 能不能用它未驗證；在驗證前不要把 A770 生圖切過去。
 
+## 拿別的 cwd 的 Rust 拼圖（寫新的之前先查）
+
+每個 repo 根目錄的 `RUST_CORES.md` 列出可重用的 Rust／Lean：名稱、用途、路徑、提交編號、測試結果。工具是
+`C:/ai_workspace/_skill/engines/rust-cores.exe`（只比對提交編號，不拉也不合併別的 repo）：
+
+```bash
+rust-cores.exe list <字詞>                      # 找拼圖；測試欄寫 UNKNOWN 的要自己先驗
+rust-cores.exe get <repo>/<名稱> --out <資料夾>   # 照指定提交只拿 .rs .lean Cargo.* 與測試資料，印出 SHA-256
+rust-cores.exe take <repo>/<名稱> --commit <sha> --cwd <seat> --by <repo>@<sha> --test "<結果>"
+rust-cores.exe upgrades --seat <seat>            # 自己拿過、來源已更新的
+```
+
+1. 拿來的檔不改內容，差異寫在自己的呼叫端；重跑測試過了才接上，舊的重複碼同一個提交刪掉。
+2. 接好並推上去之後跑 `take`：在私人的 ai_workspace repo 該塊的 issue 留一則紀錄（時間、裝置、cwd、兩邊提交編號、測試結果）。
+   不放金鑰、個資或公司內容。
+3. 要升級由取用方自己做：換新提交、重跑測試，過了才提交並再留一則；沒過就留在舊版。
+4. Cargo 的 git 依賴加 `rev` 會下載整個來源 repo（7 MB 到 2 GB），所以預設拿單檔；只有小 repo 才用 git 依賴（`--way cargo-rev`）。
+5. 自己新增或改了可重用的一塊，就更新自己的 `RUST_CORES.md` 那一列；名稱在同一個 repo 內不能重複。
+
 ## 清理輪（四個單位可平行）
 
 A. **worktree**：只動 `C:/ai_workspace/_skill/engines/rust/target/deploy/hub.exe fames hygiene fleet` 列為 stale（已併入主線、沒有未提交修改、超過 7 天、
