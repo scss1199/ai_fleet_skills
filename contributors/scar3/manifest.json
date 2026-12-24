@@ -5,22 +5,23 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T04:15:00Z",
+  "generated_at": "2026-12-24T07:30:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "scar3",
-    "at": "2026-12-24T04:15:00.095592+00:00",
+    "at": "2026-12-24T07:30:00.086066+00:00",
     "outcome": "changed",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "69503a5b585d9903e166e51fe77a10e65ff08e5d",
+    "source_commit": "26d47447bcca7d8a25e62d4db083965b98716765",
     "copies": 4,
     "skills": {
-      "manifest": "e2a6c3a225f463fb",
-      "same": 65,
+      "manifest": "ba46140a47ab8a54",
+      "same": 64,
       "updated": [
-        "f1s-rlz"
+        "f1s-rlz",
+        "windows-runtime-pitfalls"
       ],
       "added": [],
       "kept_local_edits": [],
@@ -260,12 +261,12 @@
     },
     {
       "name": "f1s-rlz",
-      "sha": "c39e02519ac34dce",
+      "sha": "ddeebbcbea3f36aa",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "0e4e7e55c8d89947736a88c930ab3b374ec76926ea2919f489e0781a202bb22a",
+      "package_sha": "165257b4fb6eaa781108e40cd1b008f3426d0a5836449f44b52b52964507470b",
       "files": {
-        "SKILL.md": "c39e02519ac34dce5ff05ce7fb04a3405890b066cf0e3a94e7103855d085b37b"
+        "SKILL.md": "ddeebbcbea3f36aaecbac5cd21159f58c9ea96cbac7b1ac9d5c39a8cb1d370e4"
       }
     },
     {
@@ -694,12 +695,12 @@
     },
     {
       "name": "windows-runtime-pitfalls",
-      "sha": "a3f0a48c27ef135d",
+      "sha": "fd5aa10ec0e1084f",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "06c9f933f80cd440f84e47e15b95b855cf5185394b3ef1518cf7ebed1bf397f8",
+      "package_sha": "398e15bf8079ea5b670493b926bb286781837ff408c93e699e32a728b9e326d3",
       "files": {
-        "SKILL.md": "a3f0a48c27ef135d6303094962c43f4f956eecf1f3693f276489c0c44c46bb74"
+        "SKILL.md": "fd5aa10ec0e1084fd445b8c195cb3eb942ce82a8b1c76366eb0f3ecd0b6dad9c"
       }
     },
     {
@@ -891,6 +892,6 @@
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
     "fingerprint": "SHA256:ruBnA8nOiuulxyyI7563BeLn+qObJZkoQsUy94gR8Rg"
   },
-  "skills_checked_at": "2026-12-24T04:15:00Z",
-  "manifest_sha": "4b8cdfd5a890e60f"
+  "skills_checked_at": "2026-12-24T07:30:00Z",
+  "manifest_sha": "112cc5621687661d"
 }
