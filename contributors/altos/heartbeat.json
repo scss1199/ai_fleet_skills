@@ -1,12 +1,12 @@
 {
   "schema": 3,
   "host": "altos",
-  "at": "2026-12-25T08:00:00.068470+00:00",
-  "outcome": "error",
+  "at": "2026-12-25T08:43:16.570065+00:00",
+  "outcome": "unchanged",
   "version": "1.45.557",
   "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
   "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-  "source_commit": "4024323cb9da316e4a460a71f7f4bf14b19c7b0f",
+  "source_commit": "1ea44a9bfb8919b179c2cae6e7d24bd49590706e",
   "copies": 1,
   "skills": {
     "manifest": "c88f10ac9ce400fa",
@@ -92,17 +92,11 @@
       "ztm-ziyaoastro-vercel"
     ]
   },
-  "missing_paths": 51,
+  "missing_paths": 0,
   "hooks_repointed": 0,
   "rider": "armed: fames-converge @15m",
   "key_pack": "no private repo",
   "key_open": "skipped",
-  "errors": [
-    "missing file: C:\\ai_workspace\\jci_taipei\\.codex\\hooks.json -> C:\\Python312\\pythonw.exe",
-    "missing file: C:\\ai_workspace\\jci_taipei\\.codex\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\hooks\\run_hidden.py",
-    "missing file: C:\\ai_workspace\\jci_taipei\\.codex\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\hooks\\session-start-notice.ps1",
-    "missing file: C:\\ai_workspace\\jci_taipei\\.codex\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\cursor-session-inbox.py",
-    "missing file: C:\\ai_workspace\\jci_taipei\\.codex\\hooks.json -> C:\\ai_workspace\\_skill\\engines\\cursor-agent-session-open.py"
-  ],
+  "errors": [],
   "follower": "hub.exe fames follow"
 }
