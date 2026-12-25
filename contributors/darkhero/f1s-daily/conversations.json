@@ -2,22 +2,22 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-24T18:10:02+00:00",
+    "generated": "2026-12-25T00:14:02+00:00",
     "counts": {
-      "total": 4758,
+      "total": 4759,
       "desktop": 670,
-      "dispatched": 4088,
-      "active_48h": 86
+      "dispatched": 4089,
+      "active_48h": 80
     },
     "rows": [
       {
-        "id": "75d3ba38",
+        "id": "9dc3c70e",
         "title": "",
-        "seat": "ai_trader",
+        "seat": "ai_nuwa",
         "kind": "dispatched",
-        "first": "2026-12-24T18:06:01+00:00",
-        "last": "2026-12-24T18:08:23+00:00",
-        "state": "running"
+        "first": "2026-12-24T19:18:07+00:00",
+        "last": "2026-12-24T19:19:09+00:00",
+        "state": "idle"
       },
       {
         "id": "5e77961d",
@@ -25,7 +25,16 @@
         "seat": "ai_darkhero",
         "kind": "dispatched",
         "first": "2026-12-24T16:56:31+00:00",
-        "last": "2026-12-24T17:56:29+00:00",
+        "last": "2026-12-24T18:14:33+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "75d3ba38",
+        "title": "",
+        "seat": "ai_trader",
+        "kind": "dispatched",
+        "first": "2026-12-24T18:06:01+00:00",
+        "last": "2026-12-24T18:08:23+00:00",
         "state": "idle"
       },
       {
@@ -539,15 +548,6 @@
         "kind": "dispatched",
         "first": "2026-12-23T09:51:08+00:00",
         "last": "2026-12-23T09:51:33+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "50d3f474",
-        "title": "",
-        "seat": "ai_theater",
-        "kind": "dispatched",
-        "first": "2026-12-23T09:06:07+00:00",
-        "last": "2026-12-23T09:06:20+00:00",
         "state": "idle"
       }
     ]
