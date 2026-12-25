@@ -5,10 +5,9 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-25T09:08:50Z",
-  "manifest_sha": "594ac9cff27c555e",
+  "generated_at": "2026-12-25T09:08:57Z",
+  "manifest_sha": "dd0aca3b331a8276",
   "required": [
-    "fames",
     "independent-review",
     "aex-agent-evolution",
     "ztm-fleet-inbox-absorb",
