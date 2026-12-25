@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-25T09:08:57Z",
-  "manifest_sha": "dd0aca3b331a8276",
+  "generated_at": "2026-12-25T10:43:49Z",
+  "manifest_sha": "4411462e763bc29e",
   "required": [
     "independent-review",
     "aex-agent-evolution",
@@ -135,10 +135,10 @@
       "sha": "27675864f8f543ea",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "342c86678055b909d98413a237e466919ef324686b6155d8459664d352f08f61",
+      "package_sha": "a70059c7c8cc3afbcd2e7eee1431e2d3ff61514a977fcd626ce4806660ff78b7",
       "files": {
         "SKILL.md": "e4a9cb6cb408132565da6c87544791bd456572a531a74125fc3aa2c1c486d91a",
-        "references/charter-index.md": "02e6c4b3c11c439902cfc460a69e84c31bcd2f2641fbd3dd70cd397226702273",
+        "references/charter-index.md": "d0e6fae45b180dfca704c2cb99e729ceeea24c774b2cdb152950a10a70bde770",
         "references/device-transfer.md": "615d4dc23694c4daceb5a84e0ef5d6a3704a044fd9520bc11c2a09997e600682"
       }
     },
