@@ -5,8 +5,8 @@
   "role": "upstream_curator",
   "machine": "darkhero",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T10:40:49Z",
-  "manifest_sha": "095b7956f877d157",
+  "generated_at": "2026-12-25T09:08:50Z",
+  "manifest_sha": "594ac9cff27c555e",
   "required": [
     "fames",
     "independent-review",
@@ -136,9 +136,11 @@
       "sha": "27675864f8f543ea",
       "required": false,
       "lane": "zero-token-mechanism",
-      "package_sha": "b55e661e612e2c8f1b4d78e1ac51a49a75ee1e9212c50d1252a95a3bda333c99",
+      "package_sha": "342c86678055b909d98413a237e466919ef324686b6155d8459664d352f08f61",
       "files": {
-        "SKILL.md": "e4a9cb6cb408132565da6c87544791bd456572a531a74125fc3aa2c1c486d91a"
+        "SKILL.md": "e4a9cb6cb408132565da6c87544791bd456572a531a74125fc3aa2c1c486d91a",
+        "references/charter-index.md": "02e6c4b3c11c439902cfc460a69e84c31bcd2f2641fbd3dd70cd397226702273",
+        "references/device-transfer.md": "615d4dc23694c4daceb5a84e0ef5d6a3704a044fd9520bc11c2a09997e600682"
       }
     },
     {
