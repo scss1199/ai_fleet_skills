@@ -5,16 +5,16 @@
   "role": "downstream_curator",
   "machine": "scar3",
   "repo": "https://github.com/scss1199/ai_fleet_skills.git",
-  "generated_at": "2026-12-24T23:15:00Z",
+  "generated_at": "2026-12-25T05:30:00Z",
   "fames_follow": {
     "schema": 3,
     "host": "scar3",
-    "at": "2026-12-24T23:15:00.081734+00:00",
+    "at": "2026-12-25T05:30:00.071040+00:00",
     "outcome": "unchanged",
     "version": "1.45.557",
     "package_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
     "published_sha": "62c38d768fd69c1371ddd5b19e2ac1dbf4bd4dfad4731cecf9e2f193e42de7c1",
-    "source_commit": "aa3f9ea9063977ec8fecc1fa0a86babefe9e0a83",
+    "source_commit": "0b33e008846daa56e2aa70d405fac55d85ac75fa",
     "copies": 4,
     "skills": {
       "manifest": "c88f10ac9ce400fa",
@@ -893,6 +893,6 @@
     "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMvPzMtgJv+kCG2BB18gzpuKPEWcKUQHv9RYD0mlS1U8",
     "fingerprint": "SHA256:ruBnA8nOiuulxyyI7563BeLn+qObJZkoQsUy94gR8Rg"
   },
-  "skills_checked_at": "2026-12-24T23:15:00Z",
-  "manifest_sha": "3ef6875142b4285e"
+  "skills_checked_at": "2026-12-25T05:30:00Z",
+  "manifest_sha": "18c5486752b953dd"
 }
