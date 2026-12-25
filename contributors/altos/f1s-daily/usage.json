@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "host": "altos",
-  "at": "2026-12-25T08:31:00Z",
+  "at": "2026-12-25T09:05:41Z",
   "days": 7,
   "unit": "weighted_tokens_v2",
-  "tokens": 48848365,
-  "calls": 1188,
+  "tokens": 50902909,
+  "calls": 1244,
   "files": 17,
   "by_model": {
-    "opus": 47559988,
+    "opus": 49614532,
     "fable": 1054997,
     "sonnet": 233379,
     "other": 0
