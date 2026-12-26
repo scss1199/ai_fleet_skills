@@ -2,12 +2,12 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-26T06:05:02+00:00",
+    "generated": "2026-12-26T12:05:02+00:00",
     "counts": {
       "total": 4771,
       "desktop": 670,
       "dispatched": 4101,
-      "active_48h": 39
+      "active_48h": 30
     },
     "rows": [
       {
@@ -16,8 +16,8 @@
         "seat": "ai_darkhero",
         "kind": "desktop",
         "first": "2026-12-14T11:55:47+00:00",
-        "last": "2026-12-26T06:04:59+00:00",
-        "state": "running"
+        "last": "2026-12-26T07:54:34+00:00",
+        "state": "idle"
       },
       {
         "id": "9dfa928f",
@@ -25,7 +25,7 @@
         "seat": "ai_trader",
         "kind": "desktop",
         "first": "2026-12-22T14:29:57+00:00",
-        "last": "2026-12-26T05:59:12+00:00",
+        "last": "2026-12-26T06:38:36+00:00",
         "state": "idle"
       },
       {
