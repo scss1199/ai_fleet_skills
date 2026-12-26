@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "host": "altos",
-  "at": "2026-12-26T06:00:03Z",
+  "at": "2026-12-26T07:00:00Z",
   "days": 7,
   "unit": "weighted_tokens_v2",
   "tokens": 54584501,
