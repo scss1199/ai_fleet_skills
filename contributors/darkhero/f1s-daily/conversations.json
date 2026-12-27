@@ -2,40 +2,31 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-27T12:10:02+00:00",
+    "generated": "2026-12-27T13:55:45+00:00",
     "counts": {
       "total": 4777,
       "desktop": 670,
       "dispatched": 4107,
-      "active_48h": 20
+      "active_48h": 18
     },
     "rows": [
-      {
-        "id": "03cbc2ad",
-        "title": "",
-        "seat": "ai_nuwa",
-        "kind": "dispatched",
-        "first": "2026-12-25T11:06:29+00:00",
-        "last": "2026-12-27T12:10:15+00:00",
-        "state": "running"
-      },
-      {
-        "id": "9c264816",
-        "title": "",
-        "seat": "ai_gamer",
-        "kind": "desktop",
-        "first": "2026-12-23T17:36:11+00:00",
-        "last": "2026-12-27T12:10:05+00:00",
-        "state": "idle"
-      },
       {
         "id": "a017c783",
         "title": "",
         "seat": "ai_darkhero",
         "kind": "desktop",
         "first": "2026-12-14T11:55:47+00:00",
-        "last": "2026-12-27T11:34:59+00:00",
-        "state": "idle"
+        "last": "2026-12-27T13:55:45+00:00",
+        "state": "running"
+      },
+      {
+        "id": "03cbc2ad",
+        "title": "",
+        "seat": "ai_nuwa",
+        "kind": "dispatched",
+        "first": "2026-12-25T11:06:29+00:00",
+        "last": "2026-12-27T13:55:32+00:00",
+        "state": "running"
       },
       {
         "id": "9dfa928f",
@@ -43,17 +34,8 @@
         "seat": "ai_trader",
         "kind": "desktop",
         "first": "2026-12-22T14:29:57+00:00",
-        "last": "2026-12-27T11:25:44+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "f75eff74",
-        "title": "",
-        "seat": "sdnext_a770",
-        "kind": "dispatched",
-        "first": "2026-12-27T03:39:34+00:00",
-        "last": "2026-12-27T11:22:13+00:00",
-        "state": "idle"
+        "last": "2026-12-27T13:55:22+00:00",
+        "state": "running"
       },
       {
         "id": "59a30574",
@@ -61,7 +43,25 @@
         "seat": "jci_taipei",
         "kind": "desktop",
         "first": "2026-12-12T07:03:48+00:00",
-        "last": "2026-12-27T11:12:03+00:00",
+        "last": "2026-12-27T13:55:04+00:00",
+        "state": "running"
+      },
+      {
+        "id": "f75eff74",
+        "title": "",
+        "seat": "sdnext_a770",
+        "kind": "dispatched",
+        "first": "2026-12-27T03:39:34+00:00",
+        "last": "2026-12-27T13:28:00+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "9c264816",
+        "title": "",
+        "seat": "ai_gamer",
+        "kind": "desktop",
+        "first": "2026-12-23T17:36:11+00:00",
+        "last": "2026-12-27T12:35:18+00:00",
         "state": "idle"
       },
       {
