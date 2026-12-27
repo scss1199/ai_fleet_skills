@@ -2,75 +2,30 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-26T18:05:02+00:00",
+    "generated": "2026-12-27T00:05:02+00:00",
     "counts": {
-      "total": 4773,
+      "total": 4774,
       "desktop": 670,
-      "dispatched": 4103,
-      "active_48h": 27
+      "dispatched": 4104,
+      "active_48h": 25
     },
     "rows": [
-      {
-        "id": "a017c783",
-        "title": "",
-        "seat": "ai_darkhero",
-        "kind": "desktop",
-        "first": "2026-12-14T11:55:47+00:00",
-        "last": "2026-12-26T18:05:02+00:00",
-        "state": "running"
-      },
       {
         "id": "9dfa928f",
         "title": "",
         "seat": "ai_trader",
         "kind": "desktop",
         "first": "2026-12-22T14:29:57+00:00",
-        "last": "2026-12-26T18:04:59+00:00",
-        "state": "running"
-      },
-      {
-        "id": "771b286c",
-        "title": "",
-        "seat": "ai_theater",
-        "kind": "desktop",
-        "first": "2026-12-21T02:07:33+00:00",
-        "last": "2026-12-26T18:04:57+00:00",
-        "state": "running"
-      },
-      {
-        "id": "9c264816",
-        "title": "",
-        "seat": "ai_gamer",
-        "kind": "desktop",
-        "first": "2026-12-23T17:36:11+00:00",
-        "last": "2026-12-26T18:01:18+00:00",
-        "state": "running"
-      },
-      {
-        "id": "3fd28fb5",
-        "title": "",
-        "seat": "sdnext_a770",
-        "kind": "dispatched",
-        "first": "2026-12-26T17:50:30+00:00",
-        "last": "2026-12-26T17:50:56+00:00",
+        "last": "2026-12-26T22:32:49+00:00",
         "state": "idle"
       },
       {
-        "id": "459ddab1",
+        "id": "a017c783",
         "title": "",
-        "seat": "ai_eatery",
+        "seat": "ai_darkhero",
         "kind": "desktop",
-        "first": "2026-12-23T05:28:54+00:00",
-        "last": "2026-12-26T17:29:53+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "5372bc15",
-        "title": "",
-        "seat": "jci_taipei",
-        "kind": "dispatched",
-        "first": "2026-12-25T04:27:03+00:00",
-        "last": "2026-12-26T17:18:23+00:00",
+        "first": "2026-12-14T11:55:47+00:00",
+        "last": "2026-12-26T21:26:12+00:00",
         "state": "idle"
       },
       {
@@ -79,7 +34,61 @@
         "seat": "ai_nuwa",
         "kind": "dispatched",
         "first": "2026-12-25T11:06:29+00:00",
-        "last": "2026-12-26T16:48:32+00:00",
+        "last": "2026-12-26T21:03:56+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "771b286c",
+        "title": "",
+        "seat": "ai_theater",
+        "kind": "desktop",
+        "first": "2026-12-21T02:07:33+00:00",
+        "last": "2026-12-26T20:54:07+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "459ddab1",
+        "title": "",
+        "seat": "ai_eatery",
+        "kind": "desktop",
+        "first": "2026-12-23T05:28:54+00:00",
+        "last": "2026-12-26T20:51:43+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "9c264816",
+        "title": "",
+        "seat": "ai_gamer",
+        "kind": "desktop",
+        "first": "2026-12-23T17:36:11+00:00",
+        "last": "2026-12-26T20:46:21+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "5372bc15",
+        "title": "",
+        "seat": "jci_taipei",
+        "kind": "dispatched",
+        "first": "2026-12-25T04:27:03+00:00",
+        "last": "2026-12-26T18:59:56+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "47868f96",
+        "title": "",
+        "seat": "hub",
+        "kind": "dispatched",
+        "first": "2026-12-26T18:17:46+00:00",
+        "last": "2026-12-26T18:17:52+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "3fd28fb5",
+        "title": "",
+        "seat": "sdnext_a770",
+        "kind": "dispatched",
+        "first": "2026-12-26T17:50:30+00:00",
+        "last": "2026-12-26T17:50:56+00:00",
         "state": "idle"
       },
       {
@@ -539,15 +548,6 @@
         "kind": "desktop",
         "first": "2026-12-23T16:26:34+00:00",
         "last": "2026-12-23T18:02:16+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "3dfac077",
-        "title": "",
-        "seat": "ai_metadata",
-        "kind": "dispatched",
-        "first": "2026-12-23T17:56:17+00:00",
-        "last": "2026-12-23T17:56:45+00:00",
         "state": "idle"
       }
     ]
