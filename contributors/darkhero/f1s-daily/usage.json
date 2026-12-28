@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "host": "darkhero",
-  "at": "2026-12-28T00:00:21Z",
+  "at": "2026-12-28T06:00:54Z",
   "days": 7,
   "unit": "weighted_tokens_v2",
-  "tokens": 1226485029,
-  "calls": 30526,
-  "files": 338,
+  "tokens": 1223786369,
+  "calls": 30384,
+  "files": 321,
   "by_model": {
-    "opus": 1058407993,
-    "sonnet": 164613075,
+    "opus": 1058157281,
+    "sonnet": 162165127,
     "haiku": 3160136,
     "fable": 303824,
     "other": 0
