@@ -2,40 +2,22 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-29T18:00:02+00:00",
+    "generated": "2026-12-30T00:00:02+00:00",
     "counts": {
       "total": 4790,
       "desktop": 670,
       "dispatched": 4120,
-      "active_48h": 23
+      "active_48h": 19
     },
     "rows": [
-      {
-        "id": "a0c0bc26",
-        "title": "",
-        "seat": "ai_metadata",
-        "kind": "desktop",
-        "first": "2026-12-23T15:43:34+00:00",
-        "last": "2026-12-29T17:59:43+00:00",
-        "state": "running"
-      },
-      {
-        "id": "03cbc2ad",
-        "title": "",
-        "seat": "ai_nuwa",
-        "kind": "dispatched",
-        "first": "2026-12-25T11:06:29+00:00",
-        "last": "2026-12-29T17:59:09+00:00",
-        "state": "running"
-      },
       {
         "id": "9c264816",
         "title": "",
         "seat": "ai_gamer",
         "kind": "desktop",
         "first": "2026-12-23T17:36:11+00:00",
-        "last": "2026-12-29T17:43:14+00:00",
-        "state": "idle"
+        "last": "2026-12-29T22:54:17+00:00",
+        "state": "running"
       },
       {
         "id": "a017c783",
@@ -43,7 +25,34 @@
         "seat": "ai_darkhero",
         "kind": "desktop",
         "first": "2026-12-14T11:55:47+00:00",
-        "last": "2026-12-29T17:35:43+00:00",
+        "last": "2026-12-29T20:30:25+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "03cbc2ad",
+        "title": "",
+        "seat": "ai_nuwa",
+        "kind": "dispatched",
+        "first": "2026-12-25T11:06:29+00:00",
+        "last": "2026-12-29T19:19:38+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "b7c4e267",
+        "title": "",
+        "seat": "ai_zonghe",
+        "kind": "desktop",
+        "first": "2026-12-24T16:18:51+00:00",
+        "last": "2026-12-29T18:49:44+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "a0c0bc26",
+        "title": "",
+        "seat": "ai_metadata",
+        "kind": "desktop",
+        "first": "2026-12-23T15:43:34+00:00",
+        "last": "2026-12-29T18:23:32+00:00",
         "state": "idle"
       },
       {
@@ -62,15 +71,6 @@
         "kind": "desktop",
         "first": "2026-12-21T02:07:33+00:00",
         "last": "2026-12-29T17:09:48+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "b7c4e267",
-        "title": "",
-        "seat": "ai_zonghe",
-        "kind": "desktop",
-        "first": "2026-12-24T16:18:51+00:00",
-        "last": "2026-12-29T16:50:42+00:00",
         "state": "idle"
       },
       {
