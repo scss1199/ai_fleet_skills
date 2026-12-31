@@ -2,30 +2,21 @@
   "conversations": {
     "schema": 1,
     "host": "darkhero",
-    "generated": "2026-12-30T18:00:02+00:00",
+    "generated": "2026-12-31T00:05:02+00:00",
     "counts": {
       "total": 4801,
       "desktop": 671,
       "dispatched": 4130,
-      "active_48h": 26
+      "active_48h": 24
     },
     "rows": [
       {
-        "id": "459ddab1",
+        "id": "9c264816",
         "title": "",
-        "seat": "ai_eatery",
+        "seat": "ai_gamer",
         "kind": "desktop",
-        "first": "2026-12-23T05:28:54+00:00",
-        "last": "2026-12-30T18:01:29+00:00",
-        "state": "running"
-      },
-      {
-        "id": "03cbc2ad",
-        "title": "",
-        "seat": "ai_nuwa",
-        "kind": "dispatched",
-        "first": "2026-12-25T11:06:29+00:00",
-        "last": "2026-12-30T17:21:19+00:00",
+        "first": "2026-12-23T17:36:11+00:00",
+        "last": "2026-12-30T23:01:24+00:00",
         "state": "idle"
       },
       {
@@ -34,7 +25,25 @@
         "seat": "ai_darkhero",
         "kind": "desktop",
         "first": "2026-12-14T11:55:47+00:00",
-        "last": "2026-12-30T17:12:55+00:00",
+        "last": "2026-12-30T18:04:47+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "459ddab1",
+        "title": "",
+        "seat": "ai_eatery",
+        "kind": "desktop",
+        "first": "2026-12-23T05:28:54+00:00",
+        "last": "2026-12-30T18:04:46+00:00",
+        "state": "idle"
+      },
+      {
+        "id": "03cbc2ad",
+        "title": "",
+        "seat": "ai_nuwa",
+        "kind": "dispatched",
+        "first": "2026-12-25T11:06:29+00:00",
+        "last": "2026-12-30T17:21:19+00:00",
         "state": "idle"
       },
       {
@@ -62,15 +71,6 @@
         "kind": "dispatched",
         "first": "2026-12-27T03:39:34+00:00",
         "last": "2026-12-30T16:44:02+00:00",
-        "state": "idle"
-      },
-      {
-        "id": "9c264816",
-        "title": "",
-        "seat": "ai_gamer",
-        "kind": "desktop",
-        "first": "2026-12-23T17:36:11+00:00",
-        "last": "2026-12-30T16:44:01+00:00",
         "state": "idle"
       },
       {
